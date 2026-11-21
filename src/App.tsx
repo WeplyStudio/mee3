@@ -25,6 +25,7 @@ import { ImageTooltip, getProjectTooltipText } from './components/ImageTooltip';
 import { AnimatedStatCard } from './components/AnimatedStatCard';
 import { AskTheCloud } from './components/AskTheCloud';
 import { GsapGlobalAnimator } from './components/GsapGlobalAnimator';
+import { NusantaraGlobeSection } from './components/NusantaraGlobeSection';
 import { ambientSound, setupGlobalUISFX, uiSfx } from './utils/audio';
 import { Language, Project } from './types';
 
@@ -673,7 +674,7 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       {/* ABOUT / INTRO SECTION */}
       {/* ------------------------------------------------------------- */}
-      <section id="about" className="py-12 px-6 sm:px-12 max-w-7xl mx-auto mt-32 sm:mt-48 md:mt-60 mb-12">
+      <section id="about" className="relative z-20 pt-12 pb-8 sm:pb-10 px-6 sm:px-12 max-w-7xl mx-auto mt-32 sm:mt-48 md:mt-60 mb-0">
         <ScrollReveal distance={28}>
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
             {/* Left Column: [hey, i'm] [steward jason liuwindra] */}
@@ -720,13 +721,19 @@ export default function App() {
           subText={t.quoteSub}
           onOpenStory={() => navigateTo('aboutme')}
           myStoryLabel={t.myStory}
+          className="mt-36 sm:mt-48 md:mt-56 mb-8 sm:mb-10"
         />
       </section>
 
       {/* ------------------------------------------------------------- */}
+      {/* NUSANTARA 3D PIXELATED GLOBE (BELOW MY STORY) */}
+      {/* ------------------------------------------------------------- */}
+      <NusantaraGlobeSection lang={lang} onAction={() => navigateTo('projects')} />
+
+      {/* ------------------------------------------------------------- */}
       {/* PROJECTS SHOWCASE SECTION (3 CORE PROJECTS) */}
       {/* ------------------------------------------------------------- */}
-      <section id="projects" className="py-12 mt-32 sm:mt-48 md:mt-60 mb-12">
+      <section id="projects" className="py-12 mt-16 sm:mt-24 md:mt-32 mb-12">
         <ScrollReveal distance={28}>
           <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 text-left px-6 sm:px-12 max-w-7xl mx-auto mb-8 sm:mb-12 lowercase tracking-wider">
             {t.selectedWorksLabel || '[selected works]'}

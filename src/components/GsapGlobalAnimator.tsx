@@ -8,6 +8,8 @@ interface Props {
 
 interface TrackedBlurItem {
   el: HTMLElement | SVGElement;
+  isInitialTop: boolean;
+  unlockedAfterScroll: boolean;
   maxBlur: number;
   currentFocus: number; // 0 = full optical blur, 1 = crystal sharp
   targetFocus: number;
@@ -305,15 +307,50 @@ export const GsapGlobalAnimator: React.FC<Props> = ({ pageKey, lang }) => {
     const trackedMap = new Map<HTMLElement | SVGElement, TrackedBlurItem>();
     let rafId: number | null = null;
     let destroyed = false;
+    let maxScrollY = 0;
 
-    const computeTargetFocus = (el: HTMLElement | SVGElement): number => {
-      if (prefersReducedMotion) return 1;
+    const isPageTransitioning = (): boolean => {
+      const vp = document.getElementById('page-transition-viewport');
+      return vp?.getAttribute('data-page-transitioning') === 'true';
+    };
 
+    const checkIsInitialTopElement = (el: HTMLElement | SVGElement): boolean => {
+      if (el.closest('#hero') !== null) return true;
+      // While transitioning, assume elements are not yet in final viewport coordinates
+      if (isPageTransitioning()) return true;
+      // Only treat elements as part of the opening viewport while user hasn't scrolled down yet
+      if (maxScrollY > 80 || window.scrollY > 80) return false;
+      const vh = window.innerHeight || 800;
+      const rect = el.getBoundingClientRect();
+      return rect.height > 0 && rect.width > 0 && rect.top < vh * 1.05 && rect.bottom > 0;
+    };
+
+    const computeTargetFocus = (item: TrackedBlurItem): number => {
+      if (prefersReducedMotion || isPageTransitioning()) return 1;
+
+      const el = item.el;
       const vh = window.innerHeight || 800;
       const rect = el.getBoundingClientRect();
 
       // Invisible or collapsed (e.g. closed accordion panel) -> keep unblurred so opening is crisp
       if (rect.height <= 0 || rect.width <= 0) return 1;
+
+      // For any opening-section element: stay 100% sharp on initial load until the user
+      // scrolls down past it (so it exits the top of the viewport), then enable blur on scroll back up.
+      if (item.isInitialTop && !item.unlockedAfterScroll) {
+        const heroEl = el.closest('#hero');
+        const passedHero =
+          heroEl !== null &&
+          (heroEl.getBoundingClientRect().bottom <= 40 ||
+            window.scrollY > Math.max(300, (heroEl as HTMLElement).offsetHeight * 0.85));
+        const scrolledPastElement = rect.bottom <= 24 && window.scrollY > 100;
+
+        if (passedHero || scrolledPastElement) {
+          item.unlockedAfterScroll = true;
+        } else {
+          return 1;
+        }
+      }
 
       // Reference point near top-third of element so tall images/cards focus promptly at 4/5 viewport
       const sampleY =
@@ -334,6 +371,33 @@ export const GsapGlobalAnimator: React.FC<Props> = ({ pageKey, lang }) => {
         focus = 1;
       } else {
         focus = smoothstep((blurStart - sampleY) / (blurStart - sharpEnd));
+      }
+
+      // For opening-section elements when scrolling BACK UP from below, apply symmetrical top-edge focus reveal
+      if (item.isInitialTop && item.unlockedAfterScroll) {
+        const topSampleY =
+          rect.height <= 64
+            ? rect.top + rect.height * 0.6
+            : rect.bottom - Math.min(rect.height * 0.25, 48);
+        const topBlurStart = vh * 0.08;
+        const topSharpEnd = vh * 0.26;
+
+        let topFocus: number;
+        if (topSampleY <= topBlurStart) {
+          topFocus = 0;
+        } else if (topSampleY >= topSharpEnd) {
+          topFocus = 1;
+        } else {
+          topFocus = smoothstep((topSampleY - topBlurStart) / (topSharpEnd - topBlurStart));
+        }
+
+        focus = Math.min(focus, topFocus);
+
+        // When back near the very top of the page, ensure all opening-section elements finish sharpening cleanly
+        if (window.scrollY <= 64 && rect.bottom > 0) {
+          const topBoost = smoothstep(1 - Math.max(0, window.scrollY) / 64);
+          focus = Math.max(focus, topBoost);
+        }
       }
 
       // Near the very bottom of the document, ensure bottommost visible elements can finish sharpening
@@ -366,6 +430,7 @@ export const GsapGlobalAnimator: React.FC<Props> = ({ pageKey, lang }) => {
 
     const tick = () => {
       if (destroyed) return;
+      const transitioning = isPageTransitioning();
       let needsAnotherFrame = false;
 
       trackedMap.forEach((item, el) => {
@@ -374,7 +439,14 @@ export const GsapGlobalAnimator: React.FC<Props> = ({ pageKey, lang }) => {
           return;
         }
 
-        item.targetFocus = computeTargetFocus(el);
+        if (transitioning) {
+          item.currentFocus = 1;
+          item.targetFocus = 1;
+          applyVisualState(item, 1);
+          return;
+        }
+
+        item.targetFocus = computeTargetFocus(item);
         const diff = item.targetFocus - item.currentFocus;
 
         if (Math.abs(diff) > 0.003) {
@@ -407,14 +479,19 @@ export const GsapGlobalAnimator: React.FC<Props> = ({ pageKey, lang }) => {
       if (el.parentElement?.closest('[data-blur-tracked="true"]')) return;
 
       el.setAttribute('data-blur-tracked', 'true');
-      const initialFocus = computeTargetFocus(el);
+      const isInitialTop = checkIsInitialTopElement(el);
       const item: TrackedBlurItem = {
         el,
+        isInitialTop,
+        unlockedAfterScroll: false,
         maxBlur: computeMaxBlurForElement(el),
-        currentFocus: initialFocus,
-        targetFocus: initialFocus,
+        currentFocus: 1,
+        targetFocus: 1,
         appliedFocus: -1,
       };
+      const initialFocus = computeTargetFocus(item);
+      item.currentFocus = initialFocus;
+      item.targetFocus = initialFocus;
       trackedMap.set(el, item);
       applyVisualState(item, initialFocus);
     };
@@ -459,6 +536,24 @@ export const GsapGlobalAnimator: React.FC<Props> = ({ pageKey, lang }) => {
       scheduleTick();
     };
 
+    // Re-evaluate all opening-viewport elements cleanly once a route transition finishes settling
+    const handleTransitionComplete = () => {
+      if (destroyed || prefersReducedMotion) return;
+      maxScrollY = 0;
+      const contentRoot =
+        document.getElementById('page-transition-content') || document.body;
+      walkAndRegister(contentRoot);
+      trackedMap.forEach((item) => {
+        item.isInitialTop = checkIsInitialTopElement(item.el);
+        item.unlockedAfterScroll = false;
+        const focus = computeTargetFocus(item);
+        item.currentFocus = focus;
+        item.targetFocus = focus;
+        applyVisualState(item, focus);
+      });
+      scheduleTick();
+    };
+
     // Initial scan after route render settles + follow-up scan for async data/images
     const scanTimer1 = window.setTimeout(scanPage, 40);
     const scanTimer2 = window.setTimeout(scanPage, 320);
@@ -474,7 +569,14 @@ export const GsapGlobalAnimator: React.FC<Props> = ({ pageKey, lang }) => {
       });
     }
 
-    const onScrollOrResize = () => {
+    const onScroll = () => {
+      if (!isPageTransitioning() && window.scrollY > maxScrollY) {
+        maxScrollY = window.scrollY;
+      }
+      scheduleTick();
+    };
+
+    const onResize = () => {
       scheduleTick();
     };
 
@@ -484,8 +586,9 @@ export const GsapGlobalAnimator: React.FC<Props> = ({ pageKey, lang }) => {
       window.setTimeout(scheduleTick, 520);
     };
 
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('page-transition-complete', handleTransitionComplete);
     document.addEventListener('click', onInteractionLayoutChange, { passive: true });
 
     // Watch for height changes (accordions expanding, lazy images loading)
@@ -575,8 +678,9 @@ export const GsapGlobalAnimator: React.FC<Props> = ({ pageKey, lang }) => {
       window.clearTimeout(scanTimer2);
       if (mutationRescanTimer !== null) window.clearTimeout(mutationRescanTimer);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('page-transition-complete', handleTransitionComplete);
       document.removeEventListener('click', onInteractionLayoutChange);
       resizeObserver?.disconnect();
       mutationObserver.disconnect();

@@ -2,7 +2,7 @@ import React, { useState, useRef, useLayoutEffect, useCallback } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { AnimatedArrowUpRight } from './AnimatedIcons';
-import { FooterRobot } from './FooterRobot';
+import { FooterLogo3D } from './FooterLogo3D';
 import { TRANSLATIONS } from '../data/portfolioData';
 import { Language } from '../types';
 
@@ -339,16 +339,16 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
         </ScrollReveal>
 
-        {/* Bottom Row: Option 1 Split — Stacked Location & Copyright (Bottom-Left) + 3D Robot (Bottom-Right) */}
+        {/* Bottom Row: Stacked Location & Copyright (Bottom-Left) + 3D Monogram J Logo (Bottom-Right) */}
         <ScrollReveal delay={150} distance={-15}>
           <div className="pt-2 sm:pt-3 flex items-end justify-between gap-4 text-xs text-zinc-400 font-mono-code lowercase">
             <div className="flex flex-col items-start gap-1 pb-2">
               <span>indonesia</span>
               <span>{t.designedBy}</span>
             </div>
-            <FooterRobot
+            <FooterLogo3D
               isActive={safeProgress > 0.02}
-              className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 shrink-0 -mr-2 sm:-mr-3"
+              className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 shrink-0 -mr-1 sm:-mr-2"
             />
           </div>
         </ScrollReveal>

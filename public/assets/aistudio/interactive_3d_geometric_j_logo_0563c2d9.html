@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D Monogram J — Interactive Geometric Logo</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js 0.160.0 ES Modules Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #ffffff;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.theme-dark {
+      background-color: #060609;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      cursor: default;
+    }
+
+    #canvas-container.is-hover-piece {
+      cursor: pointer;
+    }
+
+    #canvas-container.is-orbit-mode {
+      cursor: grab;
+    }
+
+    #canvas-container.is-orbit-mode:active {
+      cursor: grabbing;
+    }
+
+    #canvas-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Ultra-clean Frosted Glassmorphic Pill (Light & Dark Adaptive) */
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow:
+        0 14px 38px -8px rgba(15, 23, 42, 0.12),
+        0 2px 8px -2px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.theme-dark .glass-pill {
+      background: rgba(16, 17, 24, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow:
+        0 18px 42px -6px rgba(0, 0, 0, 0.8),
+        0 0 24px rgba(59, 130, 246, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .pill-divider {
+      background-color: rgba(15, 23, 42, 0.10);
+      transition: background-color 0.35s ease;
+    }
+
+    body.theme-dark .pill-divider {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Material Swatch Buttons */
+    .swatch-btn {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .swatch-btn:active {
+      transform: scale(0.94);
+    }
+
+    .swatch-btn.is-selected {
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px #0f172a;
+      transform: scale(1.06);
+    }
+
+    body.theme-dark .swatch-btn.is-selected {
+      box-shadow: 0 0 0 2px #0f1118, 0 0 0 3.5px #f8fafc;
+    }
+
+    /* Swatch visual gradients */
+    .swatch-obsidian {
+      background: radial-gradient(circle at 30% 28%, #475569 0%, #0b0b0e 58%, #000000 100%);
+      border: 1px solid rgba(15, 23, 42, 0.25);
+    }
+
+    .swatch-chrome {
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 42%, #94a3b8 55%, #f8fafc 100%);
+      border: 1px solid rgba(15, 23, 42, 0.18);
+    }
+
+    .swatch-cobalt {
+      background: radial-gradient(circle at 32% 28%, #60a5fa 0%, #1652f0 56%, #0c2c91 100%);
+      border: 1px solid rgba(22, 82, 240, 0.35);
+    }
+
+    .swatch-glass {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(191, 219, 254, 0.72) 52%, rgba(226, 232, 240, 0.85) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+    }
+
+    /* Pill Action Buttons */
+    .pill-btn {
+      color: #475569;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pill-btn:hover {
+      color: #0f172a;
+      background-color: rgba(15, 23, 42, 0.06);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn.is-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    body.theme-dark .pill-btn {
+      color: rgba(203, 213, 225, 0.80);
+    }
+
+    body.theme-dark .pill-btn:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.10);
+    }
+
+    body.theme-dark .pill-btn.is-active {
+      background-color: #f8fafc;
+      color: #060609;
+      box-shadow: 0 2px 12px rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Full-Viewport 3D WebGL Canvas -->
+  <div id="canvas-container" aria-label="Interactive 3D Monogram J Logo"></div>
+
+  <!-- Compact Frosted Glassmorphic Control Pill (Bottom Center) -->
+  <div class="fixed bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-10 px-3 w-full max-w-[96vw] sm:max-w-fit">
+    <div class="glass-pill rounded-full px-2.5 sm:px-3 py-1.5 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+      <!-- 4 Circular Material Swatches -->
+      <div class="flex items-center gap-2 px-1" role="group" aria-label="Pilihan Material">
+        <button
+          type="button"
+          data-material="obsidian"
+          class="swatch-btn swatch-obsidian is-selected"
+          title="Obsidian — Jet-Black Lacquer"
+          aria-label="Obsidian"
+        ></button>
+        <button
+          type="button"
+          data-material="chrome"
+          class="swatch-btn swatch-chrome"
+          title="Chrome — Liquid Silver"
+          aria-label="Chrome"
+        ></button>
+        <button
+          type="button"
+          data-material="cobalt"
+          class="swatch-btn swatch-cobalt"
+          title="Cobalt — Anodized Electric Blue"
+          aria-label="Cobalt"
+        ></button>
+        <button
+          type="button"
+          data-material="glass"
+          class="swatch-btn swatch-glass"
+          title="Glass — Crystal Refractive"
+          aria-label="Glass"
+        ></button>
+      </div>
+
+      <!-- Subtle Divider -->
+      <div class="pill-divider w-px h-4 mx-0.5"></div>
+
+      <!-- Kursor / Orbit Toggle -->
+      <button
+        id="btn-mode"
+        type="button"
+        class="pill-btn is-active rounded-full px-3 py-1.5 text-[11px] sm:text-xs font-medium whitespace-nowrap flex items-center gap-1.5"
+        title="Ganti antara Kursor (tilt) dan Orbit 360°"
+      >
+        <svg id="icon-mode" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4l7.07 17 2.51-7.39L21 11.07z"></path>
+        </svg>
+        <span id="label-mode">Kursor</span>
+      </button>
+
+      <!-- Pecah (Explode / Assemble) Toggle -->
+      <button
+        id="btn-explode"
+        type="button"
+        class="pill-btn rounded-full px-3 py-1.5 text-[11px] sm:text-xs font-medium whitespace-nowrap flex items-center gap-1.5"
+        title="Pecah atau gabungkan 4 bagian logo"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <polyline points="9 21 3 21 3 15"></polyline>
+          <line x1="21" y1="3" x2="14" y2="10"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+        <span>Pecah</span>
+      </button>
+
+      <!-- Tema (Light / Dark) Toggle -->
+      <button
+        id="btn-theme"
+        type="button"
+        class="pill-btn rounded-full px-3 py-1.5 text-[11px] sm:text-xs font-medium whitespace-nowrap flex items-center gap-1.5"
+        title="Ganti tema studio Terang / Gelap"
+      >
+        <svg id="icon-theme" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span>Tema</span>
+      </button>
+
+      <!-- Reset Button -->
+      <button
+        id="btn-reset"
+        type="button"
+        class="pill-btn rounded-full px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium whitespace-nowrap flex items-center gap-1"
+        title="Reset kamera dan rotasi"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        <span class="hidden sm:inline">Reset</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Three.js Application -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    /**
+     * ============================================================================
+     * 1. SCENE, CAMERA, RENDERER & STUDIO ENVIRONMENT
+     * ============================================================================
+     */
+    const container = document.getElementById('canvas-container');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xffffff);
+
+    const camera = new THREE.PerspectiveCamera(
+      34,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    camera.position.set(0, 0.05, 8.2);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    // Studio IBL Environment Reflections via PMREMGenerator + RoomEnvironment
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envRT = pmremGenerator.fromScene(roomEnv, 0.035);
+    scene.environment = envRT.texture;
+    roomEnv.dispose();
+    pmremGenerator.dispose();
+
+    // OrbitControls (enabled when user toggles "Orbit")
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.enablePan = false;
+    controls.minDistance = 4.2;
+    controls.maxDistance = 14.0;
+    controls.enabled = false;
+
+    /**
+     * ============================================================================
+     * 2. STUDIO LIGHTING & SOFT GROUND CONTACT SHADOW
+     * ============================================================================
+     */
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 0.85);
+    hemiLight.position.set(0, 10, 0);
+    scene.add(hemiLight);
+
+    // Crisp directional key light for sharp luxury bevel reflections
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
+    keyLight.position.set(4.5, 6.8, 7.5);
+    scene.add(keyLight);
+
+    // Cool rim light sculpting the beveled silhouettes
+    const rimLight = new THREE.DirectionalLight(0xdbeafe, 1.45);
+    rimLight.position.set(-5.8, 3.2, -4.5);
+    scene.add(rimLight);
+
+    // Soft bottom-left fill light
+    const fillLight = new THREE.DirectionalLight(0xf1f5f9, 0.85);
+    fillLight.position.set(-4.2, -3.5, 5.5);
+    scene.add(fillLight);
+
+    // Dynamic specular highlight light that subtly follows cursor movement
+    const cursorSpecLight = new THREE.PointLight(0xffffff, 4.5, 18, 1.6);
+    cursorSpecLight.position.set(1.5, 2.2, 4.8);
+    scene.add(cursorSpecLight);
+
+    // Soft Radial Gradient Ground Contact Shadow Plane
+    function createContactShadowTexture() {
+      const size = 512;
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createRadialGradient(256, 256, 18, 256, 256, 240);
+      grad.addColorStop(0.0, 'rgba(15, 23, 42, 0.20)');
+      grad.addColorStop(0.45, 'rgba(15, 23, 42, 0.08)');
+      grad.addColorStop(0.80, 'rgba(15, 23, 42, 0.02)');
+      grad.addColorStop(1.0, 'rgba(15, 23, 42, 0.00)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const shadowGeo = new THREE.PlaneGeometry(4.4, 2.1);
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: createContactShadowTexture(),
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.92
+    });
+    const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
+    shadowPlane.rotation.x = -Math.PI / 2;
+    shadowPlane.position.set(0, -2.28, 0);
+    scene.add(shadowPlane);
+
+    /**
+     * ============================================================================
+     * 3. 4 LUXURY SELECTABLE MATERIAL FINISHES (DEFAULT: OBSIDIAN)
+     * ============================================================================
+     */
+    const MATERIAL_PRESETS = {
+      obsidian: {
+        color: 0x0b0b0e,
+        metalness: 0.35,
+        roughness: 0.14,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.06,
+        transmission: 0.0,
+        ior: 1.5,
+        thickness: 0.0,
+        envMapIntensity: 1.25,
+        transparent: false,
+        opacity: 1.0
+      },
+      chrome: {
+        color: 0xe8edf5,
+        metalness: 1.0,
+        roughness: 0.06,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.04,
+        transmission: 0.0,
+        ior: 1.5,
+        thickness: 0.0,
+        envMapIntensity: 1.6,
+        transparent: false,
+        opacity: 1.0
+      },
+      cobalt: {
+        color: 0x1652f0,
+        metalness: 0.72,
+        roughness: 0.2,
+        clearcoat: 0.8,
+        clearcoatRoughness: 0.09,
+        transmission: 0.0,
+        ior: 1.5,
+        thickness: 0.0,
+        envMapIntensity: 1.35,
+        transparent: false,
+        opacity: 1.0
+      },
+      glass: {
+        color: 0xeef6ff,
+        metalness: 0.0,
+        roughness: 0.05,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.03,
+        transmission: 0.92,
+        ior: 1.5,
+        thickness: 1.2,
+        attenuationColor: new THREE.Color(0xdbeafe),
+        attenuationDistance: 2.6,
+        envMapIntensity: 1.45,
+        transparent: true,
+        opacity: 1.0
+      }
+    };
+
+    function createPieceMaterial(presetKey) {
+      const p = MATERIAL_PRESETS[presetKey];
+      return new THREE.MeshPhysicalMaterial({
+        color: p.color,
+        metalness: p.metalness,
+        roughness: p.roughness,
+        clearcoat: p.clearcoat,
+        clearcoatRoughness: p.clearcoatRoughness,
+        transmission: p.transmission,
+        ior: p.ior,
+        thickness: p.thickness,
+        envMapIntensity: p.envMapIntensity,
+        transparent: p.transparent,
+        opacity: p.opacity
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 4. EXACT 4-PIECE MODULAR MONOGRAM "J" LOGO GEOMETRY
+     *    SVG Reference Grid: 0..100, centered at (50,50), scaled by 0.042, Y flipped
+     * ============================================================================
+     */
+    const SCALE = 0.042;
+    const tx = (x) => (x - 50) * SCALE;
+    const ty = (y) => (50 - y) * SCALE;
+
+    // Extrusion settings for sleek luxury beveled depth
+    const EXTRUDE_SETTINGS = {
+      depth: 0.42,
+      bevelEnabled: true,
+      bevelThickness: 0.08,
+      bevelSize: 0.065,
+      bevelOffset: 0,
+      bevelSegments: 10,
+      curveSegments: 48
+    };
+
+    // Piece 1 — Top-Left Curved Fin
+    function buildPiece1Shape() {
+      const s = new THREE.Shape();
+      // Start at top-left shoulder transition (45, 9)
+      s.moveTo(tx(45.0), ty(9.0));
+      // Smooth rounded top-left shoulder curving to (39.5, 13)
+      s.quadraticCurveTo(tx(41.5), ty(9.1), tx(39.5), ty(13.0));
+      // Straight-ish diagonal left edge descending down-left to (30.5, 30.5)
+      s.lineTo(tx(30.5), ty(30.5));
+      // Tightly rounded bottom-left corner at (31.5, 32)
+      s.quadraticCurveTo(tx(29.7), ty(32.0), tx(31.5), ty(32.0));
+      // Sweeping convex-downward bottom-right arc curving right and up to top-right tip
+      s.bezierCurveTo(
+        tx(48.0), ty(31.5),
+        tx(58.0), ty(22.0),
+        tx(65.5), ty(10.5)
+      );
+      // Rounded top-right tip back to top horizontal edge (64.5, 9)
+      s.quadraticCurveTo(tx(66.2), ty(9.0), tx(64.5), ty(9.0));
+      // Top horizontal edge back to (45, 9)
+      s.lineTo(tx(45.0), ty(9.0));
+      s.closePath();
+      return s;
+    }
+
+    // Piece 2 — Top-Right Rounded Triangle
+    function buildPiece2Shape() {
+      const s = new THREE.Shape();
+      // Start just down-right of top apex
+      s.moveTo(tx(71.5), ty(13.8));
+      // Right edge down to bottom-right rounded corner
+      s.lineTo(tx(80.6), ty(30.4));
+      // Bottom-right rounded corner to (79.5, 32)
+      s.quadraticCurveTo(tx(81.4), ty(32.0), tx(79.5), ty(32.0));
+      // Horizontal bottom edge aligned at Y=32 to (61.5, 32)
+      s.lineTo(tx(61.5), ty(32.0));
+      // Bottom-left rounded corner around (60.2, 30.5)
+      s.quadraticCurveTo(tx(59.6), ty(32.0), tx(60.4), ty(30.4));
+      // Straight up-right edge to top apex
+      s.lineTo(tx(69.5), ty(13.8));
+      // Smoothly rounded top apex around (70.5, 12.5)
+      s.quadraticCurveTo(tx(70.5), ty(11.6), tx(71.5), ty(13.8));
+      s.closePath();
+      return s;
+    }
+
+    // Piece 3 — Bottom-Left Rounded Wedge / Hook
+    function buildPiece3Shape() {
+      const s = new THREE.Shape();
+      // Start at top-left horizontal edge (16.5, 58.5)
+      s.moveTo(tx(16.5), ty(58.5));
+      // Horizontal top edge to (34, 58.5)
+      s.lineTo(tx(34.0), ty(58.5));
+      // Generously rounded top-right corner through (37.2, 60.5) to (36, 63.5)
+      s.quadraticCurveTo(tx(37.4), ty(59.6), tx(36.0), ty(63.5));
+      // Straight diagonal right edge descending down-left to (25.2, 83.2)
+      s.lineTo(tx(25.2), ty(83.2));
+      // Smooth rounded bottom apex at (23, 84.5)
+      s.quadraticCurveTo(tx(23.7), ty(85.6), tx(21.6), ty(84.2));
+      // Plump outer left arc sweeping up-left to rounded top-left corner (14.2, 60)
+      s.bezierCurveTo(
+        tx(13.0), ty(80.0),
+        tx(11.5), ty(67.0),
+        tx(14.2), ty(60.0)
+      );
+      // Rounded top-left corner back to (16.5, 58.5)
+      s.quadraticCurveTo(tx(14.8), ty(58.5), tx(16.5), ty(58.5));
+      s.closePath();
+      return s;
+    }
+
+    // Piece 4 — Main Bottom-Right Sweeping Leaf / Spine (Largest Piece)
+    function buildPiece4Shape() {
+      const s = new THREE.Shape();
+      // Start at top-right rounded tip (80.2, 35.8)
+      s.moveTo(tx(80.2), ty(35.8));
+      // Upper-left curved arch sweeping left and down to (44.5, 56.5)
+      s.bezierCurveTo(
+        tx(62.0), ty(36.2),
+        tx(51.0), ty(45.5),
+        tx(44.5), ty(56.5)
+      );
+      // Straight-ish diagonal line parallel to Piece 3's right edge down to (30.0, 85.2)
+      s.lineTo(tx(30.0), ty(85.2));
+      // Rounded bottom-left tip to (31.2, 86.8)
+      s.quadraticCurveTo(tx(29.1), ty(86.8), tx(31.2), ty(86.8));
+      // Lower-right sweeping outer curve rightward and upward through (71.5, 56)
+      s.bezierCurveTo(
+        tx(50.5), ty(86.5),
+        tx(62.5), ty(73.5),
+        tx(71.5), ty(56.0)
+      );
+      // Smoothly sweep up to top-right tip (80.8, 37.2)
+      s.quadraticCurveTo(tx(76.4), ty(46.2), tx(80.8), ty(37.2));
+      // Tightly rounded top-right tip back to (80.2, 35.8)
+      s.quadraticCurveTo(tx(81.5), ty(35.8), tx(80.2), ty(35.8));
+      s.closePath();
+      return s;
+    }
+
+    /**
+     * ============================================================================
+     * 5. ASSEMBLE THE 4 MODULAR 3D PIECES WITH INDIVIDUAL SPRING METADATA
+     * ============================================================================
+     */
+    const logoPivot = new THREE.Group();
+    scene.add(logoPivot);
+
+    const pieceDefinitions = [
+      {
+        name: 'TopLeftFin',
+        shape: buildPiece1Shape(),
+        explodeOffset: new THREE.Vector3(-0.46, 0.52, 0.34),
+        explodeRot: new THREE.Euler(0.14, -0.18, 0.12)
+      },
+      {
+        name: 'TopRightTriangle',
+        shape: buildPiece2Shape(),
+        explodeOffset: new THREE.Vector3(0.58, 0.46, -0.26),
+        explodeRot: new THREE.Euler(-0.12, 0.22, -0.16)
+      },
+      {
+        name: 'BottomLeftWedge',
+        shape: buildPiece3Shape(),
+        explodeOffset: new THREE.Vector3(-0.62, -0.44, 0.42),
+        explodeRot: new THREE.Euler(0.16, -0.20, -0.14)
+      },
+      {
+        name: 'BottomRightLeaf',
+        shape: buildPiece4Shape(),
+        explodeOffset: new THREE.Vector3(0.38, -0.34, -0.22),
+        explodeRot: new THREE.Euler(-0.10, 0.14, 0.08)
+      }
+    ];
+
+    // First build all geometries and compute combined center so the full monogram is dead-center
+    const builtGeos = pieceDefinitions.map((def) => {
+      const geo = new THREE.ExtrudeGeometry(def.shape, EXTRUDE_SETTINGS);
+      geo.translate(0, 0, -EXTRUDE_SETTINGS.depth / 2);
+      geo.computeBoundingBox();
+      return geo;
+    });
+
+    const combinedBox = new THREE.Box3();
+    builtGeos.forEach((g) => combinedBox.union(g.boundingBox));
+    const centerOffset = new THREE.Vector3();
+    combinedBox.getCenter(centerOffset);
+
+    const pieces = [];
+
+    pieceDefinitions.forEach((def, index) => {
+      const geo = builtGeos[index];
+      // Shift geometry so the full 4-piece composition is centered at (0, 0, 0)
+      geo.translate(-centerOffset.x, -centerOffset.y, 0);
+      geo.computeVertexNormals();
+
+      // Each piece gets its own material instance so hover specular highlight can respond individually
+      const mat = createPieceMaterial('obsidian');
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.name = def.name;
+
+      const meta = {
+        mesh,
+        mat,
+        explodeOffset: def.explodeOffset,
+        explodeRot: def.explodeRot,
+        // Current spring state for position (x, y, z) and rotation (x, y, z)
+        pos: new THREE.Vector3(0, 0, 0),
+        posVel: new THREE.Vector3(0, 0, 0),
+        rot: new THREE.Vector3(0, 0, 0),
+        rotVel: new THREE.Vector3(0, 0, 0),
+        hoverAmount: 0
+      };
+
+      mesh.userData.pieceMeta = meta;
+      pieces.push(meta);
+      logoPivot.add(mesh);
+    });
+
+    /**
+     * ============================================================================
+     * 6. INTERACTION STATE (CURSOR TILT, HOVER PARALLAX, CLICK/EXPLODE & ORBIT)
+     * ============================================================================
+     */
+    const state = {
+      mode: 'cursor',         // 'cursor' | 'orbit'
+      theme: 'light',         // 'light' | 'dark'
+      materialKey: 'obsidian',
+      isExploded: false,      // Persistent toggle via "Pecah" button
+      clickBurstTimer: 0,     // Temporary burst when clicking the logo directly
+
+      mouse: new THREE.Vector2(0, 0),
+      smoothMouse: new THREE.Vector2(0, 0),
+
+      // Spring-damped logo group tilt
+      rotX: 0.04,
+      rotY: -0.08,
+      rotXVel: 0,
+      rotYVel: 0,
+
+      hoveredPiece: null,
+      isResettingCamera: false
+    };
+
+    const raycaster = new THREE.Raycaster();
+    const pointerDownPos = { x: 0, y: 0 };
+
+    function updatePointer(clientX, clientY) {
+      state.mouse.x = (clientX / window.innerWidth) * 2 - 1;
+      state.mouse.y = -(clientY / window.innerHeight) * 2 + 1;
+    }
+
+    function checkPieceHover() {
+      if (state.mode === 'orbit') {
+        state.hoveredPiece = null;
+        container.classList.remove('is-hover-piece');
+        return;
+      }
+      raycaster.setFromCamera(state.mouse, camera);
+      const hits = raycaster.intersectObjects(pieces.map((p) => p.mesh), false);
+      if (hits.length > 0) {
+        state.hoveredPiece = hits[0].object.userData.pieceMeta;
+        container.classList.add('is-hover-piece');
+      } else {
+        state.hoveredPiece = null;
+        container.classList.remove('is-hover-piece');
+      }
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      updatePointer(e.clientX, e.clientY);
+      checkPieceHover();
+    });
+
+    container.addEventListener('pointerdown', (e) => {
+      pointerDownPos.x = e.clientX;
+      pointerDownPos.y = e.clientY;
+      updatePointer(e.clientX, e.clientY);
+      if (state.mode === 'orbit') {
+        state.isResettingCamera = false;
+      }
+    });
+
+    container.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 8) return; // Dragged rather than clicked
+
+      updatePointer(e.clientX, e.clientY);
+      raycaster.setFromCamera(state.mouse, camera);
+      const hits = raycaster.intersectObjects(pieces.map((p) => p.mesh), false);
+
+      if (hits.length > 0) {
+        if (state.isExploded) {
+          // If locked exploded, clicking logo gracefully reassembles it
+          setExploded(false);
+        } else {
+          // Trigger an artistic burst-and-reassemble spring pulse
+          state.clickBurstTimer = 0.95;
+          // Give a tiny playful angular kick on the logo pivot
+          state.rotYVel += (state.mouse.x >= 0 ? -1 : 1) * 1.4;
+        }
+      }
+    });
+
+    window.addEventListener('pointerleave', () => {
+      state.mouse.set(0, 0);
+      state.hoveredPiece = null;
+      container.classList.remove('is-hover-piece');
+    });
+
+    /**
+     * ============================================================================
+     * 7. MINIMALIST FLOATING PILL UI HANDLERS
+     * ============================================================================
+     */
+    const swatchButtons = document.querySelectorAll('.swatch-btn');
+    const btnMode = document.getElementById('btn-mode');
+    const labelMode = document.getElementById('label-mode');
+    const iconMode = document.getElementById('icon-mode');
+    const btnExplode = document.getElementById('btn-explode');
+    const btnTheme = document.getElementById('btn-theme');
+    const iconTheme = document.getElementById('icon-theme');
+    const btnReset = document.getElementById('btn-reset');
+
+    const CURSOR_SVG = '<path d="M4 4l7.07 17 2.51-7.39L21 11.07z"></path>';
+    const ORBIT_SVG  = '<circle cx="12" cy="12" r="9"></circle><ellipse cx="12" cy="12" rx="9" ry="3.6"></ellipse>';
+    const MOON_SVG   = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+    const SUN_SVG    = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+
+    function applyMaterial(presetKey) {
+      state.materialKey = presetKey;
+      const p = MATERIAL_PRESETS[presetKey];
+
+      pieces.forEach((meta) => {
+        meta.mat.color.setHex(p.color);
+        meta.mat.metalness = p.metalness;
+        meta.mat.roughness = p.roughness;
+        meta.mat.clearcoat = p.clearcoat;
+        meta.mat.clearcoatRoughness = p.clearcoatRoughness;
+        meta.mat.transmission = p.transmission;
+        meta.mat.ior = p.ior;
+        meta.mat.thickness = p.thickness;
+        meta.mat.envMapIntensity = p.envMapIntensity;
+        meta.mat.transparent = p.transparent;
+        meta.mat.opacity = p.opacity;
+        if (p.attenuationColor) {
+          meta.mat.attenuationColor.copy(p.attenuationColor);
+          meta.mat.attenuationDistance = p.attenuationDistance;
+        }
+        meta.mat.needsUpdate = true;
+      });
+
+      swatchButtons.forEach((btn) => {
+        btn.classList.toggle('is-selected', btn.dataset.material === presetKey);
+      });
+    }
+
+    swatchButtons.forEach((btn) => {
+      btn.addEventListener('click', () => applyMaterial(btn.dataset.material));
+    });
+
+    function setMode(newMode) {
+      state.mode = newMode;
+      if (newMode === 'orbit') {
+        controls.enabled = true;
+        labelMode.textContent = 'Orbit';
+        iconMode.innerHTML = ORBIT_SVG;
+        container.classList.add('is-orbit-mode');
+        container.classList.remove('is-hover-piece');
+        state.hoveredPiece = null;
+      } else {
+        controls.enabled = false;
+        state.isResettingCamera = true;
+        labelMode.textContent = 'Kursor';
+        iconMode.innerHTML = CURSOR_SVG;
+        container.classList.remove('is-orbit-mode');
+      }
+    }
+
+    btnMode.addEventListener('click', () => {
+      setMode(state.mode === 'cursor' ? 'orbit' : 'cursor');
+    });
+
+    function setExploded(exploded) {
+      state.isExploded = exploded;
+      state.clickBurstTimer = 0;
+      btnExplode.classList.toggle('is-active', exploded);
+    }
+
+    btnExplode.addEventListener('click', () => {
+      setExploded(!state.isExploded);
+    });
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      const isDark = theme === 'dark';
+
+      document.body.classList.toggle('theme-dark', isDark);
+      btnTheme.classList.toggle('is-active', isDark);
+      iconTheme.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+
+      if (isDark) {
+        scene.background.setHex(0x060609);
+        hemiLight.intensity = 0.55;
+        keyLight.intensity = 2.6;
+        keyLight.color.setHex(0xf8fafc);
+        rimLight.intensity = 2.8;
+        rimLight.color.setHex(0x93c5fd);
+        fillLight.intensity = 0.9;
+        fillLight.color.setHex(0x60a5fa);
+        shadowMat.opacity = 0.0; // Pure dark studio void
+        renderer.toneMappingExposure = 1.24;
+      } else {
+        scene.background.setHex(0xffffff);
+        hemiLight.intensity = 0.85;
+        keyLight.intensity = 2.3;
+        keyLight.color.setHex(0xffffff);
+        rimLight.intensity = 1.45;
+        rimLight.color.setHex(0xdbeafe);
+        fillLight.intensity = 0.85;
+        fillLight.color.setHex(0xf1f5f9);
+        shadowMat.opacity = 0.92;
+        renderer.toneMappingExposure = 1.15;
+      }
+    }
+
+    btnTheme.addEventListener('click', () => {
+      applyTheme(state.theme === 'light' ? 'dark' : 'light');
+    });
+
+    btnReset.addEventListener('click', () => {
+      state.mouse.set(0, 0);
+      state.isResettingCamera = true;
+      setExploded(false);
+      if (state.mode === 'orbit') {
+        setMode('cursor');
+      }
+      // Subtle celebratory ripple on reset
+      pieces.forEach((meta, idx) => {
+        setTimeout(() => {
+          meta.posVel.z += 1.6;
+        }, idx * 45);
+      });
+    });
+
+    /**
+     * ============================================================================
+     * 8. RESPONSIVE VIEWPORT & CAMERA FRAMING
+     * ============================================================================
+     */
+    function getResponsiveCamZ() {
+      const aspect = window.innerWidth / window.innerHeight;
+      if (aspect < 0.65) return 10.6;
+      if (aspect < 0.95) return 9.1;
+      return 8.0;
+    }
+
+    function handleResize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+
+      if (state.mode === 'cursor' && !state.isResettingCamera) {
+        camera.position.set(0, 0.05, getResponsiveCamZ());
+        camera.lookAt(0, 0, 0);
+      }
+    }
+
+    window.addEventListener('resize', handleResize);
+
+    /**
+     * ============================================================================
+     * 9. 60FPS ANIMATION LOOP (SPRING PHYSICS, HOVER POP & EXPLODE/ASSEMBLE)
+     * ============================================================================
+     */
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // Smooth camera reset when leaving Orbit mode or clicking Reset
+      if (state.isResettingCamera) {
+        const targetPos = new THREE.Vector3(0, 0.05, getResponsiveCamZ());
+        const alpha = 1 - Math.exp(-7.5 * dt);
+        camera.position.lerp(targetPos, alpha);
+        controls.target.lerp(new THREE.Vector3(0, 0, 0), alpha);
+        camera.lookAt(controls.target);
+
+        if (camera.position.distanceTo(targetPos) < 0.015) {
+          camera.position.copy(targetPos);
+          controls.target.set(0, 0, 0);
+          state.isResettingCamera = false;
+        }
+      }
+
+      if (controls.enabled) {
+        controls.update();
+      }
+
+      // Smooth cursor damping
+      const mouseEase = 1 - Math.exp(-9.0 * dt);
+      state.smoothMouse.x = THREE.MathUtils.lerp(state.smoothMouse.x, state.mouse.x, mouseEase);
+      state.smoothMouse.y = THREE.MathUtils.lerp(state.smoothMouse.y, state.mouse.y, mouseEase);
+
+      // Click burst timer countdown
+      if (state.clickBurstTimer > 0) {
+        state.clickBurstTimer = Math.max(0, state.clickBurstTimer - dt);
+      }
+      const explodeFactor = (state.isExploded || state.clickBurstTimer > 0) ? 1.0 : 0.0;
+
+      // Spring-damped 3D tilt following cursor/touch
+      const targetRotY = state.mode === 'cursor' ? state.smoothMouse.x * 0.48 : 0.0;
+      const targetRotX = state.mode === 'cursor' ? -state.smoothMouse.y * 0.34 : 0.0;
+
+      const tiltStiff = 68;
+      const tiltDamp = 11.5;
+
+      state.rotYVel += ((targetRotY - state.rotY) * tiltStiff - state.rotYVel * tiltDamp) * dt;
+      state.rotY += state.rotYVel * dt;
+
+      state.rotXVel += ((targetRotX - state.rotX) * tiltStiff - state.rotXVel * tiltDamp) * dt;
+      state.rotX += state.rotXVel * dt;
+
+      // Gentle idle floating levitation
+      const floatY = Math.sin(elapsed * 1.55) * 0.095;
+      const microRoll = Math.sin(elapsed * 0.92) * 0.016 - state.smoothMouse.x * 0.025;
+
+      logoPivot.position.y = floatY;
+      logoPivot.rotation.order = 'YXZ';
+      logoPivot.rotation.y = state.rotY;
+      logoPivot.rotation.x = state.rotX;
+      logoPivot.rotation.z = microRoll;
+
+      // Subtle dynamic ground shadow shift & breathing scale synced with levitation + tilt
+      shadowPlane.position.x = -state.rotY * 0.35;
+      shadowPlane.position.z = state.rotX * 0.25;
+      const shadowScale = (1.0 - floatY * 0.32) * (1.0 + explodeFactor * 0.16);
+      shadowPlane.scale.set(shadowScale, shadowScale, 1);
+
+      // Subtle specular light sweeps smoothly with cursor
+      cursorSpecLight.position.x = 1.6 + state.smoothMouse.x * 4.2;
+      cursorSpecLight.position.y = 2.0 + state.smoothMouse.y * 3.0;
+
+      // Update per-piece spring physics (Hover Z-pop + Explode/Assemble vectors)
+      const pStiff = 125;
+      const pDamp = 13.5;
+      const basePreset = MATERIAL_PRESETS[state.materialKey];
+
+      for (let i = 0; i < pieces.length; i++) {
+        const meta = pieces[i];
+        const isHovered = state.hoveredPiece === meta;
+
+        // Smooth hover blend for subtle specular lift
+        meta.hoverAmount = THREE.MathUtils.lerp(
+          meta.hoverAmount,
+          isHovered ? 1.0 : 0.0,
+          1 - Math.exp(-12 * dt)
+        );
+        meta.mat.envMapIntensity = basePreset.envMapIntensity + meta.hoverAmount * 0.45;
+
+        // Target position: Explode radial offset + Hover Z-pop (+0.12)
+        const targetX = meta.explodeOffset.x * explodeFactor;
+        const targetY = meta.explodeOffset.y * explodeFactor;
+        const targetZ = meta.explodeOffset.z * explodeFactor + (isHovered ? 0.12 : 0.0);
+
+        // Target rotation: Individual piece tilt when exploded
+        const targetRx = meta.explodeRot.x * explodeFactor;
+        const targetRy = meta.explodeRot.y * explodeFactor;
+        const targetRz = meta.explodeRot.z * explodeFactor;
+
+        // Position spring integration
+        meta.posVel.x += ((targetX - meta.pos.x) * pStiff - meta.posVel.x * pDamp) * dt;
+        meta.posVel.y += ((targetY - meta.pos.y) * pStiff - meta.posVel.y * pDamp) * dt;
+        meta.posVel.z += ((targetZ - meta.pos.z) * pStiff - meta.posVel.z * pDamp) * dt;
+        meta.pos.addScaledVector(meta.posVel, dt);
+
+        // Rotation spring integration
+        meta.rotVel.x += ((targetRx - meta.rot.x) * pStiff - meta.rotVel.x * pDamp) * dt;
+        meta.rotVel.y += ((targetRy - meta.rot.y) * pStiff - meta.rotVel.y * pDamp) * dt;
+        meta.rotVel.z += ((targetRz - meta.rot.z) * pStiff - meta.rotVel.z * pDamp) * dt;
+        meta.rot.addScaledVector(meta.rotVel, dt);
+
+        meta.mesh.position.copy(meta.pos);
+        meta.mesh.rotation.set(meta.rot.x, meta.rot.y, meta.rot.z);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      handleResize();
+      camera.position.set(0, 0.05, getResponsiveCamZ());
+      animate();
+    };
+  </script>
+</body>
+</html>

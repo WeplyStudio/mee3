@@ -53,10 +53,12 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
   const restoreLiveViewport = () => {
     const liveViewport = document.getElementById('page-transition-viewport');
     if (liveViewport) {
+      liveViewport.removeAttribute('data-page-transitioning');
       gsap.set(liveViewport, {
         clearProps: 'position,top,left,right,bottom,width,height,overflow,zIndex,boxShadow,transform,willChange,backgroundColor',
       });
     }
+    window.dispatchEvent(new CustomEvent('page-transition-complete'));
   };
 
   useEffect(() => {
@@ -163,6 +165,7 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
       }
 
       // 3. Position Incoming Live Screen B (#page-transition-viewport) below the stage at scale 0.52
+      liveViewport.setAttribute('data-page-transitioning', 'true');
       gsap.set(liveViewport, {
         position: 'fixed',
         top: 0,

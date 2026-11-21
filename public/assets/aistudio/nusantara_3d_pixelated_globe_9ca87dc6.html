@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nusantara in Motion — 3D Pixelated Indonesia Globe</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js (r128) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-dark: #0A0A0A;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Native smooth scrolling enabled on html & body */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #FFFFFF;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 100% LOCKED Fixed Stage: Globe NEVER scrolls away off screen */
+        #fixed-stage {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        /* Crisp pixelated scaling for the low-res WebGL canvas */
+        #globe-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            image-rendering: -moz-crisp-edges;
+            touch-action: pan-y;
+        }
+
+        #globe-canvas.free-spin-active {
+            cursor: grab;
+            touch-action: none;
+        }
+
+        #globe-canvas.free-spin-active:active {
+            cursor: grabbing;
+        }
+
+        /* Smooth 3D-projected badge transitions */
+        .geo-badge {
+            position: absolute;
+            top: 0;
+            left: 0;
+            will-change: transform, opacity;
+            pointer-events: none;
+            transition: opacity 0.25s ease-out;
+        }
+
+        .geo-badge-inner {
+            transform: translate(-50%, -138%);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .geo-badge.badge-hidden .geo-badge-inner {
+            transform: translate(-50%, -105%) scale(0.75);
+        }
+
+        .geo-badge.badge-visible .geo-badge-inner {
+            transform: translate(-50%, -138%) scale(1);
+        }
+
+        /* Subtle bounce for scroll cue */
+        @keyframes floatDown {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(6px); }
+        }
+        .animate-float-down {
+            animation: floatDown 1.8s ease-in-out infinite;
+        }
+
+        /* Active route traveler glow */
+        .traveler-icon {
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.48));
+            will-change: transform, opacity;
+        }
+
+        /* Subtle clean scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.04);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(24, 24, 27, 0.4);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="selection:bg-zinc-200 selection:text-zinc-900">
+
+    <!-- Empty 500vh Document Scroll Track: drives window.scrollY smoothly from 0 to 1 -->
+    <div id="scroll-track" style="height: 500vh; width: 100%; pointer-events: none;"></div>
+
+    <!-- 100% LOCKED Fixed Viewport Stage (3D Canvas + SVG Route + HUD + Editorial Overlay) -->
+    <div id="fixed-stage">
+
+        <!-- Low-Res Pixelated Three.js WebGL Canvas -->
+        <canvas id="globe-canvas" class="z-10"></canvas>
+
+        <!-- High-Res Crisp Vector Route Overlay (SVG) -->
+        <svg id="route-svg" class="absolute inset-0 w-full h-full z-20 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <filter id="route-shadow" x="-25%" y="-25%" width="150%" height="150%">
+                    <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.55" />
+                </filter>
+            </defs>
+            <!-- Subtle dashed future trajectory preview -->
+            <path id="route-path-bg" fill="none" stroke="rgba(228, 228, 231, 0.45)" stroke-width="2.5" stroke-dasharray="5 6" stroke-linecap="round" />
+            <!-- Active glowing solid crisp white trajectory path -->
+            <path id="route-path-active" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#route-shadow)" />
+            <!-- Endpoint anchor rings -->
+            <g id="route-dots"></g>
+        </svg>
+
+        <!-- Active Gliding Traveler Marker (Crisp Vector Airplane/Arrow Icon) -->
+        <div id="traveler-marker" class="traveler-icon absolute top-0 left-0 z-30 pointer-events-none opacity-0" style="width: 36px; height: 36px;">
+            <div class="w-full h-full flex items-center justify-center">
+                <svg id="traveler-svg" viewBox="0 0 36 36" class="w-8 h-8 text-white" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="18" cy="18" r="15" fill="rgba(255,255,255,0.22)" />
+                    <path d="M28 18L11.5 10.2L15 18L11.5 25.8L28 18Z" fill="#FFFFFF" stroke="#09090B" stroke-width="1.35" stroke-linejoin="round" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Crisp HTML Floating Geo-Location Pill Badges (3D-Projected) -->
+        <div id="badges-layer" class="absolute inset-0 z-30 pointer-events-none">
+
+            <!-- Jakarta Badge -->
+            <div id="badge-jakarta" class="geo-badge badge-hidden opacity-0">
+                <div class="geo-badge-inner flex flex-col items-center">
+                    <div class="flex items-center gap-2 bg-white text-zinc-950 px-3 py-1.5 rounded-lg shadow-[0_6px_20px_rgba(0,0,0,0.32)] border border-zinc-200 whitespace-nowrap">
+                        <svg class="w-4 h-3 rounded-[2px] shadow-sm shrink-0 border border-zinc-200/80" viewBox="0 0 24 16">
+                            <rect width="24" height="8" fill="#DC2626"/>
+                            <rect y="8" width="24" height="8" fill="#FFFFFF"/>
+                        </svg>
+                        <span class="text-xs sm:text-[13px] font-semibold tracking-tight">Jakarta</span>
+                    </div>
+                    <div class="w-2 h-2 bg-white rotate-45 -mt-1 shadow-sm"></div>
+                </div>
+            </div>
+
+            <!-- Bali Badge -->
+            <div id="badge-bali" class="geo-badge badge-hidden opacity-0">
+                <div class="geo-badge-inner flex flex-col items-center">
+                    <div class="flex items-center gap-2 bg-white text-zinc-950 px-3 py-1.5 rounded-lg shadow-[0_6px_20px_rgba(0,0,0,0.32)] border border-zinc-200 whitespace-nowrap">
+                        <svg class="w-4 h-3 rounded-[2px] shadow-sm shrink-0 border border-zinc-200/80" viewBox="0 0 24 16">
+                            <rect width="24" height="8" fill="#DC2626"/>
+                            <rect y="8" width="24" height="8" fill="#FFFFFF"/>
+                        </svg>
+                        <span class="text-xs sm:text-[13px] font-semibold tracking-tight">Bali</span>
+                    </div>
+                    <div class="w-2 h-2 bg-white rotate-45 -mt-1 shadow-sm"></div>
+                </div>
+            </div>
+
+            <!-- Raja Ampat Badge -->
+            <div id="badge-raja-ampat" class="geo-badge badge-hidden opacity-0">
+                <div class="geo-badge-inner flex flex-col items-center">
+                    <div class="flex items-center gap-2 bg-white text-zinc-950 px-3 py-1.5 rounded-lg shadow-[0_6px_20px_rgba(0,0,0,0.32)] border border-zinc-200 whitespace-nowrap">
+                        <svg class="w-4 h-3 rounded-[2px] shadow-sm shrink-0 border border-zinc-200/80" viewBox="0 0 24 16">
+                            <rect width="24" height="8" fill="#DC2626"/>
+                            <rect y="8" width="24" height="8" fill="#FFFFFF"/>
+                        </svg>
+                        <span class="text-xs sm:text-[13px] font-semibold tracking-tight">Raja Ampat</span>
+                    </div>
+                    <div class="w-2 h-2 bg-white rotate-45 -mt-1 shadow-sm"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Top HUD: Brand Tag (Left) + Compact Pixel Density & Free Spin Controls (Right) -->
+        <header class="absolute top-0 left-0 right-0 z-40 flex items-center justify-between gap-2 px-4 sm:px-8 pt-4 sm:pt-6 pointer-events-none">
+            <div id="brand-pill" class="pointer-events-auto flex items-center gap-2 px-3.5 py-1.5 rounded-full backdrop-blur-md transition-colors duration-300 bg-zinc-900/10 text-zinc-900 border border-zinc-900/15">
+                <span class="w-2 h-2 rounded-full bg-zinc-900 animate-pulse" id="brand-dot"></span>
+                <span class="text-xs font-semibold tracking-wide uppercase">Indonesia 3D</span>
+            </div>
+
+            <!-- Compact Top-Right Interactive Controls -->
+            <div class="pointer-events-auto flex items-center gap-2">
+                <!-- Pixel Density Toggle Pills -->
+                <div id="pixel-controls" class="flex items-center gap-0.5 p-1 rounded-full backdrop-blur-md transition-colors duration-300 bg-zinc-900/10 border border-zinc-900/15">
+                    <button data-res="92" class="pixel-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all text-zinc-700 hover:text-zinc-950" title="Chunky 8-Bit">8-Bit</button>
+                    <button data-res="128" class="pixel-btn active px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all bg-zinc-900 text-white shadow-sm" title="Classic Mosaic">Mosaic</button>
+                    <button data-res="190" class="pixel-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all text-zinc-700 hover:text-zinc-950" title="Fine Pixel">Fine</button>
+                </div>
+
+                <!-- Free Spin Toggle Button -->
+                <button id="btn-freespin" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-md transition-all duration-300 bg-zinc-900/10 hover:bg-zinc-900/15 text-zinc-900 border border-zinc-900/15 text-[11px] font-semibold active:scale-95" title="Toggle 360° Drag Rotation">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span id="freespin-label">Free Spin</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Phase 1 Initial Scroll Cue (Fades out immediately on scroll) -->
+        <div id="scroll-cue" class="absolute bottom-8 left-1/2 -translate-x-1/2 z-40 pointer-events-none transition-opacity duration-300">
+            <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.16)] border border-zinc-200">
+                <span class="text-xs font-semibold tracking-wide text-zinc-900">Scroll to explore</span>
+                <svg class="w-3.5 h-3.5 text-zinc-900 animate-float-down" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Minimal Right-Edge Vertical Scroll Progress Bar -->
+        <aside id="progress-rail" class="flex flex-col items-center gap-2.5 absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-40 pointer-events-none">
+            <div class="relative w-1 h-28 rounded-full bg-zinc-900/15 overflow-hidden" id="progress-track-bg">
+                <div id="progress-bar-fill" class="absolute top-0 left-0 w-full rounded-full bg-zinc-900 transition-colors duration-300" style="height: 0%;"></div>
+            </div>
+            <span id="progress-pct" class="text-[10px] font-semibold tabular-nums tracking-wider text-zinc-900/60 transition-colors duration-300">0%</span>
+        </aside>
+
+        <!-- Phase 4 Editorial Overlay (0.78 - 1.00 scroll) -->
+        <section id="editorial-overlay" class="absolute inset-x-0 bottom-0 z-40 px-6 sm:px-12 lg:px-16 pb-7 sm:pb-12 pt-16 pointer-events-none opacity-0 translate-y-6">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-6 md:gap-10">
+
+                <!-- Bottom-Left Large Clean Headline -->
+                <div class="max-w-xl">
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400 mb-2">
+                        17,000+ Islands · One Archipelago
+                    </p>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.05]">
+                        Nusantara in motion
+                    </h1>
+                </div>
+
+                <!-- Bottom-Right Description + Replay Journey Pill CTA -->
+                <div class="max-w-md flex flex-col items-start gap-5 pointer-events-auto">
+                    <p class="text-sm sm:text-[15px] leading-relaxed text-zinc-300 font-normal">
+                        Menyusuri ribuan pulau dari Jakarta menuju pesona Bali hingga ujung timur Raja Ampat—kepulauan Indonesia yang hidup dalam perspektif piksel 3D.
+                    </p>
+
+                    <div class="flex items-center gap-2.5">
+                        <button id="btn-replay" class="group flex items-center gap-2 focus:outline-none">
+                            <span class="px-5 py-2.5 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 text-sm font-semibold tracking-tight shadow-[0_8px_24px_rgba(255,255,255,0.14)] transition-all duration-200 group-active:scale-95">
+                                Replay Journey
+                            </span>
+                            <span class="w-10 h-10 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 flex items-center justify-center shadow-[0_8px_24px_rgba(255,255,255,0.14)] transition-transform duration-300 group-hover:-translate-y-0.5 group-active:scale-95" aria-label="Back to top">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                                </svg>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Free Spin Drag Hint Toast -->
+        <div id="freespin-toast" class="absolute top-16 sm:top-20 left-1/2 -translate-x-1/2 z-40 px-4 py-1.5 rounded-full bg-zinc-900/95 text-white border border-white/15 text-xs font-medium backdrop-blur-md shadow-lg opacity-0 pointer-events-none transition-all duration-300 -translate-y-2 whitespace-nowrap">
+            Klik &amp; geser bola dunia untuk memutar 360°
+        </div>
+
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================================
+            // 1. UTILITY MATH & COLOR INTERPOLATION
+            // =========================================================================
+            const DEG2RAD = Math.PI / 180;
+
+            function clamp(val, min, max) {
+                return Math.max(min, Math.min(max, val));
+            }
+
+            function lerp(a, b, t) {
+                return a + (b - a) * t;
+            }
+
+            function smoothstep(edge0, edge1, x) {
+                const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+                return t * t * (3 - 2 * t);
+            }
+
+            function mixHexColors(hex1, hex2, t) {
+                const c1 = parseInt(hex1.slice(1), 16);
+                const c2 = parseInt(hex2.slice(1), 16);
+                const r = Math.round(lerp((c1 >> 16) & 255, (c2 >> 16) & 255, t));
+                const g = Math.round(lerp((c1 >> 8) & 255, (c2 >> 8) & 255, t));
+                const b = Math.round(lerp(c1 & 255, c2 & 255, t));
+                return `rgb(${r}, ${g}, ${b})`;
+            }
+
+            /**
+             * Converts geographic (lat, lon) in degrees to a 3D point on a sphere
+             * matching Three.js SphereGeometry's exact UV mapping.
+             */
+            function latLonToVec3(lat, lon, radius = 1.0) {
+                const phi = (lon + 180) * DEG2RAD;
+                const theta = (90 - lat) * DEG2RAD;
+                const x = -radius * Math.cos(phi) * Math.sin(theta);
+                const y =  radius * Math.cos(theta);
+                const z =  radius * Math.sin(phi) * Math.sin(theta);
+                return new THREE.Vector3(x, y, z);
+            }
+
+            /**
+             * Computes the exact Y rotation to face a target longitude toward +Z camera.
+             */
+            function lonToTargetRotY(lon) {
+                const phi = (lon + 180) * DEG2RAD;
+                return Math.PI / 2 - phi;
+            }
+
+            // =========================================================================
+            // 2. PROCEDURAL HIGH-ACCURACY WORLD + INDONESIA MAP TEXTURE
+            //    Channel Encoding:
+            //      - Black (0, 0, 0): Ocean
+            //      - Red (255, 0, 0): World Continents & Neighbours
+            //      - Yellow/White (255, 255, 255): Indonesia Archipelago (brightest)
+            // =========================================================================
+            function createWorldMapTexture() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 2048;
+                canvas.height = 1024;
+                const ctx = canvas.getContext('2d');
+
+                // Fill ocean background
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                function drawPolygon(coords, fillColor, strokeWidth = 0) {
+                    if (!coords || coords.length < 3) return;
+                    ctx.beginPath();
+                    for (let i = 0; i < coords.length; i++) {
+                        const [lon, lat] = coords[i];
+                        const x = ((lon + 180) / 360) * canvas.width;
+                        const y = ((90 - lat) / 180) * canvas.height;
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.closePath();
+                    ctx.fillStyle = fillColor;
+                    ctx.fill();
+                    if (strokeWidth > 0) {
+                        ctx.strokeStyle = fillColor;
+                        ctx.lineWidth = strokeWidth;
+                        ctx.lineJoin = 'round';
+                        ctx.stroke();
+                    }
+                }
+
+                // --- WORLD CONTINENTS (Red channel = 255, Green = 0 -> crisp icy-white) ---
+                const WORLD_COLOR = '#FF0000';
+                // --- INDONESIA (Red = 255, Green = 255 -> brightest pure white) ---
+                const INDO_COLOR = '#FFFF00';
+
+                // 1. North America
+                drawPolygon([
+                    [-166, 65], [-162, 70], [-140, 70], [-125, 71], [-110, 69], [-95, 68],
+                    [-82, 64], [-78, 60], [-64, 59], [-55, 52], [-60, 46], [-70, 42],
+                    [-75, 35], [-81, 31], [-80, 25], [-82, 26], [-85, 30], [-90, 29],
+                    [-97, 26], [-96, 19], [-90, 21], [-87, 21], [-88, 16], [-83, 15],
+                    [-83, 10], [-78, 8], [-80, 7], [-85, 10], [-92, 14], [-105, 19],
+                    [-110, 24], [-114, 31], [-118, 34], [-124, 41], [-125, 49], [-135, 57],
+                    [-148, 60], [-161, 56], [-165, 61]
+                ], WORLD_COLOR);
+
+                // Greenland
+                drawPolygon([
+                    [-45, 60], [-36, 66], [-22, 72], [-18, 81], [-40, 83], [-60, 81], [-70, 76], [-54, 68], [-50, 62]
+                ], WORLD_COLOR);
+
+                // South America
+                drawPolygon([
+                    [-78, 9], [-72, 12], [-62, 10], [-50, 1], [-35, -6], [-38, -14],
+                    [-41, -22], [-49, -28], [-54, -35], [-64, -41], [-68, -54], [-73, -53],
+                    [-75, -45], [-71, -30], [-70, -18], [-81, -5], [-79, 2]
+                ], WORLD_COLOR);
+
+                // Africa
+                drawPolygon([
+                    [-17, 15], [-16, 21], [-10, 31], [-6, 36], [10, 37], [15, 32],
+                    [25, 32], [33, 31], [38, 22], [43, 12], [51, 11], [45, 2],
+                    [40, -6], [40, -15], [35, -24], [28, -33], [18, -34], [14, -22],
+                    [12, -12], [9, -2], [9, 4], [2, 6], [-8, 5], [-14, 10]
+                ], WORLD_COLOR);
+
+                // Madagascar
+                drawPolygon([
+                    [44, -25], [47, -25], [50, -15], [49, -12], [46, -16], [43, -21]
+                ], WORLD_COLOR);
+
+                // Europe
+                drawPolygon([
+                    [-9, 37], [-9, 43], [-2, 43], [-4, 48], [2, 51], [8, 54],
+                    [10, 57], [12, 55], [19, 55], [24, 57], [28, 60], [21, 63],
+                    [26, 66], [18, 69], [29, 71], [40, 67], [55, 68], [60, 60],
+                    [50, 48], [40, 45], [30, 46], [28, 41], [23, 37], [19, 40],
+                    [15, 45], [13, 41], [16, 38], [12, 42], [8, 44], [3, 42], [-5, 36]
+                ], WORLD_COLOR);
+
+                // UK & Ireland
+                drawPolygon([
+                    [-5, 50], [1, 51], [1, 53], [-2, 58], [-6, 57], [-5, 53]
+                ], WORLD_COLOR);
+
+                // Eurasia / Asia Mainland
+                drawPolygon([
+                    [35, 36], [27, 38], [30, 42], [42, 42], [49, 40], [52, 46],
+                    [60, 56], [62, 68], [75, 72], [105, 76], [135, 72], [170, 68],
+                    [178, 65], [162, 58], [156, 51], [141, 54], [136, 44], [130, 41],
+                    [129, 35], [126, 35], [125, 39], [120, 40], [118, 38], [122, 31],
+                    [120, 24], [114, 22], [108, 21], [106, 18], [109, 13], [105, 9],
+                    [100, 13], [98, 16], [93, 21], [88, 22], [80, 14], [77, 8],
+                    [72, 20], [67, 25], [56, 26], [48, 30], [52, 24], [59, 22],
+                    [53, 16], [44, 13], [39, 21], [35, 29]
+                ], WORLD_COLOR);
+
+                // Malay Peninsula (Thailand / Malaysia / Singapore)
+                drawPolygon([
+                    [98.5, 13.5], [100.5, 13.5], [101.2, 9.5], [102.3, 6.2],
+                    [103.5, 4.0], [104.2, 1.4], [103.6, 1.2], [102.2, 2.2],
+                    [101.0, 3.5], [100.2, 5.4], [99.6, 7.8], [98.4, 9.8]
+                ], WORLD_COLOR, 1.5);
+
+                // Sri Lanka
+                drawPolygon([[80, 9.8], [81.8, 7.5], [80.6, 6.0], [79.8, 7.5]], WORLD_COLOR);
+
+                // Taiwan
+                drawPolygon([[121.6, 25.2], [121.8, 23.0], [120.8, 22.0], [120.2, 23.5], [120.9, 25.0]], WORLD_COLOR, 1);
+
+                // Japan
+                drawPolygon([
+                    [130.5, 31.5], [132.0, 33.5], [136.0, 34.5], [140.5, 35.8], [141.8, 40.5],
+                    [144.8, 43.8], [141.5, 45.2], [140.0, 42.0], [139.0, 38.0], [135.0, 35.8], [130.0, 33.5]
+                ], WORLD_COLOR, 1.5);
+
+                // Philippines (Luzon, Visayas, Mindanao)
+                drawPolygon([
+                    [120.0, 18.4], [122.3, 18.2], [122.6, 15.8], [124.0, 13.3],
+                    [122.5, 12.6], [121.0, 13.8], [119.8, 15.8]
+                ], WORLD_COLOR, 1.2);
+                drawPolygon([
+                    [122.0, 11.6], [125.5, 12.2], [125.6, 10.2], [123.0, 9.3], [122.2, 10.6]
+                ], WORLD_COLOR, 1.0);
+                drawPolygon([
+                    [122.0, 7.2], [124.2, 8.6], [126.4, 9.4], [126.5, 6.8],
+                    [125.4, 5.6], [123.8, 6.6]
+                ], WORLD_COLOR, 1.2);
+
+                // Australia (Accurate recognizable silhouette)
+                drawPolygon([
+                    [114.0, -22.0], [122.2, -18.0], [129.0, -14.8], [131.0, -12.0],
+                    [136.8, -12.2], [135.8, -15.5], [140.8, -17.5], [142.5, -10.8],
+                    [145.5, -15.0], [149.5, -21.0], [153.5, -28.0], [150.0, -37.5],
+                    [144.0, -38.5], [138.0, -35.5], [131.0, -31.8], [122.0, -34.0],
+                    [115.0, -34.2], [113.5, -26.5]
+                ], WORLD_COLOR, 1.5);
+
+                // Tasmania
+                drawPolygon([[144.8, -40.8], [148.2, -41.0], [147.0, -43.5], [145.3, -42.5]], WORLD_COLOR, 1);
+
+                // New Zealand
+                drawPolygon([[173.0, -35.0], [178.0, -37.8], [175.5, -41.3], [173.5, -39.2]], WORLD_COLOR, 1.2);
+                drawPolygon([[172.5, -41.2], [174.0, -42.0], [169.5, -46.5], [166.5, -46.0], [170.0, -43.0]], WORLD_COLOR, 1.2);
+
+                // Antarctica (thin bottom band)
+                drawPolygon([
+                    [-180, -76], [-120, -74], [-60, -70], [0, -72], [60, -70],
+                    [120, -68], [180, -76], [180, -90], [-180, -90]
+                ], WORLD_COLOR);
+
+                // Borneo North (Malaysia Sabah & Sarawak + Brunei — world color, then Kalimantan overlaps in Indo color)
+                drawPolygon([
+                    [109.6, 1.8], [111.5, 2.8], [114.2, 4.4], [116.8, 6.8],
+                    [118.8, 5.6], [118.6, 4.2], [116.0, 4.1], [113.8, 1.8], [110.2, 0.9]
+                ], WORLD_COLOR, 1.5);
+
+                // Papua New Guinea (Eastern half of New Guinea island)
+                drawPolygon([
+                    [141.0, -2.6], [144.5, -3.8], [147.6, -6.4], [150.6, -10.2],
+                    [149.2, -10.4], [146.5, -8.5], [143.5, -8.2], [141.0, -9.1]
+                ], WORLD_COLOR, 1.8);
+
+
+                // =====================================================================
+                // DETAILED INDONESIA ARCHIPELAGO (Brightest Crisp White)
+                // =====================================================================
+
+                // 1. SUMATRA (Aceh, Sumut, Riau, Sumbar, Jambi, Sumsel, Bengkulu, Lampung)
+                drawPolygon([
+                    [95.3, 5.5],   // Banda Aceh
+                    [97.4, 5.2],   // Lhokseumawe
+                    [98.7, 3.6],   // Medan
+                    [100.3, 2.3],  // Bagansiapiapi
+                    [102.2, 1.6],  // Dumai / Bengkalis (Riau)
+                    [103.6, 0.2],  // Indragiri / Riau coast
+                    [104.3, -1.2], // Jambi coast
+                    [105.0, -2.2], // Banyuasin / Palembang
+                    [105.9, -4.2], // Lampung east
+                    [105.7, -5.9], // Bakauheni / Lampung tip
+                    [104.4, -5.8], // Krui
+                    [102.2, -3.8], // Bengkulu
+                    [100.4, -1.0], // Padang
+                    [98.8, 1.7],   // Sibolga
+                    [97.1, 3.2],   // Tapaktuan
+                    [95.6, 4.6]    // Meulaboh
+                ], INDO_COLOR, 2.5);
+
+                // Bangka & Belitung
+                drawPolygon([[105.2, -1.6], [106.2, -1.8], [106.8, -2.9], [105.9, -3.0]], INDO_COLOR, 1.5);
+                drawPolygon([[107.6, -2.6], [108.2, -2.7], [108.1, -3.2], [107.5, -3.1]], INDO_COLOR, 1.2);
+
+                // 2. JAVA (Banten, Jakarta, Jabar, Jateng, Jatim)
+                drawPolygon([
+                    [105.4, -6.7], // Ujung Kulon
+                    [106.0, -6.0], // Merak
+                    [106.8, -6.1], // Jakarta
+                    [108.5, -6.7], // Cirebon
+                    [110.4, -6.9], // Semarang
+                    [111.1, -6.5], // Jepara
+                    [112.7, -7.2], // Surabaya
+                    [114.4, -7.8], // Situbondo / Banyuwangi
+                    [114.3, -8.7], // Blambangan
+                    [112.5, -8.4], // Malang south
+                    [110.3, -8.0], // Yogyakarta south
+                    [108.2, -7.7], // Pangandaran
+                    [106.4, -7.3]  // Pelabuhan Ratu
+                ], INDO_COLOR, 2.5);
+
+                // Madura
+                drawPolygon([[112.7, -7.0], [114.1, -6.9], [114.0, -7.2], [112.8, -7.2]], INDO_COLOR, 1.2);
+
+                // 3. BALI & NUSA TENGGARA (Lombok, Sumbawa, Flores, Sumba, Timor)
+                // Bali
+                drawPolygon([[114.5, -8.1], [115.6, -8.3], [115.3, -8.8], [114.6, -8.4]], INDO_COLOR, 1.8);
+                // Lombok
+                drawPolygon([[116.0, -8.3], [116.7, -8.4], [116.5, -8.9], [116.0, -8.8]], INDO_COLOR, 1.6);
+                // Sumbawa
+                drawPolygon([[116.8, -8.5], [118.2, -8.2], [119.2, -8.6], [118.8, -8.9], [117.0, -9.0]], INDO_COLOR, 1.8);
+                // Flores
+                drawPolygon([[119.9, -8.5], [122.9, -8.2], [123.0, -8.7], [120.2, -8.9]], INDO_COLOR, 1.8);
+                // Sumba
+                drawPolygon([[119.0, -9.4], [120.7, -9.6], [120.5, -10.2], [119.1, -9.8]], INDO_COLOR, 1.6);
+                // Timor
+                drawPolygon([[123.5, -10.2], [125.0, -9.2], [127.2, -8.4], [126.8, -9.1], [124.2, -10.3]], INDO_COLOR, 1.8);
+
+                // 4. KALIMANTAN (Indonesian Borneo)
+                drawPolygon([
+                    [108.9, 1.4],  // Sambas / Kalbar
+                    [110.2, 0.9],  // Border Sarawak
+                    [113.8, 1.8],  // Kapuas Hulu
+                    [116.0, 4.1],  // Kaltara north
+                    [117.9, 4.2],  // Nunukan / Tarakan
+                    [118.9, 1.0],  // Mangkalihat peninsula
+                    [117.6, -0.5], // Samarinda / Balikpapan
+                    [116.4, -3.5], // Kotabaru / Kalsel
+                    [114.6, -4.1], // Banjarmasin south
+                    [112.0, -3.4], // Sampit / Kalteng
+                    [110.2, -3.0], // Ketapang
+                    [109.1, -0.2]  // Pontianak
+                ], INDO_COLOR, 2.5);
+
+                // 5. SULAWESI (Distinctive K-Shape!)
+                drawPolygon([
+                    // North arm (Minahasa / Manado -> Gorontalo)
+                    [125.2, 1.6], [124.4, 0.6], [122.2, 0.4], [120.4, 0.4],
+                    // Neck down to Central
+                    [120.1, -0.9],
+                    // East arm (Luwuk / Banggai)
+                    [121.6, -0.8], [123.4, -0.7], [123.0, -1.6], [121.3, -1.8],
+                    // Southeast arm (Kendari / Kolaka)
+                    [122.6, -3.9], [122.8, -4.8], [121.7, -4.9], [121.2, -3.5], [120.7, -2.7],
+                    // Gulf of Bone to South arm (Makassar)
+                    [120.4, -3.4], [120.4, -5.5], [119.4, -5.6], [119.3, -4.2],
+                    // West coast back up to Palu & North arm
+                    [118.8, -2.6], [119.8, -0.8], [120.3, 0.9], [122.8, 1.1], [124.8, 1.8]
+                ], INDO_COLOR, 2.6);
+
+                // 6. MALUKU (Halmahera, Seram, Buru)
+                // Halmahera (mini K-shape)
+                drawPolygon([
+                    [128.0, 2.1], [128.6, 1.2], [128.1, 0.7], [128.9, 0.4],
+                    [128.0, 0.1], [128.3, -0.8], [127.8, -0.7], [127.5, 0.6], [127.7, 1.6]
+                ], INDO_COLOR, 1.8);
+                // Seram
+                drawPolygon([[128.0, -3.0], [130.8, -3.2], [130.7, -3.8], [128.2, -3.6]], INDO_COLOR, 1.6);
+                // Buru
+                drawPolygon([[126.1, -3.1], [127.1, -3.2], [127.0, -3.8], [126.1, -3.7]], INDO_COLOR, 1.4);
+
+                // 7. PAPUA (Raja Ampat / Bird's Head / Cenderawasih Bay / Main Body to 141°E)
+                // Raja Ampat Islands (Waigeo, Misool)
+                drawPolygon([[130.1, -0.1], [131.2, -0.2], [131.0, -0.6], [130.2, -0.5]], INDO_COLOR, 1.6);
+                // Main Papua Indonesia
+                drawPolygon([
+                    [131.1, -0.8],  // Sorong
+                    [134.0, -0.9],  // Manokwari
+                    [134.3, -2.5],  // Cenderawasih Bay west
+                    [136.0, -3.2],  // Nabire
+                    [137.8, -2.0],  // Sarmi
+                    [141.0, -2.6],  // Jayapura border
+                    [141.0, -9.1],  // Merauke border
+                    [139.0, -8.3],  // Yos Sudarso
+                    [137.4, -5.2],  // Timika / Mimika
+                    [134.8, -4.1],  // Kaimana
+                    [132.4, -2.8],  // Fakfak / Bintuni
+                    [131.2, -1.6]   // Salawati / Sorong south
+                ], INDO_COLOR, 2.6);
+
+                const texture = new THREE.CanvasTexture(canvas);
+                texture.minFilter = THREE.LinearFilter;
+                texture.magFilter = THREE.LinearFilter;
+                texture.wrapS = THREE.RepeatWrapping;
+                texture.wrapT = THREE.ClampToEdgeWrapping;
+                texture.needsUpdate = true;
+                return texture;
+            }
+
+            // =========================================================================
+            // 3. THREE.JS LOW-RES PIXELATED GLOBE SETUP
+            // =========================================================================
+            const canvas = document.getElementById('globe-canvas');
+            const fixedStage = document.getElementById('fixed-stage');
+            const routeSvg = document.getElementById('route-svg');
+            const routePathBg = document.getElementById('route-path-bg');
+            const routePathActive = document.getElementById('route-path-active');
+            const routeDotsGroup = document.getElementById('route-dots');
+            const travelerMarker = document.getElementById('traveler-marker');
+            const travelerSvg = document.getElementById('traveler-svg');
+
+            const scrollCue = document.getElementById('scroll-cue');
+            const editorialOverlay = document.getElementById('editorial-overlay');
+            const brandPill = document.getElementById('brand-pill');
+            const brandDot = document.getElementById('brand-dot');
+            const pixelControls = document.getElementById('pixel-controls');
+            const progressBarFill = document.getElementById('progress-bar-fill');
+            const progressTrackBg = document.getElementById('progress-track-bg');
+            const progressPct = document.getElementById('progress-pct');
+            const btnReplay = document.getElementById('btn-replay');
+            const btnFreespin = document.getElementById('btn-freespin');
+            const freespinLabel = document.getElementById('freespin-label');
+            const freespinToast = document.getElementById('freespin-toast');
+
+            // Renderer configured specifically for crisp pixelation (no antialias, pixelRatio 1)
+            const renderer = new THREE.WebGLRenderer({
+                canvas: canvas,
+                antialias: false,
+                alpha: true,
+                powerPreference: 'high-performance'
+            });
+            renderer.setPixelRatio(1);
+            renderer.setClearColor(0x000000, 0);
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(0, 0, 3.2);
+
+            // Pivot hierarchy:
+            //   globeRoot (translation & scale)
+            //     -> globeTiltX (latitude tilt around X)
+            //          -> globeMesh (longitude rotation around Y)
+            const globeRoot = new THREE.Group();
+            const globeTiltX = new THREE.Group();
+            globeRoot.add(globeTiltX);
+            scene.add(globeRoot);
+
+            const mapTexture = createWorldMapTexture();
+
+            // Custom Quantized 4-Step Monochrome Black & White Cel-Shaded Shader
+            const globeShaderMaterial = new THREE.ShaderMaterial({
+                uniforms: {
+                    uMap: { value: mapTexture },
+                    uLightDir: { value: new THREE.Vector3(0.45, 0.65, 0.85).normalize() },
+                    uScrollBgBlend: { value: 0.0 }
+                },
+                vertexShader: `
+                    varying vec2 vUv;
+                    varying vec3 vNormalWorld;
+                    varying vec3 vViewDir;
+
+                    void main() {
+                        vUv = uv;
+                        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+                        vNormalWorld = normalize(mat3(modelMatrix) * normal);
+                        vViewDir = normalize(cameraPosition - worldPos.xyz);
+                        gl_Position = projectionMatrix * viewMatrix * worldPos;
+                    }
+                `,
+                fragmentShader: `
+                    uniform sampler2D uMap;
+                    uniform vec3 uLightDir;
+                    uniform float uScrollBgBlend;
+
+                    varying vec2 vUv;
+                    varying vec3 vNormalWorld;
+                    varying vec3 vViewDir;
+
+                    void main() {
+                        vec3 N = normalize(vNormalWorld);
+                        vec3 V = normalize(vViewDir);
+                        vec3 L = normalize(uLightDir);
+
+                        vec4 mapSample = texture2D(uMap, vUv);
+                        bool isLand = mapSample.r > 0.38;
+                        bool isIndo = mapSample.g > 0.38;
+
+                        float ndotl = dot(N, L);
+                        float ndotv = max(dot(N, V), 0.0);
+                        float rim = 1.0 - ndotv;
+
+                        // High-Contrast Monochrome Black-to-White Tonal Bands
+                        vec3 deepBlack   = vec3(0.035, 0.035, 0.043); // #09090B Ocean shadow
+                        vec3 obsidian    = vec3(0.094, 0.094, 0.106); // #18181B Ocean base
+                        vec3 charcoal    = vec3(0.153, 0.153, 0.165); // #27272A Ocean midtone
+                        vec3 slateGray   = vec3(0.247, 0.247, 0.275); // #3F3F46 Ocean lit highlight
+                        vec3 darkGray    = vec3(0.322, 0.322, 0.357); // #52525B Land shadow
+                        vec3 silverGray  = vec3(0.831, 0.831, 0.847); // #D4D4D8 Land midtone / rim
+                        vec3 pureWhite   = vec3(1.000, 1.000, 1.000); // #FFFFFF Brightest Indonesia / lit land
+
+                        vec3 finalColor;
+
+                        if (isLand) {
+                            if (isIndo) {
+                                // Highlight Indonesia archipelago vividly against black ocean
+                                finalColor = (ndotl > -0.22) ? pureWhite : silverGray;
+                            } else {
+                                if (ndotl > 0.24) {
+                                    finalColor = pureWhite;
+                                } else if (ndotl > -0.14) {
+                                    finalColor = silverGray;
+                                } else {
+                                    finalColor = darkGray;
+                                }
+                            }
+                        } else {
+                            // 4-step pixelated cel-shaded black/charcoal ocean
+                            float shade = ndotl * 0.76 + (1.0 - rim) * 0.24;
+                            if (shade > 0.74) {
+                                finalColor = slateGray;
+                            } else if (shade > 0.44) {
+                                finalColor = charcoal;
+                            } else if (shade > 0.16) {
+                                finalColor = obsidian;
+                            } else {
+                                finalColor = deepBlack;
+                            }
+
+                            // Crisp pixelated Fresnel rim-light so the black sphere pops on dark bg
+                            if (rim > 0.78) {
+                                vec3 rimEdge = mix(slateGray, silverGray, step(0.87, rim));
+                                // Extra bright crisp white/silver edge once background transitions to #0A0A0A
+                                if (rim > 0.91 && uScrollBgBlend > 0.35) {
+                                    rimEdge = mix(silverGray, pureWhite, smoothstep(0.35, 0.75, uScrollBgBlend));
+                                }
+                                finalColor = rimEdge;
+                            }
+                        }
+
+                        // Keep crisp dark outline on white landmass at extreme edge over white bg
+                        if (uScrollBgBlend < 0.5 && rim > 0.89 && isLand) {
+                            finalColor = mix(charcoal, finalColor, uScrollBgBlend * 2.0);
+                        }
+
+                        gl_FragColor = vec4(finalColor, 1.0);
+                    }
+                `
+            });
+
+            const GLOBE_RADIUS = 1.0;
+            const globeGeo = new THREE.SphereGeometry(GLOBE_RADIUS, 96, 64);
+            const globeMesh = new THREE.Mesh(globeGeo, globeShaderMaterial);
+            globeTiltX.add(globeMesh);
+
+            // =========================================================================
+            // 4. INDONESIA ROUTE STOPS & 3D GREAT-CIRCLE ARC GEOMETRY
+            // =========================================================================
+            const ROUTE_STOPS = [
+                {
+                    id: 'jakarta',
+                    name: 'Jakarta',
+                    lat: -6.20,
+                    lon: 106.84,
+                    revealAt: 0.23,
+                    badgeEl: document.getElementById('badge-jakarta'),
+                    localPos: null
+                },
+                {
+                    id: 'bali',
+                    name: 'Bali',
+                    lat: -8.40,
+                    lon: 115.18,
+                    revealAt: 0.45,
+                    badgeEl: document.getElementById('badge-bali'),
+                    localPos: null
+                },
+                {
+                    id: 'raja-ampat',
+                    name: 'Raja Ampat',
+                    lat: -0.50,
+                    lon: 130.50,
+                    revealAt: 0.72,
+                    badgeEl: document.getElementById('badge-raja-ampat'),
+                    localPos: null
+                }
+            ];
+
+            ROUTE_STOPS.forEach(stop => {
+                stop.localPos = latLonToVec3(stop.lat, stop.lon, GLOBE_RADIUS * 1.006);
+            });
+
+            function buildArcPoints(startVec, endVec, segments, maxAltitude) {
+                const points = [];
+                const vStart = startVec.clone().normalize();
+                const vEnd = endVec.clone().normalize();
+                for (let i = 0; i <= segments; i++) {
+                    const t = i / segments;
+                    const interp = new THREE.Vector3().lerpVectors(vStart, vEnd, t).normalize();
+                    const lift = Math.sin(t * Math.PI) * maxAltitude;
+                    interp.multiplyScalar(GLOBE_RADIUS * (1.006 + lift));
+                    points.push(interp);
+                }
+                return points;
+            }
+
+            const leg1 = buildArcPoints(ROUTE_STOPS[0].localPos, ROUTE_STOPS[1].localPos, 32, 0.045);
+            const leg2 = buildArcPoints(ROUTE_STOPS[1].localPos, ROUTE_STOPS[2].localPos, 44, 0.065);
+            const fullRoutePointsLocal = leg1.concat(leg2.slice(1));
+
+            // =========================================================================
+            // 5. PIXELATED RENDERER RESIZING & SCROLL TRACKING
+            // =========================================================================
+            let targetPixelHeight = 128;
+            let targetProgress = 0;
+            let currentProgress = 0;
+
+            function readScrollProgress() {
+                const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                return clamp(window.scrollY / maxScroll, 0, 1);
+            }
+
+            function resizeRenderer() {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+
+                const lowH = Math.max(48, targetPixelHeight);
+                const lowW = Math.max(48, Math.round(lowH * (w / h)));
+                // Pass false so CSS width:100% height:100% scales up with crisp pixelated edges
+                renderer.setSize(lowW, lowH, false);
+                routeSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+            }
+
+            window.addEventListener('resize', resizeRenderer);
+
+            // =========================================================================
+            // 6. INTERACTIVE CONTROLS (PIXEL DENSITY, FREE SPIN, PARALLAX, REPLAY)
+            // =========================================================================
+            const pixelBtns = Array.from(document.querySelectorAll('.pixel-btn'));
+            let isFreeSpin = false;
+            let isDragging = false;
+            let lastPointerX = 0;
+            let lastPointerY = 0;
+            let freeSpinOffsetY = 0;
+            let freeSpinOffsetX = 0;
+            let freeSpinVelY = 0;
+            let freeSpinVelX = 0;
+            let mouseNormX = 0;
+            let mouseNormY = 0;
+            let smoothMouseX = 0;
+            let smoothMouseY = 0;
+            let toastTimer = null;
+
+            pixelBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const res = parseInt(btn.getAttribute('data-res'), 10);
+                    if (!isNaN(res)) {
+                        targetPixelHeight = res;
+                        pixelBtns.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        resizeRenderer();
+                        updateHeaderTheme(currentProgress, true);
+                    }
+                });
+            });
+
+            btnFreespin.addEventListener('click', () => {
+                isFreeSpin = !isFreeSpin;
+                canvas.classList.toggle('free-spin-active', isFreeSpin);
+                freespinLabel.textContent = isFreeSpin ? 'Exit Spin' : 'Free Spin';
+                syncFreeSpinStyle(currentProgress > 0.56);
+
+                if (toastTimer) clearTimeout(toastTimer);
+                if (isFreeSpin) {
+                    freespinToast.style.opacity = '1';
+                    freespinToast.style.transform = 'translate(-50%, 0px)';
+                    toastTimer = setTimeout(() => {
+                        freespinToast.style.opacity = '0';
+                        freespinToast.style.transform = 'translate(-50%, -8px)';
+                    }, 2600);
+                } else {
+                    freespinToast.style.opacity = '0';
+                    freespinToast.style.transform = 'translate(-50%, -8px)';
+                }
+            });
+
+            btnReplay.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                mouseNormX = (e.clientX / window.innerWidth) * 2 - 1;
+                mouseNormY = (e.clientY / window.innerHeight) * 2 - 1;
+            }, { passive: true });
+
+            canvas.addEventListener('pointerdown', (e) => {
+                if (!isFreeSpin) return;
+                isDragging = true;
+                lastPointerX = e.clientX;
+                lastPointerY = e.clientY;
+                freeSpinVelX = 0;
+                freeSpinVelY = 0;
+                if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+            });
+
+            canvas.addEventListener('pointermove', (e) => {
+                if (!isFreeSpin || !isDragging) return;
+                const dx = e.clientX - lastPointerX;
+                const dy = e.clientY - lastPointerY;
+                lastPointerX = e.clientX;
+                lastPointerY = e.clientY;
+
+                freeSpinVelY = dx * 0.0075;
+                freeSpinVelX = dy * 0.0065;
+                freeSpinOffsetY += freeSpinVelY;
+                freeSpinOffsetX = clamp(freeSpinOffsetX + freeSpinVelX, -1.15, 1.15);
+            });
+
+            function endDrag(e) {
+                if (!isDragging) return;
+                isDragging = false;
+                if (canvas.releasePointerCapture && e.pointerId !== undefined) {
+                    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+                }
+            }
+
+            canvas.addEventListener('pointerup', endDrag);
+            canvas.addEventListener('pointercancel', endDrag);
+
+            // =========================================================================
+            // 7. UI THEME ADAPTATION (WHITE BG -> DEEP EDITORIAL BLACK BG)
+            // =========================================================================
+            let lastDarkMode = null;
+            function updateHeaderTheme(p, force = false) {
+                const isDarkMode = p > 0.56;
+                if (!force && isDarkMode === lastDarkMode) {
+                    syncFreeSpinStyle(isDarkMode);
+                    return;
+                }
+                lastDarkMode = isDarkMode;
+
+                if (isDarkMode) {
+                    brandPill.className = 'pointer-events-auto flex items-center gap-2 px-3.5 py-1.5 rounded-full backdrop-blur-md transition-colors duration-300 bg-white/10 text-white border border-white/20';
+                    brandDot.className = 'w-2 h-2 rounded-full bg-white animate-pulse';
+                    pixelControls.className = 'flex items-center gap-0.5 p-1 rounded-full backdrop-blur-md transition-colors duration-300 bg-white/10 border border-white/20';
+                    progressTrackBg.className = 'relative w-1 h-28 rounded-full bg-white/20 overflow-hidden';
+                    progressBarFill.className = 'absolute top-0 left-0 w-full rounded-full bg-white transition-colors duration-300';
+                    progressPct.className = 'text-[10px] font-semibold tabular-nums tracking-wider text-white/80 transition-colors duration-300';
+
+                    pixelBtns.forEach(b => {
+                        if (b.classList.contains('active')) {
+                            b.className = 'pixel-btn active px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all bg-white text-zinc-950 shadow-sm';
+                        } else {
+                            b.className = 'pixel-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all text-white/75 hover:text-white';
+                        }
+                    });
+                } else {
+                    brandPill.className = 'pointer-events-auto flex items-center gap-2 px-3.5 py-1.5 rounded-full backdrop-blur-md transition-colors duration-300 bg-zinc-900/10 text-zinc-900 border border-zinc-900/15';
+                    brandDot.className = 'w-2 h-2 rounded-full bg-zinc-900 animate-pulse';
+                    pixelControls.className = 'flex items-center gap-0.5 p-1 rounded-full backdrop-blur-md transition-colors duration-300 bg-zinc-900/10 border border-zinc-900/15';
+                    progressTrackBg.className = 'relative w-1 h-28 rounded-full bg-zinc-900/15 overflow-hidden';
+                    progressBarFill.className = 'absolute top-0 left-0 w-full rounded-full bg-zinc-900 transition-colors duration-300';
+                    progressPct.className = 'text-[10px] font-semibold tabular-nums tracking-wider text-zinc-900/60 transition-colors duration-300';
+
+                    pixelBtns.forEach(b => {
+                        if (b.classList.contains('active')) {
+                            b.className = 'pixel-btn active px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all bg-zinc-900 text-white shadow-sm';
+                        } else {
+                            b.className = 'pixel-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all text-zinc-700 hover:text-zinc-950';
+                        }
+                    });
+                }
+                syncFreeSpinStyle(isDarkMode);
+            }
+
+            function syncFreeSpinStyle(isDarkMode) {
+                if (isFreeSpin) {
+                    btnFreespin.className = isDarkMode
+                        ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-md transition-all duration-300 bg-white text-zinc-950 border border-white text-[11px] font-semibold shadow-sm active:scale-95'
+                        : 'flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-md transition-all duration-300 bg-zinc-900 text-white border border-zinc-900 text-[11px] font-semibold shadow-sm active:scale-95';
+                } else {
+                    btnFreespin.className = isDarkMode
+                        ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-md transition-all duration-300 bg-white/10 hover:bg-white/20 text-white border border-white/20 text-[11px] font-semibold active:scale-95'
+                        : 'flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-md transition-all duration-300 bg-zinc-900/10 hover:bg-zinc-900/15 text-zinc-900 border border-zinc-900/15 text-[11px] font-semibold active:scale-95';
+                }
+            }
+
+            // =========================================================================
+            // 8. 3D TO 2D PROJECTION FOR CRISP ROUTE & FLOATING MARKERS
+            // =========================================================================
+            const tempWorldPos = new THREE.Vector3();
+            const tempGlobeCenter = new THREE.Vector3();
+            const tempNormal = new THREE.Vector3();
+            const tempToCam = new THREE.Vector3();
+
+            function projectLocalToScreen(localVec) {
+                tempWorldPos.copy(localVec);
+                globeMesh.localToWorld(tempWorldPos);
+
+                globeRoot.getWorldPosition(tempGlobeCenter);
+                tempNormal.subVectors(tempWorldPos, tempGlobeCenter).normalize();
+                tempToCam.subVectors(camera.position, tempWorldPos).normalize();
+                const facing = tempNormal.dot(tempToCam);
+
+                const ndc = tempWorldPos.clone().project(camera);
+                const x = (ndc.x * 0.5 + 0.5) * window.innerWidth;
+                const y = (-ndc.y * 0.5 + 0.5) * window.innerHeight;
+
+                return {
+                    x,
+                    y,
+                    facing,
+                    visible: facing > 0.02,
+                    horizonFade: smoothstep(0.02, 0.22, facing)
+                };
+            }
+
+            function updateRouteAndBadges(p) {
+                // Phase 2 begins at 0.22: route fades in cleanly
+                const routeVisibility = smoothstep(0.21, 0.27, p);
+
+                if (routeVisibility <= 0.005) {
+                    routePathBg.setAttribute('d', '');
+                    routePathActive.setAttribute('d', '');
+                    routeDotsGroup.innerHTML = '';
+                    travelerMarker.style.opacity = '0';
+                    ROUTE_STOPS.forEach(s => {
+                        s.badgeEl.style.opacity = '0';
+                        s.badgeEl.classList.remove('badge-visible');
+                        s.badgeEl.classList.add('badge-hidden');
+                    });
+                    return;
+                }
+
+                const projectedPoints = fullRoutePointsLocal.map(pt => projectLocalToScreen(pt));
+
+                function buildSvgPath(points, maxCount) {
+                    let d = '';
+                    let drawing = false;
+                    const limit = Math.min(points.length, maxCount);
+                    for (let i = 0; i < limit; i++) {
+                        const pt = points[i];
+                        if (pt.visible) {
+                            d += (drawing ? ' L ' : ' M ') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1);
+                            drawing = true;
+                        } else {
+                            drawing = false;
+                        }
+                    }
+                    return d;
+                }
+
+                // Route draw progress:
+                //   0.24 -> 0.48: Jakarta -> Bali (Leg 1)
+                //   0.48 -> 0.76: Bali -> Raja Ampat (Leg 2)
+                const leg1Frac = (leg1.length - 1) / (fullRoutePointsLocal.length - 1);
+                let drawT = 0;
+                if (p < 0.48) {
+                    drawT = smoothstep(0.24, 0.48, p) * leg1Frac;
+                } else {
+                    drawT = leg1Frac + smoothstep(0.48, 0.76, p) * (1 - leg1Frac);
+                }
+
+                const exactIndex = drawT * (projectedPoints.length - 1);
+                const activeCount = Math.max(2, Math.ceil(exactIndex) + 1);
+
+                routePathBg.style.opacity = (routeVisibility * 0.8).toFixed(3);
+                routePathActive.style.opacity = routeVisibility.toFixed(3);
+
+                routePathBg.setAttribute('d', buildSvgPath(projectedPoints, projectedPoints.length));
+                routePathActive.setAttribute('d', buildSvgPath(projectedPoints, activeCount));
+
+                // Gliding Airplane/Arrow Marker at tip of active route
+                const tipIdx = clamp(Math.floor(exactIndex), 0, projectedPoints.length - 1);
+                const nextIdx = clamp(tipIdx + 1, 0, projectedPoints.length - 1);
+                const frac = exactIndex - tipIdx;
+
+                const ptA = projectedPoints[tipIdx];
+                const ptB = projectedPoints[nextIdx];
+
+                if (ptA && ptB && ptA.visible && drawT > 0.008) {
+                    const tx = lerp(ptA.x, ptB.x, frac);
+                    const ty = lerp(ptA.y, ptB.y, frac);
+
+                    const prevIdx = clamp(tipIdx - 1, 0, projectedPoints.length - 1);
+                    const dx = ptB.x - projectedPoints[prevIdx].x;
+                    const dy = ptB.y - projectedPoints[prevIdx].y;
+                    const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
+
+                    const markerAlpha = routeVisibility * ptA.horizonFade;
+                    travelerMarker.style.opacity = markerAlpha.toFixed(3);
+                    travelerMarker.style.transform = `translate3d(${(tx - 18).toFixed(1)}px, ${(ty - 18).toFixed(1)}px, 0)`;
+                    travelerSvg.style.transform = `rotate(${angleDeg.toFixed(1)}deg)`;
+                } else {
+                    travelerMarker.style.opacity = '0';
+                }
+
+                // 3D-tracked anchor dots & white pill badges (fade smoothly behind horizon)
+                let dotsMarkup = '';
+                ROUTE_STOPS.forEach((stop) => {
+                    const proj = projectLocalToScreen(stop.localPos);
+                    const isReached = p >= stop.revealAt;
+
+                    if (proj.visible && isReached) {
+                        const alpha = proj.horizonFade;
+                        dotsMarkup += `
+                            <circle cx="${proj.x.toFixed(1)}" cy="${proj.y.toFixed(1)}" r="6" fill="rgba(255,255,255,${(0.38 * alpha).toFixed(2)})" />
+                            <circle cx="${proj.x.toFixed(1)}" cy="${proj.y.toFixed(1)}" r="3.6" fill="#FFFFFF" stroke="#09090B" stroke-width="1.2" opacity="${alpha.toFixed(2)}" />
+                        `;
+                        stop.badgeEl.style.transform = `translate3d(${proj.x.toFixed(1)}px, ${proj.y.toFixed(1)}px, 0)`;
+                        stop.badgeEl.style.opacity = alpha.toFixed(3);
+                        stop.badgeEl.classList.add('badge-visible');
+                        stop.badgeEl.classList.remove('badge-hidden');
+                    } else {
+                        stop.badgeEl.style.opacity = '0';
+                        stop.badgeEl.classList.remove('badge-visible');
+                        stop.badgeEl.classList.add('badge-hidden');
+                    }
+                });
+                routeDotsGroup.innerHTML = dotsMarkup;
+            }
+
+            // =========================================================================
+            // 9. MAIN 60FPS ANIMATION LOOP (STRICT 4-PHASE SCROLL CHOREOGRAPHY)
+            // =========================================================================
+            let lastTime = performance.now();
+            let elapsedTime = 0;
+
+            function animate(now) {
+                requestAnimationFrame(animate);
+
+                const dt = Math.min((now - lastTime) / 1000, 0.05);
+                lastTime = now;
+                elapsedTime += dt;
+
+                // Smooth scroll damping driven strictly by window.scrollY
+                targetProgress = readScrollProgress();
+                currentProgress += (targetProgress - currentProgress) * 0.08;
+                const p = currentProgress;
+
+                // Smooth mouse parallax
+                smoothMouseX += (mouseNormX - smoothMouseX) * 0.06;
+                smoothMouseY += (mouseNormY - smoothMouseY) * 0.06;
+
+                // Free-spin inertia vs. smooth return to choreographed scroll angle
+                if (isFreeSpin) {
+                    if (!isDragging) {
+                        freeSpinOffsetY += freeSpinVelY;
+                        freeSpinOffsetX = clamp(freeSpinOffsetX + freeSpinVelX, -1.15, 1.15);
+                        freeSpinVelY *= 0.93;
+                        freeSpinVelX *= 0.93;
+                    }
+                } else {
+                    freeSpinOffsetY += (0 - freeSpinOffsetY) * 0.09;
+                    freeSpinOffsetX += (0 - freeSpinOffsetX) * 0.09;
+                }
+
+                // --- 1. Background Crossfade (Phase 3: 0.46 -> 0.70: #FFFFFF -> #0A0A0A) ---
+                const bgT = smoothstep(0.46, 0.70, p);
+                const bgColor = mixHexColors('#FFFFFF', '#0A0A0A', bgT);
+                fixedStage.style.backgroundColor = bgColor;
+                document.body.style.backgroundColor = bgColor;
+                globeShaderMaterial.uniforms.uScrollBgBlend.value = bgT;
+
+                updateHeaderTheme(p);
+
+                // --- 2. Scroll Cue Fade Out immediately on scroll (0.00 -> 0.05) ---
+                const cueOpacity = 1 - smoothstep(0.005, 0.055, p);
+                scrollCue.style.opacity = cueOpacity.toFixed(3);
+                scrollCue.style.transform = `translate(-50%, ${((1 - cueOpacity) * 16).toFixed(1)}px)`;
+
+                // --- 3. Right-Edge Scroll Progress Bar ---
+                progressBarFill.style.height = `${(p * 100).toFixed(1)}%`;
+                progressPct.textContent = `${Math.round(p * 100)}%`;
+
+                // --- 4. 4-Phase Camera Zoom & Globe Vertical Position ---
+                const isMobile = window.innerWidth < 768;
+
+                // Phase transitions
+                const p1ToP2 = smoothstep(0.05, 0.34, p); // Horizon rise -> Focus on Indonesia
+                const p2ToP3 = smoothstep(0.46, 0.76, p); // Zoom out to floating center sphere
+                const p3ToP4 = smoothstep(0.78, 0.98, p); // Gentle upward shift for editorial text
+
+                // Camera distance (Z)
+                const zPhase1 = isMobile ? 1.88 : 1.54; // Giant curved horizon filling lower 75%
+                const zPhase2 = isMobile ? 2.55 : 2.08; // Close zoom over Indonesia
+                const zPhase3 = isMobile ? 3.95 : 3.05; // Centered floating 3D sphere
+                const zPhase4 = isMobile ? 4.15 : 3.22; // Balanced resting sphere above copy
+
+                let camZ = lerp(zPhase1, zPhase2, p1ToP2);
+                camZ = lerp(camZ, zPhase3, p2ToP3);
+                camZ = lerp(camZ, zPhase4, p3ToP4);
+                camera.position.z = camZ;
+
+                // Globe vertical offset (Y)
+                const yPhase1 = isMobile ? -0.96 : -0.96; // Sits low, horizon fills lower 75%
+                const yPhase2 = isMobile ? -0.08 : -0.05; // Centered on Indonesia
+                const yPhase3 = isMobile ?  0.04 :  0.02; // Dead-center floating sphere
+                const yPhase4 = isMobile ?  0.28 :  0.17; // Gently shifted upward for headline
+
+                let globeY = lerp(yPhase1, yPhase2, p1ToP2);
+                globeY = lerp(globeY, yPhase3, p2ToP3);
+                globeY = lerp(globeY, yPhase4, p3ToP4);
+
+                const floatBob = Math.sin(elapsedTime * 1.45) * 0.018 * p2ToP3;
+                globeRoot.position.y = globeY + floatBob;
+
+                // --- 5. Continuous 3D Scroll-Driven Rotation Across All 4 Phases ---
+                // Phase 1 (0.00 -> 0.22): Rotates smoothly from ~38°E (West/North) toward Sumatra/Java (~108°E)
+                // Phase 2 (0.22 -> 0.48): Pans from Sumatra/Jakarta (~108°E) across Java/Bali (~115°E)
+                // Phase 3 (0.48 -> 0.78): Continues rotating dynamically eastward across Kalimantan/Sulawesi -> Papua (~124°E)
+                // Phase 4 (0.78 -> 1.00): Gently rotates & tilts further to showcase the full Nusantara arc (~119°E)
+                let targetLon;
+                if (p < 0.22) {
+                    targetLon = lerp(38.0, 108.0, smoothstep(0.0, 0.22, p));
+                } else if (p < 0.48) {
+                    targetLon = lerp(108.0, 115.5, smoothstep(0.22, 0.48, p));
+                } else if (p < 0.78) {
+                    targetLon = lerp(115.5, 125.5, smoothstep(0.48, 0.78, p));
+                } else {
+                    targetLon = lerp(125.5, 118.5, smoothstep(0.78, 1.0, p));
+                }
+
+                // Latitude tilt (X-axis) choreography:
+                // Starts tilted to reveal giant polar/northern curve -> levels directly onto Indonesia (-5°) -> dynamic 3D tilt in Phase 3 & 4
+                let targetTiltX;
+                if (p < 0.22) {
+                    targetTiltX = lerp(0.72, -0.06, smoothstep(0.0, 0.22, p));
+                } else if (p < 0.48) {
+                    targetTiltX = lerp(-0.06, -0.11, smoothstep(0.22, 0.48, p));
+                } else if (p < 0.78) {
+                    targetTiltX = lerp(-0.11, 0.14, smoothstep(0.48, 0.78, p));
+                } else {
+                    targetTiltX = lerp(0.14, -0.07, smoothstep(0.78, 1.0, p));
+                }
+
+                // Subtle 3D roll (Z-axis) during Phase 3-4 for extra floating orbital feel
+                const targetRollZ = Math.sin(p * Math.PI) * -0.08 * p2ToP3;
+
+                const parallaxScale = isFreeSpin ? 0.0 : 1.0;
+                globeMesh.rotation.y = lonToTargetRotY(targetLon) + (smoothMouseX * 0.08 * parallaxScale) + freeSpinOffsetY;
+                globeTiltX.rotation.x = targetTiltX + (smoothMouseY * 0.06 * parallaxScale) + freeSpinOffsetX;
+                globeRoot.rotation.z = targetRollZ;
+
+                // --- 6. Phase 4 Editorial Typography Fade-In (0.78 -> 0.96) ---
+                const editorialT = smoothstep(0.78, 0.95, p);
+                editorialOverlay.style.opacity = editorialT.toFixed(3);
+                editorialOverlay.style.transform = `translateY(${((1 - editorialT) * 28).toFixed(1)}px)`;
+                editorialOverlay.style.pointerEvents = editorialT > 0.45 ? 'auto' : 'none';
+
+                // Render low-res pixelated 3D globe
+                renderer.render(scene, camera);
+
+                // Project 3D route & city pill badges onto crisp 2D screen overlay
+                scene.updateMatrixWorld(true);
+                updateRouteAndBadges(p);
+            }
+
+            window.onload = function () {
+                targetProgress = readScrollProgress();
+                currentProgress = targetProgress;
+                updateHeaderTheme(currentProgress, true);
+                resizeRenderer();
+                requestAnimationFrame(animate);
+            };
+        })();
+    </script>
+</body>
+</html>
