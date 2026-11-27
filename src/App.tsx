@@ -9,6 +9,7 @@ import { AnimatePresence } from 'motion/react';
 import { Volume2, VolumeX, ArrowUpRight } from 'lucide-react';
 import { AnimatedSoundWave } from './components/AnimatedIcons';
 import { getProjectsData, getPrinciplesList, getPhilosophyData, getServicesData, getStatsData, getFaqData, TRANSLATIONS } from './data/portfolioData';
+import { getOgLocale, getRouteSeoMeta, SITE_URL } from './data/seoConfig';
 import { ProjectMockup } from './components/ProjectMockup';
 import { MorphingMenu } from './components/MorphingMenu';
 import { AnimatedQuote } from './components/AnimatedQuote';
@@ -439,63 +440,75 @@ export default function App() {
     setIsAudioPlaying(active);
   };
 
-  // Synchronize document language, dynamic title with typewriter typing effect, canonical URL, and open graph URLs for SEO
+  // Immediately synchronize document language, full SEO title, description, canonical URL, OpenGraph, Twitter Card, and robots meta tags
   useEffect(() => {
     document.documentElement.lang = lang;
-    let pageTitle = 'Jason — Designer & Software Engineer';
-    
+
+    let routePath = '/';
     if (currentPage === 'projects') {
-      pageTitle = lang === 'id' ? 'Karya & Proyek — Jason' : 'Works & Projects — Jason';
+      routePath = '/projects';
     } else if (currentPage === 'project-detail' && activeProject) {
-      pageTitle = `${activeProject.title} — Jason`;
+      routePath = `/project/${activeProject.id}`;
     } else if (currentPage === 'aboutme') {
-      pageTitle = lang === 'id' ? 'Tentang Saya — Jason' : 'About Me & Story — Jason';
+      routePath = '/aboutme';
     } else if (currentPage === 'contact') {
-      pageTitle = lang === 'id' ? 'Hubungi Saya — Jason' : 'Get in Touch — Jason';
+      routePath = '/contact';
     } else if (currentPage === 'bio') {
-      pageTitle = 'Bio & Links — Jason';
+      routePath = '/bio';
     } else if (currentPage === 'store') {
-      pageTitle = 'Digital Store — Jason';
+      routePath = '/store';
     } else if (currentPage === '404') {
-      pageTitle = '404 Not Found — Jason';
+      routePath = '/404';
     }
 
-    // Typewriter effect on document.title on initial load & page change
-    let index = 0;
-    let timerId: ReturnType<typeof setInterval> | null = null;
+    const meta = getRouteSeoMeta(routePath, lang, activeProject);
+    const canonicalUrl = `${SITE_URL}${meta.canonicalPath}`;
 
-    document.title = '';
+    // Always apply full descriptive title immediately (SEO-safe for crawlers and bookmarks)
+    document.title = meta.title;
 
-    timerId = setInterval(() => {
-      index++;
-      if (index <= pageTitle.length) {
-        document.title = pageTitle.slice(0, index) + (index < pageTitle.length ? ' |' : '');
-      } else {
-        document.title = pageTitle;
-        if (timerId) clearInterval(timerId);
+    const setMetaTag = (selector: string, attrName: 'name' | 'property', attrValue: string, content: string) => {
+      let el = document.querySelector(selector);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attrName, attrValue);
+        document.head.appendChild(el);
       }
-    }, 45);
-
-    // Dynamically update Canonical and OpenGraph URLs to match current live hostname
-    if (typeof window !== 'undefined') {
-      const currentUrl = window.location.href;
-      const canonicalEl = document.querySelector('link[rel="canonical"]');
-      if (canonicalEl) {
-        canonicalEl.setAttribute('href', currentUrl);
-      }
-      const ogUrlEl = document.querySelector('meta[property="og:url"]');
-      if (ogUrlEl) {
-        ogUrlEl.setAttribute('content', currentUrl);
-      }
-      const twitterUrlEl = document.querySelector('meta[name="twitter:url"]');
-      if (twitterUrlEl) {
-        twitterUrlEl.setAttribute('content', currentUrl);
-      }
-    }
-
-    return () => {
-      if (timerId) clearInterval(timerId);
+      el.setAttribute('content', content);
     };
+
+    const setLinkTag = (rel: string, href: string) => {
+      let el = document.querySelector(`link[rel="${rel}"]`);
+      if (!el) {
+        el = document.createElement('link');
+        el.setAttribute('rel', rel);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('href', href);
+    };
+
+    setMetaTag('meta[name="title"]', 'name', 'title', meta.title);
+    setMetaTag('meta[name="description"]', 'name', 'description', meta.description);
+    setMetaTag('meta[name="robots"]', 'name', 'robots', meta.robots);
+    setMetaTag('meta[name="googlebot"]', 'name', 'googlebot', meta.robots);
+    setMetaTag('meta[name="bingbot"]', 'name', 'bingbot', meta.robots);
+
+    setLinkTag('canonical', canonicalUrl);
+
+    setMetaTag('meta[property="og:type"]', 'property', 'og:type', meta.ogType);
+    setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    setMetaTag('meta[property="og:title"]', 'property', 'og:title', meta.title);
+    setMetaTag('meta[property="og:description"]', 'property', 'og:description', meta.description);
+    setMetaTag('meta[property="og:image"]', 'property', 'og:image', meta.ogImage);
+    setMetaTag('meta[property="og:image:secure_url"]', 'property', 'og:image:secure_url', meta.ogImage);
+    setMetaTag('meta[property="og:image:alt"]', 'property', 'og:image:alt', meta.ogImageAlt);
+    setMetaTag('meta[property="og:locale"]', 'property', 'og:locale', getOgLocale(lang));
+
+    setMetaTag('meta[name="twitter:url"]', 'name', 'twitter:url', canonicalUrl);
+    setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', meta.title);
+    setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', meta.description);
+    setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', meta.ogImage);
+    setMetaTag('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', meta.ogImageAlt);
   }, [lang, currentPage, activeProject]);
 
   const scrollToSection = (id: string) => {

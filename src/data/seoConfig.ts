@@ -1,0 +1,284 @@
+export type SeoLanguage = 'id' | 'en' | 'de' | 'ja';
+
+export const SITE_URL = 'https://jayss.id';
+export const SITE_NAME = 'Jason';
+export const OG_IMAGE_URL = `${SITE_URL}/og-card.png`;
+export const LOGO_ICON_URL = `${SITE_URL}/icon-512.png`;
+export const DEFAULT_OG_IMAGE_ALT = 'Jason (jayss.id) — Designer & Software Engineer Brand Mark';
+
+export interface RouteSeoMeta {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  ogType: 'website' | 'profile' | 'article';
+  robots: string;
+  ogImage: string;
+  ogImageAlt: string;
+  isNotFound: boolean;
+}
+
+const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+const NOINDEX_ROBOTS = 'noindex, nofollow';
+
+interface ProjectSeoSeed {
+  title: string;
+  descriptionEn: string;
+  descriptionId: string;
+}
+
+const KNOWN_PROJECTS: Record<string, ProjectSeoSeed> = {
+  zylo: {
+    title: 'Zylo Cloud Hosting Case Study — Jason',
+    descriptionEn:
+      'Case study of Zylo by Jason: high-performance cloud and web hosting platform achieving 99.99% uptime, sub-180ms TTFB, and a zero-cost RDAP domain engine.',
+    descriptionId:
+      'Studi kasus Zylo oleh Jason: platform cloud & web hosting berperforma tinggi dengan 99,99% uptime, TTFB <180ms, dan mesin pengecek domain RDAP.',
+  },
+  trufin: {
+    title: 'Trufin Fintech Verification Case Study — Jason',
+    descriptionEn:
+      'Case study of Trufin by Jason: fintech risk intelligence and financial institution verification engine flagging 50k+ illegal lending clones in under 0.2s.',
+    descriptionId:
+      'Studi kasus Trufin oleh Jason: platform verifikasi legalitas fintech dan deteksi pinjol ilegal dengan pencarian instan di bawah 0,2 detik serta API terbuka.',
+  },
+  krigstudio: {
+    title: 'Krigstudio Digital Invitation Case Study — Jason',
+    descriptionEn:
+      'Case study of Krigstudio by Jason: bespoke interactive digital invitation builder with 60fps animations, real-time RSVP, QR gifts, and 500+ celebrated events.',
+    descriptionId:
+      'Studi kasus Krigstudio oleh Jason: platform undangan digital interaktif kustom dengan animasi 60fps, RSVP real-time, hadiah QR, dan 500+ acara terlaksana.',
+  },
+};
+
+export function normalizeSeoPathname(pathname: string): string {
+  const cleanPath = (pathname || '/').split('?')[0].split('#')[0];
+  if (cleanPath === '/' || cleanPath === '') return '/';
+  return cleanPath.replace(/\/+$/, '');
+}
+
+export function getOgLocale(lang: SeoLanguage = 'id'): string {
+  switch (lang) {
+    case 'en':
+      return 'en_US';
+    case 'de':
+      return 'de_DE';
+    case 'ja':
+      return 'ja_JP';
+    case 'id':
+    default:
+      return 'id_ID';
+  }
+}
+
+export function getRouteSeoMeta(
+  pathname: string,
+  lang: SeoLanguage = 'id',
+  customProject?: { id?: string; title?: string; summary?: string; description?: string } | null
+): RouteSeoMeta {
+  const normalized = normalizeSeoPathname(pathname);
+  const isId = lang === 'id';
+
+  if (normalized === '/') {
+    return {
+      title: 'Jason — Designer & Software Engineer',
+      description: isId
+        ? 'Portfolio Steward Jason Liuwindra (Jason), design engineer minimalis yang merancang produk digital, aplikasi web berperforma tinggi, dan sistem desain.'
+        : 'Portfolio of Steward Jason Liuwindra (Jason), minimalist design engineer crafting high-performance web applications, design systems, and digital products.',
+      canonicalPath: '/',
+      ogType: 'website',
+      robots: DEFAULT_ROBOTS,
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: DEFAULT_OG_IMAGE_ALT,
+      isNotFound: false,
+    };
+  }
+
+  if (normalized === '/aboutme') {
+    return {
+      title: isId ? 'Tentang Jason — Design Engineer & Cerita' : 'About Jason — Design Engineer & Story',
+      description: isId
+        ? 'Kenali perjalanan Steward Jason Liuwindra (Jason), filosofi desain, prinsip rekayasa perangkat lunak, serta pengalamannya membangun produk digital.'
+        : 'Explore the story, design philosophy, engineering principles, and craft journey of Steward Jason Liuwindra (Jason), a hybrid design engineer from Indonesia.',
+      canonicalPath: '/aboutme',
+      ogType: 'profile',
+      robots: DEFAULT_ROBOTS,
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: 'About Jason (jayss.id) — Design Engineer',
+      isNotFound: false,
+    };
+  }
+
+  if (normalized === '/projects') {
+    return {
+      title: isId ? 'Karya & Proyek Pilihan — Jason' : 'Selected Works & Projects — Jason',
+      description: isId
+        ? 'Kumpulan studi kasus dan proyek pilihan Jason, mulai dari platform cloud hosting Zylo, verifikasi fintech Trufin, hingga undangan interaktif Krigstudio.'
+        : 'Browse curated case studies and production software built by Jason, including Zylo cloud hosting, Trufin fintech verification, and Krigstudio invitations.',
+      canonicalPath: '/projects',
+      ogType: 'website',
+      robots: DEFAULT_ROBOTS,
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: 'Selected Works & Projects — Jason (jayss.id)',
+      isNotFound: false,
+    };
+  }
+
+  if (normalized === '/contact') {
+    return {
+      title: isId ? 'Hubungi Jason — Mulai Kolaborasi' : 'Contact Jason — Start a Collaboration',
+      description: isId
+        ? 'Hubungi Jason untuk kolaborasi desain produk UI/UX, pengembangan frontend React & TypeScript, sistem desain, atau konsultasi aplikasi web.'
+        : 'Get in touch with Jason for product UI/UX design, React & TypeScript frontend engineering, design systems, and bespoke web application collaborations.',
+      canonicalPath: '/contact',
+      ogType: 'website',
+      robots: DEFAULT_ROBOTS,
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: 'Contact Jason (jayss.id)',
+      isNotFound: false,
+    };
+  }
+
+  if (normalized === '/store') {
+    return {
+      title: isId ? 'Toko Digital & Produk — Jason' : 'Digital Store & Resources — Jason',
+      description: isId
+        ? 'Jelajahi produk digital, template antarmuka, dan aset kreatif terkurasi dari Jason untuk mempercepat alur kerja desain dan pengembangan web Anda.'
+        : 'Explore curated digital products, interface templates, and creative engineering resources crafted by Jason to elevate modern web experiences.',
+      canonicalPath: '/store',
+      ogType: 'website',
+      robots: DEFAULT_ROBOTS,
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: 'Digital Store — Jason (jayss.id)',
+      isNotFound: false,
+    };
+  }
+
+  if (normalized === '/bio') {
+    return {
+      title: isId ? 'Bio & Tautan Resmi — Jason' : 'Bio & Official Links — Jason',
+      description: isId
+        ? 'Pusat tautan resmi Steward Jason Liuwindra (Jason): portfolio utama, proyek aktif, toko digital, GitHub, Instagram, dan saluran kontak langsung.'
+        : 'Official links hub for Steward Jason Liuwindra (Jason): main portfolio, featured projects, digital store, GitHub, Instagram, and direct contact channels.',
+      canonicalPath: '/bio',
+      ogType: 'profile',
+      robots: DEFAULT_ROBOTS,
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: 'Jason Official Links (jayss.id)',
+      isNotFound: false,
+    };
+  }
+
+  if (normalized.startsWith('/project/')) {
+    const slug = normalized.slice('/project/'.length).toLowerCase();
+    const known = KNOWN_PROJECTS[slug];
+    if (known) {
+      return {
+        title: known.title,
+        description: isId ? known.descriptionId : known.descriptionEn,
+        canonicalPath: `/project/${slug}`,
+        ogType: 'article',
+        robots: DEFAULT_ROBOTS,
+        ogImage: OG_IMAGE_URL,
+        ogImageAlt: known.title,
+        isNotFound: false,
+      };
+    }
+
+    if (customProject && customProject.title) {
+      const rawDesc = (customProject.summary || customProject.description || '').replace(/\s+/g, ' ').trim();
+      const clampedDesc =
+        rawDesc.length > 155
+          ? `${rawDesc.slice(0, 152).trimEnd()}...`
+          : rawDesc ||
+            (isId
+              ? `Studi kasus proyek ${customProject.title} yang dirancang dan dikembangkan oleh Jason di jayss.id.`
+              : `Case study of ${customProject.title}, designed and engineered by Jason at jayss.id.`);
+      return {
+        title: `${customProject.title} Case Study — Jason`,
+        description: clampedDesc,
+        canonicalPath: `/project/${slug}`,
+        ogType: 'article',
+        robots: DEFAULT_ROBOTS,
+        ogImage: OG_IMAGE_URL,
+        ogImageAlt: `${customProject.title} — Jason (jayss.id)`,
+        isNotFound: false,
+      };
+    }
+  }
+
+  return {
+    title: isId ? 'Halaman Tidak Ditemukan (404) — Jason' : 'Page Not Found (404) — Jason',
+    description: isId
+      ? 'Halaman yang Anda cari tidak tersedia di jayss.id. Kembali ke beranda atau jelajahi karya pilihan Jason.'
+      : 'The page you are looking for could not be found on jayss.id. Return home or explore selected works by Jason.',
+    canonicalPath: '/',
+    ogType: 'website',
+    robots: NOINDEX_ROBOTS,
+    ogImage: OG_IMAGE_URL,
+    ogImageAlt: DEFAULT_OG_IMAGE_ALT,
+    isNotFound: true,
+  };
+}
+
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function replaceMetaByName(html: string, name: string, content: string): string {
+  const escaped = escapeHtmlAttr(content);
+  const regex = new RegExp(`(<meta\\s+[^>]*name="${name}"[^>]*content=")[^"]*("[^>]*>)`, 'i');
+  return html.replace(regex, `$1${escaped}$2`);
+}
+
+function replaceMetaByProperty(html: string, property: string, content: string): string {
+  const escaped = escapeHtmlAttr(content);
+  const regex = new RegExp(`(<meta\\s+[^>]*property="${property}"[^>]*content=")[^"]*("[^>]*>)`, 'i');
+  return html.replace(regex, `$1${escaped}$2`);
+}
+
+export function injectSeoIntoHtml(
+  html: string,
+  pathname: string,
+  lang: SeoLanguage = 'id'
+): { html: string; statusCode: number } {
+  const meta = getRouteSeoMeta(pathname, lang);
+  const canonicalUrl = `${SITE_URL}${meta.canonicalPath}`;
+  const escapedTitle = escapeHtmlAttr(meta.title);
+
+  let updated = html;
+  updated = updated.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapedTitle}</title>`);
+  updated = replaceMetaByName(updated, 'title', meta.title);
+  updated = replaceMetaByName(updated, 'description', meta.description);
+  updated = replaceMetaByName(updated, 'robots', meta.robots);
+  updated = replaceMetaByName(updated, 'googlebot', meta.robots);
+  updated = replaceMetaByName(updated, 'bingbot', meta.robots);
+
+  updated = updated.replace(
+    /(<link\s+[^>]*rel="canonical"[^>]*href=")[^"]*("[^>]*>)/i,
+    `$1${escapeHtmlAttr(canonicalUrl)}$2`
+  );
+
+  updated = replaceMetaByProperty(updated, 'og:type', meta.ogType);
+  updated = replaceMetaByProperty(updated, 'og:url', canonicalUrl);
+  updated = replaceMetaByProperty(updated, 'og:title', meta.title);
+  updated = replaceMetaByProperty(updated, 'og:description', meta.description);
+  updated = replaceMetaByProperty(updated, 'og:image', meta.ogImage);
+  updated = replaceMetaByProperty(updated, 'og:image:secure_url', meta.ogImage);
+  updated = replaceMetaByProperty(updated, 'og:image:alt', meta.ogImageAlt);
+  updated = replaceMetaByProperty(updated, 'og:locale', getOgLocale(lang));
+
+  updated = replaceMetaByName(updated, 'twitter:url', canonicalUrl);
+  updated = replaceMetaByName(updated, 'twitter:title', meta.title);
+  updated = replaceMetaByName(updated, 'twitter:description', meta.description);
+  updated = replaceMetaByName(updated, 'twitter:image', meta.ogImage);
+  updated = replaceMetaByName(updated, 'twitter:image:alt', meta.ogImageAlt);
+
+  return {
+    html: updated,
+    statusCode: meta.isNotFound ? 404 : 200,
+  };
+}

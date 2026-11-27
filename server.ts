@@ -6,6 +6,7 @@ import dotenv from 'dotenv';
 import compression from 'compression';
 import initSqlJs, { Database } from 'sql.js';
 import { GoogleGenAI, Type } from '@google/genai';
+import { SITE_URL, injectSeoIntoHtml } from './src/data/seoConfig';
 
 const SYSTEM_RUNTIME_GEMINI_KEY = process.env.GEMINI_API_KEY;
 dotenv.config();
@@ -25,10 +26,19 @@ app.use(
   })
 );
 
-// High-efficiency long-term cache headers for static assets (never cache Vite /src/ modules in dev)
+// High-efficiency cache headers for static assets (revalidation-friendly for brand icons/OG card, never cache Vite /src/ modules in dev)
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  if (process.env.NODE_ENV === 'production' && req.path.match(/\.(js|css|webp|jpeg|jpg|png|svg|woff2?|ttf|eot|ico)$/)) {
+  const isBrandMetaAsset =
+    req.path === '/og-card.png' ||
+    req.path === '/favicon.ico' ||
+    req.path === '/site.webmanifest' ||
+    req.path === '/apple-touch-icon.png' ||
+    /^\/(favicon-\d+x\d+|icon-\d+)\.png$/.test(req.path);
+
+  if (isBrandMetaAsset) {
+    res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate');
+  } else if (process.env.NODE_ENV === 'production' && req.path.match(/\.(js|css|webp|jpeg|jpg|png|svg|woff2?|ttf|eot|ico)$/)) {
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
   } else if (req.path.match(/\.(webp|jpeg|jpg|png|svg|woff2?|ttf|eot|ico)$/) && !req.path.startsWith('/src/')) {
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
@@ -503,22 +513,18 @@ app.get('/api/health', (req: Request, res: Response) => {
 });
 
 // Dynamic robots.txt
-app.get('/robots.txt', (req: Request, res: Response) => {
-  const host = req.get('host') || 'itsjason.my.id';
-  const proto = req.get('x-forwarded-proto') || 'https';
-  const origin = `${proto}://${host}`;
+app.get('/robots.txt', (_req: Request, res: Response) => {
   res.type('text/plain; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=86400');
-  res.send(`# Robots.txt for Jason Portfolio
+  res.send(`# Robots.txt for Jason Portfolio (jayss.id)
 User-agent: *
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
+Disallow: /api/
 
-# Sitemaps & LLM Context
-Sitemap: ${origin}/sitemap.xml
-Sitemap: https://itsjason.my.id/sitemap.xml
-Sitemap: https://www.itsjason.my.id/sitemap.xml
+# Canonical Sitemap
+Sitemap: ${SITE_URL}/sitemap.xml
 `);
 });
 
@@ -851,9 +857,28 @@ async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: 'spa',
+      appType: 'custom',
     });
     app.use(vite.middlewares);
+
+    const rootIndexPath = path.join(process.cwd(), 'index.html');
+    app.get('*', async (req: Request, res: Response, next) => {
+      if (req.path.startsWith('/api/') || path.extname(req.path)) {
+        return next();
+      }
+      try {
+        const rawTemplate = fs.readFileSync(rootIndexPath, 'utf-8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, rawTemplate);
+        const { html, statusCode } = injectSeoIntoHtml(transformed, req.path);
+        res.status(statusCode);
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.send(html);
+      } catch (err) {
+        vite.ssrFixStacktrace(err as Error);
+        next(err);
+      }
+    });
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     const indexPath = path.join(distPath, 'index.html');
@@ -870,9 +895,19 @@ async function startServer() {
       express.static(distPath, {
         maxAge: '1y',
         immutable: true,
+        index: false,
         setHeaders: (res, filePath) => {
-          if (filePath.endsWith('index.html')) {
+          const baseName = path.basename(filePath);
+          if (baseName === 'index.html') {
             res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          } else if (
+            baseName === 'og-card.png' ||
+            baseName === 'favicon.ico' ||
+            baseName === 'site.webmanifest' ||
+            baseName === 'apple-touch-icon.png' ||
+            /^(favicon-\d+x\d+|icon-\d+)\.png$/.test(baseName)
+          ) {
+            res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate');
           } else if (filePath.match(/\.(js|css|webp|jpeg|jpg|png|svg|woff2?|ttf|eot)$/)) {
             res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
           }
@@ -883,8 +918,13 @@ async function startServer() {
     app.get('*', (req: Request, res: Response) => {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      if (cachedIndexHtml) res.send(cachedIndexHtml);
-      else res.sendFile(indexPath);
+      const template = cachedIndexHtml ?? (fs.existsSync(indexPath) ? fs.readFileSync(indexPath, 'utf-8') : '');
+      if (template) {
+        const { html, statusCode } = injectSeoIntoHtml(template, req.path);
+        res.status(statusCode).send(html);
+      } else {
+        res.sendFile(indexPath);
+      }
     });
   }
 

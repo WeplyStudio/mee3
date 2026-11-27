@@ -1,10 +1,9 @@
-# Robots.txt for Jason Portfolio
+# Robots.txt for Jason Portfolio (jayss.id)
 User-agent: *
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
+Disallow: /api/
 
-# Sitemaps & LLM Context
-Sitemap: https://itsjason.my.id/sitemap.xml
-Sitemap: https://www.itsjason.my.id/sitemap.xml
-
+# Canonical Sitemap
+Sitemap: https://jayss.id/sitemap.xml
