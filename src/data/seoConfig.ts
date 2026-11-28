@@ -168,6 +168,57 @@ export function getRouteSeoMeta(
     };
   }
 
+  if (normalized === '/notes') {
+    return {
+      title: isId ? 'Catatan & Esai — Jason' : 'Notes & Essays — Jason',
+      description: isId
+        ? 'Kumpulan esai dan catatan editorial Steward Jason Liuwindra (Jason) tentang design engineering, tipografi, strategi produk, dan performa web.'
+        : 'Curated editorial notes and essays by Steward Jason Liuwindra (Jason) on design engineering, typography, product strategy, and web performance.',
+      canonicalPath: '/notes',
+      ogType: 'website',
+      robots: DEFAULT_ROBOTS,
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: 'Notes & Essays — Jason (jayss.id)',
+      isNotFound: false,
+    };
+  }
+
+  if (normalized.startsWith('/notes/')) {
+    const slug = normalized.slice('/notes/'.length).toLowerCase();
+    const knownNotes: Record<string, { titleEn: string; titleId: string; descEn: string; descId: string }> = {
+      'constraints-are-a-filter': {
+        titleEn: 'Constraints are a filter — Notes by Jason',
+        titleId: 'Batasan adalah sebuah filter — Catatan Jason',
+        descEn:
+          "Templates and boilerplates can put a page together in minutes, but they can't decide which choices are worth keeping. Filtering is a habit trained daily.",
+        descId:
+          'Template dan boilerplate bisa menyusun halaman dalam hitungan menit, tetapi tidak bisa menentukan pilihan mana yang layak dipertahankan. Catatan Jason.',
+      },
+      'friction-isnt-always-the-enemy': {
+        titleEn: "Friction isn't always the enemy — Notes by Jason",
+        titleId: 'Friksi bukan selalu musuh — Catatan Jason',
+        descEn:
+          "Sometimes a half-second pause is the only thing standing between a user and a mistake they can't undo. Good friction isn't a bug—it's a guardrail.",
+        descId:
+          'Kadang jeda setengah detik adalah satu-satunya batas antara pengguna dan kesalahan permanen. Friksi yang baik bukan bug—ia adalah pagar pengaman.',
+      },
+    };
+
+    const matchedNote = knownNotes[slug];
+    if (matchedNote) {
+      return {
+        title: isId ? matchedNote.titleId : matchedNote.titleEn,
+        description: isId ? matchedNote.descId : matchedNote.descEn,
+        canonicalPath: `/notes/${slug}`,
+        ogType: 'article',
+        robots: DEFAULT_ROBOTS,
+        ogImage: OG_IMAGE_URL,
+        ogImageAlt: isId ? matchedNote.titleId : matchedNote.titleEn,
+        isNotFound: false,
+      };
+    }
+  }
+
   if (normalized.startsWith('/project/')) {
     const slug = normalized.slice('/project/'.length).toLowerCase();
     const known = KNOWN_PROJECTS[slug];

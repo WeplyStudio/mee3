@@ -749,6 +749,102 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "NoteStats": {
+      "title": "NoteStats",
+      "description": "Per-note view counter and parent document isolating each blog note's comment subcollection",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "Unique blog note slug matching document ID",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "views": {
+          "type": "number",
+          "description": "Cumulative view count incremented atomically by +1 per visit"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "First view server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Latest view server timestamp"
+        }
+      },
+      "required": ["slug", "views", "createdAt", "updatedAt"]
+    },
+    "NoteComment": {
+      "title": "NoteComment",
+      "description": "Reader comment or reply strictly isolated under a specific note's /notes/{noteSlug}/comments subcollection",
+      "type": "object",
+      "properties": {
+        "noteSlug": {
+          "type": "string",
+          "description": "Parent blog note slug matching the parent path wildcard",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "parentId": {
+          "type": "string",
+          "description": "Empty string for top-level comments, or parent comment ID for replies",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Reader display name",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "authorRole": {
+          "type": "string",
+          "description": "Optional reader role or handle",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "content": {
+          "type": "string",
+          "description": "Moderated plain-text comment content (no links or profanity)",
+          "minLength": 2,
+          "maxLength": 1500
+        },
+        "likes": {
+          "type": "number",
+          "description": "Helpful / like counter toggled by +1 or -1"
+        },
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase Auth UID if signed in, or empty string for public guest commenters",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Comment creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Comment last update server timestamp"
+        }
+      },
+      "required": [
+        "noteSlug",
+        "parentId",
+        "authorName",
+        "authorRole",
+        "content",
+        "likes",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -783,6 +879,14 @@
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminMember" },
       "description": "Admin role membership collection"
+    },
+    "/notes/{noteSlug}": {
+      "schema": { "$ref": "#/entities/NoteStats" },
+      "description": "Per-note live view counter document and parent container for isolated note comments"
+    },
+    "/notes/{noteSlug}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/NoteComment" },
+      "description": "Per-note strictly isolated blog comments subcollection stored under each note's document"
     }
   }
 }

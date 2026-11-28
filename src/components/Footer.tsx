@@ -11,6 +11,7 @@ interface FooterProps {
   lang: Language;
   onNavigateHome: () => void;
   onNavigateAboutMe: () => void;
+  onNavigateNotes?: () => void;
   onNavigateBio?: () => void;
   onNavigateStore?: () => void;
   onOpenContact: () => void;
@@ -24,6 +25,7 @@ export const Footer: React.FC<FooterProps> = ({
   lang,
   onNavigateHome,
   onNavigateAboutMe,
+  onNavigateNotes,
   onNavigateBio,
   onNavigateStore,
   onOpenContact,
@@ -237,6 +239,14 @@ export const Footer: React.FC<FooterProps> = ({
                   >
                     <span>{t.projects}</span>
                   </button>
+                  {onNavigateNotes && (
+                    <button
+                      onClick={onNavigateNotes}
+                      className="h-5 inline-flex items-center hover:text-zinc-950 transition-colors duration-200 cursor-pointer lowercase text-left"
+                    >
+                      <span>{lang === 'id' ? 'catatan' : 'notes'}</span>
+                    </button>
+                  )}
                   {onNavigateStore ? (
                     <button
                       onClick={onNavigateStore}

@@ -38,6 +38,7 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
   const outgoingFrameRef = useRef<HTMLDivElement>(null);
   const outgoingContentHostRef = useRef<HTMLDivElement>(null);
   const outgoingMenuPillRef = useRef<HTMLDivElement>(null);
+  const outgoingLangBtnRef = useRef<HTMLDivElement>(null);
   const outgoingMenuBackdropRef = useRef<HTMLDivElement>(null);
   const isAnimatingRef = useRef(false);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
@@ -83,6 +84,7 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
       const outgoingFrame = outgoingFrameRef.current;
       const outgoingHost = outgoingContentHostRef.current;
       const outgoingMenuPill = outgoingMenuPillRef.current;
+      const outgoingLangBtn = outgoingLangBtnRef.current;
       const outgoingMenuBackdrop = outgoingMenuBackdropRef.current;
 
       if (!liveViewport || !liveContent || !outgoingFrame || !outgoingHost) {
@@ -130,7 +132,8 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
         force3D: true,
       });
 
-      // If the menu was open when the user clicked a menu link, smoothly morph the outgoing menu box from 280x350 -> 170x40
+      // If the menu was open when the user clicked a menu link, smoothly morph the outgoing menu box
+      // back to the exact closed MorphingMenu geometry (left: 0, 184x38, radius 8) alongside the 58x38 lang button
       if (outgoingMenuPill && outgoingMenuBackdrop) {
         if (wasMenuExpanded && menuRect) {
           gsap.set(outgoingMenuBackdrop, { opacity: 1 });
@@ -139,27 +142,43 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
             duration: 0.32,
             ease: 'power2.out',
           });
+          if (outgoingLangBtn) {
+            gsap.fromTo(
+              outgoingLangBtn,
+              { opacity: 0 },
+              { opacity: 1, duration: 0.25, delay: 0.12, ease: 'power2.out' }
+            );
+          }
           gsap.fromTo(
             outgoingMenuPill,
             {
+              left: -21,
               width: menuRect.width,
               height: menuRect.height,
-              borderRadius: 22,
+              borderRadius: 20,
+              backgroundColor: '#121213',
             },
             {
-              width: 170,
-              height: 40,
-              borderRadius: 20,
-              duration: 0.36,
+              left: 0,
+              width: 184,
+              height: 38,
+              borderRadius: 8,
+              backgroundColor: '#0a0a0b',
+              duration: 0.34,
               ease: 'power3.out',
             }
           );
         } else {
           gsap.set(outgoingMenuBackdrop, { opacity: 0 });
+          if (outgoingLangBtn) {
+            gsap.set(outgoingLangBtn, { opacity: 1 });
+          }
           gsap.set(outgoingMenuPill, {
-            width: 170,
-            height: 40,
-            borderRadius: 20,
+            left: 0,
+            width: 184,
+            height: 38,
+            borderRadius: 8,
+            backgroundColor: '#0a0a0b',
           });
         }
       }
@@ -279,28 +298,15 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
           className="absolute inset-0 bg-black/70 backdrop-blur-[4px] z-35 pointer-events-none opacity-0"
         />
 
-        {/* Top Floating Header Snapshot inside Screen A (Morphing [ ] menu pill + Language badge) */}
-        <div className="absolute top-0 left-0 right-0 z-40 px-4 sm:px-8 py-3.5 sm:py-5 flex items-center justify-between pointer-events-none">
-          <div className="flex-1 flex justify-start items-center" />
-          <div className="flex justify-center">
-            <div className="relative w-[170px] h-[40px]">
-              <div
-                ref={outgoingMenuPillRef}
-                style={{ width: 170, height: 40, borderRadius: 20 }}
-                className="absolute top-0 left-1/2 -translate-x-1/2 bg-[#0d0d0e] border border-white/[0.08] shadow-[0_4px_20px_-4px_rgba(0,0,0,0.5)] overflow-hidden"
-              >
-                <div className="absolute inset-x-0 top-0 h-[40px] flex items-center justify-between px-5 text-xs sm:text-[13px] font-sans font-light tracking-tight text-white">
-                  <span className="font-mono-code text-zinc-400 tracking-wider text-xs">[ ]</span>
-                  <span className="font-normal lowercase tracking-tight text-xs sm:text-[13px]">{menuLabel}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="flex-1 flex justify-end">
+        {/* Top Floating Header Snapshot inside Screen A (1:1 match with centered MorphingMenu) */}
+        <div className="absolute top-0 left-0 right-0 z-40 px-4 sm:px-8 py-3.5 sm:py-5 flex items-center justify-center pointer-events-none">
+          <div className="relative w-[250px] h-[38px]">
+            {/* Right Language Button (matches MorphingMenu 58x38 rounded-[8px]) */}
             <div
-              className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-1.5 text-white font-sans text-xs sm:text-[13px] rounded-[8px] sm:rounded-[9px] shadow-xs select-none ${
+              ref={outgoingLangBtnRef}
+              className={`absolute top-0 right-0 w-[58px] h-[38px] rounded-[8px] flex items-center justify-center gap-1.5 text-white font-sans text-[13px] font-medium lowercase tracking-tight select-none ${
                 lang === 'en'
-                  ? 'bg-[#d92338]'
+                  ? 'bg-[#cc2b36]'
                   : lang === 'id'
                   ? 'bg-emerald-600'
                   : lang === 'de'
@@ -308,8 +314,20 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
                   : 'bg-indigo-600'
               }`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-white" />
-              <span className="font-medium lowercase tracking-tight">{lang}</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
+              <span>{lang}</span>
+            </div>
+
+            {/* Black Menu Bar (matches MorphingMenu 184x38 rounded-[8px]) */}
+            <div
+              ref={outgoingMenuPillRef}
+              style={{ top: 0, left: 0, width: 184, height: 38, borderRadius: 8, backgroundColor: '#0a0a0b' }}
+              className="absolute border border-white/[0.05] shadow-[0_2px_10px_-2px_rgba(0,0,0,0.28)] overflow-hidden"
+            >
+              <div className="absolute inset-x-0 top-0 h-[38px] flex items-center justify-start gap-3.5 px-4 text-[13px] font-sans font-normal tracking-tight text-white">
+                <span className="font-mono-code text-zinc-400 tracking-wider text-xs shrink-0">[ ]</span>
+                <span className="font-normal lowercase tracking-tight text-[13px] truncate">{menuLabel}</span>
+              </div>
             </div>
           </div>
         </div>

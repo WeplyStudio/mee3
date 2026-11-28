@@ -36,7 +36,10 @@ import { ContactPage } from './components/ContactPage';
 import { ProjectDetailPage } from './components/ProjectDetailPage';
 import { BioPage } from './components/BioPage';
 import { StorePage } from './components/StorePage';
+import { NotesIndexPage, NotesStampSheet } from './components/NotesIndexPage';
+import { NotesPage } from './components/NotesPage';
 import { NotFoundPage } from './components/NotFoundPage';
+import { BLOG_NOTES, getLocalizedNote } from './data/notesData';
 const ContactModal = lazy(() => import('./components/ContactModal').then(m => ({ default: m.ContactModal })));
 
 import {
@@ -45,12 +48,23 @@ import {
   fetchProjectsFromFirestore,
 } from './lib/firebase';
 
-type PageType = 'home' | 'aboutme' | 'projects' | 'contact' | 'project-detail' | 'bio' | 'store' | '404';
+type PageType =
+  | 'home'
+  | 'aboutme'
+  | 'projects'
+  | 'contact'
+  | 'project-detail'
+  | 'bio'
+  | 'store'
+  | 'notes'
+  | 'notes-detail'
+  | '404';
 
 interface NavigationTarget {
   page: PageType;
   targetPath?: string;
   project?: Project | null;
+  noteSlug?: string;
   callback?: () => void;
   skipHistory?: boolean;
 }
@@ -68,38 +82,63 @@ function getInitialLang(): Language {
   return 'en';
 }
 
-// Utility to parse the current URL (pathname & hash) and determine the active page & project
-function parseLocationFromUrl(currentLang: Language = 'en'): { page: PageType; project: Project | null; path: string } {
+// Utility to parse the current URL (pathname & hash) and determine the active page, project, & note slug
+function parseLocationFromUrl(currentLang: Language = 'en'): {
+  page: PageType;
+  project: Project | null;
+  noteSlug: string;
+  path: string;
+} {
+  const defaultNoteSlug = BLOG_NOTES[0].slug;
   if (typeof window === 'undefined') {
-    return { page: 'home', project: null, path: '/' };
+    return { page: 'home', project: null, noteSlug: defaultNoteSlug, path: '/' };
   }
 
   const rawPath = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
   const hash = window.location.hash.toLowerCase().replace(/^#\/?/, '').trim();
 
   // If path is root '/' but hash specifies a page (e.g. #aboutme, #/contact)
-  const route = (rawPath === '/' && hash && !hash.startsWith('projects') && !hash.startsWith('services') && !hash.startsWith('stats') && !hash.startsWith('faq'))
-    ? `/${hash}`
-    : rawPath;
+  const route =
+    rawPath === '/' &&
+    hash &&
+    !hash.startsWith('projects') &&
+    !hash.startsWith('services') &&
+    !hash.startsWith('stats') &&
+    !hash.startsWith('faq')
+      ? `/${hash}`
+      : rawPath;
 
   if (route === '/' || route === '' || route === '/home') {
-    return { page: 'home', project: null, path: '/' };
+    return { page: 'home', project: null, noteSlug: defaultNoteSlug, path: '/' };
   }
 
   if (route === '/aboutme' || route === '/about') {
-    return { page: 'aboutme', project: null, path: '/aboutme' };
+    return { page: 'aboutme', project: null, noteSlug: defaultNoteSlug, path: '/aboutme' };
   }
 
   if (route === '/projects' || route === '/works') {
-    return { page: 'projects', project: null, path: '/projects' };
+    return { page: 'projects', project: null, noteSlug: defaultNoteSlug, path: '/projects' };
   }
 
   if (route === '/contact' || route === '/get-in-touch') {
-    return { page: 'contact', project: null, path: '/contact' };
+    return { page: 'contact', project: null, noteSlug: defaultNoteSlug, path: '/contact' };
   }
 
   if (route === '/bio' || route === '/links') {
-    return { page: 'bio', project: null, path: '/bio' };
+    return { page: 'bio', project: null, noteSlug: defaultNoteSlug, path: '/bio' };
+  }
+
+  if (route === '/notes' || route === '/blog') {
+    return { page: 'notes', project: null, noteSlug: defaultNoteSlug, path: '/notes' };
+  }
+
+  if (route.startsWith('/notes/')) {
+    const slug = route.slice('/notes/'.length).trim();
+    const matchedNote = BLOG_NOTES.find((n) => n.slug === slug);
+    if (matchedNote) {
+      return { page: 'notes-detail', project: null, noteSlug: matchedNote.slug, path: `/notes/${matchedNote.slug}` };
+    }
+    return { page: '404', project: null, noteSlug: defaultNoteSlug, path: rawPath };
   }
 
   if (
@@ -118,28 +157,28 @@ function parseLocationFromUrl(currentLang: Language = 'en'): { page: PageType; p
     route === '/new/product' ||
     route === '/promo'
   ) {
-    return { page: 'store', project: null, path: route === '/shop' ? '/store' : rawPath };
+    return { page: 'store', project: null, noteSlug: defaultNoteSlug, path: route === '/shop' ? '/store' : rawPath };
   }
 
   if (route === '/404') {
-    return { page: '404', project: null, path: '/404' };
+    return { page: '404', project: null, noteSlug: defaultNoteSlug, path: '/404' };
   }
 
   // Check project detail routes: /project/:id or /projects/:id or direct slug /zylo
   const projectDetailMatch = route.match(/^\/(?:project|projects)\/([a-z0-9_-]+)$/i);
   const directSlugMatch = route.match(/^\/([a-z0-9_-]+)$/i);
-  const candidateId = projectDetailMatch ? projectDetailMatch[1] : (directSlugMatch ? directSlugMatch[1] : null);
+  const candidateId = projectDetailMatch ? projectDetailMatch[1] : directSlugMatch ? directSlugMatch[1] : null;
 
   if (candidateId) {
     const allProjects = getProjectsData(currentLang);
     const matched = allProjects.find((p) => p.id.toLowerCase() === candidateId.toLowerCase());
     if (matched) {
-      return { page: 'project-detail', project: matched, path: `/project/${matched.id}` };
+      return { page: 'project-detail', project: matched, noteSlug: defaultNoteSlug, path: `/project/${matched.id}` };
     }
   }
 
   // If none matched, route directly to the 404 page
-  return { page: '404', project: null, path: rawPath };
+  return { page: '404', project: null, noteSlug: defaultNoteSlug, path: rawPath };
 }
 
 export default function App() {
@@ -152,6 +191,7 @@ export default function App() {
   // Synchronous route initialization on first mount
   const [currentPage, setCurrentPage] = useState<PageType>(() => parseLocationFromUrl(getInitialLang()).page);
   const [activeProject, setActiveProject] = useState<Project | null>(() => parseLocationFromUrl(getInitialLang()).project);
+  const [activeNoteSlug, setActiveNoteSlug] = useState<string>(() => parseLocationFromUrl(getInitialLang()).noteSlug);
   const [isContactOpen, setIsContactOpen] = useState<boolean>(false);
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
 
@@ -208,15 +248,20 @@ export default function App() {
   const navigateTo = (
     page: PageType,
     targetPath?: string,
-    options?: { project?: Project | null; callback?: () => void; skipHistory?: boolean }
+    options?: { project?: Project | null; noteSlug?: string; callback?: () => void; skipHistory?: boolean }
   ) => {
     // Prevent overlapping transitions if a transition is already in flight
     if (isTransitioningRef.current || blindsStage !== 'idle') {
       return;
     }
 
-    // If already on the requested page with no project change or special callback
-    if (page === currentPageRef.current && !options?.project && !options?.callback) {
+    // If already on the requested page with no project/note change or special callback
+    if (
+      page === currentPageRef.current &&
+      !options?.project &&
+      (!options?.noteSlug || options.noteSlug === activeNoteSlug) &&
+      !options?.callback
+    ) {
       if (page === 'store' && targetPath && typeof window !== 'undefined') {
         if (window.location.pathname !== targetPath) {
           window.history.pushState({ page: 'store' }, '', targetPath);
@@ -245,6 +290,11 @@ export default function App() {
       title = 'bio';
     } else if (page === 'store') {
       title = 'store';
+    } else if (page === 'notes') {
+      title = 'notes';
+    } else if (page === 'notes-detail') {
+      const targetNote = BLOG_NOTES.find((n) => n.slug === options?.noteSlug);
+      title = targetNote ? getLocalizedNote(targetNote, lang).title : 'notes';
     } else if (page === 'home') {
       title = 'jason';
     } else if (page === '404') {
@@ -256,6 +306,7 @@ export default function App() {
       page,
       targetPath,
       project: options?.project,
+      noteSlug: options?.noteSlug,
       callback: options?.callback,
       skipHistory: options?.skipHistory,
     };
@@ -278,6 +329,9 @@ export default function App() {
       if (pending.project !== undefined) {
         setActiveProject(pending.project);
       }
+      if (pending.noteSlug) {
+        setActiveNoteSlug(pending.noteSlug);
+      }
       if (pending.callback) {
         pending.callback();
       }
@@ -299,13 +353,20 @@ export default function App() {
             else if (pending.page === 'contact') path = '/contact';
             else if (pending.page === 'bio') path = '/bio';
             else if (pending.page === 'store') path = '/store';
-            else if (pending.page === '404') path = '/404';
+            else if (pending.page === 'notes') path = '/notes';
+            else if (pending.page === 'notes-detail') {
+              path = `/notes/${pending.noteSlug || BLOG_NOTES[0].slug}`;
+            } else if (pending.page === '404') path = '/404';
             else if (pending.page === 'project-detail' && pending.project) path = `/project/${pending.project.id}`;
             else path = `/${pending.page}`;
           }
 
           if (window.location.pathname !== path) {
-            window.history.pushState({ page: pending.page, projectId: pending.project?.id }, '', path);
+            window.history.pushState(
+              { page: pending.page, projectId: pending.project?.id, noteSlug: pending.noteSlug },
+              '',
+              path
+            );
           }
         } catch {}
       }
@@ -334,12 +395,17 @@ export default function App() {
   // Hash, Path, and Popstate route listener (Handles back/forward browser navigation & hash links)
   useEffect(() => {
     const handlePopState = () => {
-      const { page, project } = parseLocationFromUrl(lang);
-      
-      if (page !== currentPageRef.current || (page === 'project-detail' && project?.id !== activeProject?.id)) {
+      const { page, project, noteSlug } = parseLocationFromUrl(lang);
+
+      if (
+        page !== currentPageRef.current ||
+        (page === 'project-detail' && project?.id !== activeProject?.id) ||
+        (page === 'notes-detail' && noteSlug !== activeNoteSlug)
+      ) {
         setCurrentPage(page);
         currentPageRef.current = page;
         setActiveProject(project);
+        setActiveNoteSlug(noteSlug);
 
         if (lenisRef.current) {
           lenisRef.current.scrollTo(0, { immediate: true });
@@ -355,7 +421,7 @@ export default function App() {
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('hashchange', handlePopState);
     };
-  }, [lang, activeProject]);
+  }, [lang, activeProject, activeNoteSlug]);
 
   // Initialize Ultra-Smooth Inertia Scrolling (Lenis) with 60fps/120fps fluid physics
   useEffect(() => {
@@ -457,6 +523,10 @@ export default function App() {
       routePath = '/bio';
     } else if (currentPage === 'store') {
       routePath = '/store';
+    } else if (currentPage === 'notes') {
+      routePath = '/notes';
+    } else if (currentPage === 'notes-detail') {
+      routePath = `/notes/${activeNoteSlug || BLOG_NOTES[0].slug}`;
     } else if (currentPage === '404') {
       routePath = '/404';
     }
@@ -509,7 +579,7 @@ export default function App() {
     setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', meta.description);
     setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', meta.ogImage);
     setMetaTag('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', meta.ogImageAlt);
-  }, [lang, currentPage, activeProject]);
+  }, [lang, currentPage, activeProject, activeNoteSlug]);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -564,7 +634,7 @@ export default function App() {
 
   return (
     <div id="page-transition-viewport" className="min-h-screen bg-white text-[#121212] font-sans selection:bg-black selection:text-white relative">
-      <GsapGlobalAnimator pageKey={`${currentPage}-${activeProject?.id || ''}`} lang={lang} />
+      <GsapGlobalAnimator pageKey={`${currentPage}-${activeProject?.id || ''}-${currentPage === 'notes-detail' ? activeNoteSlug : ''}`} lang={lang} />
       {/* ------------------------------------------------------------- */}
       {/* TOP FLOATING / STICKY HEADER (UNIFIED CENTERED PILL) */}
       {/* ------------------------------------------------------------- */}
@@ -583,6 +653,10 @@ export default function App() {
             }}
             onOpenStory={() => {
               navigateTo('aboutme');
+              setIsMenuOpen(false);
+            }}
+            onOpenNotes={() => {
+              navigateTo('notes', '/notes');
               setIsMenuOpen(false);
             }}
             onOpenBio={() => {
@@ -994,6 +1068,59 @@ export default function App() {
       </section>
 
       {/* ------------------------------------------------------------- */}
+      {/* NOTES SECTION (BEFORE FAQ) */}
+      {/* ------------------------------------------------------------- */}
+      <section id="notes" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
+        <ScrollReveal distance={28}>
+          <div className="flex items-center justify-between gap-4 mb-6">
+            <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 tracking-wide text-left lowercase">
+              {lang === 'id' ? '[catatan]' : lang === 'de' ? '[notizen]' : lang === 'ja' ? '[ノート]' : '[notes]'}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                uiSfx.playClick();
+                navigateTo('notes', '/notes');
+              }}
+              className="inline-flex items-center gap-1 text-xs sm:text-[13px] font-mono-code text-zinc-500 hover:text-zinc-950 transition-colors cursor-pointer lowercase whitespace-nowrap"
+            >
+              <span>
+                {lang === 'id'
+                  ? 'lihat semua'
+                  : lang === 'de'
+                  ? 'alle ansehen'
+                  : lang === 'ja'
+                  ? 'すべて見る'
+                  : 'view all'}
+              </span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="space-y-7 text-left">
+            <p className="text-xs sm:text-[13px] text-zinc-600 leading-relaxed text-left">
+              {lang === 'id'
+                ? 'catatan singkat tentang rasa desain, friksi yang disengaja, dan keputusan craft di balik setiap karya.'
+                : lang === 'de'
+                ? 'kurze notizen über gestaltungsurteil, bewusste reibung und handwerkliche entscheidungen hinter der arbeit.'
+                : lang === 'ja'
+                ? 'デザインの判断軸や意図的な摩擦、制作の裏側にあるクラフトについての短いノート。'
+                : 'short essays on design judgment, intentional friction, and the craft decisions behind the work.'}
+            </p>
+
+            <NotesStampSheet
+              notes={BLOG_NOTES.slice(0, 4)}
+              lang={lang}
+              maxCols={2}
+              onSelectNote={(slug) => {
+                navigateTo('notes-detail', `/notes/${slug}`, { noteSlug: slug });
+              }}
+            />
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* ------------------------------------------------------------- */}
       {/* FAQ SECTION */}
       {/* ------------------------------------------------------------- */}
       <section id="faq" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
@@ -1177,6 +1304,40 @@ export default function App() {
         navigateTo('home');
       }}
     />
+  ) : currentPage === 'notes' ? (
+    <NotesIndexPage
+      lang={lang}
+      onSelectNote={(slug) => {
+        navigateTo('notes-detail', `/notes/${slug}`, { noteSlug: slug });
+      }}
+    />
+  ) : currentPage === 'notes-detail' ? (
+    <NotesPage
+      lang={lang}
+      activeSlug={activeNoteSlug}
+      onSelectNote={(slug) => {
+        navigateTo('notes-detail', `/notes/${slug}`, { noteSlug: slug });
+      }}
+      onBackToNotes={() => {
+        navigateTo('notes', '/notes');
+      }}
+      onNavigatePath={(path) => {
+        if (path === '/aboutme') {
+          navigateTo('aboutme');
+        } else if (path === '/projects') {
+          navigateTo('projects');
+        } else if (path === '/contact') {
+          navigateTo('contact');
+        } else if (path.startsWith('/project/')) {
+          const slug = path.slice('/project/'.length).toLowerCase();
+          const matched = currentProjects.find((p) => p.id.toLowerCase() === slug);
+          if (matched) navigateTo('project-detail', `/project/${matched.id}`, { project: matched });
+          else navigateTo('projects');
+        } else {
+          navigateTo('home');
+        }
+      }}
+    />
   ) : currentPage === '404' ? (
     <NotFoundPage
       lang={lang}
@@ -1207,6 +1368,9 @@ export default function App() {
           }}
           onNavigateAboutMe={() => {
             navigateTo('aboutme');
+          }}
+          onNavigateNotes={() => {
+            navigateTo('notes', '/notes');
           }}
           onNavigateBio={() => {
             navigateTo('bio');

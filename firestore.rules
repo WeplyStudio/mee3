@@ -419,6 +419,56 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidNoteSlug(slug) {
+      return slug is string && slug.size() >= 2 && slug.size() <= 80 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isValidNoteStats(data) {
+      return data.keys().hasAll(['slug', 'views', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['slug', 'views', 'createdAt', 'updatedAt']) &&
+        isValidNoteSlug(data.slug) &&
+        data.views is number && data.views >= 1 && data.views <= 100000000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNoteComment(data) {
+      return data.keys().hasAll([
+          'noteSlug',
+          'parentId',
+          'authorName',
+          'authorRole',
+          'content',
+          'likes',
+          'authorUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'noteSlug',
+          'parentId',
+          'authorName',
+          'authorRole',
+          'content',
+          'likes',
+          'authorUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidNoteSlug(data.noteSlug) &&
+        data.parentId is string && (data.parentId == '' || isValidId(data.parentId)) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 60 &&
+        !data.authorName.lower().matches('.*(https?://|www\\.).*') &&
+        data.authorRole is string && data.authorRole.size() >= 0 && data.authorRole.size() <= 60 &&
+        !data.authorRole.lower().matches('.*(https?://|www\\.).*') &&
+        data.content is string && data.content.size() >= 2 && data.content.size() <= 1500 &&
+        !data.content.lower().matches('.*(https?://|www\\.).*') &&
+        data.likes is number && data.likes >= 0 && data.likes <= 1000000 &&
+        data.authorUid is string && data.authorUid.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // Boot connection test path
     match /test/{docId} {
       allow get: if isValidId(docId);
@@ -681,6 +731,68 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time;
       allow delete: if isAdmin() && isValidId(promoId);
+    }
+
+    // Blog Notes View Counter & Per-Note Isolated Comments Subcollection
+    match /notes/{noteSlug} {
+      allow get: if isValidNoteSlug(noteSlug);
+      allow list: if resource.data.views >= 1;
+      allow create: if isValidNoteSlug(noteSlug) && isValidNoteStats(incoming()) &&
+        incoming().slug == noteSlug &&
+        incoming().views == 1 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidNoteSlug(noteSlug) && isValidNoteStats(incoming()) && (
+        isAdmin() ||
+        (
+          // Action: Atomic +1 view counter increment per note visit
+          incoming().slug == existing().slug &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().views == existing().views + 1 &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt'])
+        )
+      );
+      allow delete: if isAdmin() && isValidNoteSlug(noteSlug);
+
+      // Strictly isolated per-note comments stored under /notes/{noteSlug}/comments/{commentId}
+      match /comments/{commentId} {
+        allow get: if isValidNoteSlug(noteSlug) && isValidId(commentId);
+        allow list: if isValidNoteSlug(noteSlug) && resource.data.noteSlug == noteSlug;
+        allow create: if isValidNoteSlug(noteSlug) && isValidId(commentId) && isValidNoteComment(incoming()) &&
+          incoming().noteSlug == noteSlug &&
+          incoming().likes == 0 &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (
+            (isSignedIn() && (incoming().authorUid == request.auth.uid || incoming().authorUid == '')) ||
+            (!isSignedIn() && incoming().authorUid == '')
+          ) &&
+          exists(/databases/$(database)/documents/notes/$(noteSlug));
+        allow update: if isValidNoteSlug(noteSlug) && isValidId(commentId) && isValidNoteComment(incoming()) && (
+          isAdmin() ||
+          (
+            // Action: Public helpful/like counter toggle (+1 or -1) with all content fields immutable
+            incoming().noteSlug == existing().noteSlug &&
+            incoming().parentId == existing().parentId &&
+            incoming().authorName == existing().authorName &&
+            incoming().authorRole == existing().authorRole &&
+            incoming().content == existing().content &&
+            incoming().authorUid == existing().authorUid &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            (
+              incoming().likes == existing().likes + 1 ||
+              (existing().likes > 0 && incoming().likes == existing().likes - 1)
+            ) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'updatedAt'])
+          )
+        );
+        allow delete: if isValidNoteSlug(noteSlug) && isValidId(commentId) && (
+          isAdmin() ||
+          (isSignedIn() && resource.data.authorUid != '' && resource.data.authorUid == request.auth.uid)
+        );
+      }
     }
   }
 }

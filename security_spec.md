@@ -31,6 +31,17 @@
    - Contains user email (`userEmail`). `get` and `list` restricted to `resource.data.userUid == request.auth.uid || isAdmin()`.
    - `create` requires `incoming().userUid == request.auth.uid`, `incoming().status == 'waiting'`, `exists(/databases/$(database)/documents/storeProducts/$(incoming().productId))`.
    - `update` allows owner or admin to transition `['status', 'notifiedAtMs', 'updatedAt']`.
+9. **NoteStats (`/notes/{noteSlug}`)**:
+   - Public `get` and `list` (`resource.data.views >= 1`) so visitors see live view counts per note.
+   - `create` initializes `slug == noteSlug`, `views == 1`, `createdAt == request.time`, `updatedAt == request.time`.
+   - `update` allows `isAdmin()` OR strictly atomic `+1` view increment (`incoming().views == existing().views + 1`, `affectedKeys().hasOnly(['views', 'updatedAt'])`, immutable `slug` and `createdAt`).
+   - Only `isAdmin()` can `delete`.
+10. **NoteComment (`/notes/{noteSlug}/comments/{commentId}`)**:
+    - Strictly isolated per note inside subcollection `/notes/{noteSlug}/comments/{commentId}` with mandatory `noteSlug == noteSlug` field binding and parent existence check (`exists(/databases/$(database)/documents/notes/$(noteSlug))`).
+    - Public `get` and `list` (`resource.data.noteSlug == noteSlug && resource.data.likes >= 0`).
+    - `create` validates all fields (`isValidNoteComment`), rejects URLs (`http://`, `https://`, `www.`), enforces `likes == 0`, `createdAt == request.time`, `updatedAt == request.time`, and binds `authorUid` (`request.auth.uid` or `''` if signed in, `''` if guest).
+    - `update` allows `isAdmin()` OR strictly `+1`/`-1` like toggle (`affectedKeys().hasOnly(['likes', 'updatedAt'])`, all content/author fields immutable).
+    - `delete` restricted to `isAdmin()` or authenticated owner (`resource.data.authorUid != '' && resource.data.authorUid == request.auth.uid`).
 
 ---
 
@@ -48,3 +59,7 @@
 10. **Orphaned `StoreReview` Creation**: Creating a review referencing a non-existent `productId` or `orderId`. Rejected by `exists()` checks on `/storeProducts/$(incoming().productId)` and `/storeOrders/$(incoming().orderId)`.
 11. **Credential Tampering on `StoreStockItem`**: Buyer attempting to overwrite `accountEmail` or `accountPassword` when claiming a stock item. Rejected by `affectedKeys().hasOnly(['status', 'buyerUid', 'orderId', 'updatedAt'])` and immutable field checks.
 12. **PII Leak on `StoreRestockAlert`**: User `uid_attacker` attempting `get` on `/storeRestockAlerts/alert_victim`. Rejected by `resource.data.userUid == request.auth.uid || isAdmin()`.
+13. **View Count Inflation on `NoteStats`**: Visitor attempting to jump `views` by +5000 on `/notes/constraints-are-a-filter`. Rejected by `incoming().views == existing().views + 1`.
+14. **Cross-Note Comment Pollution on `NoteComment`**: Writing `noteSlug: "other-note"` inside `/notes/constraints-are-a-filter/comments/cmt_1`. Rejected by `incoming().noteSlug == noteSlug`.
+15. **Comment Content Tampering via Like Update**: Modifying `content` while toggling `likes` on `/notes/constraints-are-a-filter/comments/cmt_1`. Rejected by `affectedKeys().hasOnly(['likes', 'updatedAt'])`.
+

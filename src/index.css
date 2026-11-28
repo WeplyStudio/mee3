@@ -62,6 +62,10 @@ strong {
   font-weight: 700 !important;
 }
 
+.font-editorial-serif {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif !important;
+}
+
 @keyframes wave {
   0% { transform: rotate(0deg); }
   20% { transform: rotate(14deg); }

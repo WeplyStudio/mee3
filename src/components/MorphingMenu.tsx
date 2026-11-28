@@ -12,6 +12,7 @@ interface Props {
   onToggleAudio: () => void;
   onOpenContact: () => void;
   onOpenStory: () => void;
+  onOpenNotes?: () => void;
   onOpenBio?: () => void;
   onOpenStore?: () => void;
   onOpenStorePath?: (path: string) => void;
@@ -65,6 +66,7 @@ interface MenuLocaleStrings {
   home: string;
   aboutMe: string;
   work: string;
+  notes: string;
   contactMe: string;
   storeCatalog: string;
   storeDashboard: string;
@@ -80,6 +82,7 @@ const MENU_LOCALE_LABELS: Record<Language, MenuLocaleStrings> = {
     home: 'Beranda',
     aboutMe: 'Tentang Saya',
     work: 'Karya',
+    notes: 'Catatan',
     contactMe: 'Hubungi Saya',
     storeCatalog: 'Katalog',
     storeDashboard: 'Dashboard',
@@ -93,6 +96,7 @@ const MENU_LOCALE_LABELS: Record<Language, MenuLocaleStrings> = {
     home: 'Home',
     aboutMe: 'About Me',
     work: 'Work',
+    notes: 'Notes',
     contactMe: 'Contact Me',
     storeCatalog: 'Catalog',
     storeDashboard: 'Dashboard',
@@ -106,6 +110,7 @@ const MENU_LOCALE_LABELS: Record<Language, MenuLocaleStrings> = {
     home: 'Startseite',
     aboutMe: 'Über Mich',
     work: 'Arbeiten',
+    notes: 'Notizen',
     contactMe: 'Kontakt',
     storeCatalog: 'Katalog',
     storeDashboard: 'Dashboard',
@@ -119,6 +124,7 @@ const MENU_LOCALE_LABELS: Record<Language, MenuLocaleStrings> = {
     home: 'ホーム',
     aboutMe: 'プロフィール',
     work: '実績',
+    notes: 'ノート',
     contactMe: 'お問い合わせ',
     storeCatalog: 'カタログ',
     storeDashboard: 'ダッシュボード',
@@ -137,6 +143,7 @@ export const MorphingMenu: React.FC<Props> = ({
   onToggleAudio,
   onOpenContact,
   onOpenStory,
+  onOpenNotes,
   onOpenBio,
   onOpenStore,
   onOpenStorePath,
@@ -247,7 +254,7 @@ export const MorphingMenu: React.FC<Props> = ({
                   top: 0,
                   left: -21,
                   width: 292,
-                  height: 336,
+                  height: 368,
                   borderRadius: 20,
                   backgroundColor: '#121213',
                   boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.95)',
@@ -379,6 +386,22 @@ export const MorphingMenu: React.FC<Props> = ({
                           {labels.work}
                         </button>
                       </motion.div>
+
+                      {onOpenNotes && (
+                        <motion.div variants={itemVariants}>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleNav(onOpenNotes);
+                            }}
+                            onMouseEnter={() => uiSfx.playHover()}
+                            className="text-left text-[21px] sm:text-[22px] font-normal tracking-tight text-zinc-300 hover:text-white transition-all duration-200 hover:translate-x-1 leading-snug cursor-pointer w-full whitespace-nowrap"
+                          >
+                            {labels.notes}
+                          </button>
+                        </motion.div>
+                      )}
 
                       <motion.div variants={itemVariants}>
                         <button

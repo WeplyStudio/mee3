@@ -14,18 +14,18 @@ export function setupSecurityProtection(): () => void {
   // 1. Prevent right-click on images and globally on the web page
   const handleContextMenu = (e: MouseEvent) => {
     // Check if target is an image, svg, canvas, picture or container
-    const target = e.target as HTMLElement | null;
+    const el = resolveElement(e.target);
     const isImage =
-      target instanceof HTMLImageElement ||
-      target instanceof SVGElement ||
-      target?.tagName === 'IMG' ||
-      target?.tagName === 'PICTURE' ||
-      target?.tagName === 'FIGURE' ||
-      target?.tagName === 'CANVAS' ||
-      target?.closest('img, picture, svg, figure, canvas, [role="img"]');
+      el instanceof HTMLImageElement ||
+      el instanceof SVGElement ||
+      el?.tagName === 'IMG' ||
+      el?.tagName === 'PICTURE' ||
+      el?.tagName === 'FIGURE' ||
+      el?.tagName === 'CANVAS' ||
+      Boolean(el?.closest('img, picture, svg, figure, canvas, [role="img"]'));
 
     // Prevent context menu on all images or across the web to prevent "Save image" & "View source"
-    if (isImage || !isInputOrTextarea(target)) {
+    if (isImage || !isInputOrTextarea(el)) {
       e.preventDefault();
       e.stopPropagation();
       return false;
@@ -34,11 +34,11 @@ export function setupSecurityProtection(): () => void {
 
   // 2. Prevent dragging of images or media elements
   const handleDragStart = (e: DragEvent) => {
-    const target = e.target as HTMLElement | null;
+    const el = resolveElement(e.target);
     if (
-      target instanceof HTMLImageElement ||
-      target?.tagName === 'IMG' ||
-      target?.closest('img, picture, figure')
+      el instanceof HTMLImageElement ||
+      el?.tagName === 'IMG' ||
+      Boolean(el?.closest('img, picture, figure'))
     ) {
       e.preventDefault();
       return false;
@@ -47,8 +47,7 @@ export function setupSecurityProtection(): () => void {
 
   // 3. Prevent text copying and cutting
   const handleCopy = (e: ClipboardEvent) => {
-    const target = e.target as HTMLElement | null;
-    if (!isInputOrTextarea(target)) {
+    if (!isInputOrTextarea(e.target)) {
       e.preventDefault();
       e.stopPropagation();
       return false;
@@ -56,8 +55,7 @@ export function setupSecurityProtection(): () => void {
   };
 
   const handleCut = (e: ClipboardEvent) => {
-    const target = e.target as HTMLElement | null;
-    if (!isInputOrTextarea(target)) {
+    if (!isInputOrTextarea(e.target)) {
       e.preventDefault();
       e.stopPropagation();
       return false;
@@ -66,8 +64,7 @@ export function setupSecurityProtection(): () => void {
 
   // 4. Prevent text selection (selectstart) outside form inputs
   const handleSelectStart = (e: Event) => {
-    const target = e.target as HTMLElement | null;
-    if (!isInputOrTextarea(target)) {
+    if (!isInputOrTextarea(e.target)) {
       e.preventDefault();
       return false;
     }
@@ -123,8 +120,7 @@ export function setupSecurityProtection(): () => void {
 
     // Block Ctrl+C when selection is attempted outside inputs
     if (isCtrlOrCmd && (key === 'c' || keyCode === 67)) {
-      const activeElement = document.activeElement as HTMLElement | null;
-      if (!isInputOrTextarea(activeElement)) {
+      if (!isInputOrTextarea(document.activeElement)) {
         e.preventDefault();
         e.stopPropagation();
         return false;
@@ -132,15 +128,24 @@ export function setupSecurityProtection(): () => void {
     }
   };
 
+  // Resolve any EventTarget (including Text nodes from selectstart) to its nearest Element
+  function resolveElement(target: EventTarget | null): Element | null {
+    if (!target) return null;
+    if (target instanceof Element) return target;
+    if (target instanceof Node) return target.parentElement;
+    return null;
+  }
+
   // Helper to check if target is an interactive input or textarea
-  function isInputOrTextarea(target: HTMLElement | null): boolean {
-    if (!target) return false;
-    const tagName = target.tagName.toUpperCase();
+  function isInputOrTextarea(target: EventTarget | null): boolean {
+    const el = resolveElement(target);
+    if (!el) return false;
+    const tagName = el.tagName ? el.tagName.toUpperCase() : '';
     return (
       tagName === 'INPUT' ||
       tagName === 'TEXTAREA' ||
-      target.isContentEditable ||
-      Boolean(target.closest('input, textarea, [contenteditable="true"]'))
+      (el instanceof HTMLElement && el.isContentEditable) ||
+      Boolean(el.closest('input, textarea, [contenteditable="true"]'))
     );
   }
 
