@@ -373,7 +373,10 @@ export async function addNoteComment(input: CreateNoteCommentInput): Promise<Fir
     );
   }
 
-  // Layer 2: Server-side multilingual semantic safety & rate-limit pre-check
+  // Layer 2: Optional server-side multilingual semantic safety & rate-limit pre-check
+  // Only block when the moderation endpoint explicitly responds with `allowed: false` (400/429).
+  // If the endpoint isn't mounted (e.g., 404 on static Vercel / external Worker proxy), rely on Layer 1 + Firestore rules.
+  let moderationRejection: Error | null = null;
   try {
     const res = await fetch('/api/notes/moderate', {
       method: 'POST',
@@ -381,11 +384,11 @@ export async function addNoteComment(input: CreateNoteCommentInput): Promise<Fir
       body: JSON.stringify({ authorName, authorRole, content }),
     });
     const contentType = res.headers.get('content-type') || '';
-    if (contentType.includes('application/json')) {
+    if (res.status !== 404 && res.status !== 405 && contentType.includes('application/json')) {
       const data = await res.json();
-      if (!res.ok || data?.allowed === false) {
+      if (data?.allowed === false) {
         const msg = input.lang === 'id' ? data?.error : data?.errorEn || data?.error;
-        throw new Error(
+        moderationRejection = new Error(
           msg ||
             (input.lang === 'id'
               ? 'Komentar ditolak oleh filter keamanan.'
@@ -393,11 +396,11 @@ export async function addNoteComment(input: CreateNoteCommentInput): Promise<Fir
         );
       }
     }
-  } catch (err: any) {
-    // Re-throw explicit moderation / rate-limit blocks; fall back cleanly if offline/static preview
-    if (err instanceof Error && err.message && !err.message.includes('Failed to fetch')) {
-      throw err;
-    }
+  } catch {
+    // Network/proxy unavailable — Layer 1 deterministic moderation + Firestore security rules remain active
+  }
+  if (moderationRejection) {
+    throw moderationRejection;
   }
 
   // Ensure parent `/notes/{noteSlug}` document exists (enforced by Firestore rules)
