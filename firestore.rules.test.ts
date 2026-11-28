@@ -248,4 +248,20 @@ export const DIRTY_DOZEN_TEST_CASES: DirtyDozenTestCase[] = [
     },
     expectedOutcome: 'PERMISSION_DENIED',
   },
+  {
+    id: 18,
+    name: 'Cross-User Comment Delete Attack by Non-Admin Google User',
+    collectionPath: '/notes/constraints-are-a-filter/comments/cmt_victim',
+    operation: 'delete',
+    auth: { uid: 'uid_attacker', email: 'attacker@gmail.com', email_verified: true },
+    expectedOutcome: 'PERMISSION_DENIED',
+  },
+  {
+    id: 19,
+    name: 'Unauthenticated Guest Comment Delete Attack',
+    collectionPath: '/notes/constraints-are-a-filter/comments/cmt_victim',
+    operation: 'delete',
+    auth: null,
+    expectedOutcome: 'PERMISSION_DENIED',
+  },
 ];

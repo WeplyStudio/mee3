@@ -798,9 +798,9 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'updatedAt'])
           )
         );
-        allow delete: if isValidNoteSlug(noteSlug) && isValidId(commentId) && (
-          isAdmin() ||
-          (isVerifiedUser() && resource.data.authorUid != '' && resource.data.authorUid == request.auth.uid)
+        allow delete: if isVerifiedUser() && isValidNoteSlug(noteSlug) && isValidId(commentId) && (
+          (('authorUid' in existing()) && existing().authorUid is string && existing().authorUid.size() >= 1 && existing().authorUid == request.auth.uid) ||
+          isAdmin()
         );
       }
     }

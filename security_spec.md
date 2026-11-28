@@ -4,7 +4,7 @@
 
 1. **Default-Deny Catch-All**: All unmatched paths in Firestore are strictly denied (`allow read, write: if false;`).
 2. **Verified Identity**: All write operations require `request.auth != null && request.auth.token.email_verified == true`.
-3. **Admin Authorization (`isAdmin()`)**: Admin rights are granted only if `exists(/databases/$(database)/documents/admins/$(request.auth.uid))` OR the authenticated user's verified email matches the bootstrapped owner email (`request.auth.token.email == 'weply.my.id@gmail.com' && request.auth.token.email_verified == true`).
+3. **Admin Authorization (`isAdmin()`)**: Admin rights are granted only if `exists(/databases/$(database)/documents/admins/$(request.auth.uid))` OR the authenticated user's verified email matches the bootstrapped admin emails (`matchboxdevelopment@gmail.com` or `weply.my.id@gmail.com` with `request.auth.token.email_verified == true`).
 4. **StoreProduct (`/storeProducts/{productId}`)**:
    - Public `get` and `list` allowed so visitors can browse the store catalog.
    - Only `isAdmin()` can `create` or `delete` products.
@@ -41,7 +41,7 @@
     - Public `get` and `list` (`resource.data.noteSlug == noteSlug`).
     - `create` strictly requires verified Google sign-in (`isVerifiedUser()`), binds `incoming().authorUid == request.auth.uid`, validates all fields (`isValidNoteComment`), rejects URLs (`http://`, `https://`, `www.`), enforces `likes == 0`, `createdAt == request.time`, `updatedAt == request.time`, requires `isAnonymous` (bool) and `isVerifiedAuthor` (bool), and cryptographically binds `incoming().isVerifiedAuthor == isVerifiedBadgeOwner()` (`request.auth.token.email == 'matchboxdevelopment@gmail.com' && request.auth.token.email_verified == true`).
     - `update` allows `isAdmin()` OR strictly `+1`/`-1` like toggle (`affectedKeys().hasOnly(['likes', 'updatedAt'])`, all content/author/badge fields immutable).
-    - `delete` restricted to `isAdmin()` or authenticated owner (`resource.data.authorUid != '' && resource.data.authorUid == request.auth.uid`).
+    - `delete` strictly requires verified Google sign-in (`isVerifiedUser()`), valid `noteSlug`/`commentId`, and EITHER strict author ownership (`('authorUid' in existing()) && existing().authorUid is string && existing().authorUid.size() >= 1 && existing().authorUid == request.auth.uid`) OR `isAdmin()`. No regular user can ever delete another user's comment or reply.
 
 ---
 
@@ -64,4 +64,6 @@
 15. **Comment Content Tampering via Like Update**: Modifying `content` while toggling `likes` on `/notes/constraints-are-a-filter/comments/cmt_1`. Rejected by `affectedKeys().hasOnly(['likes', 'updatedAt'])`.
 16. **Unauthenticated Comment Submission**: Guest (`auth: null`) attempting to create `/notes/constraints-are-a-filter/comments/cmt_guest`. Rejected by `isVerifiedUser()`.
 17. **Verified Badge Spoofing**: Non-owner Google user (`attacker@gmail.com`) attempting to create a comment with `isVerifiedAuthor: true`. Rejected by `incoming().isVerifiedAuthor == isVerifiedBadgeOwner()`.
+18. **Cross-User Comment Delete Attack**: Verified non-admin Google user (`uid_attacker`, `attacker@gmail.com`) attempting to delete `/notes/constraints-are-a-filter/comments/cmt_victim` (owned by `authorUid: "uid_victim"`). Rejected by `existing().authorUid == request.auth.uid || isAdmin()`.
+19. **Unauthenticated Guest Comment Delete Attack**: Guest (`auth: null`) attempting to delete `/notes/constraints-are-a-filter/comments/cmt_victim`. Rejected by `isVerifiedUser()`.
 

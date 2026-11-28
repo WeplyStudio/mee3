@@ -30,6 +30,7 @@ import {
 import {
   FirestoreNoteComment,
   addNoteComment,
+  checkIsNoteAdmin,
   deleteNoteComment,
   getGoogleDisplayName,
   isVerifiedBadgeUser,
@@ -658,12 +659,26 @@ export const NotesPage: React.FC<NotesPageProps> = ({
   const [authError, setAuthError] = useState<string | null>(null);
 
   const currentUserUid = authUser?.uid || null;
+  const isVerifiedSession = Boolean(authUser && authUser.emailVerified && currentUserUid);
   const googleDisplayName = useMemo(() => getGoogleDisplayName(authUser), [authUser]);
   const isVerifiedOwner = useMemo(() => isVerifiedBadgeUser(authUser), [authUser]);
+  const [isAdminFromRegistry, setIsAdminFromRegistry] = useState(false);
+
   const isAdminUser = useMemo(() => {
+    if (!isVerifiedSession) return false;
     const email = authUser?.email?.toLowerCase() || '';
-    return Boolean(authUser?.emailVerified && ADMIN_EMAILS.includes(email));
-  }, [authUser]);
+    return ADMIN_EMAILS.includes(email) || isAdminFromRegistry;
+  }, [authUser, isVerifiedSession, isAdminFromRegistry]);
+
+  const isOwnComment = (authorUid?: string): boolean => {
+    if (!isVerifiedSession || !currentUserUid || !authorUid) return false;
+    return authorUid.trim().length > 0 && authorUid === currentUserUid;
+  };
+
+  const canDeleteComment = (authorUid?: string): boolean => {
+    if (!isVerifiedSession) return false;
+    return isAdminUser || isOwnComment(authorUid);
+  };
 
   // Comments state (strictly isolated per note in Firestore: /notes/{noteSlug}/comments)
   const commentsSectionRef = useRef<HTMLElement | null>(null);
@@ -681,6 +696,11 @@ export const NotesPage: React.FC<NotesPageProps> = ({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
 
+  // Delete confirmation & status state
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
   // Inline reply state
   const [replyingToId, setReplyingToId] = useState<string | null>(null);
   const [replyAsAnonymous, setReplyAsAnonymous] = useState<boolean>(false);
@@ -693,16 +713,39 @@ export const NotesPage: React.FC<NotesPageProps> = ({
     readJsonStorage<Record<string, boolean>>(LIKED_STORAGE_KEY, {})
   );
 
-  // Track signed-in Google user for commenting, verified badge & ownership delete
+  // Track signed-in Google user for commenting, verified badge & ownership/admin delete
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
       setAuthUser(user);
+      setConfirmDeleteId(null);
+      setDeleteError(null);
       if (user) {
         setAuthError(null);
+      } else {
+        setIsAdminFromRegistry(false);
       }
     });
     return () => unsub();
   }, []);
+
+  // Also check Firestore `/admins/{uid}` registry so delegated admins have moderation delete access
+  useEffect(() => {
+    let active = true;
+    if (!authUser || !authUser.emailVerified) {
+      setIsAdminFromRegistry(false);
+      return;
+    }
+    checkIsNoteAdmin(authUser)
+      .then((isAdmin) => {
+        if (active) setIsAdminFromRegistry(isAdmin);
+      })
+      .catch(() => {
+        if (active) setIsAdminFromRegistry(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [authUser]);
 
   const handleGoogleSignIn = async () => {
     if (authLoading) return;
@@ -747,6 +790,9 @@ export const NotesPage: React.FC<NotesPageProps> = ({
     setReplyingToId(null);
     setSubmitError(null);
     setSubmitSuccess(null);
+    setConfirmDeleteId(null);
+    setDeletingCommentId(null);
+    setDeleteError(null);
     setViewCount(null);
     setComments([]);
     setCommentsLoading(true);
@@ -998,15 +1044,38 @@ export const NotesPage: React.FC<NotesPageProps> = ({
     }
   };
 
-  const handleDeleteComment = async (commentId: string) => {
+  const handleDeleteComment = async (target: NoteComment) => {
+    if (deletingCommentId) return;
+    if (!canDeleteComment(target.authorUid)) {
+      setDeleteError(
+        isId
+          ? 'Anda hanya dapat menghapus komentar Anda sendiri. Komentar orang lain hanya bisa dihapus oleh Admin.'
+          : 'You can only delete your own comments. Other users’ comments can only be deleted by an Admin.'
+      );
+      setConfirmDeleteId(null);
+      return;
+    }
+
     uiSfx.playClick();
+    setDeletingCommentId(target.id);
+    setDeleteError(null);
     try {
-      await deleteNoteComment(currentNote.slug, commentId);
-    } catch {}
+      await deleteNoteComment(currentNote.slug, target.id, lang);
+      setConfirmDeleteId(null);
+    } catch (err: any) {
+      setDeleteError(
+        err?.message ||
+          (isId
+            ? 'Gagal menghapus komentar. Hanya pemilik komentar atau Admin yang diizinkan.'
+            : 'Failed to delete comment. Only the comment author or an Admin is allowed.')
+      );
+    } finally {
+      setDeletingCommentId(null);
+    }
   };
 
   // Organize threaded top-level comments and replies
-  const { topLevelComments, repliesByParent } = useMemo(() => {
+  const { topLevelComments, repliesByParent, visibleCommentCount } = useMemo(() => {
     const tops: NoteComment[] = [];
     const byParent: Record<string, NoteComment[]> = {};
     for (const c of comments) {
@@ -1026,7 +1095,12 @@ export const NotesPage: React.FC<NotesPageProps> = ({
     } else {
       tops.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
     }
-    return { topLevelComments: tops, repliesByParent: byParent };
+    const visibleReplies = tops.reduce((acc, top) => acc + (byParent[top.id]?.length || 0), 0);
+    return {
+      topLevelComments: tops,
+      repliesByParent: byParent,
+      visibleCommentCount: tops.length + visibleReplies,
+    };
   }, [comments, commentSort]);
 
   return (
@@ -1405,7 +1479,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
               <h2 className="text-[18px] sm:text-[19px] font-medium tracking-[-0.015em] text-[#111111]">
                 {isId ? 'Komentar' : 'Comments'}
                 <span className="ml-2 text-[14px] font-normal text-zinc-400 tabular-nums">
-                  {comments.length}
+                  {visibleCommentCount}
                 </span>
               </h2>
               <p className="text-[13px] text-zinc-400 mt-0.5">
@@ -1415,7 +1489,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
               </p>
             </div>
 
-            {comments.length > 1 && (
+            {topLevelComments.length > 1 && (
               <div className="inline-flex items-center bg-zinc-100 p-0.5 rounded-lg text-[12px]">
                 <button
                   type="button"
@@ -1649,12 +1723,26 @@ export const NotesPage: React.FC<NotesPageProps> = ({
             </div>
           ) : (
             <div className="divide-y divide-zinc-100">
+              {deleteError && (
+                <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200/80 flex items-center justify-between gap-3 text-[12.5px] text-red-700">
+                  <span>{deleteError}</span>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteError(null)}
+                    className="text-red-500 hover:text-red-800 font-medium cursor-pointer shrink-0"
+                  >
+                    {isId ? 'Tutup' : 'Dismiss'}
+                  </button>
+                </div>
+              )}
               {topLevelComments.map((comment) => {
                 const replies = repliesByParent[comment.id] || [];
                 const isLiked = Boolean(likedIds[`${currentNote.slug}:${comment.id}`]);
-                const canDelete = Boolean(
-                  isAdminUser || (currentUserUid && comment.authorUid && comment.authorUid === currentUserUid)
-                );
+                const isOwn = isOwnComment(comment.authorUid);
+                const canDelete = canDeleteComment(comment.authorUid);
+                const isAdminModerationDelete = canDelete && !isOwn && isAdminUser;
+                const isConfirmingDelete = confirmDeleteId === comment.id;
+                const isDeletingThis = deletingCommentId === comment.id;
                 const isReplying = replyingToId === comment.id;
 
                 return (
@@ -1709,14 +1797,67 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                       </button>
 
                       {canDelete && (
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteComment(comment.id)}
-                          className="inline-flex items-center gap-1 hover:text-red-600 transition-colors cursor-pointer ml-auto"
-                        >
-                          <Trash2 size={12} />
-                          <span>{isId ? 'Hapus' : 'Delete'}</span>
-                        </button>
+                        <div className="inline-flex items-center gap-2 ml-auto">
+                          {isConfirmingDelete ? (
+                            <>
+                              <button
+                                type="button"
+                                disabled={isDeletingThis}
+                                onClick={() => handleDeleteComment(comment)}
+                                className="inline-flex items-center gap-1 text-red-600 hover:text-red-700 font-medium transition-colors cursor-pointer disabled:opacity-50"
+                              >
+                                <Trash2 size={12} />
+                                <span>
+                                  {isDeletingThis
+                                    ? isId
+                                      ? 'Menghapus...'
+                                      : 'Deleting...'
+                                    : isId
+                                    ? 'Yakin hapus?'
+                                    : 'Confirm delete'}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isDeletingThis}
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="text-zinc-400 hover:text-zinc-700 transition-colors cursor-pointer"
+                              >
+                                {isId ? 'Batal' : 'Cancel'}
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                uiSfx.playClick();
+                                setDeleteError(null);
+                                setConfirmDeleteId(comment.id);
+                              }}
+                              title={
+                                isAdminModerationDelete
+                                  ? isId
+                                    ? 'Hapus komentar pengguna ini sebagai Admin'
+                                    : 'Delete this user’s comment as Admin'
+                                  : isId
+                                  ? 'Hapus komentar Anda'
+                                  : 'Delete your comment'
+                              }
+                              className="inline-flex items-center gap-1 hover:text-red-600 transition-colors cursor-pointer"
+                            >
+                              <Trash2 size={12} />
+                              <span>
+                                {isAdminModerationDelete
+                                  ? isId
+                                    ? 'Hapus (Admin)'
+                                    : 'Delete (Admin)'
+                                  : isId
+                                  ? 'Hapus'
+                                  : 'Delete'}
+                              </span>
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
 
@@ -1814,9 +1955,11 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                       <div className="mt-4 pl-4 sm:pl-5 border-l border-zinc-200/80 space-y-4">
                         {replies.map((reply) => {
                           const replyLiked = Boolean(likedIds[`${currentNote.slug}:${reply.id}`]);
-                          const canDeleteReply = Boolean(
-                            isAdminUser || (currentUserUid && reply.authorUid && reply.authorUid === currentUserUid)
-                          );
+                          const isOwnReply = isOwnComment(reply.authorUid);
+                          const canDeleteReply = canDeleteComment(reply.authorUid);
+                          const isAdminReplyDelete = canDeleteReply && !isOwnReply && isAdminUser;
+                          const isConfirmingReplyDelete = confirmDeleteId === reply.id;
+                          const isDeletingReply = deletingCommentId === reply.id;
                           return (
                             <div key={reply.id}>
                               <div className="flex items-baseline justify-between gap-2 mb-1">
@@ -1848,14 +1991,67 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                                   </span>
                                 </button>
                                 {canDeleteReply && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteComment(reply.id)}
-                                    className="inline-flex items-center gap-1 hover:text-red-600 transition-colors cursor-pointer"
-                                  >
-                                    <Trash2 size={11} />
-                                    <span>{isId ? 'Hapus' : 'Delete'}</span>
-                                  </button>
+                                  <div className="inline-flex items-center gap-2 ml-auto">
+                                    {isConfirmingReplyDelete ? (
+                                      <>
+                                        <button
+                                          type="button"
+                                          disabled={isDeletingReply}
+                                          onClick={() => handleDeleteComment(reply)}
+                                          className="inline-flex items-center gap-1 text-red-600 hover:text-red-700 font-medium transition-colors cursor-pointer disabled:opacity-50"
+                                        >
+                                          <Trash2 size={11} />
+                                          <span>
+                                            {isDeletingReply
+                                              ? isId
+                                                ? 'Menghapus...'
+                                                : 'Deleting...'
+                                              : isId
+                                              ? 'Yakin hapus?'
+                                              : 'Confirm delete'}
+                                          </span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={isDeletingReply}
+                                          onClick={() => setConfirmDeleteId(null)}
+                                          className="text-zinc-400 hover:text-zinc-700 transition-colors cursor-pointer"
+                                        >
+                                          {isId ? 'Batal' : 'Cancel'}
+                                        </button>
+                                      </>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          uiSfx.playClick();
+                                          setDeleteError(null);
+                                          setConfirmDeleteId(reply.id);
+                                        }}
+                                        title={
+                                          isAdminReplyDelete
+                                            ? isId
+                                              ? 'Hapus balasan pengguna ini sebagai Admin'
+                                              : 'Delete this user’s reply as Admin'
+                                            : isId
+                                            ? 'Hapus balasan Anda'
+                                            : 'Delete your reply'
+                                        }
+                                        className="inline-flex items-center gap-1 hover:text-red-600 transition-colors cursor-pointer"
+                                      >
+                                        <Trash2 size={11} />
+                                        <span>
+                                          {isAdminReplyDelete
+                                            ? isId
+                                              ? 'Hapus (Admin)'
+                                              : 'Delete (Admin)'
+                                            : isId
+                                            ? 'Hapus'
+                                            : 'Delete'}
+                                        </span>
+                                      </button>
+                                    )}
+                                  </div>
                                 )}
                               </div>
                             </div>

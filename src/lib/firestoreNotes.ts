@@ -12,13 +12,27 @@ import {
   where,
 } from 'firebase/firestore';
 import { User } from 'firebase/auth';
-import { auth, db } from './firestoreStore';
+import { auth, db, isUserAdmin } from './firestoreStore';
 import { moderateCommentFields } from '../utils/commentModeration';
 
 export const VERIFIED_AUTHOR_EMAIL = 'matchboxdevelopment@gmail.com';
 
 export function isVerifiedBadgeUser(user: User | null): boolean {
   return Boolean(user && user.emailVerified && user.email?.toLowerCase() === VERIFIED_AUTHOR_EMAIL);
+}
+
+/**
+ * Checks whether a signed-in verified user is an Admin (either bootstrapped admin email or `/admins/{uid}` doc).
+ */
+export async function checkIsNoteAdmin(user: User | null): Promise<boolean> {
+  if (!user || !user.emailVerified) return false;
+  if (isUserAdmin(user)) return true;
+  try {
+    const adminSnap = await getDoc(doc(db, 'admins', user.uid));
+    return adminSnap.exists();
+  } catch {
+    return false;
+  }
 }
 
 export function getGoogleDisplayName(user: User | null): string {
@@ -476,16 +490,60 @@ export async function toggleNoteCommentLike(
 }
 
 /**
- * Deletes a comment inside `/notes/{noteSlug}/comments/{commentId}` (permitted for admin or authenticated author).
+ * Deletes a comment inside `/notes/{noteSlug}/comments/{commentId}`.
+ * Strictly enforces that only the comment's authenticated owner (`authorUid === currentUser.uid`)
+ * or a verified Admin can delete the comment (mirrored by Firestore Security Rules).
  */
-export async function deleteNoteComment(noteSlug: string, commentId: string): Promise<void> {
+export async function deleteNoteComment(
+  noteSlug: string,
+  commentId: string,
+  lang: 'en' | 'id' = 'id'
+): Promise<void> {
+  const currentUser = auth.currentUser;
+  if (!currentUser || !currentUser.emailVerified) {
+    throw new Error(
+      lang === 'id'
+        ? 'Silakan masuk dengan akun Google terlebih dahulu untuk menghapus komentar.'
+        : 'Please sign in with Google first to delete comments.'
+    );
+  }
+
   const slug = noteSlug.trim().toLowerCase();
   const path = `notes/${slug}/comments/${commentId}`;
   const commentRef = doc(db, 'notes', slug, 'comments', commentId);
 
+  let targetAuthorUid = '';
+  try {
+    const snap = await getDoc(commentRef);
+    if (!snap.exists()) return;
+    const rawAuthorUid = snap.data()?.authorUid;
+    targetAuthorUid = typeof rawAuthorUid === 'string' ? rawAuthorUid.trim() : '';
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, path);
+  }
+
+  const isOwnComment = Boolean(targetAuthorUid.length > 0 && targetAuthorUid === currentUser.uid);
+  const isAdmin = isOwnComment ? false : await checkIsNoteAdmin(currentUser);
+
+  if (!isOwnComment && !isAdmin) {
+    throw new Error(
+      lang === 'id'
+        ? 'Anda hanya dapat menghapus komentar Anda sendiri. Komentar orang lain hanya bisa dihapus oleh Admin.'
+        : 'You can only delete your own comments. Other users’ comments can only be deleted by an Admin.'
+    );
+  }
+
   try {
     await deleteDoc(commentRef);
-  } catch (err) {
+  } catch (err: any) {
+    const code = String(err?.code || '');
+    if (code === 'permission-denied') {
+      throw new Error(
+        lang === 'id'
+          ? 'Akses ditolak: hanya pemilik komentar atau Admin yang dapat menghapus komentar ini.'
+          : 'Permission denied: only the comment author or an Admin can delete this comment.'
+      );
+    }
     handleFirestoreError(err, OperationType.DELETE, path);
   }
 }
