@@ -11,8 +11,24 @@ import {
   Timestamp,
   where,
 } from 'firebase/firestore';
+import { User } from 'firebase/auth';
 import { auth, db } from './firestoreStore';
 import { moderateCommentFields } from '../utils/commentModeration';
+
+export const VERIFIED_AUTHOR_EMAIL = 'matchboxdevelopment@gmail.com';
+
+export function isVerifiedBadgeUser(user: User | null): boolean {
+  return Boolean(user && user.emailVerified && user.email?.toLowerCase() === VERIFIED_AUTHOR_EMAIL);
+}
+
+export function getGoogleDisplayName(user: User | null): string {
+  if (!user) return '';
+  const fromProfile = (user.displayName || '').trim().replace(/\s+/g, ' ');
+  if (fromProfile.length >= 2) return fromProfile.slice(0, 60);
+  const emailPrefix = (user.email || '').split('@')[0]?.trim() || '';
+  if (emailPrefix.length >= 2) return emailPrefix.slice(0, 60);
+  return 'Google User';
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -79,6 +95,8 @@ export interface FirestoreNoteComment {
   content: string;
   likes: number;
   authorUid: string;
+  isAnonymous: boolean;
+  isVerifiedAuthor: boolean;
   createdAt: string;
 }
 
@@ -293,6 +311,8 @@ export function subscribeNoteComments(
           content: String(data.content || ''),
           likes: Math.max(0, Number(data.likes) || 0),
           authorUid: typeof data.authorUid === 'string' ? data.authorUid : '',
+          isAnonymous: Boolean(data.isAnonymous),
+          isVerifiedAuthor: Boolean(data.isVerifiedAuthor),
           createdAt: timestampToIso(data.createdAt),
         });
       });
@@ -310,16 +330,16 @@ export function subscribeNoteComments(
 
 export interface CreateNoteCommentInput {
   noteSlug: string;
-  authorName: string;
   authorRole?: string;
   content: string;
   parentId?: string | null;
+  isAnonymous: boolean;
   lang: 'id' | 'en';
 }
 
 /**
- * Moderates (Layer 1 deterministic + Layer 2 server AI check) and persists a new comment
- * strictly inside `/notes/{noteSlug}/comments/{commentId}` in Firestore.
+ * Requires verified Google Sign-In, moderates (Layer 1 deterministic + Layer 2 server AI check),
+ * and persists a new comment strictly inside `/notes/{noteSlug}/comments/{commentId}` in Firestore.
  */
 export async function addNoteComment(input: CreateNoteCommentInput): Promise<FirestoreNoteComment> {
   const slug = input.noteSlug.trim().toLowerCase();
@@ -327,15 +347,30 @@ export async function addNoteComment(input: CreateNoteCommentInput): Promise<Fir
     throw new Error(input.lang === 'id' ? 'Slug catatan tidak valid.' : 'Invalid note slug.');
   }
 
-  const authorName = input.authorName.trim().slice(0, 60);
-  const authorRole = (input.authorRole || '').trim().slice(0, 60);
+  const currentUser = auth.currentUser;
+  if (!currentUser || !currentUser.emailVerified) {
+    throw new Error(
+      input.lang === 'id'
+        ? 'Silakan login dengan akun Google terlebih dahulu untuk mengirim komentar.'
+        : 'Please sign in with your Google account first to post a comment.'
+    );
+  }
+
+  const isAnonymous = Boolean(input.isAnonymous);
+  const isVerifiedAuthor = isVerifiedBadgeUser(currentUser);
+  const authorName = isAnonymous ? 'Anonymous' : getGoogleDisplayName(currentUser);
+  const authorRole = isAnonymous ? '' : (input.authorRole || '').trim().slice(0, 60);
   const content = input.content.trim().slice(0, 1500);
   const parentId = (input.parentId || '').trim().slice(0, 128);
 
   // Layer 1: Deterministic anti-link + multilingual anti-toxic (including leetspeak & homoglyphs)
   const localMod = moderateCommentFields({ authorName, authorRole, content });
   if (!localMod.allowed) {
-    throw new Error(input.lang === 'id' ? localMod.messageId || 'Komentar ditolak.' : localMod.messageEn || 'Comment blocked.');
+    throw new Error(
+      input.lang === 'id'
+        ? localMod.messageId || 'Komentar ditolak.'
+        : localMod.messageEn || 'Comment blocked.'
+    );
   }
 
   // Layer 2: Server-side multilingual semantic safety & rate-limit pre-check
@@ -371,7 +406,7 @@ export async function addNoteComment(input: CreateNoteCommentInput): Promise<Fir
   const commentId = generateCommentId();
   const path = `notes/${slug}/comments/${commentId}`;
   const commentRef = doc(db, 'notes', slug, 'comments', commentId);
-  const authorUid = auth.currentUser?.uid || '';
+  const authorUid = currentUser.uid;
 
   try {
     await setDoc(commentRef, {
@@ -382,6 +417,8 @@ export async function addNoteComment(input: CreateNoteCommentInput): Promise<Fir
       content,
       likes: 0,
       authorUid,
+      isAnonymous,
+      isVerifiedAuthor,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -398,6 +435,8 @@ export async function addNoteComment(input: CreateNoteCommentInput): Promise<Fir
     content,
     likes: 0,
     authorUid,
+    isAnonymous,
+    isVerifiedAuthor,
     createdAt: new Date().toISOString(),
   };
 }

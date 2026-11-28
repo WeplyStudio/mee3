@@ -819,9 +819,17 @@
         },
         "authorUid": {
           "type": "string",
-          "description": "Firebase Auth UID if signed in, or empty string for public guest commenters",
-          "minLength": 0,
+          "description": "Authenticated Google Firebase Auth UID of the commenter",
+          "minLength": 1,
           "maxLength": 128
+        },
+        "isAnonymous": {
+          "type": "boolean",
+          "description": "Whether the authenticated commenter chose to display as Anonymous instead of their Google name"
+        },
+        "isVerifiedAuthor": {
+          "type": "boolean",
+          "description": "Server-enforced verified author badge flag, strictly true only for matchboxdevelopment@gmail.com"
         },
         "createdAt": {
           "type": "string",
@@ -842,6 +850,8 @@
         "content",
         "likes",
         "authorUid",
+        "isAnonymous",
+        "isVerifiedAuthor",
         "createdAt",
         "updatedAt"
       ]

@@ -38,9 +38,9 @@
    - Only `isAdmin()` can `delete`.
 10. **NoteComment (`/notes/{noteSlug}/comments/{commentId}`)**:
     - Strictly isolated per note inside subcollection `/notes/{noteSlug}/comments/{commentId}` with mandatory `noteSlug == noteSlug` field binding and parent existence check (`exists(/databases/$(database)/documents/notes/$(noteSlug))`).
-    - Public `get` and `list` (`resource.data.noteSlug == noteSlug && resource.data.likes >= 0`).
-    - `create` validates all fields (`isValidNoteComment`), rejects URLs (`http://`, `https://`, `www.`), enforces `likes == 0`, `createdAt == request.time`, `updatedAt == request.time`, and binds `authorUid` (`request.auth.uid` or `''` if signed in, `''` if guest).
-    - `update` allows `isAdmin()` OR strictly `+1`/`-1` like toggle (`affectedKeys().hasOnly(['likes', 'updatedAt'])`, all content/author fields immutable).
+    - Public `get` and `list` (`resource.data.noteSlug == noteSlug`).
+    - `create` strictly requires verified Google sign-in (`isVerifiedUser()`), binds `incoming().authorUid == request.auth.uid`, validates all fields (`isValidNoteComment`), rejects URLs (`http://`, `https://`, `www.`), enforces `likes == 0`, `createdAt == request.time`, `updatedAt == request.time`, requires `isAnonymous` (bool) and `isVerifiedAuthor` (bool), and cryptographically binds `incoming().isVerifiedAuthor == isVerifiedBadgeOwner()` (`request.auth.token.email == 'matchboxdevelopment@gmail.com' && request.auth.token.email_verified == true`).
+    - `update` allows `isAdmin()` OR strictly `+1`/`-1` like toggle (`affectedKeys().hasOnly(['likes', 'updatedAt'])`, all content/author/badge fields immutable).
     - `delete` restricted to `isAdmin()` or authenticated owner (`resource.data.authorUid != '' && resource.data.authorUid == request.auth.uid`).
 
 ---
@@ -62,4 +62,6 @@
 13. **View Count Inflation on `NoteStats`**: Visitor attempting to jump `views` by +5000 on `/notes/constraints-are-a-filter`. Rejected by `incoming().views == existing().views + 1`.
 14. **Cross-Note Comment Pollution on `NoteComment`**: Writing `noteSlug: "other-note"` inside `/notes/constraints-are-a-filter/comments/cmt_1`. Rejected by `incoming().noteSlug == noteSlug`.
 15. **Comment Content Tampering via Like Update**: Modifying `content` while toggling `likes` on `/notes/constraints-are-a-filter/comments/cmt_1`. Rejected by `affectedKeys().hasOnly(['likes', 'updatedAt'])`.
+16. **Unauthenticated Comment Submission**: Guest (`auth: null`) attempting to create `/notes/constraints-are-a-filter/comments/cmt_guest`. Rejected by `isVerifiedUser()`.
+17. **Verified Badge Spoofing**: Non-owner Google user (`attacker@gmail.com`) attempting to create a comment with `isVerifiedAuthor: true`. Rejected by `incoming().isVerifiedAuthor == isVerifiedBadgeOwner()`.
 

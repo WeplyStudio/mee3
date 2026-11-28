@@ -35,6 +35,10 @@ service cloud.firestore {
       );
     }
 
+    function isVerifiedBadgeOwner() {
+      return isVerifiedUser() && request.auth.token.email == 'matchboxdevelopment@gmail.com';
+    }
+
     function isAdmin() {
       return isVerifiedUser() && (
         request.auth.token.email == 'matchboxdevelopment@gmail.com' ||
@@ -452,6 +456,8 @@ service cloud.firestore {
           'content',
           'likes',
           'authorUid',
+          'isAnonymous',
+          'isVerifiedAuthor',
           'createdAt',
           'updatedAt'
         ]) &&
@@ -465,6 +471,8 @@ service cloud.firestore {
         !data.content.lower().matches('.*(https?://|www\\.).*') &&
         data.likes is number && data.likes >= 0 && data.likes <= 1000000 &&
         data.authorUid is string && data.authorUid.size() <= 128 &&
+        (!('isAnonymous' in data) || data.isAnonymous is bool) &&
+        (!('isVerifiedAuthor' in data) || data.isVerifiedAuthor is bool) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -759,26 +767,28 @@ service cloud.firestore {
       match /comments/{commentId} {
         allow get: if isValidNoteSlug(noteSlug) && isValidId(commentId);
         allow list: if isValidNoteSlug(noteSlug) && resource.data.noteSlug == noteSlug;
-        allow create: if isValidNoteSlug(noteSlug) && isValidId(commentId) && isValidNoteComment(incoming()) &&
+        allow create: if isVerifiedUser() && isValidNoteSlug(noteSlug) && isValidId(commentId) && isValidNoteComment(incoming()) &&
+          incoming().keys().hasAll(['isAnonymous', 'isVerifiedAuthor']) &&
           incoming().noteSlug == noteSlug &&
+          incoming().authorUid == request.auth.uid &&
+          incoming().isAnonymous is bool &&
+          incoming().isVerifiedAuthor == isVerifiedBadgeOwner() &&
           incoming().likes == 0 &&
           incoming().createdAt == request.time &&
           incoming().updatedAt == request.time &&
-          (
-            (isSignedIn() && (incoming().authorUid == request.auth.uid || incoming().authorUid == '')) ||
-            (!isSignedIn() && incoming().authorUid == '')
-          ) &&
           exists(/databases/$(database)/documents/notes/$(noteSlug));
         allow update: if isValidNoteSlug(noteSlug) && isValidId(commentId) && isValidNoteComment(incoming()) && (
           isAdmin() ||
           (
-            // Action: Public helpful/like counter toggle (+1 or -1) with all content fields immutable
+            // Action: Public helpful/like counter toggle (+1 or -1) with all content & identity fields immutable
             incoming().noteSlug == existing().noteSlug &&
             incoming().parentId == existing().parentId &&
             incoming().authorName == existing().authorName &&
             incoming().authorRole == existing().authorRole &&
             incoming().content == existing().content &&
             incoming().authorUid == existing().authorUid &&
+            (!('isAnonymous' in existing()) || incoming().isAnonymous == existing().isAnonymous) &&
+            (!('isVerifiedAuthor' in existing()) || incoming().isVerifiedAuthor == existing().isVerifiedAuthor) &&
             incoming().createdAt == existing().createdAt &&
             incoming().updatedAt == request.time &&
             (
@@ -790,7 +800,7 @@ service cloud.firestore {
         );
         allow delete: if isValidNoteSlug(noteSlug) && isValidId(commentId) && (
           isAdmin() ||
-          (isSignedIn() && resource.data.authorUid != '' && resource.data.authorUid == request.auth.uid)
+          (isVerifiedUser() && resource.data.authorUid != '' && resource.data.authorUid == request.auth.uid)
         );
       }
     }

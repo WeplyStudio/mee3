@@ -3,27 +3,36 @@ import {
   ArrowLeft,
   ArrowUp,
   ArrowUpRight,
+  BadgeCheck,
   Check,
   ChevronDown,
   CornerDownRight,
   Eye,
   Heart,
   Link2,
+  LogOut,
   MessageSquare,
   Minus,
   Plus,
   Trash2,
 } from 'lucide-react';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, User } from 'firebase/auth';
 import { Language } from '../types';
 import { BLOG_NOTES, BlogNote, NoteSection, getLocalizedNote, getNoteBySlug } from '../data/notesData';
 import { uiSfx } from '../utils/audio';
 import { moderateCommentFields } from '../utils/commentModeration';
-import { ADMIN_EMAILS, auth } from '../lib/firestoreStore';
+import {
+  ADMIN_EMAILS,
+  auth,
+  signInWithGooglePopup,
+  signOutStoreUser,
+} from '../lib/firestoreStore';
 import {
   FirestoreNoteComment,
   addNoteComment,
   deleteNoteComment,
+  getGoogleDisplayName,
+  isVerifiedBadgeUser,
   recordNoteView,
   subscribeNoteComments,
   subscribeNoteViews,
@@ -41,7 +50,7 @@ interface NotesPageProps {
 }
 
 const LIKED_STORAGE_KEY = 'jayss_note_comment_likes_v2';
-const AUTHOR_STORAGE_KEY = 'jayss_note_comment_author_v1';
+const ROLE_STORAGE_KEY = 'jayss_note_comment_role_v1';
 
 function readJsonStorage<T>(key: string, fallback: T): T {
   if (typeof window === 'undefined') return fallback;
@@ -107,6 +116,37 @@ const PixelCloudTile: React.FC<{ size?: 'sm' | 'md'; isThinking?: boolean }> = (
     </div>
   );
 };
+
+const GoogleLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4 shrink-0' }) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+    <path
+      fill="#4285F4"
+      d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.51 5.51 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"
+    />
+    <path
+      fill="#34A853"
+      d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.09A12 12 0 0 0 12 24z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.29 14.29A7.19 7.19 0 0 1 4.91 12c0-.79.14-1.56.38-2.29V6.62H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l4-3.09z"
+    />
+    <path
+      fill="#EA4335"
+      d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l4 3.09C6.23 6.88 8.88 4.77 12 4.77z"
+    />
+  </svg>
+);
+
+const VerifiedAuthorBadge: React.FC<{ isId: boolean }> = ({ isId }) => (
+  <span
+    title={isId ? 'Akun Pemilik Terverifikasi' : 'Verified Author'}
+    className="inline-flex items-center gap-0.5 text-[11.5px] font-medium text-sky-600 select-none align-middle"
+  >
+    <BadgeCheck size={14} className="fill-sky-600 text-white shrink-0" aria-hidden="true" />
+    <span>Verified</span>
+  </span>
+);
 
 /**
  * Safely renders inline **bold**, *italic*, and `code` spans as React nodes without raw HTML injection.
@@ -611,13 +651,19 @@ export const NotesPage: React.FC<NotesPageProps> = ({
   const [askAnswer, setAskAnswer] = useState<string | null>(null);
   const [askError, setAskError] = useState<string | null>(null);
 
-  // Live Firestore view counter & auth state (for author/admin delete permission)
+  // Live Firestore view counter & Google Auth state (required for commenting)
   const [viewCount, setViewCount] = useState<number | null>(null);
-  const [currentUserUid, setCurrentUserUid] = useState<string | null>(() => auth.currentUser?.uid || null);
-  const [isAdminUser, setIsAdminUser] = useState<boolean>(() => {
-    const email = auth.currentUser?.email?.toLowerCase() || '';
-    return Boolean(auth.currentUser?.emailVerified && ADMIN_EMAILS.includes(email));
-  });
+  const [authUser, setAuthUser] = useState<User | null>(() => auth.currentUser);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const currentUserUid = authUser?.uid || null;
+  const googleDisplayName = useMemo(() => getGoogleDisplayName(authUser), [authUser]);
+  const isVerifiedOwner = useMemo(() => isVerifiedBadgeUser(authUser), [authUser]);
+  const isAdminUser = useMemo(() => {
+    const email = authUser?.email?.toLowerCase() || '';
+    return Boolean(authUser?.emailVerified && ADMIN_EMAILS.includes(email));
+  }, [authUser]);
 
   // Comments state (strictly isolated per note in Firestore: /notes/{noteSlug}/comments)
   const commentsSectionRef = useRef<HTMLElement | null>(null);
@@ -627,12 +673,9 @@ export const NotesPage: React.FC<NotesPageProps> = ({
   const [commentsRetryTick, setCommentsRetryTick] = useState(0);
   const [commentSort, setCommentSort] = useState<'newest' | 'helpful'>('newest');
 
-  const savedAuthor = useMemo(
-    () => readJsonStorage<{ name: string; role: string }>(AUTHOR_STORAGE_KEY, { name: '', role: '' }),
-    []
-  );
-  const [authorName, setAuthorName] = useState(savedAuthor.name);
-  const [authorRole, setAuthorRole] = useState(savedAuthor.role);
+  const savedRole = useMemo(() => readJsonStorage<string>(ROLE_STORAGE_KEY, ''), []);
+  const [postAsAnonymous, setPostAsAnonymous] = useState<boolean>(false);
+  const [authorRole, setAuthorRole] = useState(savedRole);
   const [commentText, setCommentText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -640,7 +683,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
 
   // Inline reply state
   const [replyingToId, setReplyingToId] = useState<string | null>(null);
-  const [replyName, setReplyName] = useState(savedAuthor.name);
+  const [replyAsAnonymous, setReplyAsAnonymous] = useState<boolean>(false);
   const [replyText, setReplyText] = useState('');
   const [replySubmitting, setReplySubmitting] = useState(false);
   const [replyError, setReplyError] = useState<string | null>(null);
@@ -650,15 +693,50 @@ export const NotesPage: React.FC<NotesPageProps> = ({
     readJsonStorage<Record<string, boolean>>(LIKED_STORAGE_KEY, {})
   );
 
-  // Track signed-in user for comment ownership / admin moderation
+  // Track signed-in Google user for commenting, verified badge & ownership delete
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
-      setCurrentUserUid(user?.uid || null);
-      const email = user?.email?.toLowerCase() || '';
-      setIsAdminUser(Boolean(user?.emailVerified && ADMIN_EMAILS.includes(email)));
+      setAuthUser(user);
+      if (user) {
+        setAuthError(null);
+      }
     });
     return () => unsub();
   }, []);
+
+  const handleGoogleSignIn = async () => {
+    if (authLoading) return;
+    uiSfx.playClick();
+    setAuthLoading(true);
+    setAuthError(null);
+    setSubmitError(null);
+    setReplyError(null);
+    try {
+      const user = await signInWithGooglePopup();
+      setAuthUser(user);
+    } catch (err: any) {
+      const code = String(err?.code || '');
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        setAuthError(
+          isId
+            ? 'Gagal masuk dengan Google. Pastikan popup tidak diblokir browser lalu coba lagi.'
+            : 'Could not sign in with Google. Make sure popups are allowed and try again.'
+        );
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleGoogleSignOut = async () => {
+    uiSfx.playClick();
+    try {
+      await signOutStoreUser();
+      setAuthUser(null);
+      setPostAsAnonymous(false);
+      setReplyAsAnonymous(false);
+    } catch {}
+  };
 
   // Reset per-article UI state when switching notes
   useEffect(() => {
@@ -782,21 +860,26 @@ export const NotesPage: React.FC<NotesPageProps> = ({
   const handleCreateComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
-    const cleanName = authorName.trim();
-    const cleanRole = authorRole.trim();
-    const cleanContent = commentText.trim();
-
-    if (cleanName.length < 2) {
-      setSubmitError(isId ? 'Tulis nama minimal 2 karakter.' : 'Please enter your name (at least 2 characters).');
+    if (!authUser || !authUser.emailVerified) {
+      setSubmitError(
+        isId
+          ? 'Silakan login dengan akun Google terlebih dahulu untuk mengirim komentar.'
+          : 'Please sign in with Google first to post a comment.'
+      );
       return;
     }
+
+    const effectiveName = postAsAnonymous ? 'Anonymous' : googleDisplayName;
+    const cleanRole = postAsAnonymous ? '' : authorRole.trim();
+    const cleanContent = commentText.trim();
+
     if (cleanContent.length < 2) {
       setSubmitError(isId ? 'Tulis komentar terlebih dahulu.' : 'Please write a short comment first.');
       return;
     }
 
     const clientMod = moderateCommentFields({
-      authorName: cleanName,
+      authorName: effectiveName,
       authorRole: cleanRole,
       content: cleanContent,
     });
@@ -813,15 +896,16 @@ export const NotesPage: React.FC<NotesPageProps> = ({
     try {
       await addNoteComment({
         noteSlug: currentNote.slug,
-        authorName: cleanName,
         authorRole: cleanRole,
         content: cleanContent,
         parentId: null,
+        isAnonymous: postAsAnonymous,
         lang,
       });
 
-      writeJsonStorage(AUTHOR_STORAGE_KEY, { name: cleanName, role: cleanRole });
-      setReplyName(cleanName);
+      if (!postAsAnonymous) {
+        writeJsonStorage(ROLE_STORAGE_KEY, cleanRole);
+      }
       setCommentText('');
       setSubmitSuccess(isId ? 'Komentar Anda berhasil dipublikasikan.' : 'Your comment has been published.');
       window.setTimeout(() => setSubmitSuccess(null), 3500);
@@ -837,21 +921,27 @@ export const NotesPage: React.FC<NotesPageProps> = ({
   const handleReplySubmit = async (e: React.FormEvent, parentId: string) => {
     e.preventDefault();
     if (replySubmitting) return;
-    const cleanName = (replyName || authorName).trim();
-    const cleanContent = replyText.trim();
-
-    if (cleanName.length < 2) {
-      setReplyError(isId ? 'Nama minimal 2 karakter.' : 'Name must be at least 2 characters.');
+    if (!authUser || !authUser.emailVerified) {
+      setReplyError(
+        isId
+          ? 'Silakan login dengan akun Google terlebih dahulu untuk membalas.'
+          : 'Please sign in with Google first to post a reply.'
+      );
       return;
     }
+
+    const effectiveName = replyAsAnonymous ? 'Anonymous' : googleDisplayName;
+    const cleanRole = replyAsAnonymous ? '' : authorRole.trim();
+    const cleanContent = replyText.trim();
+
     if (cleanContent.length < 2) {
       setReplyError(isId ? 'Balasan tidak boleh kosong.' : 'Reply cannot be empty.');
       return;
     }
 
     const clientMod = moderateCommentFields({
-      authorName: cleanName,
-      authorRole: authorRole.trim(),
+      authorName: effectiveName,
+      authorRole: cleanRole,
       content: cleanContent,
     });
     if (!clientMod.allowed) {
@@ -866,15 +956,13 @@ export const NotesPage: React.FC<NotesPageProps> = ({
     try {
       await addNoteComment({
         noteSlug: currentNote.slug,
-        authorName: cleanName,
-        authorRole: authorRole.trim(),
+        authorRole: cleanRole,
         content: cleanContent,
         parentId,
+        isAnonymous: replyAsAnonymous,
         lang,
       });
 
-      writeJsonStorage(AUTHOR_STORAGE_KEY, { name: cleanName, role: authorRole.trim() });
-      setAuthorName(cleanName);
       setReplyText('');
       setReplyingToId(null);
     } catch (err: any) {
@@ -1351,55 +1439,158 @@ export const NotesPage: React.FC<NotesPageProps> = ({
             )}
           </div>
 
-          {/* Minimalist Comment Composer */}
-          <form onSubmit={handleCreateComment} className="mb-10 bg-[#F5F5F7]/75 rounded-2xl p-4 sm:p-5 space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="note-comment-name" className="sr-only">
-                  {isId ? 'Nama' : 'Your name'}
-                </label>
-                <input
-                  id="note-comment-name"
-                  type="text"
-                  maxLength={60}
-                  value={authorName}
-                  onChange={(e) => setAuthorName(e.target.value)}
-                  placeholder={isId ? 'Nama Anda *' : 'Your name *'}
-                  className="w-full bg-white rounded-xl border border-zinc-200/80 px-3.5 py-2.5 text-[14px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors"
-                />
+          {/* Minimalist Google-Authenticated Comment Composer */}
+          {!authUser ? (
+            <div className="mb-10 bg-[#F5F5F7]/80 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <p className="text-[14.5px] font-medium text-zinc-900">
+                  {isId ? 'Masuk dengan Google untuk berkomentar' : 'Sign in with Google to comment'}
+                </p>
+                <p className="text-[13px] text-zinc-500 leading-relaxed">
+                  {isId
+                    ? 'Setelah masuk, Anda dapat mengirim komentar memakai nama akun Google atau sebagai Anonymous.'
+                    : 'Once signed in, you can post using your Google account name or as Anonymous.'}
+                </p>
+                {authError && <p className="text-[12.5px] text-red-600 pt-1">{authError}</p>}
               </div>
-              <div>
-                <label htmlFor="note-comment-role" className="sr-only">
-                  {isId ? 'Peran atau handle (opsional)' : 'Role or handle (optional)'}
-                </label>
-                <input
-                  id="note-comment-role"
-                  type="text"
-                  maxLength={60}
-                  value={authorRole}
-                  onChange={(e) => setAuthorRole(e.target.value)}
-                  placeholder={isId ? 'Peran / @handle (opsional)' : 'Role or @handle (optional)'}
-                  className="w-full bg-white rounded-xl border border-zinc-200/80 px-3.5 py-2.5 text-[14px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors"
-                />
-              </div>
-            </div>
 
-            <div>
-              <label htmlFor="note-comment-body" className="sr-only">
-                {isId ? 'Tulis komentar' : 'Write a comment'}
-              </label>
-              <textarea
-                id="note-comment-body"
-                rows={3}
-                maxLength={1500}
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                placeholder={
-                  isId ? 'Tulis komentar atau pikiran Anda di sini...' : 'Write your comment or reflection here...'
-                }
-                className="w-full bg-white rounded-xl border border-zinc-200/80 px-3.5 py-3 text-[14px] leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors resize-y min-h-[92px]"
-              />
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={authLoading}
+                className="inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-50 border border-zinc-200/90 hover:border-zinc-400 text-zinc-900 text-[13.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
+              >
+                <GoogleLogoIcon className="w-4 h-4 shrink-0" />
+                <span>
+                  {authLoading
+                    ? isId
+                      ? 'Menghubungkan...'
+                      : 'Signing in...'
+                    : isId
+                    ? 'Masuk dengan Google'
+                    : 'Sign in with Google'}
+                </span>
+              </button>
             </div>
+          ) : (
+            <form onSubmit={handleCreateComment} className="mb-10 bg-[#F5F5F7]/75 rounded-2xl p-4 sm:p-5 space-y-3.5">
+              {/* Signed-In Account Header & Identity Mode Switcher */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-200/70">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {!postAsAnonymous && authUser.photoURL ? (
+                    <img
+                      src={authUser.photoURL}
+                      alt={googleDisplayName}
+                      referrerPolicy="no-referrer"
+                      className="w-7 h-7 rounded-full object-cover border border-zinc-200/80 shrink-0"
+                    />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="w-7 h-7 rounded-full bg-zinc-200 text-zinc-600 text-[11px] font-medium flex items-center justify-center shrink-0"
+                    >
+                      {postAsAnonymous ? '?' : googleDisplayName.slice(0, 1).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[13.5px]">
+                      <span className="font-medium text-zinc-900 truncate">
+                        {postAsAnonymous ? 'Anonymous' : googleDisplayName}
+                      </span>
+                      {isVerifiedOwner && <VerifiedAuthorBadge isId={isId} />}
+                    </div>
+                    <div className="text-[11.5px] text-zinc-400 truncate">
+                      {postAsAnonymous
+                        ? isId
+                          ? 'Nama akun Google disembunyikan'
+                          : 'Google name hidden on this comment'
+                        : authUser.email}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  {/* Interactive segmented toggle: Google Name vs Anonymous */}
+                  <div
+                    role="group"
+                    aria-label={isId ? 'Pilih identitas komentar' : 'Choose comment identity'}
+                    className="inline-flex items-center bg-zinc-200/70 p-0.5 rounded-lg text-[11.5px]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        uiSfx.playHover();
+                        setPostAsAnonymous(false);
+                      }}
+                      className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                        !postAsAnonymous
+                          ? 'bg-white text-zinc-900 font-medium shadow-xs'
+                          : 'text-zinc-500 hover:text-zinc-800'
+                      }`}
+                    >
+                      {isId ? 'Akun Google' : 'Google Name'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        uiSfx.playHover();
+                        setPostAsAnonymous(true);
+                      }}
+                      className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                        postAsAnonymous
+                          ? 'bg-white text-zinc-900 font-medium shadow-xs'
+                          : 'text-zinc-500 hover:text-zinc-800'
+                      }`}
+                    >
+                      Anonymous
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleGoogleSignOut}
+                    title={isId ? 'Keluar dari akun Google' : 'Sign out'}
+                    className="inline-flex items-center gap-1 text-[11.5px] text-zinc-400 hover:text-zinc-900 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <LogOut size={12} aria-hidden="true" />
+                    <span className="hidden sm:inline">{isId ? 'Keluar' : 'Sign out'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {!postAsAnonymous && (
+                <div>
+                  <label htmlFor="note-comment-role" className="sr-only">
+                    {isId ? 'Peran atau handle (opsional)' : 'Role or handle (optional)'}
+                  </label>
+                  <input
+                    id="note-comment-role"
+                    type="text"
+                    maxLength={60}
+                    value={authorRole}
+                    onChange={(e) => setAuthorRole(e.target.value)}
+                    placeholder={isId ? 'Peran / @handle (opsional)' : 'Role or @handle (optional)'}
+                    className="w-full sm:w-72 bg-white rounded-xl border border-zinc-200/80 px-3.5 py-2 text-[13.5px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="note-comment-body" className="sr-only">
+                  {isId ? 'Tulis komentar' : 'Write a comment'}
+                </label>
+                <textarea
+                  id="note-comment-body"
+                  rows={3}
+                  maxLength={1500}
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  placeholder={
+                    isId ? 'Tulis komentar atau pikiran Anda di sini...' : 'Write your comment or reflection here...'
+                  }
+                  className="w-full bg-white rounded-xl border border-zinc-200/80 px-3.5 py-3 text-[14px] leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors resize-y min-h-[92px]"
+                />
+              </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
               <span className="text-[12px] text-zinc-400">
@@ -1426,9 +1617,10 @@ export const NotesPage: React.FC<NotesPageProps> = ({
               </button>
             </div>
 
-            {submitError && <p className="text-[13px] text-red-600">{submitError}</p>}
-            {submitSuccess && <p className="text-[13px] text-emerald-700">{submitSuccess}</p>}
-          </form>
+              {submitError && <p className="text-[13px] text-red-600">{submitError}</p>}
+              {submitSuccess && <p className="text-[13px] text-emerald-700">{submitSuccess}</p>}
+            </form>
+          )}
 
           {/* Comments List (Loading / Error / Empty / Threaded Items) */}
           {commentsLoading ? (
@@ -1468,8 +1660,9 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                 return (
                   <div key={comment.id} className="py-5 first:pt-2">
                     <div className="flex items-baseline justify-between gap-3 mb-1.5">
-                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[13.5px]">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13.5px]">
                         <span className="font-medium text-zinc-900">{comment.authorName}</span>
+                        {comment.isVerifiedAuthor && <VerifiedAuthorBadge isId={isId} />}
                         {comment.authorRole && (
                           <>
                             <span className="text-zinc-300" aria-hidden="true">·</span>
@@ -1507,7 +1700,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                           uiSfx.playClick();
                           setReplyingToId(isReplying ? null : comment.id);
                           setReplyError(null);
-                          if (!replyName && authorName) setReplyName(authorName);
+                          setReplyAsAnonymous(postAsAnonymous);
                         }}
                         className="inline-flex items-center gap-1 hover:text-zinc-800 transition-colors cursor-pointer"
                       >
@@ -1527,49 +1720,93 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                       )}
                     </div>
 
-                    {/* Inline Reply Form */}
+                    {/* Inline Reply Form (Google Auth Gated) */}
                     {isReplying && (
-                      <form
-                        onSubmit={(e) => handleReplySubmit(e, comment.id)}
-                        className="mt-4 pl-4 border-l border-zinc-200 space-y-2.5"
-                      >
-                        <input
-                          type="text"
-                          maxLength={60}
-                          value={replyName}
-                          onChange={(e) => setReplyName(e.target.value)}
-                          placeholder={isId ? 'Nama Anda *' : 'Your name *'}
-                          className="w-full sm:w-64 bg-[#F5F5F7] rounded-lg border border-zinc-200/80 px-3 py-2 text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:border-zinc-900"
-                        />
-                        <textarea
-                          rows={2}
-                          maxLength={1500}
-                          value={replyText}
-                          onChange={(e) => setReplyText(e.target.value)}
-                          placeholder={
-                            isId
-                              ? `Balas komentar ${comment.authorName}...`
-                              : `Reply to ${comment.authorName}...`
-                          }
-                          className="w-full bg-[#F5F5F7] rounded-lg border border-zinc-200/80 px-3 py-2 text-[13.5px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:border-zinc-900 resize-y"
-                        />
-                        <div className="flex items-center gap-3">
-                          <button
-                            type="submit"
-                            disabled={replySubmitting}
-                            className="px-3.5 py-1.5 rounded-lg bg-[#111111] hover:bg-zinc-800 disabled:opacity-50 text-white text-[12px] transition-colors cursor-pointer"
+                      <div className="mt-4 pl-4 border-l border-zinc-200">
+                        {!authUser ? (
+                          <div className="flex flex-wrap items-center justify-between gap-3 py-2 text-[13px] text-zinc-500">
+                            <span>
+                              {isId
+                                ? 'Masuk dengan akun Google untuk membalas komentar ini.'
+                                : 'Sign in with Google to reply to this comment.'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={handleGoogleSignIn}
+                              disabled={authLoading}
+                              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200/90 hover:border-zinc-400 text-zinc-900 text-[12px] font-medium transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              <GoogleLogoIcon className="w-3.5 h-3.5 shrink-0" />
+                              <span>{isId ? 'Masuk dengan Google' : 'Sign in with Google'}</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <form
+                            onSubmit={(e) => handleReplySubmit(e, comment.id)}
+                            className="space-y-2.5"
                           >
-                            {replySubmitting
-                              ? isId
-                                ? 'Mengirim...'
-                                : 'Sending...'
-                              : isId
-                              ? 'Kirim balasan'
-                              : 'Post reply'}
-                          </button>
-                          {replyError && <span className="text-[12px] text-red-600">{replyError}</span>}
-                        </div>
-                      </form>
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                              <div className="flex items-center gap-1.5 text-zinc-600">
+                                <span>{isId ? 'Membalas sebagai' : 'Replying as'}</span>
+                                <span className="font-medium text-zinc-900">
+                                  {replyAsAnonymous ? 'Anonymous' : googleDisplayName}
+                                </span>
+                                {isVerifiedOwner && <VerifiedAuthorBadge isId={isId} />}
+                              </div>
+
+                              <div className="inline-flex items-center bg-zinc-100 p-0.5 rounded-md text-[11px]">
+                                <button
+                                  type="button"
+                                  onClick={() => setReplyAsAnonymous(false)}
+                                  className={`px-2 py-0.5 rounded transition-colors cursor-pointer whitespace-nowrap ${
+                                    !replyAsAnonymous ? 'bg-white text-zinc-900 font-medium shadow-xs' : 'text-zinc-500'
+                                  }`}
+                                >
+                                  {isId ? 'Google' : 'Google'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setReplyAsAnonymous(true)}
+                                  className={`px-2 py-0.5 rounded transition-colors cursor-pointer whitespace-nowrap ${
+                                    replyAsAnonymous ? 'bg-white text-zinc-900 font-medium shadow-xs' : 'text-zinc-500'
+                                  }`}
+                                >
+                                  Anonymous
+                                </button>
+                              </div>
+                            </div>
+
+                            <textarea
+                              rows={2}
+                              maxLength={1500}
+                              value={replyText}
+                              onChange={(e) => setReplyText(e.target.value)}
+                              placeholder={
+                                isId
+                                  ? `Balas komentar ${comment.authorName}...`
+                                  : `Reply to ${comment.authorName}...`
+                              }
+                              className="w-full bg-[#F5F5F7] rounded-lg border border-zinc-200/80 px-3 py-2 text-[13.5px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:border-zinc-900 resize-y"
+                            />
+                            <div className="flex items-center gap-3">
+                              <button
+                                type="submit"
+                                disabled={replySubmitting}
+                                className="px-3.5 py-1.5 rounded-lg bg-[#111111] hover:bg-zinc-800 disabled:opacity-50 text-white text-[12px] transition-colors cursor-pointer"
+                              >
+                                {replySubmitting
+                                  ? isId
+                                    ? 'Mengirim...'
+                                    : 'Sending...'
+                                  : isId
+                                  ? 'Kirim balasan'
+                                  : 'Post reply'}
+                              </button>
+                              {replyError && <span className="text-[12px] text-red-600">{replyError}</span>}
+                            </div>
+                          </form>
+                        )}
+                      </div>
                     )}
 
                     {/* Nested Replies */}
@@ -1583,7 +1820,10 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                           return (
                             <div key={reply.id}>
                               <div className="flex items-baseline justify-between gap-2 mb-1">
-                                <span className="text-[13px] font-medium text-zinc-900">{reply.authorName}</span>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="text-[13px] font-medium text-zinc-900">{reply.authorName}</span>
+                                  {reply.isVerifiedAuthor && <VerifiedAuthorBadge isId={isId} />}
+                                </div>
                                 <time
                                   dateTime={reply.createdAt}
                                   className="text-[11.5px] text-zinc-400 shrink-0 tabular-nums"
