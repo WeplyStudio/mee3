@@ -86,6 +86,8 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
             return (
               <button
                 key={filter.id}
+                type="button"
+                aria-pressed={isActive}
                 onClick={() => setActiveFilterId(filter.id)}
                 className={`transition-colors flex items-center gap-1.5 cursor-pointer hover:text-black py-1 ${
                   isActive ? 'text-zinc-900 font-semibold' : 'text-zinc-400'
@@ -110,7 +112,16 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
               {filteredProjects.map((project) => (
                 <div
                   key={project.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={project.title}
                   onClick={() => onSelectProject(project)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectProject(project);
+                    }
+                  }}
                   className="group cursor-pointer flex flex-col justify-between h-full hover:bg-zinc-50 transition-all duration-300 relative overflow-hidden rounded-xl"
                 >
                   {/* High fidelity mockup frame */}

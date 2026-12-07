@@ -40,15 +40,39 @@ export const AnimatedQuote: React.FC<Props> = ({
             </p>
           )}
 
-          <div className="mt-14 sm:mt-16 flex justify-center">
-            <button
-              type="button"
-              onClick={onOpenStory}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[5px] bg-[#ececee] hover:bg-[#e2e2e5] border border-zinc-300/60 text-zinc-800 hover:text-black text-xs font-normal tracking-tight lowercase transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 shrink-0" />
-              <span>{myStoryLabel}</span>
-            </button>
+          <div className="mt-14 sm:mt-16 flex flex-col items-center justify-center relative">
+            <div className="relative inline-flex items-center">
+              <button
+                type="button"
+                onClick={onOpenStory}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-[7px] bg-[#0073db] hover:bg-[#0066cc] text-white text-xs font-medium tracking-tight lowercase transition-all duration-200 cursor-pointer shadow-[0_8px_22px_rgba(13,139,242,0.28)] active:scale-[0.98] whitespace-nowrap"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#cce8ff] shrink-0" />
+                <span>{myStoryLabel}</span>
+              </button>
+
+              {/* Osmo-style handwritten coral annotation + curved hand-drawn arrow */}
+              <div className="hidden sm:flex items-center gap-1.5 absolute left-full ml-3 -top-2 pointer-events-none select-none whitespace-nowrap">
+                <svg
+                  className="w-7 h-5 text-[#ff5a36] shrink-0 -scale-x-100 rotate-12"
+                  viewBox="0 0 36 24"
+                  fill="none"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M32 4C24 4 14 8 6 18M6 18L13 17M6 18L8 11"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span className="font-handwriting text-[17px] text-[#ff5a36] -rotate-6 leading-none">
+                  Read the story!
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </ScrollReveal>

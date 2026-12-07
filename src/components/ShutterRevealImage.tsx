@@ -5,6 +5,8 @@ interface ShutterRevealImageProps {
   srcSet?: string;
   sizes?: string;
   alt?: string;
+  width?: number;
+  height?: number;
   className?: string;
   imgClassName?: string;
   delay?: number;
@@ -26,6 +28,8 @@ export const ShutterRevealImage: React.FC<ShutterRevealImageProps> = ({
   srcSet,
   sizes,
   alt = '',
+  width,
+  height,
   className = '',
   imgClassName = 'w-full h-full object-cover',
   fetchPriority,
@@ -44,6 +48,8 @@ export const ShutterRevealImage: React.FC<ShutterRevealImageProps> = ({
         srcSet={srcSet}
         sizes={sizes}
         alt={alt}
+        width={width}
+        height={height}
         loading={loading}
         decoding={decoding}
         fetchPriority={fetchPriority}

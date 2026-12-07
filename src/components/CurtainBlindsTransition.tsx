@@ -101,7 +101,7 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
 
       // 1. Capture exact visual snapshot of Page A at its current scroll position
       const capturedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
-      outgoingHost.innerHTML = '';
+      outgoingHost.replaceChildren();
 
       if (liveFooter) {
         const footerClone = liveFooter.cloneNode(true) as HTMLElement;
@@ -152,19 +152,13 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
           gsap.fromTo(
             outgoingMenuPill,
             {
-              left: -21,
-              width: menuRect.width,
-              height: menuRect.height,
-              borderRadius: 20,
-              backgroundColor: '#121213',
+              scale: 1.03,
+              opacity: 0.85,
             },
             {
-              left: 0,
-              width: 184,
-              height: 38,
-              borderRadius: 8,
-              backgroundColor: '#0a0a0b',
-              duration: 0.34,
+              scale: 1,
+              opacity: 1,
+              duration: 0.3,
               ease: 'power3.out',
             }
           );
@@ -173,13 +167,6 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
           if (outgoingLangBtn) {
             gsap.set(outgoingLangBtn, { opacity: 1 });
           }
-          gsap.set(outgoingMenuPill, {
-            left: 0,
-            width: 184,
-            height: 38,
-            borderRadius: 8,
-            backgroundColor: '#0a0a0b',
-          });
         }
       }
 
@@ -298,36 +285,38 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
           className="absolute inset-0 bg-black/70 backdrop-blur-[4px] z-35 pointer-events-none opacity-0"
         />
 
-        {/* Top Floating Header Snapshot inside Screen A (1:1 match with centered MorphingMenu) */}
+        {/* Top Floating Header Snapshot inside Screen A (1:1 match with centered classic MorphingMenu) */}
         <div className="absolute top-0 left-0 right-0 z-40 px-4 sm:px-8 py-3.5 sm:py-5 flex items-center justify-center pointer-events-none">
-          <div className="relative w-[250px] h-[38px]">
-            {/* Right Language Button (matches MorphingMenu 58x38 rounded-[8px]) */}
+          <div className="flex items-start justify-center gap-1.5 select-none">
+            <div
+              ref={outgoingMenuPillRef}
+              className="w-[184px] h-[38px] rounded-[8px] bg-[#0e0e0e] text-white border border-white/[0.07] shadow-[0_20px_60px_rgba(0,0,0,0.42)] px-3.5 flex items-center justify-between"
+            >
+              <span className="text-[12.5px] font-medium tracking-tight text-white lowercase">
+                jason
+              </span>
+              <span className="inline-flex items-center gap-2 text-[12px] font-mono-code text-zinc-300 lowercase">
+                <span>{menuLabel}</span>
+                <span className="relative w-3 h-3 flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span className="absolute h-[1.4px] w-3 bg-current rounded-full -translate-y-[2.5px]" />
+                  <span className="absolute h-[1.4px] w-3 bg-current rounded-full translate-y-[2.5px]" />
+                </span>
+              </span>
+            </div>
+
             <div
               ref={outgoingLangBtnRef}
-              className={`absolute top-0 right-0 w-[58px] h-[38px] rounded-[8px] flex items-center justify-center gap-1.5 text-white font-sans text-[13px] font-medium lowercase tracking-tight select-none ${
+              className={`w-[58px] h-[38px] rounded-[8px] text-[11.5px] font-mono-code font-semibold uppercase tracking-wider shadow-[0_10px_28px_rgba(0,0,0,0.18)] flex items-center justify-center text-white ${
                 lang === 'en'
                   ? 'bg-[#cc2b36]'
                   : lang === 'id'
                   ? 'bg-emerald-600'
                   : lang === 'de'
                   ? 'bg-slate-700'
-                  : 'bg-indigo-600'
+                  : 'bg-[#0073db]'
               }`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
-              <span>{lang}</span>
-            </div>
-
-            {/* Black Menu Bar (matches MorphingMenu 184x38 rounded-[8px]) */}
-            <div
-              ref={outgoingMenuPillRef}
-              style={{ top: 0, left: 0, width: 184, height: 38, borderRadius: 8, backgroundColor: '#0a0a0b' }}
-              className="absolute border border-white/[0.05] shadow-[0_2px_10px_-2px_rgba(0,0,0,0.28)] overflow-hidden"
-            >
-              <div className="absolute inset-x-0 top-0 h-[38px] flex items-center justify-start gap-3.5 px-4 text-[13px] font-sans font-normal tracking-tight text-white">
-                <span className="font-mono-code text-zinc-400 tracking-wider text-xs shrink-0">[ ]</span>
-                <span className="font-normal lowercase tracking-tight text-[13px] truncate">{menuLabel}</span>
-              </div>
+              {lang.toUpperCase()}
             </div>
           </div>
         </div>

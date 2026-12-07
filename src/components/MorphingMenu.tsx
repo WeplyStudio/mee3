@@ -21,40 +21,38 @@ interface Props {
   menuLabel: string;
 }
 
-// EXTREME Ease-Out Cubic Bezier: Starts EXTREMELY FAST at the first millisecond and decelerates smoothly over 2.5 seconds
 const EXTREME_FAST_TO_SLOW = [0.0, 0.98, 0.02, 1.0] as const;
 
-// Staggered motion variants for menu items entry & exit
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
     transition: {
-      type: 'tween',
-      duration: 1.8,
+      type: 'tween' as const,
+      duration: 0.4,
       ease: EXTREME_FAST_TO_SLOW,
-      staggerChildren: 0.08,
-      delayChildren: 0.05,
+      staggerChildren: 0.045,
+      delayChildren: 0.04,
     },
   },
   exit: {
     opacity: 0,
     transition: {
-      type: 'tween',
-      duration: 1.2,
+      type: 'tween' as const,
+      duration: 0.2,
       ease: EXTREME_FAST_TO_SLOW,
     },
   },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 12 },
+  hidden: { opacity: 0, y: 10 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      type: 'tween',
-      duration: 2.0,
+      type: 'tween' as const,
+      duration: 0.42,
       ease: EXTREME_FAST_TO_SLOW,
     },
   },
@@ -63,74 +61,79 @@ const itemVariants = {
 interface MenuLocaleStrings {
   lendAnEar: string;
   close: string;
-  home: string;
+  portfolio: string;
   aboutMe: string;
-  work: string;
   notes: string;
+  store: string;
   contactMe: string;
   storeCatalog: string;
   storeDashboard: string;
   storeTransactions: string;
   storeReviews: string;
   storeCart: string;
+  backToPortfolio: string;
 }
 
 const MENU_LOCALE_LABELS: Record<Language, MenuLocaleStrings> = {
   id: {
     lendAnEar: 'dengarkan suasana',
     close: 'tutup',
-    home: 'Beranda',
-    aboutMe: 'Tentang Saya',
-    work: 'Karya',
-    notes: 'Catatan',
-    contactMe: 'Hubungi Saya',
-    storeCatalog: 'Katalog',
-    storeDashboard: 'Dashboard',
-    storeTransactions: 'Transaksi',
-    storeReviews: 'Ulasan',
-    storeCart: 'Keranjang',
+    portfolio: 'karya',
+    aboutMe: 'tentang saya',
+    notes: 'catatan',
+    store: 'toko digital',
+    contactMe: 'hubungi saya',
+    storeCatalog: 'katalog',
+    storeDashboard: 'dashboard',
+    storeTransactions: 'transaksi',
+    storeReviews: 'ulasan',
+    storeCart: 'keranjang',
+    backToPortfolio: 'portofolio',
   },
   en: {
     lendAnEar: 'lend an ear',
     close: 'close',
-    home: 'Home',
-    aboutMe: 'About Me',
-    work: 'Work',
-    notes: 'Notes',
-    contactMe: 'Contact Me',
-    storeCatalog: 'Catalog',
-    storeDashboard: 'Dashboard',
-    storeTransactions: 'Transactions',
-    storeReviews: 'Reviews',
-    storeCart: 'Cart',
+    portfolio: 'portfolio',
+    aboutMe: 'about me',
+    notes: 'notes',
+    store: 'store',
+    contactMe: 'contact me',
+    storeCatalog: 'catalog',
+    storeDashboard: 'dashboard',
+    storeTransactions: 'transactions',
+    storeReviews: 'reviews',
+    storeCart: 'cart',
+    backToPortfolio: 'portfolio',
   },
   de: {
     lendAnEar: 'hintergrundsound',
     close: 'schließen',
-    home: 'Startseite',
-    aboutMe: 'Über Mich',
-    work: 'Arbeiten',
-    notes: 'Notizen',
-    contactMe: 'Kontakt',
-    storeCatalog: 'Katalog',
-    storeDashboard: 'Dashboard',
-    storeTransactions: 'Transaktionen',
-    storeReviews: 'Bewertungen',
-    storeCart: 'Warenkorb',
+    portfolio: 'portfolio',
+    aboutMe: 'über mich',
+    notes: 'notizen',
+    store: 'store',
+    contactMe: 'kontakt',
+    storeCatalog: 'katalog',
+    storeDashboard: 'dashboard',
+    storeTransactions: 'transaktionen',
+    storeReviews: 'bewertungen',
+    storeCart: 'warenkorb',
+    backToPortfolio: 'portfolio',
   },
   ja: {
     lendAnEar: '環境音を聴く',
     close: '閉じる',
-    home: 'ホーム',
+    portfolio: '実績',
     aboutMe: 'プロフィール',
-    work: '実績',
     notes: 'ノート',
+    store: 'ストア',
     contactMe: 'お問い合わせ',
     storeCatalog: 'カタログ',
     storeDashboard: 'ダッシュボード',
     storeTransactions: '取引履歴',
     storeReviews: 'レビュー',
     storeCart: 'カート',
+    backToPortfolio: 'ポートフォリオ',
   },
 };
 
@@ -152,6 +155,7 @@ export const MorphingMenu: React.FC<Props> = ({
   menuLabel,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [isNameToggled, setIsNameToggled] = useState<boolean>(false);
   const [isNameHovered, setIsNameHovered] = useState<boolean>(false);
   const labels = MENU_LOCALE_LABELS[lang] || MENU_LOCALE_LABELS.en;
@@ -168,15 +172,18 @@ export const MorphingMenu: React.FC<Props> = ({
 
   const langBgColor =
     lang === 'en'
-      ? 'bg-[#cc2b36] hover:bg-[#b8242e]'
+      ? 'bg-[#cc2b36] hover:bg-[#b8242e] text-white'
       : lang === 'id'
-      ? 'bg-emerald-600 hover:bg-emerald-700'
+      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
       : lang === 'de'
-      ? 'bg-slate-700 hover:bg-slate-800'
-      : 'bg-indigo-600 hover:bg-indigo-700';
+      ? 'bg-slate-700 hover:bg-slate-800 text-white'
+      : 'bg-[#0073db] hover:bg-[#0066cc] text-white';
 
-  // Close on Escape key
+  // Reset hover state when closed & support Escape key
   useEffect(() => {
+    if (!isOpen) {
+      setHoveredItem(null);
+    }
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
         uiSfx.playClick();
@@ -201,21 +208,49 @@ export const MorphingMenu: React.FC<Props> = ({
     }
   };
 
+  const navItems = !isStoreActive
+    ? [
+        { id: 'portfolio', label: labels.portfolio, onClick: () => handleNav(() => onScrollTo('projects')) },
+        { id: 'about', label: labels.aboutMe, onClick: () => handleNav(onOpenStory) },
+        {
+          id: 'notes',
+          label: labels.notes,
+          onClick: () => {
+            if (onOpenNotes) handleNav(onOpenNotes);
+            else handleNav(() => onScrollTo('notes'));
+          },
+        },
+        ...(onOpenStore
+          ? [{ id: 'store', label: labels.store, onClick: () => handleStoreNav('/store') }]
+          : []),
+        ...(onOpenBio && !onOpenStore
+          ? [{ id: 'bio', label: 'bio', onClick: () => handleNav(onOpenBio) }]
+          : []),
+        { id: 'contact', label: labels.contactMe, onClick: () => handleNav(onOpenContact) },
+      ]
+    : [
+        { id: 'catalog', label: labels.storeCatalog, onClick: () => handleStoreNav('/store') },
+        { id: 'dashboard', label: labels.storeDashboard, onClick: () => handleStoreNav('/store/dashboard') },
+        { id: 'transactions', label: labels.storeTransactions, onClick: () => handleStoreNav('/store/transaksi') },
+        { id: 'reviews', label: labels.storeReviews, onClick: () => handleStoreNav('/ulasan') },
+        { id: 'cart', label: labels.storeCart, onClick: () => handleStoreNav('/cart') },
+        { id: 'home', label: labels.backToPortfolio, onClick: () => handleNav(() => onScrollTo('home')) },
+      ];
+
+  const activeHighlightId = hoveredItem || navItems[0]?.id;
+  const bracketBrand = isNameHovered || isNameToggled ? '[steward jason]' : '[jason]';
+
   return (
     <>
-      {/* Backdrop fading in/out behind */}
+      {/* Backdrop Overlay */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{
-              type: 'tween',
-              duration: 0.35,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="fixed inset-0 bg-black/70 backdrop-blur-[4px] z-45 pointer-events-auto"
+            transition={{ type: 'tween', duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 bg-black/45 backdrop-blur-[3px] z-45 pointer-events-auto"
             onClick={() => {
               uiSfx.playClick();
               setIsOpen(false);
@@ -224,341 +259,204 @@ export const MorphingMenu: React.FC<Props> = ({
         )}
       </AnimatePresence>
 
-      {/* Centered Navbar Anchor Container (250px x 38px, transparent) */}
-      <div className="relative w-[250px] h-[38px] pointer-events-auto z-50">
-        {/* Right Language Button (fades cleanly when menu opens) */}
-        {onSelectLang && (
+      {/* Centered Compact Morphing Pill + Language Button */}
+      <div className="relative pointer-events-auto z-50 flex items-start justify-center gap-1.5">
+        <motion.div
+          ref={containerRef}
+          data-morphing-menu-box="true"
+          layout
+          transition={{
+            layout: {
+              type: 'tween',
+              duration: 0.42,
+              ease: [0.22, 1, 0.36, 1],
+            },
+          }}
+          style={{
+            transformOrigin: 'top center',
+            borderRadius: isOpen ? 20 : 8,
+          }}
+          className={`relative bg-[#0e0e0e] text-white border border-white/[0.07] shadow-[0_20px_60px_rgba(0,0,0,0.42)] overflow-hidden select-none ${
+            isOpen ? 'w-[296px] sm:w-[330px]' : 'w-[184px]'
+          }`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {!isOpen ? (
+            /* Closed Compact Pill (184x38, radius 8) */
+            <div className="flex items-center justify-between px-3.5 h-[38px]">
+              <button
+                type="button"
+                onClick={() => {
+                  uiSfx.playClick();
+                  onScrollTo('home');
+                }}
+                onMouseEnter={() => uiSfx.playHover()}
+                className="text-[12.5px] font-medium tracking-tight text-white hover:text-zinc-300 transition-colors cursor-pointer lowercase whitespace-nowrap"
+                aria-label="Go to homepage"
+              >
+                jason
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  uiSfx.playClick();
+                  setIsOpen(true);
+                }}
+                onMouseEnter={() => uiSfx.playHover()}
+                aria-expanded={false}
+                className="inline-flex items-center gap-2 text-[12px] font-mono-code text-zinc-300 hover:text-white transition-colors cursor-pointer lowercase whitespace-nowrap shrink-0"
+              >
+                <span>{menuLabel}</span>
+                <span className="relative w-3 h-3 flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span className="absolute h-[1.4px] w-3 bg-current rounded-full -translate-y-[2.5px]" />
+                  <span className="absolute h-[1.4px] w-3 bg-current rounded-full translate-y-[2.5px]" />
+                </span>
+              </button>
+            </div>
+          ) : (
+            /* Expanded Menu Card matching the reference screenshot */
+            <motion.div
+              key="expanded-menu-card"
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="px-6 py-5 flex flex-col justify-between min-h-[368px]"
+            >
+              {/* Top Row: ○ lend an ear  |  close */}
+              <div className="flex items-center justify-between gap-4">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    uiSfx.playSwitch();
+                    onToggleAudio();
+                  }}
+                  onMouseEnter={() => uiSfx.playHover()}
+                  className="inline-flex items-center gap-2 text-[11.5px] text-zinc-400 hover:text-white transition-colors cursor-pointer lowercase whitespace-nowrap"
+                >
+                  <span
+                    className={`w-[7px] h-[7px] rounded-full transition-colors ${
+                      isAudioPlaying
+                        ? 'bg-emerald-400 border border-emerald-400'
+                        : 'border border-zinc-400 bg-transparent'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>{labels.lendAnEar}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    uiSfx.playClick();
+                    setIsOpen(false);
+                  }}
+                  onMouseEnter={() => uiSfx.playHover()}
+                  aria-expanded={true}
+                  className="text-[12.5px] font-medium tracking-tight text-white hover:text-zinc-300 transition-colors cursor-pointer lowercase whitespace-nowrap"
+                >
+                  {labels.close}
+                </button>
+              </div>
+
+              {/* Center Navigation Stack with Horizontal Pill Outline Highlight */}
+              <nav
+                className="my-8 flex flex-col items-start gap-1.5"
+                onMouseLeave={() => setHoveredItem(null)}
+              >
+                {navItems.map((item) => {
+                  const isActive = activeHighlightId === item.id;
+                  return (
+                    <motion.button
+                      key={item.id}
+                      variants={itemVariants}
+                      type="button"
+                      onClick={item.onClick}
+                      onMouseEnter={() => {
+                        setHoveredItem(item.id);
+                        uiSfx.playHover();
+                      }}
+                      onFocus={() => setHoveredItem(item.id)}
+                      className={`relative inline-flex items-center text-left text-[25px] sm:text-[27px] leading-[1.24] font-medium tracking-[-0.025em] lowercase transition-colors duration-200 cursor-pointer ${
+                        isActive ? 'text-white' : 'text-zinc-500 hover:text-white'
+                      }`}
+                    >
+                      <span className="relative z-10">{item.label}</span>
+                      {isActive && (
+                        <motion.span
+                          layoutId="morph-menu-capsule-strike"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          className="pointer-events-none absolute left-[-6px] right-[-6px] top-1/2 -translate-y-1/2 h-[10px] rounded-full border-[1.25px] border-white/85 z-20"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </motion.button>
+                  );
+                })}
+              </nav>
+
+              {/* Bottom Row: [jason]  |  instagram  github */}
+              <div className="flex items-center justify-between gap-4 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsNameToggled((prev) => !prev);
+                    handleNav(() => onScrollTo('home'));
+                  }}
+                  onMouseEnter={() => {
+                    setIsNameHovered(true);
+                    uiSfx.playHover();
+                  }}
+                  onMouseLeave={() => setIsNameHovered(false)}
+                  className="text-[12px] font-mono-code font-medium tracking-tight text-white hover:text-zinc-300 transition-colors cursor-pointer lowercase whitespace-nowrap"
+                >
+                  {bracketBrand}
+                </button>
+
+                <div className="flex items-center gap-3.5 text-[11.5px] text-zinc-500 lowercase">
+                  <a
+                    href="https://instagram.com/jasonn.doc"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => uiSfx.playClick()}
+                    className="hover:text-white transition-colors"
+                  >
+                    instagram
+                  </a>
+                  <a
+                    href="https://github.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => uiSfx.playClick()}
+                    className="hover:text-white transition-colors"
+                  >
+                    github
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </motion.div>
+
+        {/* Separate 58x38 Language Button Alongside Closed Pill */}
+        {onSelectLang && !isOpen && (
           <button
             type="button"
             onClick={handleCycleLanguage}
             onMouseEnter={() => uiSfx.playHover()}
-            title={`Language: ${lang}. Click to switch.`}
-            aria-label={`Switch language (current: ${lang})`}
-            className={`absolute top-0 right-0 w-[58px] h-[38px] rounded-[8px] flex items-center justify-center gap-1.5 text-white font-sans text-[13px] font-medium lowercase tracking-tight transition-all duration-200 cursor-pointer select-none ${langBgColor} ${
-              isOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
-            }`}
+            title={`Switch Language (${lang.toUpperCase()})`}
+            aria-label={`Switch Language (${lang.toUpperCase()})`}
+            className={`w-[58px] h-[38px] rounded-[8px] text-[11.5px] font-mono-code font-semibold uppercase tracking-wider shadow-[0_10px_28px_rgba(0,0,0,0.18)] transition-colors cursor-pointer flex items-center justify-center shrink-0 ${langBgColor}`}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
-            <span>{lang}</span>
+            {lang.toUpperCase()}
           </button>
         )}
-
-        {/* Morphing Black Menu Bar -> Expanded Dark Menu Card */}
-        <motion.div
-          ref={containerRef}
-          data-morphing-menu-box="true"
-          initial={false}
-          animate={
-            isOpen
-              ? {
-                  top: 0,
-                  left: -21,
-                  width: 292,
-                  height: 368,
-                  borderRadius: 20,
-                  backgroundColor: '#121213',
-                  boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.95)',
-                  borderColor: 'rgba(255, 255, 255, 0.12)',
-                }
-              : {
-                  top: 0,
-                  left: 0,
-                  width: onSelectLang ? 184 : 250,
-                  height: 38,
-                  borderRadius: 8,
-                  backgroundColor: '#0a0a0b',
-                  boxShadow: '0 2px 10px -2px rgba(0, 0, 0, 0.28)',
-                  borderColor: 'rgba(255, 255, 255, 0.05)',
-                }
-          }
-          transition={{
-            type: 'tween',
-            duration: isOpen ? 0.55 : 0.34,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="absolute overflow-hidden border flex flex-col justify-between select-none cursor-pointer max-w-[calc(100vw-32px)]"
-          style={{ transformOrigin: 'top center' }}
-          onClick={() => {
-            if (!isOpen) {
-              uiSfx.playClick();
-              setIsOpen(true);
-            }
-          }}
-        >
-          {/* Closed State Black Bar Content: [ ]   menu */}
-          <div
-            className={`absolute inset-x-0 top-0 h-[38px] flex items-center justify-start gap-3.5 px-4 text-[13px] font-sans font-normal tracking-tight text-white hover:text-zinc-200 transition-opacity duration-200 ${
-              isOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
-            }`}
-          >
-            <span className="font-mono-code text-zinc-400 tracking-wider text-xs shrink-0">[ ]</span>
-            <span className="font-normal lowercase tracking-tight text-[13px] truncate">
-              {menuLabel}
-            </span>
-          </div>
-
-          {/* Open State Menu Content */}
-          <AnimatePresence>
-            {isOpen && (
-              <motion.div
-                key="open-menu-content"
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
-                exit="exit"
-                className="flex flex-col justify-between h-full w-full p-5 text-[#e4e4e7] cursor-default"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {/* Top Row: o lend an ear                     close */}
-                <motion.div variants={itemVariants} className="flex items-center justify-between text-xs text-zinc-400 pt-0.5">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      uiSfx.playSwitch();
-                      onToggleAudio();
-                    }}
-                    onMouseEnter={() => uiSfx.playHover()}
-                    className="flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer group lowercase"
-                  >
-                    <span className="text-[10px] text-zinc-500 group-hover:text-zinc-300">o</span>
-                    <span className="font-normal tracking-tight text-zinc-400 group-hover:text-zinc-200 text-xs">
-                      {labels.lendAnEar}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      uiSfx.playClick();
-                      setIsOpen(false);
-                    }}
-                    onMouseEnter={() => uiSfx.playHover()}
-                    className="font-bold text-white hover:text-zinc-300 transition-colors tracking-tight text-xs cursor-pointer lowercase"
-                  >
-                    {labels.close}
-                  </button>
-                </motion.div>
-
-                {/* Middle Block: Standard Portfolio Navigation, or Store Navigation when in /store */}
-                <div className="flex flex-col my-auto pl-1">
-                  {!isStoreActive ? (
-                    <nav className="flex flex-col space-y-2">
-                      <motion.div variants={itemVariants}>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleNav(() => onScrollTo('home'));
-                          }}
-                          onMouseEnter={() => uiSfx.playHover()}
-                          className="text-left text-[21px] sm:text-[22px] font-normal tracking-tight text-zinc-300 hover:text-white transition-all duration-200 hover:translate-x-1 leading-snug cursor-pointer w-full whitespace-nowrap"
-                        >
-                          {labels.home}
-                        </button>
-                      </motion.div>
-
-                      <motion.div variants={itemVariants}>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleNav(onOpenStory);
-                          }}
-                          onMouseEnter={() => uiSfx.playHover()}
-                          className="text-left text-[21px] sm:text-[22px] font-normal tracking-tight text-zinc-300 hover:text-white transition-all duration-200 hover:translate-x-1 leading-snug cursor-pointer w-full whitespace-nowrap"
-                        >
-                          {labels.aboutMe}
-                        </button>
-                      </motion.div>
-
-                      <motion.div variants={itemVariants}>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleNav(() => onScrollTo('projects'));
-                          }}
-                          onMouseEnter={() => uiSfx.playHover()}
-                          className="text-left text-[21px] sm:text-[22px] font-normal tracking-tight text-zinc-300 hover:text-white transition-all duration-200 hover:translate-x-1 leading-snug cursor-pointer w-full whitespace-nowrap"
-                        >
-                          {labels.work}
-                        </button>
-                      </motion.div>
-
-                      {onOpenNotes && (
-                        <motion.div variants={itemVariants}>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleNav(onOpenNotes);
-                            }}
-                            onMouseEnter={() => uiSfx.playHover()}
-                            className="text-left text-[21px] sm:text-[22px] font-normal tracking-tight text-zinc-300 hover:text-white transition-all duration-200 hover:translate-x-1 leading-snug cursor-pointer w-full whitespace-nowrap"
-                          >
-                            {labels.notes}
-                          </button>
-                        </motion.div>
-                      )}
-
-                      <motion.div variants={itemVariants}>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleNav(onOpenContact);
-                          }}
-                          onMouseEnter={() => uiSfx.playHover()}
-                          className="text-left text-[21px] sm:text-[22px] font-normal tracking-tight text-zinc-300 hover:text-white transition-all duration-200 hover:translate-x-1 leading-snug cursor-pointer w-full whitespace-nowrap"
-                        >
-                          {labels.contactMe}
-                        </button>
-                      </motion.div>
-                    </nav>
-                  ) : (
-                    <nav className="flex flex-col space-y-1.5">
-                      <motion.div variants={itemVariants}>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleStoreNav('/store');
-                          }}
-                          onMouseEnter={() => uiSfx.playHover()}
-                          className="text-left text-[20px] sm:text-[21px] font-normal tracking-tight text-zinc-300 hover:text-white transition-all duration-200 hover:translate-x-1 leading-snug cursor-pointer w-full whitespace-nowrap"
-                        >
-                          {labels.storeCatalog}
-                        </button>
-                      </motion.div>
-
-                      <motion.div variants={itemVariants}>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleStoreNav('/store/dashboard');
-                          }}
-                          onMouseEnter={() => uiSfx.playHover()}
-                          className="text-left text-[20px] sm:text-[21px] font-normal tracking-tight text-zinc-300 hover:text-white transition-all duration-200 hover:translate-x-1 leading-snug cursor-pointer w-full whitespace-nowrap"
-                        >
-                          {labels.storeDashboard}
-                        </button>
-                      </motion.div>
-
-                      <motion.div variants={itemVariants}>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleStoreNav('/store/transaksi');
-                          }}
-                          onMouseEnter={() => uiSfx.playHover()}
-                          className="text-left text-[20px] sm:text-[21px] font-normal tracking-tight text-zinc-300 hover:text-white transition-all duration-200 hover:translate-x-1 leading-snug cursor-pointer w-full whitespace-nowrap"
-                        >
-                          {labels.storeTransactions}
-                        </button>
-                      </motion.div>
-
-                      <motion.div variants={itemVariants}>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleStoreNav('/ulasan');
-                          }}
-                          onMouseEnter={() => uiSfx.playHover()}
-                          className="text-left text-[20px] sm:text-[21px] font-normal tracking-tight text-zinc-300 hover:text-white transition-all duration-200 hover:translate-x-1 leading-snug cursor-pointer w-full whitespace-nowrap"
-                        >
-                          {labels.storeReviews}
-                        </button>
-                      </motion.div>
-
-                      <motion.div variants={itemVariants}>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleStoreNav('/cart');
-                          }}
-                          onMouseEnter={() => uiSfx.playHover()}
-                          className="text-left text-[20px] sm:text-[21px] font-normal tracking-tight text-zinc-300 hover:text-white transition-all duration-200 hover:translate-x-1 leading-snug cursor-pointer w-full whitespace-nowrap"
-                        >
-                          {labels.storeCart}
-                        </button>
-                      </motion.div>
-                    </nav>
-                  )}
-                </div>
-
-                {/* Bottom Row: [ jason ]                     bio   instagram   github */}
-                <motion.div variants={itemVariants} className="flex items-center justify-between text-xs pt-1">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      uiSfx.playClick();
-                      setIsNameToggled((prev) => !prev);
-                    }}
-                    onMouseEnter={() => {
-                      setIsNameHovered(true);
-                      uiSfx.playHover();
-                    }}
-                    onMouseLeave={() => setIsNameHovered(false)}
-                    className="font-mono-code font-bold text-white text-xs tracking-tight select-none cursor-pointer hover:text-zinc-300 transition-colors truncate max-w-[120px]"
-                    aria-label={`Toggle brand name: ${(isNameToggled || isNameHovered) ? 'steward jason liuwindra' : 'jason'}`}
-                    title="hover atau tekan untuk melihat nama"
-                  >
-                    [ {(isNameToggled || isNameHovered) ? 'yeaa' : 'jason'} ]
-                  </button>
-
-                  <div className="flex items-center gap-3 text-zinc-400 font-normal text-xs">
-                    {onOpenBio && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleNav(onOpenBio);
-                        }}
-                        onMouseEnter={() => uiSfx.playHover()}
-                        className="hover:text-white transition-colors lowercase cursor-pointer"
-                      >
-                        bio
-                      </button>
-                    )}
-                    <a
-                      href="https://instagram.com/jasonn.doc"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="hover:text-white transition-colors lowercase"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        uiSfx.playClick();
-                      }}
-                      onMouseEnter={() => uiSfx.playHover()}
-                    >
-                      instagram
-                    </a>
-                    <a
-                      href="https://github.com"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="hover:text-white transition-colors lowercase"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        uiSfx.playClick();
-                      }}
-                      onMouseEnter={() => uiSfx.playHover()}
-                    >
-                      github
-                    </a>
-                  </div>
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
       </div>
     </>
   );

@@ -58,6 +58,7 @@ const PixelCloudIcon: React.FC<{ isThinking?: boolean }> = ({ isThinking = false
         viewBox="0 0 8 8"
         className="w-full h-full"
         shapeRendering="crispEdges"
+        focusable="false"
       >
         {/* Base Sky Blue */}
         <rect width="8" height="8" fill="#0d8bf2" />

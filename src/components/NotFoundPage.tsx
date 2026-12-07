@@ -27,6 +27,7 @@ export const NotFoundPage: React.FC<Props> = ({ lang, onNavigateHome }) => {
 
         {/* Action button: • back to start */}
         <button
+          type="button"
           onClick={() => {
             uiSfx.playPop();
             onNavigateHome();

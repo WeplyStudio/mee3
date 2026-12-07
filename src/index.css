@@ -66,6 +66,10 @@ strong {
   font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif !important;
 }
 
+.font-handwriting {
+  font-family: 'Caveat', cursive !important;
+}
+
 @keyframes wave {
   0% { transform: rotate(0deg); }
   20% { transform: rotate(14deg); }

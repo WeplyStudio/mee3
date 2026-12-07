@@ -33,18 +33,18 @@ function createScreenGradientTexture(maxAnisotropy: number): THREE.CanvasTexture
   c.height = 256;
   const ctx = c.getContext('2d');
   if (ctx) {
-    // Deep velvety obsidian-indigo gradient harmonized with the minimalist monochrome footer
+    // Deep velvety obsidian-sky-blue gradient harmonized with Cloud AI palette
     const grad = ctx.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0.0, '#0d0d17');
-    grad.addColorStop(0.45, '#141326');
-    grad.addColorStop(0.85, '#1c1938');
-    grad.addColorStop(1.0, '#221d46');
+    grad.addColorStop(0.0, '#07101a');
+    grad.addColorStop(0.45, '#0b1826');
+    grad.addColorStop(0.85, '#0f2238');
+    grad.addColorStop(1.0, '#132d4a');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 256);
 
     const vig = ctx.createRadialGradient(128, 136, 40, 128, 128, 165);
-    vig.addColorStop(0, 'rgba(72, 62, 165, 0.14)');
-    vig.addColorStop(1, 'rgba(4, 4, 10, 0.58)');
+    vig.addColorStop(0, 'rgba(13, 139, 242, 0.16)');
+    vig.addColorStop(1, 'rgba(4, 8, 14, 0.58)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, 256, 256);
   }
@@ -324,7 +324,7 @@ export const FooterRobot: React.FC<FooterRobotProps> = ({
     headModel.add(createSideEarPort(1));
     headModel.add(createSideEarPort(-1));
 
-    // Front Rounded-Rectangle Bezel Frame (adapted refined slate-indigo accent)
+    // Front Rounded-Rectangle Bezel Frame (adapted refined slate-sky accent)
     const bezelOuterW = 1.92;
     const bezelOuterH = 1.12;
     const bezelBorder = 0.082;
@@ -348,8 +348,8 @@ export const FooterRobot: React.FC<FooterRobotProps> = ({
     );
     const bezelMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: 0x2c2b3a,
-        emissive: 0x131126,
+        color: 0x222c38,
+        emissive: 0x081524,
         emissiveIntensity: 0.35,
         metalness: 0.35,
         roughness: 0.28,
@@ -378,7 +378,7 @@ export const FooterRobot: React.FC<FooterRobotProps> = ({
     const screenMat = track(
       new THREE.MeshPhysicalMaterial({
         map: screenTex,
-        emissive: 0x100e26,
+        emissive: 0x071524,
         emissiveIntensity: 0.45,
         roughness: 0.56,
         metalness: 0.08,
@@ -461,7 +461,7 @@ export const FooterRobot: React.FC<FooterRobotProps> = ({
     coolRimLight.position.set(-4.2, 5.0, 3.8);
     scene.add(coolRimLight);
 
-    const backRimLight = new THREE.PointLight(0x9ea8ff, 8.0, 8.0, 1.6);
+    const backRimLight = new THREE.PointLight(0x8ccbff, 8.0, 8.0, 1.6);
     backRimLight.position.set(-1.6, 2.2, -1.6);
     scene.add(backRimLight);
 

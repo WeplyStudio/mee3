@@ -549,6 +549,8 @@ export const AboutMePage: React.FC<Props> = ({
                 src="/profile-3.webp"
                 srcSet="/profile-3-400.webp 400w, /profile-3-600.webp 600w, /profile-3.webp 800w"
                 sizes="(max-width: 640px) 50vw, 360px"
+                width={400}
+                height={533}
                 alt="steward jason"
                 fetchPriority="high"
                 decoding="async"
@@ -567,6 +569,8 @@ export const AboutMePage: React.FC<Props> = ({
                 src={siteImages?.aboutImage || '/profile-2.webp'}
                 srcSet={siteImages?.aboutImage ? undefined : '/profile-2-400.webp 400w, /profile-2.webp 600w'}
                 sizes="(max-width: 640px) 50vw, 360px"
+                width={400}
+                height={578}
                 alt="steward jason portrait"
                 fetchPriority="high"
                 decoding="async"
@@ -735,6 +739,7 @@ export const AboutMePage: React.FC<Props> = ({
 
                 <div className="pt-2 flex justify-start">
                   <button
+                    type="button"
                     onClick={onSeeAllProjects}
                     className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[6px] bg-zinc-200/70 hover:bg-zinc-300/80 text-zinc-900 font-sans text-xs font-medium cursor-pointer transition-colors lowercase"
                   >
@@ -782,6 +787,8 @@ export const AboutMePage: React.FC<Props> = ({
                       ref={canvasRefs.puzzle}
                       viewBox="0 0 160 160"
                       className="w-full h-full cursor-crosshair"
+                      role="img"
+                      aria-label={t.discovery01Shape}
                       onPointerDown={(e) => handlePointerDown('puzzle', e)}
                       onPointerMove={(e) => handlePointerMove('puzzle', e)}
                       onPointerUp={(e) => handlePointerUp('puzzle', e)}
@@ -826,11 +833,13 @@ export const AboutMePage: React.FC<Props> = ({
                     {/* Reset Button on hover */}
                     {completedShapes.puzzle && (
                       <button
+                        type="button"
                         onClick={() => resetCanvas('puzzle')}
                         className="absolute bottom-2.5 right-2.5 w-6 h-6 rounded-full bg-white/90 hover:bg-white text-zinc-600 border border-zinc-200 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-90"
                         title="Reset canvas"
+                        aria-label="Reset puzzle canvas"
                       >
-                        <RotateCcw size={10} />
+                        <RotateCcw size={10} aria-hidden="true" />
                       </button>
                     )}
                   </div>
@@ -873,6 +882,8 @@ export const AboutMePage: React.FC<Props> = ({
                       ref={canvasRefs.pen}
                       viewBox="0 0 160 160"
                       className="w-full h-full cursor-crosshair"
+                      role="img"
+                      aria-label={t.discovery02Shape}
                       onPointerDown={(e) => handlePointerDown('pen', e)}
                       onPointerMove={(e) => handlePointerMove('pen', e)}
                       onPointerUp={(e) => handlePointerUp('pen', e)}
@@ -917,11 +928,13 @@ export const AboutMePage: React.FC<Props> = ({
                     {/* Reset Button on hover */}
                     {completedShapes.pen && (
                       <button
+                        type="button"
                         onClick={() => resetCanvas('pen')}
                         className="absolute bottom-2.5 right-2.5 w-6 h-6 rounded-full bg-white/90 hover:bg-white text-zinc-600 border border-zinc-200 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-90"
                         title="Reset canvas"
+                        aria-label="Reset pen canvas"
                       >
-                        <RotateCcw size={10} />
+                        <RotateCcw size={10} aria-hidden="true" />
                       </button>
                     )}
                   </div>
@@ -964,6 +977,8 @@ export const AboutMePage: React.FC<Props> = ({
                       ref={canvasRefs.checkmark}
                       viewBox="0 0 160 160"
                       className="w-full h-full cursor-crosshair"
+                      role="img"
+                      aria-label={t.discovery03Shape}
                       onPointerDown={(e) => handlePointerDown('checkmark', e)}
                       onPointerMove={(e) => handlePointerMove('checkmark', e)}
                       onPointerUp={(e) => handlePointerUp('checkmark', e)}
@@ -1019,11 +1034,13 @@ export const AboutMePage: React.FC<Props> = ({
                     {/* Reset Button on hover */}
                     {completedShapes.checkmark && (
                       <button
+                        type="button"
                         onClick={() => resetCanvas('checkmark')}
                         className="absolute bottom-2.5 right-2.5 w-6 h-6 rounded-full bg-white/90 hover:bg-white text-zinc-600 border border-zinc-200 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-90"
                         title="Reset canvas"
+                        aria-label="Reset checkmark canvas"
                       >
-                        <RotateCcw size={10} />
+                        <RotateCcw size={10} aria-hidden="true" />
                       </button>
                     )}
                   </div>
@@ -1127,6 +1144,7 @@ export const AboutMePage: React.FC<Props> = ({
                 {onOpenThoughts && (
                   <div className="pt-2 flex justify-start">
                     <button
+                      type="button"
                       onClick={onOpenThoughts}
                       className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[6px] bg-zinc-200/70 hover:bg-zinc-300/80 text-zinc-900 font-sans text-xs font-medium cursor-pointer transition-colors lowercase"
                     >

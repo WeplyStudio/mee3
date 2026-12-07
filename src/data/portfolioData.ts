@@ -52,7 +52,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       imageType: 'zylo',
       imageUrl: '/zylo.webp',
       liveUrl: 'https://weplystudio.my.id',
-      accentColor: '#6366f1',
+      accentColor: '#0d8bf2',
       nextProjectId: 'trufin',
       nextProjectTitle: 'trufin | platform verifikasi instansi keuangan & pinjol'
     },
@@ -214,7 +214,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       imageType: 'zylo',
       imageUrl: '/zylo.webp',
       liveUrl: 'https://weplystudio.my.id',
-      accentColor: '#6366f1',
+      accentColor: '#0d8bf2',
       nextProjectId: 'trufin',
       nextProjectTitle: 'trufin | financial institution & pinjol verification platform'
     },
@@ -376,7 +376,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       imageType: 'zylo',
       imageUrl: '/zylo.webp',
       liveUrl: 'https://weplystudio.my.id',
-      accentColor: '#6366f1',
+      accentColor: '#0d8bf2',
       nextProjectId: 'trufin',
       nextProjectTitle: 'trufin | verifizierungsplattform für finanzinstitute & online-kredite'
     },
@@ -538,7 +538,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       imageType: 'zylo',
       imageUrl: '/zylo.webp',
       liveUrl: 'https://weplystudio.my.id',
-      accentColor: '#6366f1',
+      accentColor: '#0d8bf2',
       nextProjectId: 'trufin',
       nextProjectTitle: 'trufin | 金融機関・融資事業者検証プラットフォーム'
     },

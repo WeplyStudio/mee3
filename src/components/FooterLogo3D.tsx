@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 interface FooterLogo3DProps {
   className?: string;
   isActive?: boolean;
+  isWhite?: boolean;
 }
 
 interface PieceMeta {
@@ -20,8 +21,8 @@ interface PieceMeta {
 }
 
 const SCALE = 0.042;
-const tx = (x: number) => (x - 50) * SCALE;
-const ty = (y: number) => (50 - y) * SCALE;
+const tx = (x: number) => ((x / 5.12) - 50) * SCALE;
+const ty = (y: number) => (50 - (y / 5.12)) * SCALE;
 
 const EXTRUDE_SETTINGS: THREE.ExtrudeGeometryOptions = {
   depth: 0.42,
@@ -48,58 +49,58 @@ function detectSoftwareWebGL(): boolean {
   }
 }
 
-// Piece 1 — Top-Left Curved Fin
+// Piece 1 — Top-Left Curved Fin (exact user SVG path 1)
 function buildPiece1Shape(): THREE.Shape {
   const s = new THREE.Shape();
-  s.moveTo(tx(45.0), ty(9.0));
-  s.quadraticCurveTo(tx(41.5), ty(9.1), tx(39.5), ty(13.0));
-  s.lineTo(tx(30.5), ty(30.5));
-  s.quadraticCurveTo(tx(29.7), ty(32.0), tx(31.5), ty(32.0));
-  s.bezierCurveTo(tx(48.0), ty(31.5), tx(58.0), ty(22.0), tx(65.5), ty(10.5));
-  s.quadraticCurveTo(tx(66.2), ty(9.0), tx(64.5), ty(9.0));
-  s.lineTo(tx(45.0), ty(9.0));
+  s.moveTo(tx(254), ty(124));
+  s.lineTo(tx(320), ty(124));
+  s.bezierCurveTo(tx(324.5), ty(124), tx(326.8), ty(128.8), tx(324), ty(132.4));
+  s.bezierCurveTo(tx(295), ty(174), tx(252), ty(202), tx(200), ty(202));
+  s.bezierCurveTo(tx(195.2), ty(202), tx(192.4), ty(196.6), tx(195), ty(192.6));
+  s.lineTo(tx(230), ty(138));
+  s.bezierCurveTo(tx(235.5), ty(129.4), tx(244), ty(124), tx(254), ty(124));
   s.closePath();
   return s;
 }
 
-// Piece 2 — Top-Right Rounded Triangle
+// Piece 2 — Top-Right Rounded Triangle (exact user SVG path 2)
 function buildPiece2Shape(): THREE.Shape {
   const s = new THREE.Shape();
-  s.moveTo(tx(71.5), ty(13.8));
-  s.lineTo(tx(80.6), ty(30.4));
-  s.quadraticCurveTo(tx(81.4), ty(32.0), tx(79.5), ty(32.0));
-  s.lineTo(tx(61.5), ty(32.0));
-  s.quadraticCurveTo(tx(59.6), ty(32.0), tx(60.4), ty(30.4));
-  s.lineTo(tx(69.5), ty(13.8));
-  s.quadraticCurveTo(tx(70.5), ty(11.6), tx(71.5), ty(13.8));
+  s.moveTo(tx(337.2), ty(137.4));
+  s.bezierCurveTo(tx(339.6), ty(133.4), tx(345.4), ty(133.4), tx(347.8), ty(137.4));
+  s.lineTo(tx(377.4), ty(192.8));
+  s.bezierCurveTo(tx(379.6), ty(196.8), tx(376.7), ty(202), tx(372.1), ty(202));
+  s.lineTo(tx(309.9), ty(202));
+  s.bezierCurveTo(tx(305.3), ty(202), tx(302.4), ty(196.8), tx(304.6), ty(192.8));
+  s.lineTo(tx(337.2), ty(137.4));
   s.closePath();
   return s;
 }
 
-// Piece 3 — Bottom-Left Rounded Wedge / Hook
+// Piece 3 — Bottom-Left Rounded Wedge / Hook (exact user SVG path 4)
 function buildPiece3Shape(): THREE.Shape {
   const s = new THREE.Shape();
-  s.moveTo(tx(16.5), ty(58.5));
-  s.lineTo(tx(34.0), ty(58.5));
-  s.quadraticCurveTo(tx(37.4), ty(59.6), tx(36.0), ty(63.5));
-  s.lineTo(tx(25.2), ty(83.2));
-  s.quadraticCurveTo(tx(23.7), ty(85.6), tx(21.6), ty(84.2));
-  s.bezierCurveTo(tx(13.0), ty(80.0), tx(11.5), ty(67.0), tx(14.2), ty(60.0));
-  s.quadraticCurveTo(tx(14.8), ty(58.5), tx(16.5), ty(58.5));
+  s.moveTo(tx(148), ty(292));
+  s.lineTo(tx(206), ty(292));
+  s.bezierCurveTo(tx(215.5), ty(292), tx(221), ty(302), tx(216), ty(310.2));
+  s.lineTo(tx(179), ty(374.5));
+  s.bezierCurveTo(tx(175.5), ty(380.5), tx(167.4), ty(382.2), tx(161.6), ty(378.4));
+  s.bezierCurveTo(tx(135.5), ty(361.2), tx(127.5), ty(330.5), tx(137.5), ty(301.2));
+  s.bezierCurveTo(tx(139.2), ty(295.7), tx(142.8), ty(292), tx(148), ty(292));
   s.closePath();
   return s;
 }
 
-// Piece 4 — Main Bottom-Right Sweeping Leaf / Spine
+// Piece 4 — Main Bottom-Right Sweeping Leaf / Spine (exact user SVG path 3)
 function buildPiece4Shape(): THREE.Shape {
   const s = new THREE.Shape();
-  s.moveTo(tx(80.2), ty(35.8));
-  s.bezierCurveTo(tx(62.0), ty(36.2), tx(51.0), ty(45.5), tx(44.5), ty(56.5));
-  s.lineTo(tx(30.0), ty(85.2));
-  s.quadraticCurveTo(tx(29.1), ty(86.8), tx(31.2), ty(86.8));
-  s.bezierCurveTo(tx(50.5), ty(86.5), tx(62.5), ty(73.5), tx(71.5), ty(56.0));
-  s.quadraticCurveTo(tx(76.4), ty(46.2), tx(80.8), ty(37.2));
-  s.quadraticCurveTo(tx(81.5), ty(35.8), tx(80.2), ty(35.8));
+  s.moveTo(tx(373.5), ty(214));
+  s.bezierCurveTo(tx(378.1), ty(214), tx(380.8), ty(219), tx(378.4), ty(223));
+  s.lineTo(tx(328), ty(310));
+  s.bezierCurveTo(tx(300), ty(359), tx(258), ty(388), tx(198), ty(388));
+  s.bezierCurveTo(tx(193.3), ty(388), tx(190.4), ty(382.9), tx(192.8), ty(378.8));
+  s.lineTo(tx(236), ty(304));
+  s.bezierCurveTo(tx(265), ty(251), tx(310), ty(214), tx(373.5), ty(214));
   s.closePath();
   return s;
 }
@@ -125,6 +126,7 @@ function createContactShadowTexture(): THREE.CanvasTexture {
 export const FooterLogo3D: React.FC<FooterLogo3DProps> = ({
   className = '',
   isActive = true,
+  isWhite = false,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isActiveRef = useRef(isActive);
@@ -266,11 +268,10 @@ export const FooterLogo3D: React.FC<FooterLogo3DProps> = ({
       geo.translate(-centerOffset.x, -centerOffset.y, 0);
       geo.computeVertexNormals();
 
-      // Obsidian Jet-Black Lacquer material (individual instance per piece for hover specular lift)
       const mat = new THREE.MeshPhysicalMaterial({
-        color: 0x0b0b0e,
-        metalness: 0.35,
-        roughness: 0.14,
+        color: isWhite ? 0xffffff : 0x0b0b0e,
+        metalness: isWhite ? 0.08 : 0.35,
+        roughness: isWhite ? 0.12 : 0.14,
         clearcoat: 1.0,
         clearcoatRoughness: 0.06,
         transmission: 0.0,

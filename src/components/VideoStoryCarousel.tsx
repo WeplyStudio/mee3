@@ -99,7 +99,7 @@ export const DEFAULT_VIDEO_STORIES: VideoStoryItem[] = [
     category: 'High-Retention Motion Stories',
     duration: '0:20',
     description: 'High-impact motion storytelling designed for social reels, showreels, and digital product launches.',
-    accentColor: '#8b5cf6',
+    accentColor: '#0d8bf2',
     posterImage: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
     driveUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoylikes.mp4',
     statsLabel: 'Framerate',
@@ -291,6 +291,9 @@ export const VideoStoryCarousel: React.FC<Props> = ({
                           <img
                             src={story.posterImage}
                             alt={story.title}
+                            width={480}
+                            height={300}
+                            decoding="async"
                             className="w-full h-full object-cover grayscale contrast-105 group-hover/card:scale-105 transition-transform duration-700"
                             loading="lazy"
                           />

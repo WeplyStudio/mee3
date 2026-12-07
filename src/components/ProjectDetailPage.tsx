@@ -307,20 +307,30 @@ export const ProjectDetailPage: React.FC<Props> = ({
             </p>
 
             {/* Live Website Button */}
-            {project.liveUrl && (
-              <div className="pt-2 flex items-center gap-3">
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-1.5 text-white font-sans text-xs sm:text-[13px] rounded-[8px] sm:rounded-[9px] shadow-xs hover:shadow-sm transition-all duration-300 cursor-pointer select-none bg-zinc-800 hover:bg-black active:scale-95"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  <span className="font-medium lowercase">{project.liveUrl.replace(/^https?:\/\//, '')}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-zinc-300 ml-0.5" />
-                </a>
-              </div>
-            )}
+            {project.liveUrl && (() => {
+              let safeLiveUrl = '#';
+              try {
+                const parsed = new URL(project.liveUrl);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                  safeLiveUrl = parsed.toString();
+                }
+              } catch {}
+              if (safeLiveUrl === '#') return null;
+              return (
+                <div className="pt-2 flex items-center gap-3">
+                  <a
+                    href={safeLiveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-1.5 text-white font-sans text-xs sm:text-[13px] rounded-[8px] sm:rounded-[9px] shadow-xs hover:shadow-sm transition-all duration-300 cursor-pointer select-none bg-zinc-800 hover:bg-black active:scale-95"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <span className="font-medium lowercase">{project.liveUrl.replace(/^https?:\/\//, '')}</span>
+                    <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 text-zinc-300 ml-0.5" />
+                  </a>
+                </div>
+              );
+            })()}
 
             {/* 4 Metadata Columns */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-8 sm:pt-10">
@@ -470,7 +480,16 @@ export const ProjectDetailPage: React.FC<Props> = ({
               {screenItems.map((screen, idx) => (
                 <div
                   key={screen.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${screen.title} - ${l.clickToZoom}`}
                   onClick={() => openLightbox(idx)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      openLightbox(idx);
+                    }
+                  }}
                   className="group relative cursor-zoom-in rounded-xl overflow-hidden bg-[#eef0f3] hover:bg-[#e6e9ed] border border-zinc-200/80 hover:border-zinc-400 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 p-2 sm:p-2.5 flex flex-col justify-center items-center aspect-[4/3] sm:aspect-[16/11] select-none"
                   title={`${screen.title} - ${l.clickToZoom}`}
                 >
@@ -479,6 +498,8 @@ export const ProjectDetailPage: React.FC<Props> = ({
                     <img
                       src={screen.imageUrl}
                       alt={screen.title}
+                      width={480}
+                      height={330}
                       loading="lazy"
                       decoding="async"
                       onError={(e) => {
@@ -512,33 +533,45 @@ export const ProjectDetailPage: React.FC<Props> = ({
         <ScrollReveal distance={24}>
           <section className="pt-12 sm:pt-16 flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-zinc-100">
             <button
+              type="button"
               onClick={onBack}
               className="group flex items-center gap-2 text-xs sm:text-[13px] font-mono-code text-zinc-600 hover:text-black transition-colors cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+              <ArrowLeft aria-hidden="true" className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
               <span>{l.backToWorks}</span>
             </button>
 
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-1.5 text-white font-sans text-xs sm:text-[13px] rounded-[8px] sm:rounded-[9px] shadow-xs hover:shadow-sm transition-all duration-300 cursor-pointer select-none bg-zinc-800 hover:bg-black active:scale-95"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                <span className="font-medium lowercase">{project.liveUrl.replace(/^https?:\/\//, '')}</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-zinc-300 ml-0.5" />
-              </a>
-            )}
+            {project.liveUrl && (() => {
+              let safeLiveUrl = '#';
+              try {
+                const parsed = new URL(project.liveUrl);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                  safeLiveUrl = parsed.toString();
+                }
+              } catch {}
+              if (safeLiveUrl === '#') return null;
+              return (
+                <a
+                  href={safeLiveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-1.5 text-white font-sans text-xs sm:text-[13px] rounded-[8px] sm:rounded-[9px] shadow-xs hover:shadow-sm transition-all duration-300 cursor-pointer select-none bg-zinc-800 hover:bg-black active:scale-95"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span className="font-medium lowercase">{project.liveUrl.replace(/^https?:\/\//, '')}</span>
+                  <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 text-zinc-300 ml-0.5" />
+                </a>
+              );
+            })()}
 
             {nextProject && (
               <button
+                type="button"
                 onClick={() => onSelectProject(nextProject)}
                 className="group flex items-center gap-2 text-xs sm:text-[13px] font-mono-code text-zinc-800 hover:text-black font-semibold transition-colors cursor-pointer text-right"
               >
                 <span className="truncate max-w-[280px] sm:max-w-none">{nextProject.title}</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform shrink-0" />
+                <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform shrink-0" />
               </button>
             )}
           </section>
@@ -572,12 +605,14 @@ export const ProjectDetailPage: React.FC<Props> = ({
             </div>
 
             <button
+              type="button"
               onClick={closeLightbox}
               className="p-1.5 sm:p-2 rounded-full bg-zinc-900/90 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer flex items-center gap-1.5"
               title={`${l.close} (Esc)`}
+              aria-label={l.close}
             >
               <span className="text-[10px] hidden sm:inline uppercase tracking-wider">esc</span>
-              <X className="w-4 h-4 sm:w-5 sm:h-5" />
+              <X className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -588,11 +623,13 @@ export const ProjectDetailPage: React.FC<Props> = ({
           >
             {/* Previous Screen Button */}
             <button
+              type="button"
               onClick={handlePrev}
               className="absolute left-1 sm:left-2 z-30 p-2 sm:p-3 rounded-full bg-zinc-950/80 hover:bg-zinc-900 text-white transition-all hover:scale-110 active:scale-95 border border-zinc-800 shadow-xl cursor-pointer"
               title="Previous screen (←)"
+              aria-label="Previous screen"
             >
-              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
             </button>
 
             {/* High-Res Screen Preview */}
@@ -601,7 +638,10 @@ export const ProjectDetailPage: React.FC<Props> = ({
                 key={activeScreen.id}
                 src={activeScreen.imageUrl}
                 alt={activeScreen.title}
+                width={1280}
+                height={800}
                 loading="eager"
+                decoding="async"
                 onError={(e) => {
                   if (activeScreen.fallbackUrl && e.currentTarget.src !== activeScreen.fallbackUrl) {
                     e.currentTarget.src = activeScreen.fallbackUrl;
@@ -613,11 +653,13 @@ export const ProjectDetailPage: React.FC<Props> = ({
 
             {/* Next Screen Button */}
             <button
+              type="button"
               onClick={handleNext}
               className="absolute right-1 sm:right-2 z-30 p-2 sm:p-3 rounded-full bg-zinc-950/80 hover:bg-zinc-900 text-white transition-all hover:scale-110 active:scale-95 border border-zinc-800 shadow-xl cursor-pointer"
               title="Next screen (→)"
+              aria-label="Next screen"
             >
-              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
             </button>
           </div>
 
@@ -637,6 +679,7 @@ export const ProjectDetailPage: React.FC<Props> = ({
               {screenItems.map((item, idx) => (
                 <button
                   key={item.id}
+                  type="button"
                   onClick={() => {
                     try {
                       uiSfx.playClick();
@@ -649,10 +692,15 @@ export const ProjectDetailPage: React.FC<Props> = ({
                       : 'border-zinc-800 opacity-40 hover:opacity-80 hover:border-zinc-600'
                   }`}
                   title={item.title}
+                  aria-label={item.title}
                 >
                   <img
                     src={item.imageUrl}
                     alt={item.title}
+                    width={64}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       if (item.fallbackUrl && e.currentTarget.src !== item.fallbackUrl) {
                         e.currentTarget.src = item.fallbackUrl;

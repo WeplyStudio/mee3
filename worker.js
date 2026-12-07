@@ -3,17 +3,94 @@
  * Bindings: env.DB (Cloudflare D1 SQL Database)
  */
 
+function isAllowedCorsOrigin(origin, env) {
+  if (!origin) return false;
+  const staticAllowed = new Set([
+    'https://jayss.id',
+    'https://www.jayss.id',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+  ]);
+  if (staticAllowed.has(origin)) return true;
+
+  const extra = String(env?.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (extra.includes(origin)) return true;
+
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'jayss.id' ||
+      host.endsWith('.jayss.id') ||
+      host.endsWith('.run.app') ||
+      host.endsWith('.aistudio.google.com') ||
+      host.endsWith('.vercel.app') ||
+      host.endsWith('.workers.dev')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function getCorsHeaders(request, env) {
+  const origin = request.headers.get('Origin') || '';
+  const headers = {
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Admin-Token',
+  };
+  if (origin && isAllowedCorsOrigin(origin, env)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+    headers['Vary'] = 'Origin';
+  }
+  return headers;
+}
+
+function constantTimeEquals(a, b) {
+  const enc = new TextEncoder();
+  const ab = enc.encode(String(a || ''));
+  const bb = enc.encode(String(b || ''));
+  if (ab.length !== bb.length || ab.length === 0) return false;
+  let diff = 0;
+  for (let i = 0; i < ab.length; i++) {
+    diff |= ab[i] ^ bb[i];
+  }
+  return diff === 0;
+}
+
+function isAuthorizedAdmin(request, env) {
+  const expected = String(env?.ADMIN_API_TOKEN || '').trim();
+  if (!expected) return false;
+  const auth = request.headers.get('Authorization') || '';
+  const bearer = auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '';
+  const headerToken = (request.headers.get('X-Admin-Token') || '').trim();
+  const candidate = bearer || headerToken;
+  return constantTimeEquals(candidate, expected);
+}
+
+function sanitizeStoredUrl(value) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : '';
+  } catch {
+    return '';
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const corsHeaders = {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Origin, X-Requested-With, Content-Type, Accept, Authorization',
-    };
+    const corsHeaders = getCorsHeaders(request, env);
 
     if (request.method === 'OPTIONS') {
-      return new Response(null, { headers: corsHeaders });
+      return new Response(null, { status: 204, headers: corsHeaders });
     }
 
     // Auto-initialize Cloudflare D1 SQL Schema if needed
@@ -78,6 +155,9 @@ export default {
         return jsonResponse({ ok: true, projects }, corsHeaders);
       }
       if (request.method === 'POST') {
+        if (!isAuthorizedAdmin(request, env)) {
+          return jsonResponse({ ok: false, error: 'Unauthorized.' }, corsHeaders, 401);
+        }
         const p = await request.json();
         await env.DB.prepare(`
           INSERT OR REPLACE INTO portfolio_projects (id, title, client, company, category, year, description, summary, role, type, tech, deliverables, imageUrl, imageType, liveUrl, accentColor, project_order, featured)
@@ -96,9 +176,9 @@ export default {
             p.type || '',
             p.tech || '',
             Array.isArray(p.deliverables) ? JSON.stringify(p.deliverables) : p.deliverables || '[]',
-            p.imageUrl || '',
+            sanitizeStoredUrl(p.imageUrl),
             p.imageType || 'zylo',
-            p.liveUrl || '',
+            sanitizeStoredUrl(p.liveUrl),
             p.accentColor || '#0f5132',
             p.order || 1,
             p.featured ? 1 : 0
@@ -109,6 +189,9 @@ export default {
     }
 
     if (path.startsWith('/api/projects/') && request.method === 'DELETE') {
+      if (!isAuthorizedAdmin(request, env)) {
+        return jsonResponse({ ok: false, error: 'Unauthorized.' }, corsHeaders, 401);
+      }
       const id = path.replace('/api/projects/', '');
       await env.DB.prepare('DELETE FROM portfolio_projects WHERE id = ?').bind(id).run();
       return jsonResponse({ ok: true, message: 'Project deleted from Cloudflare Worker D1' }, corsHeaders);
@@ -121,16 +204,22 @@ export default {
         return jsonResponse({ ok: true, members: res.results || [] }, corsHeaders);
       }
       if (request.method === 'POST') {
+        if (!isAuthorizedAdmin(request, env)) {
+          return jsonResponse({ ok: false, error: 'Unauthorized.' }, corsHeaders, 401);
+        }
         const m = await request.json();
         const id = m.id || 'mem_' + Date.now().toString(36);
         await env.DB.prepare('INSERT OR REPLACE INTO team_members (id, name, role, status, avatar, createdAt) VALUES (?, ?, ?, ?, ?, ?)')
-          .bind(id, m.name || '', m.role || '', m.status || 'In Progress', m.avatar || '', m.createdAt || new Date().toISOString())
+          .bind(id, m.name || '', m.role || '', m.status || 'In Progress', sanitizeStoredUrl(m.avatar), m.createdAt || new Date().toISOString())
           .run();
         return jsonResponse({ ok: true, id, message: 'Team member saved in Cloudflare Worker D1' }, corsHeaders);
       }
     }
 
     if (path.startsWith('/api/team/') && request.method === 'DELETE') {
+      if (!isAuthorizedAdmin(request, env)) {
+        return jsonResponse({ ok: false, error: 'Unauthorized.' }, corsHeaders, 401);
+      }
       const id = path.replace('/api/team/', '');
       await env.DB.prepare('DELETE FROM team_members WHERE id = ?').bind(id).run();
       return jsonResponse({ ok: true, message: 'Member deleted from Cloudflare Worker D1' }, corsHeaders);
@@ -144,6 +233,9 @@ export default {
         return jsonResponse({ ok: true, settings }, corsHeaders);
       }
       if (request.method === 'POST') {
+        if (!isAuthorizedAdmin(request, env)) {
+          return jsonResponse({ ok: false, error: 'Unauthorized.' }, corsHeaders, 401);
+        }
         const body = await request.json();
         await env.DB.prepare("INSERT OR REPLACE INTO site_settings (key, value) VALUES ('images', ?)").bind(JSON.stringify(body || {})).run();
         return jsonResponse({ ok: true, message: 'Settings saved in Cloudflare Worker D1' }, corsHeaders);
@@ -163,38 +255,40 @@ export default {
         const nominal = Math.max(minNominal, rawNominal);
         const refId = String(body?.ref_id || `INV-${Date.now()}`).trim().slice(0, 60);
 
-        const merchantCode = 'WP6ae352b40b0fd';
-        const apiKey = '0e0fcbec1db89d89de2a6aaee5';
-
-        const msgUint8 = new TextEncoder().encode(`${merchantCode}${apiKey}${refId}`);
-        const hashBuffer = await crypto.subtle.digest('MD5', msgUint8).catch(() => null);
-        let signature = '';
-        if (hashBuffer) {
-          signature = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-
-        const formBody = new URLSearchParams({
-          code_merchant: merchantCode,
-          api_key: apiKey,
-          ref_id: refId,
-          code_payment: paymentMethod,
-          nominal: String(nominal),
-        });
+        const merchantCode = String(env?.WIJAYAPAY_MERCHANT_CODE || '').trim();
+        const apiKey = String(env?.WIJAYAPAY_API_KEY || '').trim();
 
         let gwJson = null;
-        try {
-          const gwRes = await fetch('https://gateway.wijayapay.com/api/transaction/create', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/x-www-form-urlencoded',
-              Accept: 'application/json',
-              'User-Agent': 'WijayaPay-PHP/1.0',
-              'X-Signature': signature,
-            },
-            body: formBody.toString(),
+        if (merchantCode && apiKey) {
+          const msgUint8 = new TextEncoder().encode(`${merchantCode}${apiKey}${refId}`);
+          const hashBuffer = await crypto.subtle.digest('MD5', msgUint8).catch(() => null);
+          let signature = '';
+          if (hashBuffer) {
+            signature = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+          }
+
+          const formBody = new URLSearchParams({
+            code_merchant: merchantCode,
+            api_key: apiKey,
+            ref_id: refId,
+            code_payment: paymentMethod,
+            nominal: String(nominal),
           });
-          gwJson = await gwRes.json();
-        } catch {}
+
+          try {
+            const gwRes = await fetch('https://gateway.wijayapay.com/api/transaction/create', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                Accept: 'application/json',
+                'User-Agent': 'WijayaPay-PHP/1.0',
+                'X-Signature': signature,
+              },
+              body: formBody.toString(),
+            });
+            gwJson = await gwRes.json();
+          } catch {}
+        }
 
         if (gwJson && gwJson.success && gwJson.data) {
           const d = gwJson.data;

@@ -65,8 +65,45 @@ function getInjectionRefusal(lang: string) {
   };
 }
 
+function isAllowedOrigin(origin: string): boolean {
+  if (!origin) return false;
+  const staticAllowed = new Set([
+    'https://jayss.id',
+    'https://www.jayss.id',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+  ]);
+  if (staticAllowed.has(origin)) return true;
+
+  const extra = (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (extra.includes(origin)) return true;
+
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'jayss.id' ||
+      host.endsWith('.jayss.id') ||
+      host.endsWith('.run.app') ||
+      host.endsWith('.aistudio.google.com') ||
+      host.endsWith('.vercel.app') ||
+      host.endsWith('.workers.dev')
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default async function handler(req: any, res: any) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = typeof req.headers?.origin === 'string' ? req.headers.origin : '';
+  if (origin && isAllowedOrigin(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 

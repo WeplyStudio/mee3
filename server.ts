@@ -1,4 +1,5 @@
-import express, { Request, Response } from 'express';
+import express, { NextFunction, Request, Response } from 'express';
+import crypto from 'crypto';
 import path from 'path';
 import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
@@ -53,11 +54,51 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '64kb' }));
 app.use(express.urlencoded({ extended: true, limit: '64kb' }));
 
-// CORS & Preflight handler
+function isAllowedCorsOrigin(origin: string): boolean {
+  if (!origin) return false;
+  const staticAllowed = new Set([
+    'https://jayss.id',
+    'https://www.jayss.id',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+  ]);
+  if (staticAllowed.has(origin)) return true;
+
+  const appUrl = process.env.APP_URL?.trim();
+  if (appUrl && origin === appUrl) return true;
+
+  const extraOrigins = (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  if (extraOrigins.includes(origin)) return true;
+
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'jayss.id' ||
+      host.endsWith('.jayss.id') ||
+      host.endsWith('.run.app') ||
+      host.endsWith('.aistudio.google.com') ||
+      host.endsWith('.vercel.app') ||
+      host.endsWith('.workers.dev')
+    );
+  } catch {
+    return false;
+  }
+}
+
+// CORS & Preflight handler (allowlisted origins only, no wildcard *)
 app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
+  const origin = typeof req.headers.origin === 'string' ? req.headers.origin : '';
+  if (origin && isAllowedCorsOrigin(origin)) {
+    res.header('Access-Control-Allow-Origin', origin);
+    res.header('Vary', 'Origin');
+  }
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Admin-Token');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
@@ -195,14 +236,50 @@ app.use(async (req, res, next) => {
 
 
 
-// Server-side ONLY secrets
-const ACTIVE_TELEGRAM_BOT_TOKEN = '8459837666:AAHY7tsADTJ9jvpDYfXKQXXvog3Cwo4Mwf0';
-const envToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
-const TELEGRAM_BOT_TOKEN =
-  envToken && !envToken.includes('AAGIgAT71O9EbNaMsQK1n9yNND6AW6-AyoU')
-    ? envToken
-    : ACTIVE_TELEGRAM_BOT_TOKEN;
-const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID?.trim() || '6196850470';
+// Server-side ONLY secrets (configured strictly via environment variables)
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN?.trim() || '';
+const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID?.trim() || '';
+
+function requireAdminAuth(req: Request, res: Response, next: NextFunction) {
+  const expectedToken = process.env.ADMIN_API_TOKEN?.trim();
+  if (!expectedToken) {
+    return res.status(401).json({ ok: false, error: 'Unauthorized: admin endpoint not configured.' });
+  }
+
+  const authHeader = typeof req.headers.authorization === 'string' ? req.headers.authorization.trim() : '';
+  const bearerToken = authHeader.toLowerCase().startsWith('bearer ')
+    ? authHeader.slice(7).trim()
+    : '';
+  const headerToken = typeof req.headers['x-admin-token'] === 'string' ? req.headers['x-admin-token'].trim() : '';
+  const candidateToken = bearerToken || headerToken;
+
+  if (!candidateToken) {
+    return res.status(401).json({ ok: false, error: 'Unauthorized.' });
+  }
+
+  const expectedDigest = crypto.createHash('sha256').update(expectedToken).digest();
+  const actualDigest = crypto.createHash('sha256').update(candidateToken).digest();
+  if (!crypto.timingSafeEqual(expectedDigest, actualDigest)) {
+    return res.status(403).json({ ok: false, error: 'Forbidden.' });
+  }
+
+  next();
+}
+
+function sanitizeStoredUrl(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : '';
+  } catch {
+    return '';
+  }
+}
 
 // In-Memory Rate Limiting
 interface RateLimitRecord {
@@ -252,7 +329,7 @@ app.get('/api/projects', (req: Request, res: Response) => {
   res.json({ ok: true, projects });
 });
 
-app.post('/api/projects', (req: Request, res: Response) => {
+app.post('/api/projects', requireAdminAuth, (req: Request, res: Response) => {
   const p = req.body;
   if (!p || !p.id) return res.status(400).json({ ok: false, error: 'Project ID required' });
 
@@ -272,9 +349,9 @@ app.post('/api/projects', (req: Request, res: Response) => {
       p.type || '',
       p.tech || '',
       Array.isArray(p.deliverables) ? JSON.stringify(p.deliverables) : p.deliverables || '[]',
-      p.imageUrl || '',
+      sanitizeStoredUrl(p.imageUrl),
       p.imageType || 'zylo',
-      p.liveUrl || '',
+      sanitizeStoredUrl(p.liveUrl),
       p.accentColor || '#0f5132',
       p.order || 1,
       p.featured ? 1 : 0,
@@ -284,7 +361,7 @@ app.post('/api/projects', (req: Request, res: Response) => {
   res.json({ ok: true, message: 'Project saved in SQLite Cloudflare D1' });
 });
 
-app.delete('/api/projects/:id', (req: Request, res: Response) => {
+app.delete('/api/projects/:id', requireAdminAuth, (req: Request, res: Response) => {
   runSql('DELETE FROM portfolio_projects WHERE id = ?', [req.params.id]);
   res.json({ ok: true, message: 'Project deleted from SQLite Cloudflare D1' });
 });
@@ -295,20 +372,20 @@ app.get('/api/team', (req: Request, res: Response) => {
   res.json({ ok: true, members });
 });
 
-app.post('/api/team', (req: Request, res: Response) => {
+app.post('/api/team', requireAdminAuth, (req: Request, res: Response) => {
   const m = req.body;
   if (!m || !m.name) return res.status(400).json({ ok: false, error: 'Member name required' });
   const id = m.id || 'mem_' + Date.now().toString(36);
 
   runSql(
     `INSERT OR REPLACE INTO team_members (id, name, role, status, avatar, createdAt) VALUES (?, ?, ?, ?, ?, ?)`,
-    [id, m.name, m.role || '', m.status || 'In Progress', m.avatar || '', m.createdAt || new Date().toISOString()]
+    [id, m.name, m.role || '', m.status || 'In Progress', sanitizeStoredUrl(m.avatar), m.createdAt || new Date().toISOString()]
   );
 
   res.json({ ok: true, id, message: 'Team member saved in SQLite D1' });
 });
 
-app.delete('/api/team/:id', (req: Request, res: Response) => {
+app.delete('/api/team/:id', requireAdminAuth, (req: Request, res: Response) => {
   runSql('DELETE FROM team_members WHERE id = ?', [req.params.id]);
   res.json({ ok: true, message: 'Member deleted from SQLite D1' });
 });
@@ -324,7 +401,7 @@ app.get('/api/settings', (req: Request, res: Response) => {
   }
 });
 
-app.post('/api/settings', (req: Request, res: Response) => {
+app.post('/api/settings', requireAdminAuth, (req: Request, res: Response) => {
   const settingsStr = JSON.stringify(req.body || {});
   runSql(`INSERT OR REPLACE INTO site_settings (key, value) VALUES ('images', ?)`, [settingsStr]);
   res.json({ ok: true, message: 'Settings saved in SQLite Cloudflare D1' });
@@ -341,18 +418,14 @@ app.post('/api/settings', (req: Request, res: Response) => {
 const WIJAYAPAY_CREATE_URL = 'https://gateway.wijayapay.com/api/transaction/create';
 const WIJAYAPAY_STATUS_URL = 'https://gateway.wijayapay.com/api/get-status';
 
-const ACTIVE_WIJAYAPAY_MERCHANT = 'WP6ae352b40b0fd';
-const ACTIVE_WIJAYAPAY_API_KEY = '0e0fcbec1db89d89de2a6aaee5';
-
 function getWijayapayCredentials() {
-  const merchantCode = process.env.WIJAYAPAY_MERCHANT_CODE?.trim() || ACTIVE_WIJAYAPAY_MERCHANT;
-  const apiKey = process.env.WIJAYAPAY_API_KEY?.trim() || ACTIVE_WIJAYAPAY_API_KEY;
+  const merchantCode = process.env.WIJAYAPAY_MERCHANT_CODE?.trim() || '';
+  const apiKey = process.env.WIJAYAPAY_API_KEY?.trim() || '';
   return { merchantCode, apiKey };
 }
 
-async function computeMd5Hex(input: string): Promise<string> {
-  const cryptoMod = await import('crypto');
-  return cryptoMod.createHash('md5').update(input).digest('hex');
+function computeMd5Hex(input: string): string {
+  return crypto.createHash('md5').update(input).digest('hex');
 }
 
 app.post('/api/wijayapay/create-transaction', async (req: Request, res: Response) => {
@@ -370,31 +443,33 @@ app.post('/api/wijayapay/create-transaction', async (req: Request, res: Response
     const refId = String(req.body?.ref_id || `INV-${Date.now()}`).trim().slice(0, 60);
 
     const { merchantCode, apiKey } = getWijayapayCredentials();
-    const signature = await computeMd5Hex(`${merchantCode}${apiKey}${refId}`);
-
-    const formBody = new URLSearchParams({
-      code_merchant: merchantCode,
-      api_key: apiKey,
-      ref_id: refId,
-      code_payment: paymentMethod,
-      nominal: String(nominal),
-    });
 
     let gwJson: any = null;
-    try {
-      const gwRes = await fetch(WIJAYAPAY_CREATE_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          Accept: 'application/json',
-          'User-Agent': 'WijayaPay-PHP/1.0',
-          'X-Signature': signature,
-        },
-        body: formBody.toString(),
+    if (merchantCode && apiKey) {
+      const signature = computeMd5Hex(`${merchantCode}${apiKey}${refId}`);
+      const formBody = new URLSearchParams({
+        code_merchant: merchantCode,
+        api_key: apiKey,
+        ref_id: refId,
+        code_payment: paymentMethod,
+        nominal: String(nominal),
       });
-      gwJson = await gwRes.json();
-    } catch (fetchErr) {
-      console.warn('[Wijayapay Gateway Fetch Failed, falling back to simulated gateway]:', fetchErr);
+
+      try {
+        const gwRes = await fetch(WIJAYAPAY_CREATE_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Accept: 'application/json',
+            'User-Agent': 'WijayaPay-PHP/1.0',
+            'X-Signature': signature,
+          },
+          body: formBody.toString(),
+        });
+        gwJson = await gwRes.json();
+      } catch (fetchErr) {
+        console.warn('[Wijayapay Gateway Fetch Failed, falling back to simulated gateway]:', fetchErr);
+      }
     }
 
     if (gwJson && gwJson.success && gwJson.data) {
@@ -475,24 +550,26 @@ app.get('/api/wijayapay/check-status', async (req: Request, res: Response) => {
     }
 
     const { merchantCode, apiKey } = getWijayapayCredentials();
-    const queryParams = new URLSearchParams({
-      code_merchant: merchantCode,
-      api_key: apiKey,
-      ref_id: refId,
-    });
-
     let gwJson: any = null;
-    try {
-      const gwRes = await fetch(`${WIJAYAPAY_STATUS_URL}?${queryParams.toString()}`, {
-        method: 'GET',
-        headers: {
-          Accept: 'application/json',
-          'User-Agent': 'WijayaPay-PHP/1.0',
-        },
+    if (merchantCode && apiKey) {
+      const queryParams = new URLSearchParams({
+        code_merchant: merchantCode,
+        api_key: apiKey,
+        ref_id: refId,
       });
-      gwJson = await gwRes.json();
-    } catch {
-      // ignore external network error
+
+      try {
+        const gwRes = await fetch(`${WIJAYAPAY_STATUS_URL}?${queryParams.toString()}`, {
+          method: 'GET',
+          headers: {
+            Accept: 'application/json',
+            'User-Agent': 'WijayaPay-PHP/1.0',
+          },
+        });
+        gwJson = await gwRes.json();
+      } catch {
+        // ignore external network error
+      }
     }
 
     if (gwJson && (gwJson.status_pembayaran || gwJson.data)) {

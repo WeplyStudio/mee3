@@ -159,6 +159,7 @@ export const BioPage: React.FC<BioPageProps> = ({
           <div
             role="button"
             tabIndex={0}
+            aria-label={`${t.portfolioTitle} — ${t.portfolioSub}`}
             onClick={() => {
               uiSfx.playClick();
               onNavigateHome();
@@ -177,7 +178,7 @@ export const BioPage: React.FC<BioPageProps> = ({
 
             {/* Top Right Arrow */}
             <div className="absolute top-6 right-6 z-10">
-              <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
+              <ArrowUpRight aria-hidden="true" className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
             </div>
 
             {/* Horizontal Profile Row: Avatar on Left + Jason (Verified) & jayss.id on Right */}
@@ -187,6 +188,10 @@ export const BioPage: React.FC<BioPageProps> = ({
                   src="/profile-3.webp"
                   srcSet="/profile-3-400.webp 400w, /profile-3-600.webp 600w, /profile-3.webp 800w"
                   sizes="112px"
+                  width={108}
+                  height={108}
+                  loading="eager"
+                  decoding="async"
                   alt="Steward Jason Liuwindra"
                   className="w-full h-full object-cover object-center grayscale contrast-115"
                 />
@@ -199,7 +204,9 @@ export const BioPage: React.FC<BioPageProps> = ({
                     viewBox="0 0 24 24"
                     className="w-[19px] h-[19px] sm:w-[21px] sm:h-[21px] text-[#1d9bf0] shrink-0"
                     fill="currentColor"
+                    role="img"
                     aria-label="Verified"
+                    focusable="false"
                   >
                     <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z" />
                   </svg>
@@ -219,6 +226,7 @@ export const BioPage: React.FC<BioPageProps> = ({
             <div
               role="button"
               tabIndex={0}
+              aria-label={`${t.zyloTitle} — ${t.zyloSub}`}
               onClick={() => {
                 uiSfx.playClick();
                 if (zyloProject) {
@@ -239,9 +247,12 @@ export const BioPage: React.FC<BioPageProps> = ({
                 src={zyloProject?.imageUrl || '/zylo.webp'}
                 srcSet="/zylo-600.webp 600w, /zylo-900.webp 900w, /zylo.webp 1200w"
                 sizes="(max-width: 640px) 100vw, 250px"
+                width={600}
+                height={450}
                 alt={t.zyloTitle}
                 className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out pointer-events-none"
                 loading="lazy"
+                decoding="async"
               />
               {/* Bottom gradient overlay for crisp text legibility */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/15 pointer-events-none" />
@@ -249,7 +260,7 @@ export const BioPage: React.FC<BioPageProps> = ({
               {/* Top Right Arrow */}
               <div className="flex justify-end relative z-10">
                 <div className="w-7 h-7 rounded-full bg-black/35 backdrop-blur-xs flex items-center justify-center">
-                  <ArrowUpRight className="w-4 h-4 text-white/90 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
+                  <ArrowUpRight aria-hidden="true" className="w-4 h-4 text-white/90 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
                 </div>
               </div>
 
@@ -268,6 +279,7 @@ export const BioPage: React.FC<BioPageProps> = ({
             <div
               role="button"
               tabIndex={0}
+              aria-label={`${t.trufinTitle} — ${t.trufinSub}`}
               onClick={() => {
                 uiSfx.playClick();
                 if (trufinProject) {
@@ -288,9 +300,12 @@ export const BioPage: React.FC<BioPageProps> = ({
                 src={trufinProject?.imageUrl || '/trufin.webp'}
                 srcSet="/trufin-600.webp 600w, /trufin-900.webp 900w, /trufin.webp 1200w"
                 sizes="(max-width: 640px) 100vw, 250px"
+                width={600}
+                height={450}
                 alt={t.trufinTitle}
                 className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out pointer-events-none"
                 loading="lazy"
+                decoding="async"
               />
               {/* Bottom gradient overlay for crisp text legibility */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/15 pointer-events-none" />
@@ -298,7 +313,7 @@ export const BioPage: React.FC<BioPageProps> = ({
               {/* Top Right Arrow */}
               <div className="flex justify-end relative z-10">
                 <div className="w-7 h-7 rounded-full bg-black/35 backdrop-blur-xs flex items-center justify-center">
-                  <ArrowUpRight className="w-4 h-4 text-white/90 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
+                  <ArrowUpRight aria-hidden="true" className="w-4 h-4 text-white/90 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
                 </div>
               </div>
 

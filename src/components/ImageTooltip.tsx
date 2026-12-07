@@ -19,14 +19,14 @@ export const getMeTooltipText = (lang: string = 'en'): string => {
 export const getLangBgClass = (lang: string = 'en'): string => {
   switch (lang) {
     case 'id':
-      return 'bg-emerald-600';
+      return 'bg-emerald-600 text-white';
     case 'de':
-      return 'bg-slate-700';
+      return 'bg-slate-700 text-white';
     case 'ja':
-      return 'bg-indigo-600';
+      return 'bg-[#0073db] text-white';
     case 'en':
     default:
-      return 'bg-[#d92338]';
+      return 'bg-[#d92338] text-white';
   }
 };
 
@@ -153,9 +153,9 @@ export const ImageTooltip: React.FC<ImageTooltipProps> = ({
             className="select-none transition-transform duration-75 ease-out will-change-transform"
           >
             <div
-              className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-1.5 text-white font-sans text-xs sm:text-[13px] rounded-[8px] sm:rounded-[9px] shadow-lg whitespace-nowrap transition-colors duration-300 animate-in fade-in zoom-in-95 duration-150 ${bgClass}`}
+              className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-1.5 font-sans text-xs sm:text-[13px] rounded-[8px] sm:rounded-[9px] shadow-lg whitespace-nowrap transition-colors duration-300 animate-in fade-in zoom-in-95 duration-150 ${bgClass}`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0 animate-pulse"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0 animate-pulse"></span>
               <span className="font-medium lowercase tracking-tight">{text}</span>
             </div>
           </div>,

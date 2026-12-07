@@ -119,7 +119,7 @@ const PixelCloudTile: React.FC<{ size?: 'sm' | 'md'; isThinking?: boolean }> = (
 };
 
 const GoogleLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4 shrink-0' }) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
     <path
       fill="#4285F4"
       d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.51 5.51 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"
@@ -302,7 +302,7 @@ const NoteDiagram: React.FC<{
       <div className="my-7">
         <div className="bg-[#F5F5F7] rounded-2xl px-5 py-7 sm:px-9 sm:py-8 select-none">
           <div className="relative h-[180px] sm:h-[196px] w-full">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full overflow-visible">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full overflow-visible" aria-hidden="true" focusable="false">
               {/* Quiet dashed boundary around the average cluster */}
               <ellipse
                 cx="47.5"
@@ -1284,7 +1284,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                 {sec.paragraphs.map((p, idx) => (
                   <p key={idx} className="text-[15.5px] leading-[1.78] text-zinc-700">
                     {renderInlineRichText(p.text)}
-                    {p.linkLabel && p.linkHref && (
+                    {p.linkLabel && p.linkHref && p.linkHref.startsWith('/') && !p.linkHref.startsWith('//') && (
                       <a
                         href={p.linkHref}
                         onClick={(e) => {
@@ -1371,7 +1371,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                   {sec.afterParagraphs.map((p, idx) => (
                     <p key={idx} className="text-[15.5px] leading-[1.78] text-zinc-700">
                       {renderInlineRichText(p.text)}
-                      {p.linkLabel && p.linkHref && (
+                      {p.linkLabel && p.linkHref && p.linkHref.startsWith('/') && !p.linkHref.startsWith('//') && (
                         <a
                           href={p.linkHref}
                           onClick={(e) => {
@@ -1555,6 +1555,10 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                     <img
                       src={authUser.photoURL}
                       alt={googleDisplayName}
+                      width={28}
+                      height={28}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-7 h-7 rounded-full object-cover border border-zinc-200/80 shrink-0"
                     />

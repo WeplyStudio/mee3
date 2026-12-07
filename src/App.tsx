@@ -761,40 +761,40 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       {/* ABOUT / INTRO SECTION */}
       {/* ------------------------------------------------------------- */}
-      <section id="about" className="relative z-20 pt-12 pb-8 sm:pb-10 px-6 sm:px-12 max-w-7xl mx-auto mt-32 sm:mt-48 md:mt-60 mb-0">
+      <section id="about" className="relative z-20 pt-8 pb-6 sm:pb-8 px-6 sm:px-10 max-w-5xl mx-auto mt-24 sm:mt-32 md:mt-36 mb-0">
         <ScrollReveal distance={28}>
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-6 md:gap-8 items-center">
             {/* Left Column: [hey, i'm] [steward jason liuwindra] */}
-            <div className="md:col-span-3">
-              <div className="space-y-1 font-mono-code text-xs sm:text-[13px] text-zinc-500">
-                <div>[{t.heyIm}]</div>
-                <div className="text-zinc-800 font-medium">{t.nameBracket}</div>
+            <div className="justify-self-center md:justify-self-start text-center md:text-left">
+              <div className="space-y-0.5 font-mono-code text-[11px] sm:text-xs leading-snug tracking-tight">
+                <div className="text-zinc-900 font-semibold">[{t.heyIm}]</div>
+                <div className="text-zinc-500 font-normal">{t.nameBracket}</div>
               </div>
             </div>
 
-            {/* Center Column: Portrait Photo */}
-            <div className="md:col-span-4 flex justify-center">
-              <div className="w-32 h-44 sm:w-36 sm:h-52 rounded-none bg-zinc-800 overflow-hidden shadow-lg border border-zinc-200">
+            {/* Center Column: Geometrically Centered Portrait Photo */}
+            <div className="justify-self-center flex justify-center">
+              <div className="w-24 h-32 sm:w-[108px] sm:h-[144px] rounded-none bg-zinc-100 overflow-hidden">
                 <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
                   <ShutterRevealImage
                     src={siteSettings?.aboutImage || "/profile-2.webp"}
                     srcSet={siteSettings?.aboutImage ? undefined : "/profile-2-400.webp 400w, /profile-2.webp 600w"}
-                    sizes="(max-width: 640px) 128px, 144px"
+                    sizes="(max-width: 640px) 96px, 108px"
                     alt="Steward Jason Liuwindra selfie"
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full"
-                    imgClassName="w-full h-full object-cover grayscale contrast-125 hover:scale-105 transition-transform duration-700"
+                    imgClassName="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
                   />
                 </ImageTooltip>
               </div>
             </div>
 
             {/* Right Column: Statement */}
-            <div className="md:col-span-5">
+            <div className="justify-self-center md:justify-self-end text-center md:text-left">
               <p
                 data-explanatory="true"
-                className="text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-md"
+                className="text-[11px] sm:text-xs text-zinc-600 leading-[1.55] font-normal max-w-[240px]"
               >
                 {t.introRole}
               </p>
@@ -808,7 +808,7 @@ export default function App() {
           subText={t.quoteSub}
           onOpenStory={() => navigateTo('aboutme')}
           myStoryLabel={t.myStory}
-          className="mt-36 sm:mt-48 md:mt-56 mb-8 sm:mb-10"
+          className="mt-32 sm:mt-40 md:mt-44 mb-8 sm:mb-10"
         />
       </section>
 

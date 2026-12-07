@@ -701,7 +701,7 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
       if (routeVisibility <= 0.005) {
         routePathBg.setAttribute('d', '');
         routePathActive.setAttribute('d', '');
-        routeDotsGroup.innerHTML = '';
+        routeDotsGroup.replaceChildren();
         travelerMarker.style.opacity = '0';
         routeStops.forEach((s) => {
           if (!s.badgeEl) return;
@@ -772,16 +772,36 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
         travelerMarker.style.opacity = '0';
       }
 
-      let dotsMarkup = '';
+      const svgNs = 'http://www.w3.org/2000/svg';
+      const dotCircles: SVGCircleElement[] = [];
       routeStops.forEach((stop) => {
         projectInto(stop.localPos, stopProjScratch);
         const isReached = p >= stop.revealAt;
 
         if (stopProjScratch.visible && isReached) {
           const alpha = stopProjScratch.horizonFade;
-          dotsMarkup += `<circle cx="${stopProjScratch.x.toFixed(1)}" cy="${stopProjScratch.y.toFixed(1)}" r="6" fill="rgba(255,255,255,${(0.38 * alpha).toFixed(2)})" /><circle cx="${stopProjScratch.x.toFixed(1)}" cy="${stopProjScratch.y.toFixed(1)}" r="3.6" fill="#FFFFFF" stroke="#09090B" stroke-width="1.2" opacity="${alpha.toFixed(2)}" />`;
+          const cxStr = stopProjScratch.x.toFixed(1);
+          const cyStr = stopProjScratch.y.toFixed(1);
+
+          const halo = document.createElementNS(svgNs, 'circle');
+          halo.setAttribute('cx', cxStr);
+          halo.setAttribute('cy', cyStr);
+          halo.setAttribute('r', '6');
+          halo.setAttribute('fill', `rgba(255,255,255,${(0.38 * alpha).toFixed(2)})`);
+
+          const dot = document.createElementNS(svgNs, 'circle');
+          dot.setAttribute('cx', cxStr);
+          dot.setAttribute('cy', cyStr);
+          dot.setAttribute('r', '3.6');
+          dot.setAttribute('fill', '#FFFFFF');
+          dot.setAttribute('stroke', '#09090B');
+          dot.setAttribute('stroke-width', '1.2');
+          dot.setAttribute('opacity', alpha.toFixed(2));
+
+          dotCircles.push(halo, dot);
+
           if (stop.badgeEl) {
-            stop.badgeEl.style.transform = `translate3d(${stopProjScratch.x.toFixed(1)}px, ${stopProjScratch.y.toFixed(1)}px, 0)`;
+            stop.badgeEl.style.transform = `translate3d(${cxStr}px, ${cyStr}px, 0)`;
             stop.badgeEl.style.opacity = alpha.toFixed(3);
             const inner = stop.badgeEl.firstElementChild as HTMLElement | null;
             if (inner) inner.style.transform = 'translate(-50%, -138%) scale(1)';
@@ -792,7 +812,7 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
           if (inner) inner.style.transform = 'translate(-50%, -105%) scale(0.75)';
         }
       });
-      routeDotsGroup.innerHTML = dotsMarkup;
+      routeDotsGroup.replaceChildren(...dotCircles);
     };
 
     // Pause WebGL render loop when scrolled completely away from this section
@@ -1020,6 +1040,8 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
               className="w-8 h-8 text-white"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              focusable="false"
             >
               <circle cx="18" cy="18" r="15" fill="rgba(255,255,255,0.22)" />
               <path
@@ -1054,6 +1076,8 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
                   <svg
                     className="w-4 h-3 rounded-[2px] shadow-xs shrink-0 border border-zinc-200/80"
                     viewBox="0 0 24 16"
+                    aria-hidden="true"
+                    focusable="false"
                   >
                     <rect width="24" height="8" fill="#DC2626" />
                     <rect y="8" width="24" height="8" fill="#FFFFFF" />
@@ -1079,13 +1103,14 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
         >
           <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-start justify-between gap-6 md:gap-12">
             {/* Left: Portfolio Template Bracket Label */}
-            <div className="shrink-0">
-              <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 tracking-wider lowercase">
+            <div className="shrink-0 flex items-center gap-2">
+              <span className="text-[#0d8bf2] text-xs leading-none">✶</span>
+              <div className="text-xs sm:text-[13px] font-mono-code text-zinc-500 tracking-wider lowercase">
                 {copy.label}
               </div>
             </div>
 
-            {/* Right: Description + Pill CTA with Circular Arrow */}
+            {/* Right: Description + Osmo Dark/Lime CTA */}
             <div className="max-w-[440px] flex flex-col items-start gap-6">
               <p className="text-sm sm:text-[15.5px] leading-[1.55] font-normal text-zinc-600">
                 {copy.description}
@@ -1094,9 +1119,9 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
               <button
                 type="button"
                 onClick={handleCtaClick}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[5px] bg-[#ececee] hover:bg-[#e2e2e5] border border-zinc-300/60 text-zinc-800 hover:text-black text-xs font-normal tracking-tight lowercase transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap"
+                className="inline-flex items-center gap-2.5 px-4 py-2 rounded-[7px] bg-[#1d1c1b] hover:bg-[#2c2b29] text-white text-xs font-medium tracking-tight lowercase transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap shadow-sm"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#a3ff47] shrink-0" />
                 <span>{copy.cta}</span>
               </button>
             </div>

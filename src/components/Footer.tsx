@@ -180,6 +180,7 @@ export const Footer: React.FC<FooterProps> = ({
             
             <ScrollReveal delay={180} distance={-25}>
               <button
+                type="button"
                 onClick={onOpenContact}
                 className="group inline-flex items-center gap-3 text-2xl sm:text-3xl font-normal tracking-tight text-zinc-900 hover:text-blue-700 transition-all duration-300 text-left cursor-pointer lowercase leading-none"
               >
@@ -206,6 +207,7 @@ export const Footer: React.FC<FooterProps> = ({
               <ScrollReveal delay={200} distance={-25}>
                 <div className="grid grid-cols-2 gap-x-10 sm:gap-x-12 gap-y-2 text-zinc-600">
                   <button
+                    type="button"
                     onClick={onNavigateHome}
                     className="h-5 inline-flex items-center hover:text-zinc-950 transition-colors duration-200 cursor-pointer lowercase text-left"
                   >
@@ -213,6 +215,7 @@ export const Footer: React.FC<FooterProps> = ({
                   </button>
                   {onNavigateBio && (
                     <button
+                      type="button"
                       onClick={onNavigateBio}
                       className="h-5 inline-flex items-center hover:text-zinc-950 transition-colors duration-200 cursor-pointer lowercase text-left"
                     >
@@ -220,6 +223,7 @@ export const Footer: React.FC<FooterProps> = ({
                     </button>
                   )}
                   <button
+                    type="button"
                     onClick={onNavigateAboutMe}
                     className="h-5 inline-flex items-center hover:text-zinc-950 transition-colors duration-200 cursor-pointer lowercase text-left"
                   >
@@ -227,6 +231,7 @@ export const Footer: React.FC<FooterProps> = ({
                   </button>
                   {onScrollToServices && (
                     <button
+                      type="button"
                       onClick={onScrollToServices}
                       className="h-5 inline-flex items-center hover:text-zinc-950 transition-colors duration-200 cursor-pointer lowercase text-left"
                     >
@@ -234,6 +239,7 @@ export const Footer: React.FC<FooterProps> = ({
                     </button>
                   )}
                   <button
+                    type="button"
                     onClick={onScrollToProjects}
                     className="h-5 inline-flex items-center hover:text-zinc-950 transition-colors duration-200 cursor-pointer lowercase text-left"
                   >
@@ -241,6 +247,7 @@ export const Footer: React.FC<FooterProps> = ({
                   </button>
                   {onNavigateNotes && (
                     <button
+                      type="button"
                       onClick={onNavigateNotes}
                       className="h-5 inline-flex items-center hover:text-zinc-950 transition-colors duration-200 cursor-pointer lowercase text-left"
                     >
@@ -249,6 +256,7 @@ export const Footer: React.FC<FooterProps> = ({
                   )}
                   {onNavigateStore ? (
                     <button
+                      type="button"
                       onClick={onNavigateStore}
                       className="h-5 inline-flex items-center hover:text-zinc-950 transition-colors duration-200 cursor-pointer lowercase text-left"
                     >
@@ -257,6 +265,7 @@ export const Footer: React.FC<FooterProps> = ({
                   ) : (
                     onScrollToFaq && (
                       <button
+                        type="button"
                         onClick={onScrollToFaq}
                         className="h-5 inline-flex items-center hover:text-zinc-950 transition-colors duration-200 cursor-pointer lowercase text-left"
                       >
@@ -282,7 +291,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <a
                       href="https://instagram.com/jasonn.doc"
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="group h-5 inline-flex items-center justify-between gap-2 hover:text-zinc-950 transition-colors lowercase"
                     >
                       <span>{t.instagram}</span>
@@ -293,7 +302,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <a
                       href="https://wa.me/6288808943176"
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="group h-5 inline-flex items-center justify-between gap-2 hover:text-zinc-950 transition-colors lowercase"
                     >
                       <span>whatsapp</span>
@@ -352,9 +361,17 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Bottom Row: Stacked Location & Copyright (Bottom-Left) + 3D Monogram J Logo (Bottom-Right) */}
         <ScrollReveal delay={150} distance={-15}>
           <div className="pt-2 sm:pt-3 flex items-end justify-between gap-4 text-xs text-zinc-400 font-mono-code lowercase">
-            <div className="flex flex-col items-start gap-1 pb-2">
-              <span>indonesia</span>
-              <span>{t.designedBy}</span>
+            <div className="flex flex-col items-start gap-2 pb-2">
+              <div className="inline-flex items-center gap-1.5 bg-[#1d1c1b] text-white text-[10px] font-mono-code uppercase tracking-wider px-2 py-1 rounded-[4px]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#a3ff47]" />
+                <span>INDONESIA // JAYSS.ID</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-zinc-500">
+                <span>{t.designedBy}</span>
+                <span className="bg-[#0073db] text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-[4px] uppercase tracking-wider leading-none">
+                  JASON
+                </span>
+              </div>
             </div>
             <FooterLogo3D
               isActive={safeProgress > 0.02}

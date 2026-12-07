@@ -13,7 +13,7 @@ interface AnimatedHeroPhotoProps {
 type StickerType =
   | 'glasses_green'
   | 'ninja_mask'
-  | 'beanie_purple'
+  | 'beanie_blue'
   | 'cyber_visor'
   | 'cat_ears'
   | 'emo_bangs'
@@ -61,8 +61,8 @@ export const AnimatedHeroPhoto: React.FC<AnimatedHeroPhotoProps> = ({
     },
     {
       photoSrc: '/profile-2.webp',
-      sticker: 'beanie_purple',
-      label: 'purple beanie',
+      sticker: 'beanie_blue',
+      label: 'sky blue beanie',
       rotation: 0.8,
     },
     {
@@ -179,6 +179,9 @@ export const AnimatedHeroPhoto: React.FC<AnimatedHeroPhotoProps> = ({
             <img
               src={currentFrame.photoSrc}
               alt="Steward Jason Liuwindra"
+              width={400}
+              height={400}
+              decoding="async"
               className="w-full h-full object-cover object-center contrast-105 select-none pointer-events-none"
               draggable={false}
               loading="eager"
@@ -217,6 +220,8 @@ function renderPixelSticker(sticker: StickerType) {
           viewBox="0 0 160 50"
           className="w-[72%] absolute top-[36%] left-[14%] drop-shadow-[0_4px_12px_rgba(34,197,94,0.35)] animate-in fade-in zoom-in-95 duration-150"
           style={{ shapeRendering: 'crispEdges' }}
+          aria-hidden="true"
+          focusable="false"
         >
           {/* Outer Black Pixel Border */}
           <rect x="0" y="8" width="68" height="34" fill="#09090b" />
@@ -247,6 +252,8 @@ function renderPixelSticker(sticker: StickerType) {
           viewBox="0 0 160 120"
           className="w-[78%] absolute top-[48%] left-[11%] drop-shadow-[0_6px_16px_rgba(0,0,0,0.6)] animate-in fade-in zoom-in-95 duration-150"
           style={{ shapeRendering: 'crispEdges' }}
+          aria-hidden="true"
+          focusable="false"
         >
           {/* Ear Loops / Side Straps */}
           <rect x="4" y="16" width="16" height="8" fill="#18181b" />
@@ -282,35 +289,37 @@ function renderPixelSticker(sticker: StickerType) {
         </svg>
       );
 
-    case 'beanie_purple':
-      // Purple pixel knit beanie / hat (exact match with frame 00:05)
+    case 'beanie_blue':
+      // Cloud AI sky-blue pixel knit beanie / hat
       return (
         <svg
           viewBox="0 0 180 120"
-          className="w-[84%] absolute -top-[4%] left-[8%] drop-shadow-[0_8px_20px_rgba(124,58,237,0.4)] animate-in fade-in zoom-in-95 duration-150"
+          className="w-[84%] absolute -top-[4%] left-[8%] drop-shadow-[0_8px_20px_rgba(13,139,242,0.4)] animate-in fade-in zoom-in-95 duration-150"
           style={{ shapeRendering: 'crispEdges' }}
+          aria-hidden="true"
+          focusable="false"
         >
           {/* Black Outer Contour */}
           <rect x="30" y="10" width="120" height="70" fill="#09090b" />
           <rect x="45" y="0" width="90" height="20" fill="#09090b" />
           <rect x="18" y="60" width="144" height="42" fill="#09090b" />
-          {/* Vivid Purple Beanie Crown */}
-          <rect x="34" y="14" width="112" height="50" fill="#7c3aed" />
-          <rect x="50" y="4" width="80" height="16" fill="#8b5cf6" />
+          {/* Cloud Sky-Blue Beanie Crown */}
+          <rect x="34" y="14" width="112" height="50" fill="#0d8bf2" />
+          <rect x="50" y="4" width="80" height="16" fill="#3da5ff" />
           {/* Ribbed Fold / Brim */}
-          <rect x="22" y="64" width="136" height="34" fill="#6d28d9" />
+          <rect x="22" y="64" width="136" height="34" fill="#0077e6" />
           {/* Vertical Rib Stripes */}
-          <rect x="32" y="64" width="4" height="34" fill="#5b21b6" />
-          <rect x="46" y="64" width="4" height="34" fill="#5b21b6" />
-          <rect x="60" y="64" width="4" height="34" fill="#5b21b6" />
-          <rect x="74" y="64" width="4" height="34" fill="#5b21b6" />
-          <rect x="88" y="64" width="4" height="34" fill="#5b21b6" />
-          <rect x="102" y="64" width="4" height="34" fill="#5b21b6" />
-          <rect x="116" y="64" width="4" height="34" fill="#5b21b6" />
-          <rect x="130" y="64" width="4" height="34" fill="#5b21b6" />
-          <rect x="144" y="64" width="4" height="34" fill="#5b21b6" />
+          <rect x="32" y="64" width="4" height="34" fill="#0066cc" />
+          <rect x="46" y="64" width="4" height="34" fill="#0066cc" />
+          <rect x="60" y="64" width="4" height="34" fill="#0066cc" />
+          <rect x="74" y="64" width="4" height="34" fill="#0066cc" />
+          <rect x="88" y="64" width="4" height="34" fill="#0066cc" />
+          <rect x="102" y="64" width="4" height="34" fill="#0066cc" />
+          <rect x="116" y="64" width="4" height="34" fill="#0066cc" />
+          <rect x="130" y="64" width="4" height="34" fill="#0066cc" />
+          <rect x="144" y="64" width="4" height="34" fill="#0066cc" />
           {/* Pixel Highlight on the top */}
-          <rect x="54" y="8" width="24" height="6" fill="#c4b5fd" />
+          <rect x="54" y="8" width="24" height="6" fill="#cce8ff" />
         </svg>
       );
 
@@ -321,6 +330,8 @@ function renderPixelSticker(sticker: StickerType) {
           viewBox="0 0 170 45"
           className="w-[76%] absolute top-[34%] left-[12%] drop-shadow-[0_0_16px_rgba(59,130,246,0.6)] animate-in fade-in zoom-in-95 duration-150"
           style={{ shapeRendering: 'crispEdges' }}
+          aria-hidden="true"
+          focusable="false"
         >
           {/* Black Frame Outline */}
           <rect x="0" y="4" width="170" height="36" fill="#09090b" />
@@ -345,6 +356,8 @@ function renderPixelSticker(sticker: StickerType) {
           viewBox="0 0 200 70"
           className="w-[88%] absolute -top-[5%] left-[6%] drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)] animate-in fade-in zoom-in-95 duration-150"
           style={{ shapeRendering: 'crispEdges' }}
+          aria-hidden="true"
+          focusable="false"
         >
           {/* Left Cat Ear */}
           <rect x="20" y="30" width="40" height="35" fill="#09090b" />
@@ -375,6 +388,8 @@ function renderPixelSticker(sticker: StickerType) {
           viewBox="0 0 180 80"
           className="w-[84%] absolute top-[10%] left-[8%] drop-shadow-[0_4px_12px_rgba(0,0,0,0.7)] animate-in fade-in zoom-in-95 duration-150"
           style={{ shapeRendering: 'crispEdges' }}
+          aria-hidden="true"
+          focusable="false"
         >
           {/* Jagged Pixel Hair Strands */}
           <polygon
@@ -415,6 +430,8 @@ function renderPixelSticker(sticker: StickerType) {
           viewBox="0 0 160 40"
           className="w-[70%] absolute top-[36%] left-[15%] drop-shadow-[0_6px_14px_rgba(0,0,0,0.7)] animate-in fade-in zoom-in-95 duration-150"
           style={{ shapeRendering: 'crispEdges' }}
+          aria-hidden="true"
+          focusable="false"
         >
           {/* Black Frames and Bridge */}
           <rect x="0" y="6" width="68" height="28" fill="#000000" />

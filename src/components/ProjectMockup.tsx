@@ -95,6 +95,8 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
           srcSet={projectSrcSet}
           sizes={sizes}
           alt={`${type} preview`}
+          width={1200}
+          height={900}
           loading="lazy"
           decoding="async"
           onLoad={() => setLoaded(true)}
@@ -112,18 +114,18 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
     case 'zylo-01':
     case 'canvas':
       return (
-        <div className={`w-full h-full min-h-[280px] md:min-h-[360px] bg-gradient-to-br from-[#12131a] via-[#0d0e14] to-[#08090d] flex items-center justify-center p-5 relative overflow-hidden group-hover:scale-[1.01] transition-transform duration-700 ease-out ${className}`}>
+        <div className={`w-full h-full min-h-[280px] md:min-h-[360px] bg-gradient-to-br from-[#0c141d] via-[#090f17] to-[#060a0f] flex items-center justify-center p-5 relative overflow-hidden group-hover:scale-[1.01] transition-transform duration-700 ease-out ${className}`}>
           {/* Subtle neon glow & grid */}
-          <div className="absolute inset-0 bg-[radial-gradient(#6366f1_1px,transparent_1px)] [background-size:16px_16px] opacity-15"></div>
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none"></div>
+          <div className="absolute inset-0 bg-[radial-gradient(#0d8bf2_1px,transparent_1px)] [background-size:16px_16px] opacity-15"></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-sky-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
           {/* Hosting Control Center Mockup */}
           <div className="relative z-10 w-full max-w-[350px] shadow-2xl rounded-xl transition-all duration-500 group-hover:-translate-y-1">
-            <div className="bg-[#161722] p-2.5 rounded-xl border border-indigo-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
+            <div className="bg-[#0f1824] p-2.5 rounded-xl border border-sky-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
               {/* Header Bar */}
               <div className="flex items-center justify-between pb-2 mb-2 border-b border-zinc-800 text-[8px] font-mono-code text-zinc-400">
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></div>
+                  <div className="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></div>
                   <span className="font-bold text-zinc-200 uppercase tracking-wider">ZYLO // CLOUD HOSTING</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -133,7 +135,7 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
               </div>
 
               {/* Server Instance Overview */}
-              <div className="relative bg-[#0b0c12] rounded-lg p-3 border border-zinc-800/80 space-y-2.5 overflow-hidden">
+              <div className="relative bg-[#080e15] rounded-lg p-3 border border-zinc-800/80 space-y-2.5 overflow-hidden">
                 {/* Top Quick Status */}
                 <div className="grid grid-cols-3 gap-1.5 text-left">
                   <div className="bg-zinc-900/90 p-1.5 rounded border border-zinc-800">
@@ -146,12 +148,12 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
                   </div>
                   <div className="bg-zinc-900/90 p-1.5 rounded border border-zinc-800">
                     <div className="text-[6px] text-zinc-500 font-mono-code uppercase">SSL Security</div>
-                    <div className="text-[10px] font-bold text-indigo-400">TLS 1.3 Auto</div>
+                    <div className="text-[10px] font-bold text-sky-400">TLS 1.3 Auto</div>
                   </div>
                 </div>
 
                 {/* Primary Deployed App Card */}
-                <div className="bg-zinc-900/70 p-2 rounded border border-indigo-500/30 flex items-center justify-between">
+                <div className="bg-zinc-900/70 p-2 rounded border border-sky-500/30 flex items-center justify-between">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -160,7 +162,7 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
                     <div className="text-[7px] text-zinc-400 font-mono-code">domain: app.zylo.cloud &bull; Git auto-deploy</div>
                   </div>
                   <div className="text-right">
-                    <span className="text-[8px] font-bold text-indigo-300 font-mono-code bg-indigo-950/60 px-1.5 py-0.5 rounded border border-indigo-800/40">
+                    <span className="text-[8px] font-bold text-sky-300 font-mono-code bg-sky-950/60 px-1.5 py-0.5 rounded border border-sky-800/40">
                       LIVE
                     </span>
                   </div>
@@ -174,14 +176,14 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
                   </div>
                   <div className="h-6 flex items-end gap-1 pt-0.5">
                     {[35, 55, 45, 75, 90, 65, 80, 70, 95, 85, 90, 100, 80, 85].map((h, i) => (
-                      <div key={i} className="flex-1 bg-gradient-to-t from-indigo-600 to-indigo-400 rounded-t-xs" style={{ height: `${h}%` }}></div>
+                      <div key={i} className="flex-1 bg-gradient-to-t from-sky-600 to-sky-400 rounded-t-xs" style={{ height: `${h}%` }}></div>
                     ))}
                   </div>
                 </div>
 
                 {/* Bottom Status Feed */}
                 <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between text-[7px] font-mono-code text-zinc-400">
-                  <span className="text-indigo-400">► all server nodes healthy</span>
+                  <span className="text-sky-400">► all server nodes healthy</span>
                   <span>founder edition</span>
                 </div>
               </div>
@@ -193,9 +195,9 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
     case 'zylo-02':
     case 'analytics':
       return (
-        <div className={`w-full h-full min-h-[220px] bg-[#101118] p-4 flex flex-col justify-between rounded-xl border border-zinc-800 text-white font-mono-code ${className}`}>
+        <div className={`w-full h-full min-h-[220px] bg-[#0a121b] p-4 flex flex-col justify-between rounded-xl border border-zinc-800 text-white font-mono-code ${className}`}>
           <div className="flex justify-between items-center text-[10px] text-zinc-400 border-b border-zinc-800 pb-2">
-            <span className="font-bold text-indigo-400">SERVER TELEMETRY // CDN FLOW</span>
+            <span className="font-bold text-sky-400">SERVER TELEMETRY // CDN FLOW</span>
             <span>REAL-TIME</span>
           </div>
           <div className="grid grid-cols-3 gap-2 my-3">
@@ -209,12 +211,12 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
             </div>
             <div className="bg-zinc-900/80 p-2 rounded border border-zinc-800">
               <div className="text-[8px] text-zinc-500">Active Requests</div>
-              <div className="text-sm font-bold text-indigo-300">28.4k/s</div>
+              <div className="text-sm font-bold text-sky-300">28.4k/s</div>
             </div>
           </div>
           <div className="h-10 flex items-end gap-1 pt-1">
             {[40, 65, 45, 80, 95, 60, 85, 70, 98, 88, 92, 100, 75, 85].map((h, i) => (
-              <div key={i} className="flex-1 bg-gradient-to-t from-indigo-600 to-indigo-400 rounded-t-xs" style={{ height: `${h}%` }}></div>
+              <div key={i} className="flex-1 bg-gradient-to-t from-sky-600 to-sky-400 rounded-t-xs" style={{ height: `${h}%` }}></div>
             ))}
           </div>
         </div>
@@ -223,9 +225,9 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
     case 'zylo-03':
     case 'console':
       return (
-        <div className={`w-full h-full min-h-[220px] bg-[#0c0c10] p-4 rounded-xl border border-indigo-500/20 text-white font-mono-code flex flex-col justify-between ${className}`}>
+        <div className={`w-full h-full min-h-[220px] bg-[#080e15] p-4 rounded-xl border border-sky-500/20 text-white font-mono-code flex flex-col justify-between ${className}`}>
           <div className="text-[9px] text-zinc-400 border-b border-zinc-800 pb-1.5 flex justify-between">
-            <span className="text-indigo-300">DNS ROUTING // DOMAIN MANAGER</span>
+            <span className="text-sky-300">DNS ROUTING // DOMAIN MANAGER</span>
             <span className="text-emerald-400">PROPAGATED</span>
           </div>
           <div className="space-y-2 py-2 text-[9px]">
@@ -239,7 +241,7 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
             </div>
             <div className="flex justify-between items-center bg-zinc-900/60 p-1.5 rounded">
               <span className="text-zinc-400">SSL Certificate</span>
-              <span className="text-indigo-300">Wildcard TLS 1.3 Valid</span>
+              <span className="text-sky-300">Wildcard TLS 1.3 Valid</span>
             </div>
           </div>
           <div className="bg-black/60 p-2 rounded text-[8px] text-zinc-400 border border-zinc-800">
@@ -251,10 +253,10 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
     case 'zylo-04':
     case 'darkmode':
       return (
-        <div className={`w-full h-full min-h-[220px] bg-[#050508] p-4 rounded-xl border border-zinc-800 text-white font-mono-code flex flex-col justify-between ${className}`}>
+        <div className={`w-full h-full min-h-[220px] bg-[#05080c] p-4 rounded-xl border border-zinc-800 text-white font-mono-code flex flex-col justify-between ${className}`}>
           <div className="flex justify-between text-[9px] text-zinc-400 border-b border-zinc-900 pb-1.5">
             <span className="font-bold text-zinc-300">EDGE SHIELD // DDOS MITIGATION</span>
-            <span className="text-indigo-400">LAYER 7 ACTIVE</span>
+            <span className="text-sky-400">LAYER 7 ACTIVE</span>
           </div>
           <div className="grid grid-cols-2 gap-2 my-2 text-[9px]">
             <div className="bg-zinc-900/60 p-2 rounded border border-zinc-800">
@@ -263,7 +265,7 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
             </div>
             <div className="bg-zinc-900/60 p-2 rounded border border-zinc-800">
               <div className="text-[7px] text-zinc-500">Edge POP Latency</div>
-              <div className="text-xs font-bold text-indigo-300">&lt; 12ms Region</div>
+              <div className="text-xs font-bold text-sky-300">&lt; 12ms Region</div>
             </div>
           </div>
           <div className="text-[8px] text-zinc-500 flex justify-between items-center border-t border-zinc-900 pt-1.5">
@@ -276,9 +278,9 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
     case 'zylo-05':
     case 'hub':
       return (
-        <div className={`w-full h-full min-h-[220px] bg-[#0c0d12] p-4 rounded-xl border border-indigo-500/20 text-white font-mono-code flex flex-col justify-between ${className}`}>
+        <div className={`w-full h-full min-h-[220px] bg-[#080e15] p-4 rounded-xl border border-sky-500/20 text-white font-mono-code flex flex-col justify-between ${className}`}>
           <div className="flex justify-between text-[9px] text-zinc-400 border-b border-zinc-800 pb-1.5">
-            <span className="text-indigo-400 font-bold">1-CLICK GIT DEPLOY // BUILD PIPELINE</span>
+            <span className="text-sky-400 font-bold">1-CLICK GIT DEPLOY // BUILD PIPELINE</span>
             <span className="text-emerald-400">SUCCESS</span>
           </div>
           <div className="space-y-1.5 my-2 text-[8px]">
@@ -287,7 +289,7 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
               <span className="text-zinc-400">Deployed in 14.2s</span>
             </div>
             <div className="flex justify-between items-center bg-zinc-900/80 px-2 py-1 rounded">
-              <span className="text-indigo-400 font-bold">SSL auto-provision</span>
+              <span className="text-sky-400 font-bold">SSL auto-provision</span>
               <span className="text-zinc-400">Active certificate</span>
             </div>
           </div>

@@ -151,13 +151,32 @@ interface StockDraftRow {
 }
 
 function isUrlLike(value: string): boolean {
-  return /^https?:\/\//i.test(String(value || '').trim());
+  const trimmed = String(value || '').trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 function normalizeExternalUrl(value: string): string {
   const trimmed = String(value || '').trim();
   if (!trimmed) return '#';
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) && !/^https?:/i.test(trimmed)) {
+    return '#';
+  }
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+  } catch {
+    return '#';
+  }
+  return '#';
 }
 
 interface BenefitDraftRow {
@@ -6934,6 +6953,10 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   <img
                                     src={fullVarUrl}
                                     alt={varKey}
+                                    width={14}
+                                    height={14}
+                                    loading="lazy"
+                                    decoding="async"
                                     className="w-3.5 h-3.5 object-contain bg-zinc-100 rounded-xs"
                                   />
                                   <span>{varKey}</span>
@@ -6969,7 +6992,10 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               <img
                                 src={itemUrl}
                                 alt={item.title}
+                                width={20}
+                                height={20}
                                 loading="lazy"
+                                decoding="async"
                                 className="w-5 h-5 object-contain"
                               />
                             </div>

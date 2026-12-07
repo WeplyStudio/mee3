@@ -191,7 +191,8 @@ export const ContactModal: React.FC<Props> = ({ isOpen, onClose, lang }) => {
         className="bg-white text-zinc-900 w-full max-w-xl rounded-2xl p-6 sm:p-8 shadow-2xl border border-zinc-200 relative overflow-hidden animate-in zoom-in-95 duration-300"
       >
         {/* Close Button */}
-        <button 
+        <button
+          type="button"
           onClick={onClose}
           className="absolute top-5 right-5 w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-black flex items-center justify-center transition-colors cursor-pointer"
           aria-label="Close modal"
@@ -217,6 +218,7 @@ export const ContactModal: React.FC<Props> = ({ isOpen, onClose, lang }) => {
             </div>
           </div>
           <button
+            type="button"
             onClick={handleCopy}
             className="shrink-0 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-100 text-zinc-800 text-xs font-medium border border-zinc-200 flex items-center gap-1.5 transition-all active:scale-95 shadow-xs cursor-pointer"
           >
@@ -237,6 +239,7 @@ export const ContactModal: React.FC<Props> = ({ isOpen, onClose, lang }) => {
               {current.successDesc}
             </p>
             <button
+              type="button"
               onClick={() => { setSent(false); onClose(); }}
               className="mt-2 px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium rounded-lg cursor-pointer"
             >
@@ -290,7 +293,7 @@ export const ContactModal: React.FC<Props> = ({ isOpen, onClose, lang }) => {
                 <a 
                   href="https://instagram.com/jasonn.doc" 
                   target="_blank" 
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="hover:text-black flex items-center gap-1 group"
                 >
                   Instagram <AnimatedArrowUpRight size={12} />
@@ -298,7 +301,7 @@ export const ContactModal: React.FC<Props> = ({ isOpen, onClose, lang }) => {
                 <a 
                   href="https://github.com" 
                   target="_blank" 
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="hover:text-black flex items-center gap-1 group"
                 >
                   GitHub <AnimatedArrowUpRight size={12} />

@@ -1,5 +1,35 @@
-const ACTIVE_TELEGRAM_BOT_TOKEN = '8459837666:AAHY7tsADTJ9jvpDYfXKQXXvog3Cwo4Mwf0';
-const TELEGRAM_CHAT_ID = '6196850470';
+function isAllowedOrigin(origin: string): boolean {
+  if (!origin) return false;
+  const staticAllowed = new Set([
+    'https://jayss.id',
+    'https://www.jayss.id',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+  ]);
+  if (staticAllowed.has(origin)) return true;
+
+  const extra = (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (extra.includes(origin)) return true;
+
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'jayss.id' ||
+      host.endsWith('.jayss.id') ||
+      host.endsWith('.run.app') ||
+      host.endsWith('.aistudio.google.com') ||
+      host.endsWith('.vercel.app') ||
+      host.endsWith('.workers.dev')
+    );
+  } catch {
+    return false;
+  }
+}
 
 function sanitizeHtml(str: string): string {
   if (!str) return '';
@@ -12,9 +42,12 @@ function sanitizeHtml(str: string): string {
 }
 
 export default async function handler(req: any, res: any) {
-  // Handle CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  const origin = typeof req.headers?.origin === 'string' ? req.headers.origin : '';
+  if (origin && isAllowedOrigin(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   if (req.method === 'OPTIONS') {
@@ -22,7 +55,7 @@ export default async function handler(req: any, res: any) {
   }
 
   if (req.method !== 'POST') {
-    return res.status(200).json({ ok: false, error: 'Method not allowed' });
+    return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
 
   try {
@@ -65,8 +98,12 @@ export default async function handler(req: any, res: any) {
 ${sanitizeHtml(message)}
 `.trim();
 
-    const botToken = process.env.TELEGRAM_BOT_TOKEN || ACTIVE_TELEGRAM_BOT_TOKEN;
-    const chatId = process.env.TELEGRAM_CHAT_ID || TELEGRAM_CHAT_ID;
+    const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
+    const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+
+    if (!botToken || !chatId) {
+      return res.status(200).json({ ok: true, message: 'Message logged.' });
+    }
 
     const tgResponse = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: 'POST',

@@ -347,7 +347,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
               <a
                 href="https://instagram.com/jasonn.doc"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="hover:text-black transition-colors lowercase"
               >
                 instagram
@@ -356,7 +356,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
               <a
                 href="https://github.com"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="hover:text-black transition-colors lowercase"
               >
                 github

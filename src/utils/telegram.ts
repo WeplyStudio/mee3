@@ -1,7 +1,7 @@
 /**
- * Dual-Layer Telegram Notification Service
- * Primary: Dispatches via server-side proxy (/api/contact) for anti-spam & rate limiting.
- * Fallback: Direct API failover to ensure 100% delivery even on static previews or network glitches.
+ * Server-Side Proxy Telegram Notification Service
+ * Dispatches exclusively via server-side proxies (/api/contact or Cloudflare Worker)
+ * so bot tokens and chat IDs remain strictly on the server.
  */
 
 const CF_WORKER_URL = 'https://hello-world-sparkling-meadow-630c.matchboxdevelopment.workers.dev';
@@ -23,21 +23,8 @@ export interface SendNotificationResult {
   error?: string;
 }
 
-const FALLBACK_BOT_TOKEN = '8459837666:AAHY7tsADTJ9jvpDYfXKQXXvog3Cwo4Mwf0';
-const FALLBACK_CHAT_ID = '6196850470';
-
-function sanitizeHtml(str: string): string {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
 /**
- * Dispatches contact message with automatic failover
+ * Dispatches contact message through backend proxy endpoints
  */
 export async function sendTelegramNotification(
   payload: ContactMessagePayload
@@ -47,11 +34,12 @@ export async function sendTelegramNotification(
     return { success: true };
   }
 
-  // 1. Try Primary Server Proxy (/api/contact or Cloudflare Worker)
   const contactUrls = [
+    '/api/contact',
     `${CF_WORKER_URL}/api/contact`,
-    '/api/contact'
   ];
+
+  let lastServerError: string | undefined;
 
   for (const url of contactUrls) {
     try {
@@ -85,65 +73,20 @@ export async function sendTelegramNotification(
         if (data && data.ok) {
           return { success: true };
         }
-        if (data && data.error && !data.error.includes('server')) {
-          return { success: false, error: data.error };
+        if (data && typeof data.error === 'string' && data.error.trim()) {
+          lastServerError = data.error;
+          if (!data.error.toLowerCase().includes('server')) {
+            return { success: false, error: data.error };
+          }
         }
       }
     } catch {
-      // Try next URL in list or fall over
+      // Try next proxy endpoint in list
     }
   }
 
-  // 2. Secondary Direct Failover Dispatch
-  try {
-    const timestamp = new Date().toLocaleString('id-ID', {
-      timeZone: 'Asia/Jakarta',
-      dateStyle: 'full',
-      timeStyle: 'medium',
-    });
-
-    const formattedTelegramText = `
-✨ <b>PESAN BARU DARI PORTOFOLIO</b>
-━━━━━━━━━━━━━━━━━━━━━
-👤 <b>Nama:</b> ${sanitizeHtml(payload.name)}
-📧 <b>Email:</b> ${sanitizeHtml(payload.email)}
-🏢 <b>Perusahaan:</b> ${sanitizeHtml(payload.company || '-')}
-📱 <b>Telepon:</b> ${sanitizeHtml(payload.phone || '-')}
-📌 <b>Subjek:</b> ${sanitizeHtml(payload.subject || 'Diskusi Proyek')}
-🌐 <b>Sumber Form:</b> ${sanitizeHtml(payload.source || 'Direct Gateway')}
-⏰ <b>Waktu:</b> <code>${timestamp} WIB</code>
-━━━━━━━━━━━━━━━━━━━━━
-💬 <b>Pesan:</b>
-${sanitizeHtml(payload.message)}
-`.trim();
-
-    const directRes = await fetch(
-      `https://api.telegram.org/bot${FALLBACK_BOT_TOKEN}/sendMessage`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: FALLBACK_CHAT_ID,
-          text: formattedTelegramText,
-          parse_mode: 'HTML',
-          disable_web_page_preview: true,
-        }),
-      }
-    );
-
-    const directData = (await directRes.json()) as { ok?: boolean };
-    if (directRes.ok && directData.ok) {
-      return { success: true };
-    }
-
-    return {
-      success: false,
-      error: 'Gagal mengirim pesan ke Telegram. Silakan coba kembali.',
-    };
-  } catch {
-    return {
-      success: false,
-      error: 'Terjadi gangguan jaringan saat mengirim pesan.',
-    };
-  }
+  return {
+    success: false,
+    error: lastServerError || 'Gagal mengirim pesan melalui server. Silakan coba kembali.',
+  };
 }
