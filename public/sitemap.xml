@@ -43,6 +43,18 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://jayss.id/project/waynx</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://jayss.id/project/prolab</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://jayss.id/store</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>

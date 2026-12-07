@@ -24,13 +24,15 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
 }) => {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
   const projects = customProjects && customProjects.length > 0 ? customProjects : getProjectsData(lang);
-  const [activeFilterId, setActiveFilterId] = useState<'all' | 'web' | 'fintech' | 'invitation'>('all');
+  const [activeFilterId, setActiveFilterId] = useState<'all' | 'web' | 'fintech' | 'invitation' | 'translator' | 'recruitment'>('all');
 
-  const filters: Array<{ id: 'all' | 'web' | 'fintech' | 'invitation'; label: string }> = [
+  const filters: Array<{ id: 'all' | 'web' | 'fintech' | 'invitation' | 'translator' | 'recruitment'; label: string }> = [
     { id: 'all', label: t.all },
     { id: 'web', label: t.filterWeb },
     { id: 'fintech', label: t.filterFintech },
-    { id: 'invitation', label: t.filterInvitation }
+    { id: 'invitation', label: t.filterInvitation },
+    { id: 'translator', label: t.filterTranslator },
+    { id: 'recruitment', label: t.filterRecruitment }
   ];
 
   // Scroll to top on page load
@@ -49,6 +51,12 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
     }
     if (activeFilterId === 'invitation') {
       return project.id === 'krigstudio';
+    }
+    if (activeFilterId === 'translator') {
+      return project.id === 'waynx';
+    }
+    if (activeFilterId === 'recruitment') {
+      return project.id === 'prolab';
     }
     return true;
   });
@@ -70,12 +78,12 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
           <div className="md:col-span-9">
             <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-3xl lowercase">
               {lang === 'id'
-                ? 'koleksi kurasi proyek unggulan yang saya bangun — zylo (perusahaan website hosting & platform cloud), trufin (web verifikasi keaslian instansi keuangan & pinjol), dan krigstudio (platform web pembuat undangan digital). fokus saya adalah arsitektur kode yang bersih dan antarmuka yang bermakna.'
+                ? 'koleksi kurasi proyek unggulan yang saya bangun — zylo (perusahaan website hosting & platform cloud), trufin (web verifikasi keaslian instansi keuangan & pinjol), krigstudio (platform web pembuat undangan digital), waynx (platform realtime translator dengan fitur glosarium khusus), dan prolab (platform buat proyek & rekrut talenta pengembangan). fokus saya adalah arsitektur kode yang bersih dan antarmuka yang bermakna.'
                 : lang === 'de'
-                ? 'eine kuratierte auswahl meiner leitprojekte: zylo (web-hosting & cloud-plattform), trufin (verifizierungsplattform für finanzinstitute & online-kredite) und krigstudio (plattform für digitale einladungen). mein fokus liegt auf sauberer architektur und intuitiven interfaces.'
+                ? 'eine kuratierte auswahl meiner leitprojekte: zylo (web-hosting & cloud-plattform), trufin (verifizierungsplattform für finanzinstitute & online-kredite), krigstudio (plattform für digitale einladungen), waynx (echtzeit-übersetzer mit glossar) und prolab (plattform für projektaufbau & talentrekrutierung). mein fokus liegt auf sauberer architektur und intuitiven interfaces.'
                 : lang === 'ja'
-                ? '手掛けた代表的な3つのプロジェクト（zylo：Webホスティング、trufin：金融機関・融資検証プラットフォーム、krigstudio：デジタル招待状ビルダー）のケーススタディです。複雑な技術を明快で美しいインターフェースへと昇華させました。'
-                : "a curated selection of core platforms i've founded, designed, and built — zylo (high-performance web hosting), trufin (financial institution & loan verification), and krigstudio (digital invitation creator). crafted with clean code architecture and intentional interfaces."}
+                ? '手掛けた代表的なプロジェクト（zylo：Webホスティング、trufin：金融機関・融資検証プラットフォーム、krigstudio：デジタル招待状ビルダー、waynx：リアルタイム翻訳＆用語集、prolab：プロジェクト構築＆人材採用プラットフォーム）のケーススタディです。複雑な技術を明快で美しいインターフェースへと昇華させました。'
+                : "a curated selection of core platforms i've founded, designed, and built — zylo (high-performance web hosting), trufin (financial institution & loan verification), krigstudio (digital invitation creator), waynx (realtime translator & custom glossary platform), and prolab (project creation & talent recruitment platform). crafted with clean code architecture and intentional interfaces."}
             </p>
           </div>
         </div>
@@ -108,7 +116,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
               {t.noProjects}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {filteredProjects.map((project) => (
                 <div
                   key={project.id}

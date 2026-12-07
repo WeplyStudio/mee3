@@ -159,6 +159,114 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       imageUrl: '/krigstudio.webp',
       liveUrl: 'https://krigstudio.my.id',
       accentColor: '#09090b',
+      nextProjectId: 'waynx',
+      nextProjectTitle: 'waynx | platform realtime translator & glosarium multibahasa'
+    },
+    {
+      id: 'waynx',
+      title: 'waynx | platform realtime translator & glosarium multibahasa',
+      client: 'waynx',
+      company: 'waynx',
+      category: 'Realtime Translator & Komunikasi Multibahasa',
+      year: '2026',
+      description: 'Platform penerjemah real-time untuk suara langsung, teks, dan subtitle multibahasa dengan fitur glosarium khusus agar siapa saja dapat berkomunikasi lintas bahasa tanpa hambatan — baik online maupun offline.',
+      summary: 'merancang dan membangun waynx, platform penerjemah real-time yang menerjemahkan ucapan langsung menjadi teks dan suara seketika. dilengkapi glosarium khusus, deteksi bahasa otomatis, mode offline untuk area terpencil, serta ruang pendengar multibahasa.',
+      role: 'creator & product engineer',
+      type: 'platform realtime translator & glosarium',
+      tech: 'react, typescript, tailwind css, web speech api, realtime audio, offline pack, figma',
+      deliverables: ['Penerjemah Suara & Teks Real-Time', 'Glosarium Istilah Khusus', 'Ruang Pendengar Multibahasa', 'Paket Frasa Offline & Riwayat Transkrip'],
+      problem: 'Komunikasi antarorang dengan bahasa berbeda sering terhambat saat rapat, perjalanan internasional, acara, maupun layanan publik. Penerjemah konvensional kerap salah menerjemahkan istilah teknis atau merek tertentu dan sulit dipakai tanpa koneksi internet yang stabil.',
+      decisions: 'Saya membangun Waynx sebagai ekosistem komunikasi lintas bahasa terpadu dengan fitur glosarium khusus untuk menjaga akurasi istilah penting, mode Waynx Live di mana setiap pendengar bebas memilih bahasa pilihannya sendiri dari satu sesi, serta paket bahasa offline untuk area terpencil.',
+      challenge: 'Tantangan utama dalam membangun Waynx adalah menyelaraskan latensi deteksi suara real-time dengan pemetaan glosarium kustom dan pemutaran suara (TTS) ke beberapa bahasa target secara bersamaan tanpa membuat percakapan terasa terputus.',
+      impact: 'Waynx membantu pembicara dan pendengar lintas negara saling memahami dalam hitungan milidetik di berbagai skenario — mulai dari perjalanan, rapat tim global, konferensi, hingga pelatihan.',
+      achievements: [
+        {
+          number: '< 300ms',
+          title: 'latensi subtitle & suara langsung',
+          description: 'menerjemahkan ucapan menjadi teks dan pemutaran suara secara real-time saat pembicara masih berbicara.'
+        },
+        {
+          number: '100%',
+          title: 'konsistensi istilah glosarium',
+          description: 'glosarium khusus menjaga nama produk, istilah teknis, dan kosakata spesifik tetap akurat di setiap bahasa.'
+        },
+        {
+          number: 'Offline',
+          title: 'dukungan paket bahasa luring',
+          description: 'paket frasa regional lengkap dengan panduan fonetik tetap siap digunakan saat bepergian tanpa sinyal.'
+        }
+      ],
+      screens: [
+        { id: 'waynx-01', title: 'Workspace Live Interpreter', caption: 'Antarmuka Waynx Live dengan deteksi bahasa otomatis, input suara langsung, dan tampilan percakapan', type: 'waynx', imageUrl: '/waynx1.png' },
+        { id: 'waynx-02', title: 'Subtitle Langsung & Paket Offline', caption: 'Tampilan terjemahan suara real-time, persona suara, paket frasa offline, dan riwayat transkrip', type: 'waynx', imageUrl: '/waynx2.png' },
+        { id: 'waynx-03', title: 'Skenario Komunikasi Multibahasa', caption: 'Mode khusus untuk perjalanan internasional, rapat tim, konferensi, layanan pelanggan, dan kelas', type: 'waynx', imageUrl: '/waynx3.png' },
+        { id: 'waynx-04', title: 'Ruang Pendengar Multibahasa', caption: 'Satu pembicara berbicara sekali, dan setiap pendengar memilih bahasa pilihannya di ponsel masing-masing', type: 'waynx', imageUrl: '/waynx4.png' },
+        { id: 'waynx-05', title: 'Ekosistem & Sesi Penerjemah Instan', caption: 'Akses langsung sesi penerjemahan online maupun offline serta integrasi rapat & API', type: 'waynx', imageUrl: '/waynx5.png' }
+      ],
+      screenImages: ['/waynx1.png', '/waynx2.png', '/waynx3.png', '/waynx4.png', '/waynx5.png'],
+      metrics: [
+        { label: 'Latensi Live', value: '< 300ms' },
+        { label: 'Mode Akses', value: 'Online & Offline' },
+        { label: 'Fitur Inti', value: 'Custom Glossary' }
+      ],
+      imageType: 'waynx',
+      imageUrl: '/waynx.png',
+      liveUrl: 'https://waynx.jayss.id',
+      accentColor: '#171717',
+      nextProjectId: 'prolab',
+      nextProjectTitle: 'prolab | platform buat proyek & rekrut talenta pengembangan'
+    },
+    {
+      id: 'prolab',
+      title: 'prolab | platform buat proyek & rekrut talenta pengembangan',
+      client: 'prolab',
+      company: 'prolab',
+      category: 'Pembuatan Proyek & Rekrutmen Talenta',
+      year: '2026',
+      description: 'Platform terpadu untuk membuat proyek teknologi maupun desain dan mencari serta merekrut talenta terbaik melalui open bidding, kontrol tarif per jam, sistem rekening bersama (escrow) bertahap, serta portal freelancer ProJob.',
+      summary: 'merancang dan membangun prolab, platform kolaborasi pembuatan proyek dan rekrutmen tim pengembangan. pemilik proyek dapat menyusun peran dan batas gaji bid, memilih sistem open bidding atau rekrut langsung, serta mengamankan pembayaran milestone via escrow otomatis.',
+      role: 'creator & full-stack engineer',
+      type: 'platform manajemen proyek & rekrutmen tim',
+      tech: 'react, next.js, typescript, tailwind css, escrow system, oauth, figma',
+      deliverables: ['Pembuat Proyek Multi-Role', 'Sistem Open Bidding & Rekrut Langsung', 'Brankas Escrow 3-Tahap Milestone', 'Portal Freelancer ProJob & Verifikasi PRO/VIP'],
+      problem: 'Pemilik ide dan startup sering kesulitan menyusun kebutuhan tim secara terstruktur, mengontrol anggaran tarif per peran, serta memastikan keamanan dana dan kualitas talenta saat merekrut developer atau desainer lepas.',
+      decisions: 'Saya membangun Prolab dengan kontrol penuh atas batas tarif per peran (mulai Rp 20K hingga 500K/jam), opsi open bidding maupun undangan langsung, lencana talenta terverifikasi (PRO & VIP), serta pilihan pembayaran Escrow otomatis (fee 0,75%) atau Manual (0%) lengkap dengan jaminan 100% hak milik source code.',
+      challenge: 'Tantangan teknis terbesar adalah merancang alur transaksi rekening bersama (Escrow) dengan pencairan bertahap 3 milestone (30% · 45% · 25%), mekanisme arbitrase kode dalam 48 jam, serta pemindaian moderasi keamanan otomatis untuk menjaga ekosistem tetap profesional.',
+      impact: 'Prolab menjembatani pemilik proyek dan talenta teknologi melalui satu ruang kerja yang transparan — mempercepat pembentukan tim pengembangan sekaligus menyediakan portal tender aktif melalui ProJob.',
+      achievements: [
+        {
+          number: '3-Tahap',
+          title: 'pencairan escrow terukur',
+          description: 'dana diamankan di virtual account terpisah dan dicairkan otomatis per milestone (30%, 45%, 25%) saat deliverable disetujui.'
+        },
+        {
+          number: '0% / 0,75%',
+          title: 'fleksibilitas pembayaran transparan',
+          description: 'dukung proteksi penuh lewat rekening bersama escrow 0,75% atau pembayaran langsung manual 0% fee.'
+        },
+        {
+          number: '100%',
+          title: 'hak milik source code',
+          description: 'dilengkapi audit kode independen, arbitrase 48 jam, dan pengalihan penuh hak cipta kode ke pemilik proyek.'
+        }
+      ],
+      screens: [
+        { id: 'prolab-01', title: 'Hero & Kontrol Bidding Proyek', caption: 'Buat proyek teknologi atau desain, atur batas gaji bid per jam, dan pilih proteksi Escrow', type: 'prolab', imageUrl: '/prolab1.png' },
+        { id: 'prolab-02', title: 'Fitur Rekrutmen & Moderasi Terukur', caption: 'Rekrut multi-role, open bidding atau rekrut langsung, badge PRO & VIP, dan moderasi otomatis', type: 'prolab', imageUrl: '/prolab2.png' },
+        { id: 'prolab-03', title: 'Brankas Escrow & Pelacak Milestone', caption: 'Rekening bersama otomatis, pencairan 3 tahap milestone, dan arbitrase lisensi kode', type: 'prolab', imageUrl: '/prolab3.png' },
+        { id: 'prolab-04', title: 'Pusat Dokumentasi & FAQ Interaktif', caption: 'Panduan kategori Proyek, Escrow, ProJob, dan Keamanan bagi pemilik proyek maupun talenta', type: 'prolab', imageUrl: '/prolab4.png' },
+        { id: 'prolab-05', title: 'Portal Ganda Pemilik & ProJob', caption: 'Mulai bangun proyek bersama tim terbaik atau temukan tender aktif di ProJob', type: 'prolab', imageUrl: '/prolab5.png' }
+      ],
+      screenImages: ['/prolab1.png', '/prolab2.png', '/prolab3.png', '/prolab4.png', '/prolab5.png'],
+      metrics: [
+        { label: 'Batas Tarif Bid', value: 'Rp 20K–500K/jam' },
+        { label: 'Biaya Escrow / Manual', value: '0,75% / 0%' },
+        { label: 'Hak Milik Kode', value: '100%' }
+      ],
+      imageType: 'prolab',
+      imageUrl: '/prolab.png',
+      liveUrl: 'https://prolab.jayss.id',
+      accentColor: '#111111',
       nextProjectId: 'zylo',
       nextProjectTitle: 'zylo | platform cloud & website hosting berkinerja tinggi'
     }
@@ -321,6 +429,114 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       imageUrl: '/krigstudio.webp',
       liveUrl: 'https://krigstudio.my.id',
       accentColor: '#09090b',
+      nextProjectId: 'waynx',
+      nextProjectTitle: 'waynx | realtime translator & custom glossary platform'
+    },
+    {
+      id: 'waynx',
+      title: 'waynx | realtime translator & custom glossary platform',
+      client: 'waynx',
+      company: 'waynx',
+      category: 'Realtime Translator & Multilingual Communication',
+      year: '2026',
+      description: 'A real-time translation platform for live speech, text, and multi-language captions featuring a custom glossary so people speaking different languages can communicate effortlessly — online or offline.',
+      summary: 'designed and built waynx, a real-time speech and text translator platform that turns live conversation into instant captions and voice playback. equipped with a custom glossary, automatic language detection, offline packs, and per-listener language selection.',
+      role: 'creator & product engineer',
+      type: 'realtime translator & glossary platform',
+      tech: 'react, typescript, tailwind css, web speech api, realtime audio, offline pack, figma',
+      deliverables: ['Real-Time Speech & Text Translator', 'Custom Terminology Glossary', 'Per-Listener Language Rooms', 'Offline Phrasebooks & Transcript History'],
+      problem: 'Cross-language conversations break down quickly during international travel, team meetings, live events, and customer support. Generic translators frequently mistranslate domain-specific terminology and fail when internet connectivity drops.',
+      decisions: 'I built Waynx as an end-to-end multilingual communication platform with a custom glossary to lock domain terminology, Waynx Live rooms where every listener picks their own preferred language from a single stream, and downloadable offline phrasebooks for remote areas.',
+      challenge: 'The core engineering challenge was keeping real-time speech detection, custom glossary term matching, and multi-target voice playback synchronized at low latency without interrupting the natural flow of conversation.',
+      impact: 'Waynx enables speakers and listeners across different languages to understand one another immediately across travel transit, meetings, conferences, customer support, and training sessions.',
+      achievements: [
+        {
+          number: '< 300ms',
+          title: 'live speech-to-caption latency',
+          description: 'translates spoken sentences into live captions and voice playback while the speaker is still talking.'
+        },
+        {
+          number: '100%',
+          title: 'custom glossary consistency',
+          description: 'keeps brand names, technical vocabulary, and preferred phrasing accurate across every target language.'
+        },
+        {
+          number: 'Offline',
+          title: 'remote-ready language packs',
+          description: 'compact regional phrasebooks with phonetic guides work seamlessly even without mobile signal.'
+        }
+      ],
+      screens: [
+        { id: 'waynx-01', title: 'Live Interpreter Workspace', caption: 'Waynx Live hero interface with auto-detect language pairing, live audio, and conversation view', type: 'waynx', imageUrl: '/waynx1.png' },
+        { id: 'waynx-02', title: 'Live Captions & Offline Packs', caption: 'Instant listener captions, voice persona playback, offline phrasebooks, and saved transcripts', type: 'waynx', imageUrl: '/waynx2.png' },
+        { id: 'waynx-03', title: 'Multilingual Communication Modes', caption: 'Dedicated setups for international travel, meetings, conferences, support, and classes', type: 'waynx', imageUrl: '/waynx3.png' },
+        { id: 'waynx-04', title: 'Per-Listener Language Companion', caption: 'Host speaks once while each listener chooses Indonesian, Spanish, French, or Japanese on mobile', type: 'waynx', imageUrl: '/waynx4.png' },
+        { id: 'waynx-05', title: 'Instant Session & API Ecosystem', caption: 'Start live online or offline translation sessions seamlessly across devices', type: 'waynx', imageUrl: '/waynx5.png' }
+      ],
+      screenImages: ['/waynx1.png', '/waynx2.png', '/waynx3.png', '/waynx4.png', '/waynx5.png'],
+      metrics: [
+        { label: 'Live Latency', value: '< 300ms' },
+        { label: 'Availability', value: 'Online & Offline' },
+        { label: 'Core Feature', value: 'Custom Glossary' }
+      ],
+      imageType: 'waynx',
+      imageUrl: '/waynx.png',
+      liveUrl: 'https://waynx.jayss.id',
+      accentColor: '#171717',
+      nextProjectId: 'prolab',
+      nextProjectTitle: 'prolab | project builder & talent recruitment platform'
+    },
+    {
+      id: 'prolab',
+      title: 'prolab | project builder & talent recruitment platform',
+      client: 'prolab',
+      company: 'prolab',
+      category: 'Project Creation & Talent Recruitment',
+      year: '2026',
+      description: 'An end-to-end platform to create tech or design projects and recruit verified collaborators through role-based hourly bid caps, open bidding or direct invites, staged escrow protection, and the ProJob freelancer portal.',
+      summary: 'designed and engineered prolab, a collaborative platform for scoping projects and recruiting development teams. project owners define custom roles and hourly bid caps, hire via open tenders or direct invites, and protect milestones with automated escrow.',
+      role: 'creator & full-stack engineer',
+      type: 'project creation & talent hiring platform',
+      tech: 'react, next.js, typescript, tailwind css, escrow system, oauth, figma',
+      deliverables: ['Multi-Role Project Scoping', 'Open Bidding & Direct Recruitment', '3-Stage Milestone Escrow Vault', 'ProJob Freelancer Portal & PRO/VIP Verification'],
+      problem: 'Founders and project leads often struggle to structure multi-role team requirements, keep hourly contractor budgets predictable, and ensure payment safety and verified talent quality when recruiting outside agencies.',
+      decisions: 'I built Prolab with granular role and hourly bid caps (Rp 20K to 500K/hr), dual Open Bidding and Direct Hire workflows, verified PRO & VIP talent badges based on track record, and flexible 0.75% Automated Escrow or 0% Manual settlement backed by 100% source code ownership.',
+      challenge: 'The primary engineering challenge was designing a reliable 3-stage escrow ledger (30% · 45% · 25% milestone releases), independent 48-hour code arbitration workflows, and automated content moderation to keep the marketplace safe and trustworthy.',
+      impact: 'Prolab streamlines how builders assemble product teams and kick off execution in one place while empowering freelancers to discover vetted project tenders through ProJob.',
+      achievements: [
+        {
+          number: '3-Stage',
+          title: 'milestone escrow protection',
+          description: 'locks project funds in an isolated virtual account and releases payouts in 30%, 45%, and 25% stages upon approval.'
+        },
+        {
+          number: '0% / 0.75%',
+          title: 'transparent fee structure',
+          description: 'supports automated escrow vault protection at 0.75% or zero-fee direct manual agreements.'
+        },
+        {
+          number: '100%',
+          title: 'source code ownership',
+          description: 'includes 48-hour independent code review arbitration and full intellectual property transfer.'
+        }
+      ],
+      screens: [
+        { id: 'prolab-01', title: 'Project Creation & Bid Controls', caption: 'Launch tech or design projects, configure hourly bid caps, and choose Escrow or Manual settlement', type: 'prolab', imageUrl: '/prolab1.png' },
+        { id: 'prolab-02', title: 'Multi-Role Hiring & Moderation', caption: 'Recruit multi-role teams, run open tenders or direct invites, verify PRO & VIP talent, and auto-moderate', type: 'prolab', imageUrl: '/prolab2.png' },
+        { id: 'prolab-03', title: 'Automated Escrow & Milestone Tracker', caption: 'Virtual account escrow, 3-stage milestone releases (30%/45%/25%), and 48h code arbitration', type: 'prolab', imageUrl: '/prolab3.png' },
+        { id: 'prolab-04', title: 'Categorized Governance & FAQ', caption: 'Filterable documentation across Projects, Escrow, ProJob, and Security rules', type: 'prolab', imageUrl: '/prolab4.png' },
+        { id: 'prolab-05', title: 'Dual Owner & ProJob Portal', caption: 'Create a project with your ideal team or browse active tenders on ProJob', type: 'prolab', imageUrl: '/prolab5.png' }
+      ],
+      screenImages: ['/prolab1.png', '/prolab2.png', '/prolab3.png', '/prolab4.png', '/prolab5.png'],
+      metrics: [
+        { label: 'Hourly Bid Cap', value: 'Rp 20K–500K/hr' },
+        { label: 'Escrow / Manual Fee', value: '0.75% / 0%' },
+        { label: 'Code Ownership', value: '100%' }
+      ],
+      imageType: 'prolab',
+      imageUrl: '/prolab.png',
+      liveUrl: 'https://prolab.jayss.id',
+      accentColor: '#111111',
       nextProjectId: 'zylo',
       nextProjectTitle: 'zylo | high-performance website hosting & cloud platform'
     }
@@ -483,6 +699,114 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       imageUrl: '/krigstudio.webp',
       liveUrl: 'https://krigstudio.my.id',
       accentColor: '#09090b',
+      nextProjectId: 'waynx',
+      nextProjectTitle: 'waynx | echtzeit-übersetzer & benutzerdefiniertes glossar'
+    },
+    {
+      id: 'waynx',
+      title: 'waynx | echtzeit-übersetzer & benutzerdefiniertes glossar',
+      client: 'waynx',
+      company: 'waynx',
+      category: 'Echtzeit-Übersetzung & Mehrsprachige Kommunikation',
+      year: '2026',
+      description: 'Eine Echtzeit-Übersetzungsplattform für Live-Sprache, Text und mehrsprachige Untertitel mit benutzerdefiniertem Glossar für barrierefreie Kommunikation – online wie offline.',
+      summary: 'Konzeption und Entwicklung von Waynx: Echtzeit-Sprach- und Textübersetzung mit eigenem Glossar, automatischer Spracherkennung, Offline-Sprachpaketen und individueller Sprachwahl pro Zuhörer.',
+      role: 'creator & product engineer',
+      type: 'echtzeit-übersetzer & glossar-plattform',
+      tech: 'react, typescript, tailwind css, web speech api, realtime audio, offline pack, figma',
+      deliverables: ['Echtzeit-Sprach- & Textübersetzer', 'Benutzerdefiniertes Glossar', 'Mehrsprachige Zuhörerräume', 'Offline-Sprachführer & Transkript-Verlauf'],
+      problem: 'Gespräche über Sprachgrenzen hinweg geraten auf Reisen, in Meetings oder bei Events schnell ins Stocken. Standard-Übersetzer verfälschen oft Fachbegriffe und funktionieren ohne stabiles Internet nicht.',
+      decisions: 'Mit Waynx habe ich eine Plattform entwickelt, die Fachbegriffe über ein eigenes Glossar absichert, Live-Räume mit freier Sprachauswahl je Teilnehmer bietet und Offline-Pakete für unterwegs bereithält.',
+      challenge: 'Die größte technische Herausforderung lag darin, Live-Spracherkennung, Glossar-Abgleich und mehrsprachige Sprachausgabe (TTS) mit minimaler Latenz flüssig zu synchronisieren.',
+      impact: 'Waynx ermöglicht reibungslose Echtzeit-Kommunikation für internationale Reisen, Meetings, Konferenzen, Kundensupport und Schulungen.',
+      achievements: [
+        {
+          number: '< 300ms',
+          title: 'live-untertitel- & sprachlatenz',
+          description: 'Übersetzt gesprochene Sätze in Echtzeit noch während des Sprechens in Text und Audio.'
+        },
+        {
+          number: '100%',
+          title: 'glossar-termkonsistenz',
+          description: 'Hält Markennamen und Fachvokabular über jede Zielsprache hinweg konsistent.'
+        },
+        {
+          number: 'Offline',
+          title: 'offline-sprachpakete',
+          description: 'Kompakte regionale Sprachpakete mit Lautschrift funktionieren auch ohne Netzempfang.'
+        }
+      ],
+      screens: [
+        { id: 'waynx-01', title: 'Live-Interpreter-Arbeitsbereich', caption: 'Waynx Live mit automatischer Spracherkennung, Live-Audio und Gesprächsansicht', type: 'waynx', imageUrl: '/waynx1.png' },
+        { id: 'waynx-02', title: 'Live-Untertitel & Offline-Pakete', caption: 'Echtzeit-Untertitel, Stimmwiedergabe, Offline-Sprachführer und Transkript-Verlauf', type: 'waynx', imageUrl: '/waynx2.png' },
+        { id: 'waynx-03', title: 'Kommunikationsszenarien', caption: 'Spezielle Modi für Reisen, Meetings, Konferenzen, Support und Schulungen', type: 'waynx', imageUrl: '/waynx3.png' },
+        { id: 'waynx-04', title: 'Individuelle Zuhörersprache', caption: 'Der Sprecher spricht einmal, jeder Zuhörer wählt seine eigene Sprache auf dem Smartphone', type: 'waynx', imageUrl: '/waynx4.png' },
+        { id: 'waynx-05', title: 'Sofortige Live-Sessions', caption: 'Nahtloser Start von Online- und Offline-Übersetzungssitzungen auf jedem Gerät', type: 'waynx', imageUrl: '/waynx5.png' }
+      ],
+      screenImages: ['/waynx1.png', '/waynx2.png', '/waynx3.png', '/waynx4.png', '/waynx5.png'],
+      metrics: [
+        { label: 'Live-Latenz', value: '< 300ms' },
+        { label: 'Verfügbarkeit', value: 'Online & Offline' },
+        { label: 'Kernfunktion', value: 'Custom Glossary' }
+      ],
+      imageType: 'waynx',
+      imageUrl: '/waynx.png',
+      liveUrl: 'https://waynx.jayss.id',
+      accentColor: '#171717',
+      nextProjectId: 'prolab',
+      nextProjectTitle: 'prolab | projekt- & talent-rekrutierungsplattform'
+    },
+    {
+      id: 'prolab',
+      title: 'prolab | projekt- & talent-rekrutierungsplattform',
+      client: 'prolab',
+      company: 'prolab',
+      category: 'Projekterstellung & Talentrekrutierung',
+      year: '2026',
+      description: 'Eine integrierte Plattform zum Aufsetzen von Tech- und Designprojekten sowie zur Rekrutierung geprüfter Entwickler über Open Bidding, Stundensatz-Limits, 3-stufiges Escrow und das Freelancer-Portal ProJob.',
+      summary: 'Konzeption und Full-Stack-Entwicklung von Prolab: Projektinhaber definieren Rollen und Stundensatz-Limits, rekrutieren per Ausschreibung oder Direkteinladung und sichern Meilensteine per automatisiertem Escrow ab.',
+      role: 'creator & full-stack engineer',
+      type: 'projekt- & rekrutierungsplattform',
+      tech: 'react, next.js, typescript, tailwind css, escrow system, oauth, figma',
+      deliverables: ['Multi-Rollen-Projekt-Builder', 'Open Bidding & Direkteinladung', '3-Stufen-Meilenstein-Escrow', 'ProJob-Portal & PRO/VIP-Verifizierung'],
+      problem: 'Projektgründer stehen oft vor der Herausforderung, Rollenanforderungen klar zu strukturieren, Stundensätze im Budget zu halten und Zahlungssicherheit sowie Talentqualität zu gewährleisten.',
+      decisions: 'Prolab kombiniert Stundensatz-Obergrenzen (20K–500K IDR/Std.), Open Bidding oder Direktrekrutierung, verifizierte PRO- & VIP-Badges sowie automatisches Escrow (0,75%) oder manuelle Abrechnung (0%) mit 100% Source-Code-Eigentum.',
+      challenge: 'Die größte technische Herausforderung war der Aufbau des 3-stufigen Escrow-Systems (30% · 45% · 25% Auszahlung), einer 48-Stunden-Code-Schlichtung und automatischer Sicherheitsmoderation.',
+      impact: 'Prolab verbindet Projektgründer und Tech-Talente auf einer transparenten Plattform – beschleunigt den Teamaufbau und eröffnet Freelancern über ProJob geprüfte Ausschreibungen.',
+      achievements: [
+        {
+          number: '3-Stufen',
+          title: 'meilenstein-escrow-schutz',
+          description: 'Sichert Projektgelder auf separaten Treuhandkonten und gibt sie in 30%, 45% und 25% Schritten frei.'
+        },
+        {
+          number: '0% / 0,75%',
+          title: 'transparente gebühren',
+          description: 'Wahlweise automatisierter Escrow-Schutz für 0,75% oder kostenfreie direkte Vereinbarungen.'
+        },
+        {
+          number: '100%',
+          title: 'source-code-eigentum',
+          description: 'Inklusive unabhängiger 48h-Code-Prüfung und vollständiger Rechteübertragung.'
+        }
+      ],
+      screens: [
+        { id: 'prolab-01', title: 'Projekt-Setup & Bid-Kontrolle', caption: 'Projekte anlegen, Stundensatz-Limits setzen und Escrow- oder Manual-Zahlung wählen', type: 'prolab', imageUrl: '/prolab1.png' },
+        { id: 'prolab-02', title: 'Multi-Rollen-Recruiting & Moderation', caption: 'Spezialisten oder ganze Teams über Open Bidding, PRO/VIP-Filter und Auto-Moderation finden', type: 'prolab', imageUrl: '/prolab2.png' },
+        { id: 'prolab-03', title: 'Escrow-Tresor & Meilenstein-Tracker', caption: 'Getrenntes Treuhandkonto mit 3-Phasen-Freigabe (30%/45%/25%) und Code-Arbitrage', type: 'prolab', imageUrl: '/prolab3.png' },
+        { id: 'prolab-04', title: 'Kategorisierte FAQ & Regeln', caption: 'Strukturierte Dokumentation für Projekte, Escrow, ProJob und Sicherheit', type: 'prolab', imageUrl: '/prolab4.png' },
+        { id: 'prolab-05', title: 'Duales Projekt- & ProJob-Portal', caption: 'Direkter Einstieg für Auftraggeber und Freelancer auf der Suche nach Ausschreibungen', type: 'prolab', imageUrl: '/prolab5.png' }
+      ],
+      screenImages: ['/prolab1.png', '/prolab2.png', '/prolab3.png', '/prolab4.png', '/prolab5.png'],
+      metrics: [
+        { label: 'Stundensatz-Limit', value: 'Rp 20K–500K/Std' },
+        { label: 'Escrow / Manual', value: '0,75% / 0%' },
+        { label: 'Code-Eigentum', value: '100%' }
+      ],
+      imageType: 'prolab',
+      imageUrl: '/prolab.png',
+      liveUrl: 'https://prolab.jayss.id',
+      accentColor: '#111111',
       nextProjectId: 'zylo',
       nextProjectTitle: 'zylo | hochperformantes web-hosting & cloud-plattform'
     }
@@ -645,6 +969,114 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       imageUrl: '/krigstudio.webp',
       liveUrl: 'https://krigstudio.my.id',
       accentColor: '#09090b',
+      nextProjectId: 'waynx',
+      nextProjectTitle: 'waynx | リアルタイム翻訳 & カスタム用語集プラットフォーム'
+    },
+    {
+      id: 'waynx',
+      title: 'waynx | リアルタイム翻訳 & カスタム用語集プラットフォーム',
+      client: 'waynx',
+      company: 'waynx',
+      category: 'リアルタイム翻訳 & 多言語コミュニケーション',
+      year: '2026',
+      description: 'ライブ音声、テキスト、多言語字幕をリアルタイムで翻訳し、カスタム用語集によって異なる言語を話す人々同士が障壁なく意思疎通できるオンライン／オフライン対応プラットフォーム。',
+      summary: 'カスタム用語集、自動言語検出、オフライン言語パック、参加者ごとの言語選択を備えたリアルタイム翻訳プラットフォームWaynxを設計・開発。',
+      role: 'creator & product engineer',
+      type: 'リアルタイム翻訳 & 用語集プラットフォーム',
+      tech: 'react, typescript, tailwind css, web speech api, realtime audio, offline pack, figma',
+      deliverables: ['リアルタイム音声・テキスト翻訳', 'カスタム専門用語集（グロッサリー）', '多言語リスナールーム', 'オフライン会話パック & 履歴管理'],
+      problem: '国際移動や会議、イベントでは言語の壁が円滑なコミュニケーションを妨げます。一般的な翻訳ツールでは専門用語の誤訳が多く、通信環境が不安定な場所では利用できませんでした。',
+      decisions: '固有名詞や専門用語を正確に保つカスタム用語集機能、1つの発言を各自の希望言語で読めるWaynx Liveルーム、オフライン環境でも使える会話パックを統合設計しました。',
+      challenge: 'リアルタイム音声認識とカスタム用語集の照合、複数ターゲット言語への音声合成（TTS）再生を会話のテンポを損なわない低遅延で同期させることが最大の課題でした。',
+      impact: '海外旅行、グローバル会議、カンファレンス、カスタマーサポート、研修など多様な場面で、言語の壁を越えた即時コミュニケーションを実現しています。',
+      achievements: [
+        {
+          number: '< 300ms',
+          title: 'リアルタイム字幕・音声遅延',
+          description: '話している最中から即座に字幕生成と音声再生を実行。'
+        },
+        {
+          number: '100%',
+          title: '用語集の一貫性保持',
+          description: '製品名や専門用語を登録したグロッサリー通り正確に翻訳。'
+        },
+        {
+          number: 'Offline',
+          title: 'オフライン会話パック対応',
+          description: '発音ガイド付きの地域別フレーズパックにより圏外でも利用可能。'
+        }
+      ],
+      screens: [
+        { id: 'waynx-01', title: 'ライブ通訳ワークスペース', caption: '自動言語検出、ライブ音声入力、会話ビューを備えたWaynx Live画面', type: 'waynx', imageUrl: '/waynx1.png' },
+        { id: 'waynx-02', title: 'ライブ字幕 & オフラインパック', caption: 'リアルタイム字幕表示、音声再生、オフラインフレーズブック、履歴保存', type: 'waynx', imageUrl: '/waynx2.png' },
+        { id: 'waynx-03', title: '多様な利用シーン対応', caption: '国際旅行、会議、カンファレンス、サポート、授業向けの専用モード', type: 'waynx', imageUrl: '/waynx3.png' },
+        { id: 'waynx-04', title: 'リスナー別言語選択', caption: '話者が一度話すだけで、聴講者は各自のスマホで好みの言語を選択可能', type: 'waynx', imageUrl: '/waynx4.png' },
+        { id: 'waynx-05', title: '即時翻訳セッション基盤', caption: 'オンライン・オフライン双方で即座に開始できるシームレスな翻訳体験', type: 'waynx', imageUrl: '/waynx5.png' }
+      ],
+      screenImages: ['/waynx1.png', '/waynx2.png', '/waynx3.png', '/waynx4.png', '/waynx5.png'],
+      metrics: [
+        { label: 'ライブ遅延', value: '< 300ms' },
+        { label: '対応環境', value: 'Online & Offline' },
+        { label: '主要機能', value: 'Custom Glossary' }
+      ],
+      imageType: 'waynx',
+      imageUrl: '/waynx.png',
+      liveUrl: 'https://waynx.jayss.id',
+      accentColor: '#171717',
+      nextProjectId: 'prolab',
+      nextProjectTitle: 'prolab | プロジェクト構築 & 人材採用プラットフォーム'
+    },
+    {
+      id: 'prolab',
+      title: 'prolab | プロジェクト構築 & 人材採用プラットフォーム',
+      client: 'prolab',
+      company: 'prolab',
+      category: 'プロジェクト構築 & 開発人材採用',
+      year: '2026',
+      description: '開発・デザインプロジェクトを立ち上げ、公開入札（オープンビッド）や時給上限設定、3段階エスクロー保護、フリーランス向けProJobポータルを通じて最適なチーム人材を採用できる統合プラットフォーム。',
+      summary: '役割ごとの時給上限管理、公開入札・直接スカウト、PRO/VIP認証バッジ、自動エスクローによるマイルストーン決済を備えたプロジェクト構築＆採用基盤Prolabを設計・開発。',
+      role: 'creator & full-stack engineer',
+      type: 'プロジェクト管理 & 人材採用プラットフォーム',
+      tech: 'react, next.js, typescript, tailwind css, escrow system, oauth, figma',
+      deliverables: ['マルチロール募集ビルダー', '公開入札 & 直接スカウト', '3段階マイルストーンエスクロー', 'ProJobポータル & PRO/VIP認証'],
+      problem: 'プロジェクトオーナーは開発体制の設計、役割別の予算管理、そして外部人材を採用する際の品質保証と決済の安全性確保に課題を抱えていました。',
+      decisions: '役割・時給上限設定（2万〜50万ルピア/時）、公開入札と直接スカウトの両立、実績に基づくPRO/VIP認証、0.75%自動エスクローまたは0%手動決済と100%ソースコード所有権を統合しました。',
+      challenge: '3段階（30%・45%・25%）の自動エスクロー資金管理、48時間コード仲裁フロー、およびプラットフォームの安全性を保つ自動モデレーションの設計が最大の技術課題でした。',
+      impact: 'プロジェクト立ち上げから開発チーム編成までを一元化し、開発者はProJobを通じて透明性の高い案件を迅速に見つけられる環境を実現しました。',
+      achievements: [
+        {
+          number: '3段階',
+          title: 'エスクロー・マイルストーン保護',
+          description: '独立した仮想口座で資金を保護し、成果承認に応じて30%・45%・25%で段階的に支払います。'
+        },
+        {
+          number: '0% / 0.75%',
+          title: '透明性の高い手数料体系',
+          description: '0.75%の自動エスクロー保護と手数料0%の直接決済を柔軟に選択可能。'
+        },
+        {
+          number: '100%',
+          title: 'ソースコード完全所有権',
+          description: '48時間以内の独立コード監査・仲裁と100%の権利譲渡を標準保証。'
+        }
+      ],
+      screens: [
+        { id: 'prolab-01', title: 'プロジェクト作成 & 入札管理', caption: '役割・時給上限を設定し、エスクローまたは手動決済でプロジェクトを開始', type: 'prolab', imageUrl: '/prolab1.png' },
+        { id: 'prolab-02', title: 'マルチロール採用 & 自動審査', caption: '複数ポジション募集、公開入札・直接招待、PRO/VIP認証、自動モデレーション', type: 'prolab', imageUrl: '/prolab2.png' },
+        { id: 'prolab-03', title: '自動エスクロー & 進捗管理', caption: '仮想口座保護、3段階支払いトラッカー（30%/45%/25%）、コード仲裁', type: 'prolab', imageUrl: '/prolab3.png' },
+        { id: 'prolab-04', title: 'カテゴリ別FAQ & ガイド', caption: 'プロジェクト・エスクロー・ProJob・安全性に関する対話型ドキュメント', type: 'prolab', imageUrl: '/prolab4.png' },
+        { id: 'prolab-05', title: 'オーナー & ProJobデュアル導線', caption: '新規プロジェクト作成とフリーランス向け案件検索を一つの画面からシームレスに案内', type: 'prolab', imageUrl: '/prolab5.png' }
+      ],
+      screenImages: ['/prolab1.png', '/prolab2.png', '/prolab3.png', '/prolab4.png', '/prolab5.png'],
+      metrics: [
+        { label: '時給入札上限', value: 'Rp 20K–500K/h' },
+        { label: '手数料', value: '0.75% / 0%' },
+        { label: 'コード所有権', value: '100%' }
+      ],
+      imageType: 'prolab',
+      imageUrl: '/prolab.png',
+      liveUrl: 'https://prolab.jayss.id',
+      accentColor: '#111111',
       nextProjectId: 'zylo',
       nextProjectTitle: 'zylo | 高性能Webホスティング & クラウドプラットフォーム'
     }
@@ -1214,6 +1646,8 @@ export const TRANSLATIONS = {
     filterWeb: 'website hosting & cloud',
     filterFintech: 'verifikasi instansi & pinjol',
     filterInvitation: 'pembuat undangan digital',
+    filterTranslator: 'realtime translator & glosarium',
+    filterRecruitment: 'buat proyek & rekrut tim',
     noProjects: 'tidak ada proyek yang cocok dengan filter ini',
     contactHeadline: 'silakan hubungi saya untuk menjadwalkan pertemuan daring atau mengajukan pertanyaan apapun.',
     contactSub: 'senang berbicara tentang ide baru, pengembangan produk, atau arsitektur sistem antarmuka pengguna.',
@@ -1286,6 +1720,8 @@ export const TRANSLATIONS = {
     filterWeb: 'web hosting & cloud',
     filterFintech: 'fintech & loan verification',
     filterInvitation: 'digital invitation builder',
+    filterTranslator: 'realtime translator & glossary',
+    filterRecruitment: 'project & talent recruitment',
     noProjects: 'no projects match this filter',
     contactHeadline: 'please contact me to set up an online meeting or ask any questions you have.',
     contactSub: 'happy to discuss new ideas, product engineering, or interface design systems.',
@@ -1358,6 +1794,8 @@ export const TRANSLATIONS = {
     filterWeb: 'web-hosting & cloud',
     filterFintech: 'fintech & kreditverifizierung',
     filterInvitation: 'digitale einladungen',
+    filterTranslator: 'echtzeit-übersetzer & glossar',
+    filterRecruitment: 'projekt & talentrekrutierung',
     noProjects: 'keine projekte entsprechen diesem filter',
     contactHeadline: 'kontaktieren sie mich gerne, um ein online-meeting zu vereinbaren oder fragen zu stellen.',
     contactSub: 'ich freue mich auf den austausch über neue ideen, produktentwicklung oder designsysteme.',
@@ -1430,6 +1868,8 @@ export const TRANSLATIONS = {
     filterWeb: 'Webホスティング & クラウド',
     filterFintech: '金融・融資検証',
     filterInvitation: 'デジタル招待状',
+    filterTranslator: 'リアルタイム翻訳 & 用語集',
+    filterRecruitment: 'プロジェクト & 人材採用',
     noProjects: '条件に一致するプロジェクトがありません',
     contactHeadline: 'オンラインミーティングのご相談やご質問など、どうぞお気軽にお問い合わせください。',
     contactSub: '新規プロダクト開発、UI/UX設計、デザインシステム構築など、あらゆるご相談を歓迎します。',

@@ -75,6 +75,34 @@ export const getProjectTooltipText = (projectId: string, lang: string = 'en'): s
     }
   }
 
+  if (normalizedId.includes('waynx')) {
+    switch (lang) {
+      case 'id':
+        return 'waynx — platform realtime translator & glosarium';
+      case 'de':
+        return 'waynx — echtzeit-übersetzer & glossar-plattform';
+      case 'ja':
+        return 'waynx — リアルタイム翻訳 & 用語集プラットフォーム';
+      case 'en':
+      default:
+        return 'waynx — realtime translator & glossary platform';
+    }
+  }
+
+  if (normalizedId.includes('prolab')) {
+    switch (lang) {
+      case 'id':
+        return 'prolab — platform buat proyek & rekrut tim';
+      case 'de':
+        return 'prolab — projekt- & talent-rekrutierungsplattform';
+      case 'ja':
+        return 'prolab — プロジェクト構築 & 人材採用プラットフォーム';
+      case 'en':
+      default:
+        return 'prolab — project builder & talent recruitment';
+    }
+  }
+
   return projectId;
 };
 

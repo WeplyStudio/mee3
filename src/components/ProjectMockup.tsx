@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ShutterReveal } from './ShutterRevealImage';
 
 interface Props {
-  type: 'zylo' | 'trufin' | 'krigstudio' | string;
+  type: 'zylo' | 'trufin' | 'krigstudio' | 'waynx' | 'prolab' | string;
   className?: string;
   variant?: 'card' | 'screen' | 'compact';
   imageUrl?: string;
@@ -12,6 +12,8 @@ const PROJECT_IMAGE_MAP: Record<string, string> = {
   zylo: '/zylo.webp',
   trufin: '/trufin.webp',
   krigstudio: '/krig.png',
+  waynx: '/waynx.png',
+  prolab: '/prolab.png',
 };
 
 const PROJECT_SRCSET_MAP: Record<string, string> = {

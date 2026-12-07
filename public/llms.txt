@@ -68,6 +68,24 @@ Jason (Steward Jason Liuwindra) is a designer and software engineer with over 5 
 - **Metrics**: 95% RSVP confirmation rate, 60 FPS smooth mobile animations, 500+ celebrated weddings & events
 - **Summary**: Interactive bespoke event platform featuring dynamic personalized guest covers, real-time RSVP guestbooks, digital gift/bank transfers with dynamic QR codes, spatial background audio, and Google Maps routing.
 
+### 4. Waynx — Realtime Translator & Custom Glossary Platform
+- **URL**: [https://jayss.id/project/waynx](https://jayss.id/project/waynx)
+- **Live URL**: [https://waynx.jayss.id](https://waynx.jayss.id)
+- **Category**: Real-Time Translation & Communication Platform
+- **Role**: Creator, Product Designer & Full-Stack Engineer
+- **Year**: 2026
+- **Tech Stack**: React, TypeScript, Tailwind CSS, Web Speech & Audio API, Real-Time Streaming, Figma
+- **Summary**: Real-time speech and text translator platform turning live speech into instant captions and voice playback across languages, featuring a custom glossary engine, automatic language detection, offline phrasebook packs, and per-listener language rooms.
+
+### 5. Prolab — Project Builder & Talent Recruitment Platform
+- **URL**: [https://jayss.id/project/prolab](https://jayss.id/project/prolab)
+- **Live URL**: [https://prolab.jayss.id](https://prolab.jayss.id)
+- **Category**: Project Creation & Talent Recruitment
+- **Role**: Creator & Full-Stack Engineer
+- **Year**: 2026
+- **Tech Stack**: React, Next.js, TypeScript, Tailwind CSS, Escrow System, OAuth, Figma
+- **Summary**: Collaborative project creation and talent recruitment platform enabling project owners to structure multi-role scopes, configure hourly bid caps, recruit via open bidding or direct invites, and secure 3-stage milestones via automated escrow alongside the ProJob freelancer portal.
+
 ---
 
 ## Core Services

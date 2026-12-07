@@ -600,7 +600,7 @@ export default function App() {
   const currentProjects: Project[] = useMemo(() => {
     let list: Project[] = [];
     if (firestoreProjects.length > 0) {
-      list = firestoreProjects.map((p) => {
+      const mapped = firestoreProjects.map((p) => {
         const fallback = baseProjects.find((bp) => bp.id === p.id);
         return {
           ...fallback,
@@ -612,6 +612,10 @@ export default function App() {
           imageUrl: p.imageUrl || fallback?.imageUrl || '',
         };
       });
+      const missingBase = baseProjects.filter(
+        (bp) => !mapped.some((mp) => mp.id.toLowerCase() === bp.id.toLowerCase())
+      );
+      list = [...mapped, ...missingBase];
     } else {
       list = baseProjects;
     }
@@ -818,7 +822,7 @@ export default function App() {
       <NusantaraGlobeSection lang={lang} onAction={() => navigateTo('projects')} />
 
       {/* ------------------------------------------------------------- */}
-      {/* PROJECTS SHOWCASE SECTION (3 CORE PROJECTS) */}
+      {/* PROJECTS SHOWCASE SECTION (SELECTED WORKS) */}
       {/* ------------------------------------------------------------- */}
       <section id="projects" className="py-12 mt-16 sm:mt-24 md:mt-32 mb-12">
         <ScrollReveal distance={28}>
@@ -826,7 +830,7 @@ export default function App() {
             {t.selectedWorksLabel || '[selected works]'}
           </div>
           <div className="w-full">
-            <div className="grid grid-cols-1 md:grid-cols-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
               {currentProjects.map((project) => (
                 <div
                   key={project.id}

@@ -25,6 +25,88 @@ const getProjectScreens = (project: Project, lang: Language): ScreenItem[] => {
   const isZylo = project.id === 'zylo' || project.imageType === 'zylo';
   const isTrufin = project.id === 'trufin' || project.imageType === 'trufin';
   const isKrig = project.id === 'krigstudio' || project.imageType === 'krigstudio';
+  const isWaynx = project.id === 'waynx' || project.imageType === 'waynx';
+  const isProlab = project.id === 'prolab' || project.imageType === 'prolab';
+
+  if (isProlab) {
+    return [
+      {
+        id: 'prolab-1',
+        title: lang === 'id' ? 'Hero & Kontrol Bidding Proyek' : 'Project Creation & Bid Controls',
+        caption: lang === 'id' ? 'Buat proyek teknologi/desain, atur batas gaji bid per jam, dan pilih proteksi Escrow atau Manual' : 'Launch tech or design projects, configure hourly bid caps, and choose Escrow or Manual protection',
+        imageUrl: '/prolab1.png',
+        fallbackUrl: '/prolab.png',
+      },
+      {
+        id: 'prolab-2',
+        title: lang === 'id' ? 'Fitur Rekrutmen & Moderasi Terukur' : 'Multi-Role Hiring & Moderation',
+        caption: lang === 'id' ? 'Rekrut multi-role, open bidding atau rekrut langsung, lencana PRO & VIP, serta pemindaian keamanan otomatis' : 'Multi-role or single-specialist hiring, open bidding vs direct invite, PRO & VIP badges, and automated moderation',
+        imageUrl: '/prolab2.png',
+        fallbackUrl: '/prolab.png',
+      },
+      {
+        id: 'prolab-3',
+        title: lang === 'id' ? 'Brankas Escrow & Pelacak Milestone' : 'Automated Escrow & Milestone Tracker',
+        caption: lang === 'id' ? 'Rekening bersama virtual account dengan pencairan 3 tahap (30% · 45% · 25%), arbitrase kode 48 jam, dan hak milik kode 100%' : 'Separated virtual account escrow with 3-stage milestone payouts (30% · 45% · 25%), 48h arbitration, and 100% IP ownership',
+        imageUrl: '/prolab3.png',
+        fallbackUrl: '/prolab.png',
+      },
+      {
+        id: 'prolab-4',
+        title: lang === 'id' ? 'Pusat Dokumentasi & FAQ Interaktif' : 'Categorized Governance & FAQ',
+        caption: lang === 'id' ? 'Panduan terstruktur untuk Proyek, Escrow, ProJob, dan Keamanan agar pemilik proyek dan talenta bekerja transparan' : 'Filterable guidance across Projects, Escrow, ProJob, and Security for transparent owner-talent collaboration',
+        imageUrl: '/prolab4.png',
+        fallbackUrl: '/prolab.png',
+      },
+      {
+        id: 'prolab-5',
+        title: lang === 'id' ? 'Portal Ganda Pemilik Proyek & ProJob' : 'Dual Owner & ProJob Freelancer Portal',
+        caption: lang === 'id' ? 'Akses terpadu untuk membuat proyek baru maupun mencari tender aktif bagi freelancer melalui ProJob' : 'Unified onboarding to create new projects or discover active tenders for freelancers via ProJob',
+        imageUrl: '/prolab5.png',
+        fallbackUrl: '/prolab.png',
+      },
+    ];
+  }
+
+  if (isWaynx) {
+    return [
+      {
+        id: 'waynx-1',
+        title: lang === 'id' ? 'Workspace Live Interpreter' : 'Live Interpreter Workspace',
+        caption: lang === 'id' ? 'Antarmuka Waynx Live dengan deteksi bahasa otomatis, input suara langsung, dan glosarium' : 'Waynx Live interface with auto-detect language pairing, live audio, and custom glossary',
+        imageUrl: '/waynx1.png',
+        fallbackUrl: '/waynx.png',
+      },
+      {
+        id: 'waynx-2',
+        title: lang === 'id' ? 'Subtitle Langsung & Paket Offline' : 'Live Captions & Offline Packs',
+        caption: lang === 'id' ? 'Subtitle real-time, pemutaran suara persona, paket frasa offline, dan riwayat transkrip' : 'Real-time listener captions, voice playback, offline phrasebooks, and saved transcripts',
+        imageUrl: '/waynx2.png',
+        fallbackUrl: '/waynx.png',
+      },
+      {
+        id: 'waynx-3',
+        title: lang === 'id' ? 'Skenario Komunikasi Multibahasa' : 'Multilingual Communication Modes',
+        caption: lang === 'id' ? 'Mode khusus untuk perjalanan internasional, rapat, konferensi, dukungan pelanggan, dan kelas' : 'Dedicated translation workflows for travel, meetings, conferences, support, and classes',
+        imageUrl: '/waynx3.png',
+        fallbackUrl: '/waynx.png',
+      },
+      {
+        id: 'waynx-4',
+        title: lang === 'id' ? 'Ruang Pendengar Multibahasa' : 'Per-Listener Language Companion',
+        caption: lang === 'id' ? 'Satu pembicara berbicara sekali, tiap pendengar memilih bahasanya sendiri di ponsel' : 'Host speaks once while every listener picks their own preferred language on mobile',
+        imageUrl: '/waynx4.png',
+        fallbackUrl: '/waynx.png',
+      },
+      {
+        id: 'waynx-5',
+        title: lang === 'id' ? 'Ekosistem Sesi & API Terpadu' : 'Instant Session & API Ecosystem',
+        caption: lang === 'id' ? 'Mulai sesi terjemahan real-time online maupun offline dengan akses lintas perangkat' : 'Launch live online or offline translation sessions effortlessly across devices',
+        imageUrl: '/waynx5.png',
+        fallbackUrl: '/waynx.png',
+      },
+    ];
+  }
 
   if (isZylo) {
     return [

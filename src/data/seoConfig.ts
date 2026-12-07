@@ -48,6 +48,20 @@ const KNOWN_PROJECTS: Record<string, ProjectSeoSeed> = {
     descriptionId:
       'Studi kasus Krigstudio oleh Jason: platform undangan digital interaktif kustom dengan animasi 60fps, RSVP real-time, hadiah QR, dan 500+ acara terlaksana.',
   },
+  waynx: {
+    title: 'Waynx Realtime Translator Case Study — Jason',
+    descriptionEn:
+      'Case study of Waynx by Jason: real-time speech and text translator platform with custom glossary, offline phrasebooks, and multi-language live listener rooms.',
+    descriptionId:
+      'Studi kasus Waynx oleh Jason: platform penerjemah suara dan teks real-time dengan glosarium khusus, mode offline, serta ruang pendengar multibahasa.',
+  },
+  prolab: {
+    title: 'Prolab Project & Talent Recruitment Case Study — Jason',
+    descriptionEn:
+      'Case study of Prolab by Jason: collaborative project creation and talent recruitment platform featuring open bidding, role-based rates, escrow milestones, and ProJob.',
+    descriptionId:
+      'Studi kasus Prolab oleh Jason: platform pembuatan proyek dan rekrutmen talenta dengan sistem open bidding, kontrol tarif per peran, rekening bersama escrow, dan ProJob.',
+  },
 };
 
 export function normalizeSeoPathname(pathname: string): string {
@@ -112,8 +126,8 @@ export function getRouteSeoMeta(
     return {
       title: isId ? 'Karya & Proyek Pilihan — Jason' : 'Selected Works & Projects — Jason',
       description: isId
-        ? 'Kumpulan studi kasus dan proyek pilihan Jason, mulai dari platform cloud hosting Zylo, verifikasi fintech Trufin, hingga undangan interaktif Krigstudio.'
-        : 'Browse curated case studies and production software built by Jason, including Zylo cloud hosting, Trufin fintech verification, and Krigstudio invitations.',
+        ? 'Kumpulan studi kasus dan proyek pilihan Jason: Zylo cloud hosting, Trufin verifikasi fintech, Krigstudio undangan interaktif, Waynx penerjemah real-time, dan Prolab platform proyek & rekrutmen.'
+        : 'Browse curated case studies and production software built by Jason, including Zylo cloud hosting, Trufin verification, Krigstudio invitations, Waynx realtime translator, and Prolab project & recruitment platform.',
       canonicalPath: '/projects',
       ogType: 'website',
       robots: DEFAULT_ROBOTS,

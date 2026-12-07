@@ -82,6 +82,28 @@ Jason is a designer and software engineer crafting refined, human-centered digit
   - **60 FPS Fluid Animation & Spatial Audio**: Immersive background melodies and photo transitions optimized for mobile screens.
   - **500+ Supported Weddings & Events**: Trusted by couples and event organizers for memorable, lasting first impressions.
 
+### Project 04: Waynx — Realtime Translator & Custom Glossary Platform
+- **URL**: [/project/waynx](/project/waynx)
+- **External URL**: https://waynx.jayss.id
+- **Category**: Real-Time Translation & Multilingual Communication
+- **Role**: Creator, Product Designer & Full-Stack Engineer
+- **Year**: 2026
+- **Technologies**: React, TypeScript, Tailwind CSS, Web Speech & Audio API, Real-Time Streaming, Figma
+- **Deliverables**: Live Interpreter Workspace, Custom Glossary Engine, Live Captions & Voice Playback, Offline Phrasebook Packs, Per-Listener Language Companion
+- **The Problem**: Cross-language conversations in travel, meetings, conferences, and classrooms often suffer from latency, robotic phrasing, and mistranslated domain-specific terms or names.
+- **Architectural Decisions**: Engineered a low-latency live interpreter interface with a custom user-defined glossary layer that enforces consistent terminology, automatic language detection, offline phrasebook support, and individual listener rooms where each participant reads or listens in their own preferred language.
+
+### Project 05: Prolab — Project Builder & Talent Recruitment Platform
+- **URL**: [/project/prolab](/project/prolab)
+- **External URL**: https://prolab.jayss.id
+- **Category**: Project Creation & Talent Recruitment
+- **Role**: Creator & Full-Stack Engineer
+- **Year**: 2026
+- **Technologies**: React, Next.js, TypeScript, Tailwind CSS, Escrow System, OAuth, Figma
+- **Deliverables**: Multi-Role Project Scoping, Open Bidding & Direct Recruitment, 3-Stage Milestone Escrow Vault, ProJob Freelancer Portal & PRO/VIP Verification
+- **The Problem**: Founders and project owners struggle to structure multi-role team scopes, keep contractor hourly rates predictable, and guarantee both payment protection and talent quality.
+- **Architectural Decisions**: Built granular hourly bid caps (Rp 20K–500K/hr), dual Open Bidding and Direct Invite workflows, PRO & VIP talent verification, automated content moderation, and a 3-stage milestone escrow ledger (30%/45%/25%) with 48-hour code arbitration and 100% source code ownership.
+
 ---
 
 ## 4. Services & Capabilities
@@ -139,6 +161,8 @@ A: Every project concludes with full architectural documentation, design token g
 - `/project/zylo` — Zylo case study
 - `/project/trufin` — Trufin case study
 - `/project/krigstudio` — Krigstudio case study
+- `/project/waynx` — Waynx case study
+- `/project/prolab` — Prolab case study
 - `/contact` — Inquiries and direct messaging
 - `/llms.txt` — LLM-optimized summary index
 - `/llms-full.txt` — This complete context file
