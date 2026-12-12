@@ -267,6 +267,59 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       imageUrl: '/prolab.png',
       liveUrl: 'https://prolab.jayss.id',
       accentColor: '#111111',
+      nextProjectId: 'scotchy',
+      nextProjectTitle: 'scotchy | platform menu digital & pemesanan qr kafe'
+    },
+    {
+      id: 'scotchy',
+      title: 'scotchy | platform menu digital & pemesanan qr kafe',
+      client: 'scotchy',
+      company: 'scotchy',
+      category: 'Menu Digital F&B & Pemesanan QR',
+      year: '2026',
+      description: 'Platform terpadu untuk membuat menu digital interaktif dan sistem pemesanan QR di meja bagi kafe maupun restoran — lengkap dengan studio kustomisasi tema, integrasi QRIS otomatis, sinkronisasi kasir & dapur, serta REST API POS.',
+      summary: 'merancang dan membangun scotchy, platform pembuatan menu digital untuk kafe dan restoran tanpa perlu instalasi aplikasi. pemilik usaha dapat memilih tema menu, mengelola meja serta ketersediaan stok 1-klik, dan menghubungkan webhook pesanan langsung ke printer dapur maupun sistem POS.',
+      role: 'creator & full-stack engineer',
+      type: 'platform menu digital & qr ordering f&b',
+      tech: 'react, next.js, typescript, tailwind css, qris webhook, openapi, figma',
+      deliverables: ['Studio Tema Menu Interaktif', 'Menu QR & Kustomisasi Varian', 'Dasbor Barista & Kontrol Stok', 'Webhook Real-Time & REST API POS'],
+      problem: 'Banyak kafe dan restoran masih bergantung pada menu cetak yang mahal diperbarui saat harga atau stok berubah, sementara sistem pemesanan digital yang tersedia kerap kaku secara visual, mewajibkan aplikasi tambahan, dan sulit disinkronkan dengan printer dapur atau POS.',
+      decisions: 'Saya membangun Scotchy dengan pendekatan dua ekosistem dalam satu fondasi data: pelanggan cukup scan QR meja untuk memilih varian minuman dan membayar via QRIS atau e-wallet tanpa aplikasi, sementara pemilik dan barista mendapat studio tema menu, sakelar stok habis 1-klik, dan webhook order.created untuk printer thermal maupun POS.',
+      challenge: 'Tantangan teknis utamanya adalah menjaga sinkronisasi real-time antara perubahan tema/menu di studio, status ketersediaan item dari bar, serta pengiriman tiket pesanan meja yang terverifikasi HMAC ke printer dapur Bluetooth/LAN dalam hitungan milidetik.',
+      impact: 'Scotchy memungkinkan kafe dan restoran meluncurkan menu digital berdomain sendiri dalam hitungan menit — mulai dari kedai kopi rintisan hingga jaringan multi-outlet.',
+      achievements: [
+        {
+          number: '< 5 Menit',
+          title: 'setup menu qr & custom domain',
+          description: 'kafe dapat memilih preset tema, menyusun daftar varian, dan menerbitkan menu di domain sendiri dengan cepat.'
+        },
+        {
+          number: '1-Klik',
+          title: 'kontrol stok & sinkronisasi dapur',
+          description: 'barista dapat menonaktifkan item habis seketika sementara tiket pesanan otomatis masuk ke kasir dan dapur.'
+        },
+        {
+          number: 'OpenAPI',
+          title: 'webhook hmac & integrasi pos',
+          description: 'dilengkapi webhook order.created real-time, printer thermal Bluetooth/LAN, dan endpoint REST API untuk POS.'
+        }
+      ],
+      screens: [
+        { id: 'scotchy-01', title: 'Studio Tema Menu & Pesan Meja', caption: 'Pilih preset tema kafe, pratinjau menu QR di ponsel, dan sinkronisasi tiket pesanan meja real-time', type: 'scotchy', imageUrl: '/scotchy6.png' },
+        { id: 'scotchy-02', title: 'Ekosistem Pelanggan & Barista', caption: 'Menu digital tanpa aplikasi dengan kustomisasi varian & QRIS serta kontrol stok 1-klik', type: 'scotchy', imageUrl: '/scotchy2.png' },
+        { id: 'scotchy-03', title: 'Integrasi Webhook, Printer & API POS', caption: 'Webhook HMAC real-time, cetak struk thermal Bluetooth/LAN otomatis, dan REST API OpenAPI', type: 'scotchy', imageUrl: '/scotchy3.png' },
+        { id: 'scotchy-04', title: 'Paket Harga Kafe hingga Multi-Outlet', caption: 'Starter gratis hingga Scale multi-cabang dengan custom domain dan split bill', type: 'scotchy', imageUrl: '/scotchy4.png' },
+        { id: 'scotchy-05', title: 'Pusat FAQ & Peluncuran Studio', caption: 'Panduan domain kustom, integrasi printer dapur, dan alur onboarding instan', type: 'scotchy', imageUrl: '/scotchy5.png' }
+      ],
+      screenImages: ['/scotchy6.png', '/scotchy2.png', '/scotchy3.png', '/scotchy4.png', '/scotchy5.png'],
+      metrics: [
+        { label: 'Pembayaran', value: 'QRIS & E-Wallet' },
+        { label: 'Integrasi', value: 'POS & Printer LAN' },
+        { label: 'Setup Menu', value: '< 5 Menit' }
+      ],
+      imageType: 'scotchy',
+      imageUrl: '/scotchy.png',
+      accentColor: '#18181b',
       nextProjectId: 'zylo',
       nextProjectTitle: 'zylo | platform cloud & website hosting berkinerja tinggi'
     }
@@ -537,6 +590,59 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       imageUrl: '/prolab.png',
       liveUrl: 'https://prolab.jayss.id',
       accentColor: '#111111',
+      nextProjectId: 'scotchy',
+      nextProjectTitle: 'scotchy | digital menu & qr ordering platform for cafes'
+    },
+    {
+      id: 'scotchy',
+      title: 'scotchy | digital menu & qr ordering platform for cafes',
+      client: 'scotchy',
+      company: 'scotchy',
+      category: 'F&B Digital Menu & QR Ordering',
+      year: '2026',
+      description: 'An all-in-one digital menu builder and table QR ordering platform for cafes and restaurants — featuring a live theme studio, instant QRIS & e-wallet checkout, barista stock sync, and POS webhooks.',
+      summary: 'designed and engineered scotchy, an app-free digital menu and ordering platform tailored for cafes and restaurants. owners customize branded menu themes, toggle item stock in one click, and route verified table orders straight to thermal kitchen printers and POS APIs.',
+      role: 'creator & full-stack engineer',
+      type: 'digital menu & qr ordering platform',
+      tech: 'react, next.js, typescript, tailwind css, qris webhook, openapi, figma',
+      deliverables: ['Interactive Menu Theme Studio', 'App-Free QR Menu & Modifiers', 'Barista Order & Stock Console', 'Real-Time Webhooks & POS REST API'],
+      problem: 'Cafes and restaurants often rely on static paper menus that are costly to reprint when prices or stock change, while legacy digital menu tools feel visually generic, require app downloads, and fail to sync cleanly with kitchen printers or POS workflows.',
+      decisions: 'I architected Scotchy around two synchronized surfaces on one data foundation: guests scan a table QR to customize size, sugar, ice, and add-ons and pay via QRIS or e-wallets without installing an app, while baristas control availability in one click alongside custom domain publishing and HMAC-signed order webhooks.',
+      challenge: 'The key engineering challenge was keeping live menu theme presets, real-time stock toggles from the counter, and low-latency HMAC-signed order.created webhook payloads cleanly synchronized across mobile clients and Bluetooth/LAN thermal kitchen printers.',
+      impact: 'Scotchy empowers independent coffee shops and multi-outlet hospitality brands to launch branded QR menus and automated table ordering in minutes.',
+      achievements: [
+        {
+          number: '< 5 Min',
+          title: 'instant qr menu & domain setup',
+          description: 'cafes can pick curated themes, configure modifiers, and publish on their own custom domain effortlessly.'
+        },
+        {
+          number: '1-Click',
+          title: 'live stock & kitchen ticket sync',
+          description: 'baristas toggle sold-out items instantly while verified table orders dispatch straight to the kitchen.'
+        },
+        {
+          number: 'OpenAPI',
+          title: 'hmac webhooks & pos integration',
+          description: 'ships with real-time order.created events, Bluetooth/LAN thermal printing, and OpenAPI REST endpoints.'
+        }
+      ],
+      screens: [
+        { id: 'scotchy-01', title: 'Menu Theme Studio & Table Preview', caption: 'Switch cafe themes live, preview customer QR menus, and sync table orders directly to the kitchen', type: 'scotchy', imageUrl: '/scotchy6.png' },
+        { id: 'scotchy-02', title: 'Customer QR & Barista Control', caption: 'App-free QR menu with modifiers & QRIS checkout paired with 1-click stock toggles and daily analytics', type: 'scotchy', imageUrl: '/scotchy2.png' },
+        { id: 'scotchy-03', title: 'Real-Time Webhooks & POS API', caption: 'Signed HMAC order.created webhooks, Bluetooth/LAN thermal receipt printing, and OpenAPI REST docs', type: 'scotchy', imageUrl: '/scotchy3.png' },
+        { id: 'scotchy-04', title: 'Transparent Multi-Outlet Pricing', caption: 'Starter free tier through Scale multi-branch plans with custom domains and split billing', type: 'scotchy', imageUrl: '/scotchy4.png' },
+        { id: 'scotchy-05', title: 'Onboarding FAQ & Studio Launch', caption: 'Guidance on custom cafe domains, kitchen POS setup, and immediate studio onboarding', type: 'scotchy', imageUrl: '/scotchy5.png' }
+      ],
+      screenImages: ['/scotchy6.png', '/scotchy2.png', '/scotchy3.png', '/scotchy4.png', '/scotchy5.png'],
+      metrics: [
+        { label: 'Checkout', value: 'QRIS & E-Wallet' },
+        { label: 'Integration', value: 'POS & LAN Printer' },
+        { label: 'Launch Time', value: '< 5 Minutes' }
+      ],
+      imageType: 'scotchy',
+      imageUrl: '/scotchy.png',
+      accentColor: '#18181b',
       nextProjectId: 'zylo',
       nextProjectTitle: 'zylo | high-performance website hosting & cloud platform'
     }
@@ -807,6 +913,59 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       imageUrl: '/prolab.png',
       liveUrl: 'https://prolab.jayss.id',
       accentColor: '#111111',
+      nextProjectId: 'scotchy',
+      nextProjectTitle: 'scotchy | digitale speisekarte & qr-bestellplattform'
+    },
+    {
+      id: 'scotchy',
+      title: 'scotchy | digitale speisekarte & qr-bestellplattform',
+      client: 'scotchy',
+      company: 'scotchy',
+      category: 'Digitale Speisekarte & QR-Bestellung',
+      year: '2026',
+      description: 'Eine integrierte Plattform für digitale Speisekarten und Tisch-QR-Bestellungen in Cafés und Restaurants – mit Live-Theme-Studio, QRIS- & E-Wallet-Zahlung, Barista-Bestandskontrolle und POS-Webhooks.',
+      summary: 'Konzeption und Entwicklung von Scotchy: Gäste scannen den Tisch-QR ohne App-Installation, während Cafés individuelle Menü-Themes gestalten, Lagerbestände per 1-Klick verwalten und Küchenbons sowie POS-Systeme per Webhook anbinden.',
+      role: 'creator & full-stack engineer',
+      type: 'digitale speisekarte & qr-bestellsystem',
+      tech: 'react, next.js, typescript, tailwind css, qris webhook, openapi, figma',
+      deliverables: ['Interaktives Menü-Theme-Studio', 'App-freies QR-Menü & Varianten', 'Barista-Order- & Lagerkonsole', 'Echtzeit-Webhooks & POS-REST-API'],
+      problem: 'Cafés und Restaurants kämpfen oft mit teuren gedruckten Karten und unflexiblen Bestelltools, die App-Downloads verlangen und sich nicht sauber mit Küchendruckern oder Kassensystemen synchronisieren.',
+      decisions: 'Scotchy vereint zwei Oberflächen auf einer Datenbasis: intuitive QR-Menüs mit Getränkevarianten und Direktzahlung für Gäste sowie ein Studio-Dashboard mit 1-Klick-Ausverkauft-Schalter und HMAC-signierten Webhooks für Personal und Küche.',
+      challenge: 'Die größte Herausforderung war die latenzfreie Synchronisation zwischen Theme-Studio, Echtzeit-Lagerstatus und dem automatischen Druck verifizierter Bestellungen auf Bluetooth-/LAN-Thermodruckern.',
+      impact: 'Ermöglicht es unabhängigen Coffee-Shops und Multi-Standort-Gastronomen, in wenigen Minuten eigene digitale Bestellerlebnisse mit Custom Domain zu starten.',
+      achievements: [
+        {
+          number: '< 5 Min',
+          title: 'sofortiges qr-menü & custom domain',
+          description: 'Cafés wählen kuratierte Themen-Presets und veröffentlichen ihr Menü direkt unter eigener Domain.'
+        },
+        {
+          number: '1-Klick',
+          title: 'live-bestand & küchen-sync',
+          description: 'Baristas schalten ausverkaufte Artikel sofort stumm, während bezahlte Bestellungen direkt an die Küche gehen.'
+        },
+        {
+          number: 'OpenAPI',
+          title: 'hmac-webhooks & pos-anbindung',
+          description: 'Echtzeit-Events (order.created), Bluetooth/LAN-Thermodruck und dokumentierte REST-Endpunkte.'
+        }
+      ],
+      screens: [
+        { id: 'scotchy-01', title: 'Menü-Theme-Studio & Tischvorschau', caption: 'Themes live wechseln, mobile QR-Karten prüfen und Tischbestellungen an die Küche senden', type: 'scotchy', imageUrl: '/scotchy6.png' },
+        { id: 'scotchy-02', title: 'Gäste-QR & Barista-Steuerung', caption: 'App-freies QR-Menü mit Variantenwahl neben 1-Klick-Lagerkontrolle und Tagesumsatz', type: 'scotchy', imageUrl: '/scotchy2.png' },
+        { id: 'scotchy-03', title: 'Echtzeit-Webhooks & POS-API', caption: 'HMAC-signierte Webhooks, automatischer Thermodruck und OpenAPI-Schnittstelle', type: 'scotchy', imageUrl: '/scotchy3.png' },
+        { id: 'scotchy-04', title: 'Transparente Multi-Outlet-Preise', caption: 'Vom kostenlosen Starter-Paket bis zum Scale-Tarif für Café-Ketten', type: 'scotchy', imageUrl: '/scotchy4.png' },
+        { id: 'scotchy-05', title: 'FAQ & Studio-Start', caption: 'Antworten zu eigenen Domains, Küchendruckern und direktem Launch-Einstieg', type: 'scotchy', imageUrl: '/scotchy5.png' }
+      ],
+      screenImages: ['/scotchy6.png', '/scotchy2.png', '/scotchy3.png', '/scotchy4.png', '/scotchy5.png'],
+      metrics: [
+        { label: 'Zahlung', value: 'QRIS & E-Wallet' },
+        { label: 'Anbindung', value: 'POS & LAN-Drucker' },
+        { label: 'Setup-Zeit', value: '< 5 Minuten' }
+      ],
+      imageType: 'scotchy',
+      imageUrl: '/scotchy.png',
+      accentColor: '#18181b',
       nextProjectId: 'zylo',
       nextProjectTitle: 'zylo | hochperformantes web-hosting & cloud-plattform'
     }
@@ -1077,6 +1236,59 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       imageUrl: '/prolab.png',
       liveUrl: 'https://prolab.jayss.id',
       accentColor: '#111111',
+      nextProjectId: 'scotchy',
+      nextProjectTitle: 'scotchy | カフェ・飲食店向けデジタルメニュー基盤'
+    },
+    {
+      id: 'scotchy',
+      title: 'scotchy | カフェ・飲食店向けデジタルメニュー基盤',
+      client: 'scotchy',
+      company: 'scotchy',
+      category: '飲食向けデジタルメニュー & QR注文',
+      year: '2026',
+      description: 'カフェやレストラン向けにインタラクティブなデジタルメニューとテーブルQR注文を構築できる統合プラットフォーム。テーマスタジオ、QRIS即時決済、バリスタ在庫同期、POS連携APIを備えています。',
+      summary: 'アプリ不要のテーブルQR注文と店舗運営管理をひとつの基盤に統合したScotchyを設計・開発。テーマカスタム、ワンクリック在庫切替、キッチンプリンター・POS向けWebhook配信に対応。',
+      role: 'creator & full-stack engineer',
+      type: 'デジタルメニュー & QR注文プラットフォーム',
+      tech: 'react, next.js, typescript, tailwind css, qris webhook, openapi, figma',
+      deliverables: ['メニューテーマスタジオ', 'アプリ不要QRメニュー & カスタマイズ', 'バリスタ注文・在庫コンソール', 'リアルタイムWebhook & POS REST API'],
+      problem: '多くのカフェや飲食店では紙メニューの刷り直しコストや欠品対応が負担となっており、既存のデジタル注文ツールもアプリDLが必要だったりキッチン連携が困難なケースが多くありました。',
+      decisions: '顧客用QRメニューと店舗側コンソールを単一データ基盤で統合。サイズや甘さ調整・QRIS決済をアプリ不要で完結させつつ、スタッフ側の1クリック売切設定とHMAC署名付きWebhookを実装しました。',
+      challenge: 'スタジオでのテーマ変更、カウンターでのリアルタイム在庫切替、Bluetooth/LANサーマルプリンターへの低遅延な注文チケット送信を破綻なく同期させる点が最大の技術的課題でした。',
+      impact: '個人経営のコーヒーショップから複数店舗展開のカフェまで、数分で独自ドメインのデジタル注文体験を立ち上げられるようになりました。',
+      achievements: [
+        {
+          number: '< 5分',
+          title: 'QRメニュー & 独自ドメイン構築',
+          description: '豊富なテーマプリセットから選ぶだけで、店舗独自のデジタルメニューを即座に公開。'
+        },
+        {
+          number: '1クリック',
+          title: '在庫切替 & キッチン伝票同期',
+          description: '売り切れ商品の即時非表示と、決済完了後のキッチンへの自動伝票送信を両立。'
+        },
+        {
+          number: 'OpenAPI',
+          title: 'HMAC Webhook & POS連携',
+          description: 'order.createdイベント配信、Bluetooth/LANプリンター対応、OpenAPI準拠REST APIを提供。'
+        }
+      ],
+      screens: [
+        { id: 'scotchy-01', title: 'テーマスタジオ & テーブル注文プレビュー', caption: '店舗テーマのライブ切替、スマホQRプレビュー、キッチン伝票のリアルタイム同期', type: 'scotchy', imageUrl: '/scotchy6.png' },
+        { id: 'scotchy-02', title: '顧客QR & バリスタ管理画面', caption: 'カスタム注文・QRIS決済と、1クリック在庫管理・日次売上グラフを左右に配置', type: 'scotchy', imageUrl: '/scotchy2.png' },
+        { id: 'scotchy-03', title: 'Webhook & POSシステム連携', caption: 'HMAC署名付きWebhook、Bluetooth/LANレシート印字、OpenAPIドキュメント', type: 'scotchy', imageUrl: '/scotchy3.png' },
+        { id: 'scotchy-04', title: '店舗規模に応じた料金プラン', caption: '無料のStarterから複数店舗・スプリット会計対応のScaleプランまで網羅', type: 'scotchy', imageUrl: '/scotchy4.png' },
+        { id: 'scotchy-05', title: '導入FAQ & スタジオ開始導線', caption: '独自ドメインやキッチンプリンター設定に関する案内と即時開始CTA', type: 'scotchy', imageUrl: '/scotchy5.png' }
+      ],
+      screenImages: ['/scotchy6.png', '/scotchy2.png', '/scotchy3.png', '/scotchy4.png', '/scotchy5.png'],
+      metrics: [
+        { label: '決済手段', value: 'QRIS & 電子マネー' },
+        { label: '外部連携', value: 'POS & LAN印刷' },
+        { label: '導入時間', value: '5分未満' }
+      ],
+      imageType: 'scotchy',
+      imageUrl: '/scotchy.png',
+      accentColor: '#18181b',
       nextProjectId: 'zylo',
       nextProjectTitle: 'zylo | 高性能Webホスティング & クラウドプラットフォーム'
     }
@@ -1648,6 +1860,7 @@ export const TRANSLATIONS = {
     filterInvitation: 'pembuat undangan digital',
     filterTranslator: 'realtime translator & glosarium',
     filterRecruitment: 'buat proyek & rekrut tim',
+    filterMenu: 'menu digital kafe & resto',
     noProjects: 'tidak ada proyek yang cocok dengan filter ini',
     contactHeadline: 'silakan hubungi saya untuk menjadwalkan pertemuan daring atau mengajukan pertanyaan apapun.',
     contactSub: 'senang berbicara tentang ide baru, pengembangan produk, atau arsitektur sistem antarmuka pengguna.',
@@ -1722,6 +1935,7 @@ export const TRANSLATIONS = {
     filterInvitation: 'digital invitation builder',
     filterTranslator: 'realtime translator & glossary',
     filterRecruitment: 'project & talent recruitment',
+    filterMenu: 'digital cafe & resto menu',
     noProjects: 'no projects match this filter',
     contactHeadline: 'please contact me to set up an online meeting or ask any questions you have.',
     contactSub: 'happy to discuss new ideas, product engineering, or interface design systems.',
@@ -1796,6 +2010,7 @@ export const TRANSLATIONS = {
     filterInvitation: 'digitale einladungen',
     filterTranslator: 'echtzeit-übersetzer & glossar',
     filterRecruitment: 'projekt & talentrekrutierung',
+    filterMenu: 'digitale speisekarte',
     noProjects: 'keine projekte entsprechen diesem filter',
     contactHeadline: 'kontaktieren sie mich gerne, um ein online-meeting zu vereinbaren oder fragen zu stellen.',
     contactSub: 'ich freue mich auf den austausch über neue ideen, produktentwicklung oder designsysteme.',
@@ -1870,6 +2085,7 @@ export const TRANSLATIONS = {
     filterInvitation: 'デジタル招待状',
     filterTranslator: 'リアルタイム翻訳 & 用語集',
     filterRecruitment: 'プロジェクト & 人材採用',
+    filterMenu: 'デジタルメニュー基盤',
     noProjects: '条件に一致するプロジェクトがありません',
     contactHeadline: 'オンラインミーティングのご相談やご質問など、どうぞお気軽にお問い合わせください。',
     contactSub: '新規プロダクト開発、UI/UX設計、デザインシステム構築など、あらゆるご相談を歓迎します。',

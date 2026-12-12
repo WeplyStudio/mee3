@@ -103,6 +103,20 @@ export const getProjectTooltipText = (projectId: string, lang: string = 'en'): s
     }
   }
 
+  if (normalizedId.includes('scotchy')) {
+    switch (lang) {
+      case 'id':
+        return 'scotchy — platform menu digital kafe & restoran';
+      case 'de':
+        return 'scotchy — digitale speisekarte für cafés & restaurants';
+      case 'ja':
+        return 'scotchy — カフェ・飲食店向けデジタルメニュー基盤';
+      case 'en':
+      default:
+        return 'scotchy — digital menu platform for cafes & restaurants';
+    }
+  }
+
   return projectId;
 };
 

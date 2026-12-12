@@ -62,6 +62,13 @@ const KNOWN_PROJECTS: Record<string, ProjectSeoSeed> = {
     descriptionId:
       'Studi kasus Prolab oleh Jason: platform pembuatan proyek dan rekrutmen talenta dengan sistem open bidding, kontrol tarif per peran, rekening bersama escrow, dan ProJob.',
   },
+  scotchy: {
+    title: 'Scotchy Digital Menu & QR Ordering Case Study — Jason',
+    descriptionEn:
+      'Case study of Scotchy by Jason: digital menu and table QR ordering platform for cafes and restaurants with theme studio, QRIS checkout, kitchen sync, and POS webhooks.',
+    descriptionId:
+      'Studi kasus Scotchy oleh Jason: platform menu digital dan QR ordering untuk kafe serta restoran dengan studio tema, pembayaran QRIS, sinkronisasi dapur, dan API POS.',
+  },
 };
 
 export function normalizeSeoPathname(pathname: string): string {
@@ -126,8 +133,8 @@ export function getRouteSeoMeta(
     return {
       title: isId ? 'Karya & Proyek Pilihan — Jason' : 'Selected Works & Projects — Jason',
       description: isId
-        ? 'Kumpulan studi kasus dan proyek pilihan Jason: Zylo cloud hosting, Trufin verifikasi fintech, Krigstudio undangan interaktif, Waynx penerjemah real-time, dan Prolab platform proyek & rekrutmen.'
-        : 'Browse curated case studies and production software built by Jason, including Zylo cloud hosting, Trufin verification, Krigstudio invitations, Waynx realtime translator, and Prolab project & recruitment platform.',
+        ? 'Kumpulan studi kasus dan proyek pilihan Jason: Zylo cloud hosting, Trufin verifikasi fintech, Krigstudio undangan interaktif, Waynx penerjemah real-time, Prolab platform proyek & rekrutmen, dan Scotchy menu digital kafe & restoran.'
+        : 'Browse curated case studies and production software built by Jason, including Zylo cloud hosting, Trufin verification, Krigstudio invitations, Waynx realtime translator, Prolab recruitment, and Scotchy digital cafe menus.',
       canonicalPath: '/projects',
       ogType: 'website',
       robots: DEFAULT_ROBOTS,

@@ -27,6 +27,47 @@ const getProjectScreens = (project: Project, lang: Language): ScreenItem[] => {
   const isKrig = project.id === 'krigstudio' || project.imageType === 'krigstudio';
   const isWaynx = project.id === 'waynx' || project.imageType === 'waynx';
   const isProlab = project.id === 'prolab' || project.imageType === 'prolab';
+  const isScotchy = project.id === 'scotchy' || project.imageType === 'scotchy';
+
+  if (isScotchy) {
+    return [
+      {
+        id: 'scotchy-1',
+        title: lang === 'id' ? 'Studio Tema Menu & Pesan Meja' : 'Menu Theme Studio & Table Preview',
+        caption: lang === 'id' ? 'Pilih preset tema kafe, pratinjau menu QR di ponsel, dan sinkronisasi tiket pesanan meja real-time' : 'Switch cafe themes live, preview customer QR menus, and sync table orders directly to the kitchen',
+        imageUrl: '/scotchy6.png',
+        fallbackUrl: '/scotchy.png',
+      },
+      {
+        id: 'scotchy-2',
+        title: lang === 'id' ? 'Ekosistem Pelanggan & Barista' : 'Customer QR & Barista Control',
+        caption: lang === 'id' ? 'Menu digital tanpa aplikasi dengan kustomisasi varian & QRIS di kiri, serta kontrol stok habis 1-klik & penjualan di kanan' : 'App-free QR menu with drink modifiers & QRIS checkout paired with 1-click stock toggles and daily sales analytics',
+        imageUrl: '/scotchy2.png',
+        fallbackUrl: '/scotchy.png',
+      },
+      {
+        id: 'scotchy-3',
+        title: lang === 'id' ? 'Integrasi Webhook, Printer & API POS' : 'Real-Time Webhooks & POS API',
+        caption: lang === 'id' ? 'Webhook HMAC order.created, cetak struk thermal Bluetooth/LAN otomatis, dan REST API berstandar OpenAPI' : 'Signed HMAC order.created webhooks, Bluetooth/LAN thermal kitchen receipt printing, and OpenAPI REST endpoints',
+        imageUrl: '/scotchy3.png',
+        fallbackUrl: '/scotchy.png',
+      },
+      {
+        id: 'scotchy-4',
+        title: lang === 'id' ? 'Paket Harga Kafe hingga Multi-Outlet' : 'Transparent Multi-Outlet Pricing',
+        caption: lang === 'id' ? 'Paket Starter gratis, Pro dengan custom domain & QRIS otomatis, hingga Scale untuk jaringan kafe multi-cabang' : 'Starter free tier, Pro with custom domains & QRIS automation, and Scale for multi-branch cafe groups',
+        imageUrl: '/scotchy4.png',
+        fallbackUrl: '/scotchy.png',
+      },
+      {
+        id: 'scotchy-5',
+        title: lang === 'id' ? 'Pusat FAQ & Peluncuran Studio' : 'Onboarding FAQ & Studio Launch',
+        caption: lang === 'id' ? 'Panduan custom domain, koneksi printer dapur, serta ajakan peluncuran menu QR dalam hitungan menit' : 'Answers on custom cafe domains, kitchen POS printer setup, and instant QR menu onboarding CTA',
+        imageUrl: '/scotchy5.png',
+        fallbackUrl: '/scotchy.png',
+      },
+    ];
+  }
 
   if (isProlab) {
     return [

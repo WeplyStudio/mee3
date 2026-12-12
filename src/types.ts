@@ -36,7 +36,7 @@ export interface Project {
   screens: ProjectScreen[];
   screenImages?: string[];
   metrics?: { label: string; value: string }[];
-  imageType: 'zylo' | 'trufin' | 'krigstudio' | 'waynx' | 'prolab' | string;
+  imageType: 'zylo' | 'trufin' | 'krigstudio' | 'waynx' | 'prolab' | 'scotchy' | string;
   imageUrl?: string;
   liveUrl?: string;
   accentColor: string;

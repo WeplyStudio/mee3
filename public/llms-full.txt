@@ -104,6 +104,16 @@ Jason is a designer and software engineer crafting refined, human-centered digit
 - **The Problem**: Founders and project owners struggle to structure multi-role team scopes, keep contractor hourly rates predictable, and guarantee both payment protection and talent quality.
 - **Architectural Decisions**: Built granular hourly bid caps (Rp 20K–500K/hr), dual Open Bidding and Direct Invite workflows, PRO & VIP talent verification, automated content moderation, and a 3-stage milestone escrow ledger (30%/45%/25%) with 48-hour code arbitration and 100% source code ownership.
 
+### Project 06: Scotchy — Digital Menu & QR Ordering Platform
+- **URL**: [/project/scotchy](/project/scotchy)
+- **Category**: F&B Digital Menu & QR Ordering
+- **Role**: Creator & Full-Stack Engineer
+- **Year**: 2026
+- **Technologies**: React, Next.js, TypeScript, Tailwind CSS, QRIS Webhook, OpenAPI, Figma
+- **Deliverables**: Interactive Menu Theme Studio, App-Free QR Menu & Modifiers, Barista Order & Stock Console, Real-Time Webhooks & POS REST API
+- **The Problem**: Cafes and restaurants face high print menu replacement costs and clunky ordering systems that force app downloads and fail to integrate cleanly with kitchen printers or POS software.
+- **Architectural Decisions**: Unified guest QR ordering (with drink modifiers and QRIS/e-wallet checkout) and counter operations (1-click stock toggles, daily sales tracking, Bluetooth/LAN thermal printing, and HMAC-signed `order.created` webhooks) on a single real-time data layer.
+
 ---
 
 ## 4. Services & Capabilities
@@ -163,6 +173,7 @@ A: Every project concludes with full architectural documentation, design token g
 - `/project/krigstudio` — Krigstudio case study
 - `/project/waynx` — Waynx case study
 - `/project/prolab` — Prolab case study
+- `/project/scotchy` — Scotchy case study
 - `/contact` — Inquiries and direct messaging
 - `/llms.txt` — LLM-optimized summary index
 - `/llms-full.txt` — This complete context file

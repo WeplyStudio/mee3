@@ -86,6 +86,14 @@ Jason (Steward Jason Liuwindra) is a designer and software engineer with over 5 
 - **Tech Stack**: React, Next.js, TypeScript, Tailwind CSS, Escrow System, OAuth, Figma
 - **Summary**: Collaborative project creation and talent recruitment platform enabling project owners to structure multi-role scopes, configure hourly bid caps, recruit via open bidding or direct invites, and secure 3-stage milestones via automated escrow alongside the ProJob freelancer portal.
 
+### 6. Scotchy — Digital Menu & QR Ordering Platform
+- **URL**: [https://jayss.id/project/scotchy](https://jayss.id/project/scotchy)
+- **Category**: F&B Digital Menu & QR Ordering
+- **Role**: Creator & Full-Stack Engineer
+- **Year**: 2026
+- **Tech Stack**: React, Next.js, TypeScript, Tailwind CSS, QRIS Webhook, OpenAPI, Figma
+- **Summary**: Digital menu builder and table QR ordering platform for cafes and restaurants featuring a live theme studio, app-free variant selection and QRIS checkout, 1-click barista stock sync, thermal kitchen printing, and OpenAPI POS webhooks.
+
 ---
 
 ## Core Services
