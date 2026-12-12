@@ -1434,7 +1434,7 @@ export default function App() {
       {currentPage !== '404' && <BottomScrollProgress currentPage={currentPage} />}
 
       {/* ------------------------------------------------------------- */}
-      {/* VIEWPORT ZOOM & VERTICAL SLIDE PAGE TRANSITION OVERLAY */}
+      {/* EDITORIAL IN-PLACE MASKED PAGE TRANSITION */}
       {/* ------------------------------------------------------------- */}
       <CurtainBlindsTransition
         stage={blindsStage}

@@ -14,16 +14,211 @@ interface CurtainBlindsTransitionProps {
   onOpened?: () => void;
 }
 
-function stripDuplicateIds(root: HTMLElement) {
-  root.removeAttribute('id');
-  const withIds = root.querySelectorAll('[id]');
-  withIds.forEach((el) => el.removeAttribute('id'));
+interface CollectedTargets {
+  headings: HTMLElement[];
+  media: HTMLElement[];
+  items: HTMLElement[];
+  fadeOnly: HTMLElement[];
+}
+
+const SKIP_TAGS = new Set([
+  'script',
+  'style',
+  'noscript',
+  'template',
+  'meta',
+  'link',
+  'br',
+  'wbr',
+  'source',
+  'defs',
+  'path',
+  'circle',
+  'rect',
+  'line',
+  'polyline',
+  'polygon',
+]);
+
+function isExcludedSubtree(el: HTMLElement): boolean {
+  const tag = el.tagName.toLowerCase();
+  if (SKIP_TAGS.has(tag)) return true;
+  if (
+    tag === 'header' ||
+    tag === 'footer' ||
+    el.getAttribute('data-transition-clone') === 'true' ||
+    el.getAttribute('role') === 'dialog' ||
+    el.getAttribute('aria-modal') === 'true' ||
+    el.classList.contains('sr-only')
+  ) {
+    return true;
+  }
+  const style = window.getComputedStyle(el);
+  if (style.display === 'none' || style.visibility === 'hidden') return true;
+  if (style.position === 'fixed') return true;
+  return false;
+}
+
+function hasAnyCollectedAncestor(el: HTMLElement, set: Set<HTMLElement>): boolean {
+  let curr = el.parentElement;
+  while (curr) {
+    if (set.has(curr)) return true;
+    curr = curr.parentElement;
+  }
+  return false;
+}
+
+function sortByVisualOrder(elements: HTMLElement[]): HTMLElement[] {
+  return [...elements].sort((a, b) => {
+    const ra = a.getBoundingClientRect();
+    const rb = b.getBoundingClientRect();
+    const rowDiff = Math.round(ra.top / 24) - Math.round(rb.top / 24);
+    if (rowDiff !== 0) return rowDiff;
+    return ra.left - rb.left;
+  });
+}
+
+function collectVisibleEditorialTargets(root: HTMLElement): CollectedTargets {
+  const vh = window.innerHeight || 800;
+  const vw = window.innerWidth || 1280;
+  const headings: HTMLElement[] = [];
+  const media: HTMLElement[] = [];
+  const items: HTMLElement[] = [];
+  const fadeOnly: HTMLElement[] = [];
+  const claimed = new Set<HTMLElement>();
+
+  const isInViewport = (rect: DOMRect) =>
+    rect.width > 1 &&
+    rect.height > 1 &&
+    rect.bottom >= -60 &&
+    rect.top <= vh + 110 &&
+    rect.right >= -40 &&
+    rect.left <= vw + 40;
+
+  // 1. Collect marquee / centered overlay elements for fade-only (preserves Tailwind translate-y-1/2)
+  root.querySelectorAll<HTMLElement>('.mix-blend-difference').forEach((el) => {
+    if (isExcludedSubtree(el)) return;
+    const rect = el.getBoundingClientRect();
+    if (!isInViewport(rect)) return;
+    claimed.add(el);
+    fadeOnly.push(el);
+  });
+
+  // 2. Collect media cards & prominent visual frames first so inner imgs don't double-animate
+  const mediaSelectors = [
+    '.aspect-\\[4\\/3\\]',
+    '.aspect-video',
+    '.aspect-square',
+    '#hero .shadow-2xl',
+    '#about .bg-zinc-100',
+    '[data-transition-media="true"]',
+    'img',
+    'video',
+    'canvas',
+  ].join(',');
+
+  root.querySelectorAll<HTMLElement>(mediaSelectors).forEach((el) => {
+    if (isExcludedSubtree(el) || claimed.has(el) || hasAnyCollectedAncestor(el, claimed)) return;
+    const rect = el.getBoundingClientRect();
+    if (!isInViewport(rect)) return;
+    // Skip tiny avatars/icons (< 44px) — let them animate with their parent button/text row
+    if (rect.width < 44 && rect.height < 44) return;
+    // Avoid grabbing a full-viewport canvas/globe container larger than 92% of screen if it wraps other UI
+    if (el.tagName.toLowerCase() === 'div' && el.querySelector('h1, h2, p')) return;
+
+    claimed.add(el);
+    media.push(el);
+  });
+
+  // 3. Collect editorial headings (display headlines & section titles)
+  root.querySelectorAll<HTMLElement>('h1, h2, h3').forEach((el) => {
+    if (isExcludedSubtree(el) || claimed.has(el) || hasAnyCollectedAncestor(el, claimed)) return;
+    const rect = el.getBoundingClientRect();
+    if (!isInViewport(rect)) return;
+    if ((el.textContent || '').trim().length === 0) return;
+
+    claimed.add(el);
+    headings.push(el);
+  });
+
+  // 4. Collect leaf text rows, metadata blocks, list items, buttons, links, inputs
+  const itemSelectors = [
+    'h4',
+    'h5',
+    'h6',
+    'p',
+    'blockquote',
+    'li',
+    'button',
+    'a',
+    'label',
+    'input',
+    'textarea',
+    '[class*="font-mono-code"]',
+    'hr',
+  ].join(',');
+
+  root.querySelectorAll<HTMLElement>(itemSelectors).forEach((el) => {
+    if (isExcludedSubtree(el) || claimed.has(el) || hasAnyCollectedAncestor(el, claimed)) return;
+    // Do not grab full card wrappers that contain headings or already-claimed media
+    if (el.querySelector('h1, h2, h3, .aspect-\\[4\\/3\\], .aspect-video')) return;
+
+    const rect = el.getBoundingClientRect();
+    if (!isInViewport(rect)) return;
+    const tag = el.tagName.toLowerCase();
+    if (tag !== 'hr' && tag !== 'input' && tag !== 'textarea' && (el.textContent || '').trim().length === 0 && !el.querySelector('svg')) {
+      return;
+    }
+
+    claimed.add(el);
+    items.push(el);
+  });
+
+  // Also capture standalone leaf text divs (e.g. project title/client rows or metadata cells)
+  root.querySelectorAll<HTMLElement>('div, span').forEach((el) => {
+    if (isExcludedSubtree(el) || claimed.has(el) || hasAnyCollectedAncestor(el, claimed)) return;
+    if (el.children.length > 2) return;
+    if (el.querySelector('h1, h2, h3, h4, p, button, a, img, video, canvas, input, textarea, ul, ol')) return;
+    const rect = el.getBoundingClientRect();
+    if (!isInViewport(rect)) return;
+    if (rect.height > 160 || rect.width > vw * 0.96) return;
+
+    let hasDirectNonEmptyText = false;
+    for (let i = 0; i < el.childNodes.length; i++) {
+      const child = el.childNodes[i];
+      if (child.nodeType === Node.TEXT_NODE && (child.nodeValue || '').trim().length > 0) {
+        hasDirectNonEmptyText = true;
+        break;
+      }
+    }
+    if (!hasDirectNonEmptyText) return;
+
+    claimed.add(el);
+    const fontSize = parseFloat(window.getComputedStyle(el).fontSize || '14');
+    if (fontSize >= 26) {
+      headings.push(el);
+    } else {
+      items.push(el);
+    }
+  });
+
+  return {
+    headings: sortByVisualOrder(headings),
+    media: sortByVisualOrder(media),
+    items: sortByVisualOrder(items),
+    fadeOnly,
+  };
+}
+
+function clearTransitionInlineProps(elements: HTMLElement[]) {
+  if (elements.length === 0) return;
+  gsap.set(elements, {
+    clearProps: 'transform,opacity,clipPath,willChange',
+  });
 }
 
 export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = ({
   stage,
-  lang = 'en',
-  menuLabel = 'menu',
   onClosed,
   onOpened,
 }) => {
@@ -34,297 +229,359 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
     onOpenedRef.current = onOpened;
   });
 
-  const stageOverlayRef = useRef<HTMLDivElement>(null);
-  const outgoingFrameRef = useRef<HTMLDivElement>(null);
-  const outgoingContentHostRef = useRef<HTMLDivElement>(null);
-  const outgoingMenuPillRef = useRef<HTMLDivElement>(null);
-  const outgoingLangBtnRef = useRef<HTMLDivElement>(null);
-  const outgoingMenuBackdropRef = useRef<HTMLDivElement>(null);
-  const isAnimatingRef = useRef(false);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const safetyTimerRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const animatedElsRef = useRef<HTMLElement[]>([]);
 
-  const clearSafetyTimer = () => {
+  const clearTimers = () => {
     if (safetyTimerRef.current !== null) {
       window.clearTimeout(safetyTimerRef.current);
       safetyTimerRef.current = null;
     }
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
   };
 
-  const restoreLiveViewport = () => {
+  const cleanupAllProps = () => {
     const liveViewport = document.getElementById('page-transition-viewport');
+    const liveContent = document.getElementById('page-transition-content');
+    const liveFooter = document.getElementById('contact');
+
+    clearTransitionInlineProps(animatedElsRef.current);
+    animatedElsRef.current = [];
+
+    if (liveContent) {
+      gsap.set(liveContent, { clearProps: 'opacity,transform,clipPath,willChange' });
+    }
+    if (liveFooter) {
+      gsap.set(liveFooter, { clearProps: 'opacity' });
+    }
     if (liveViewport) {
       liveViewport.removeAttribute('data-page-transitioning');
-      gsap.set(liveViewport, {
-        clearProps: 'position,top,left,right,bottom,width,height,overflow,zIndex,boxShadow,transform,willChange,backgroundColor',
-      });
     }
-    window.dispatchEvent(new CustomEvent('page-transition-complete'));
   };
 
   useEffect(() => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
     if (stage === 'idle') {
-      isAnimatingRef.current = false;
-      clearSafetyTimer();
+      clearTimers();
       if (tlRef.current) {
         tlRef.current.kill();
         tlRef.current = null;
       }
-      restoreLiveViewport();
+      cleanupAllProps();
+      window.dispatchEvent(new CustomEvent('page-transition-complete'));
       return;
     }
 
-    if (stage === 'closing' && !isAnimatingRef.current) {
-      isAnimatingRef.current = true;
+    const liveViewport = document.getElementById('page-transition-viewport');
+    const liveContent = document.getElementById('page-transition-content');
+    const liveFooter = document.getElementById('contact');
 
-      const liveViewport = document.getElementById('page-transition-viewport');
-      const liveContent = document.getElementById('page-transition-content');
-      const liveFooter = document.getElementById('contact');
-      const liveMenuBox = document.querySelector('[data-morphing-menu-box="true"]') as HTMLElement | null;
-      const outgoingFrame = outgoingFrameRef.current;
-      const outgoingHost = outgoingContentHostRef.current;
-      const outgoingMenuPill = outgoingMenuPillRef.current;
-      const outgoingLangBtn = outgoingLangBtnRef.current;
-      const outgoingMenuBackdrop = outgoingMenuBackdropRef.current;
-
-      if (!liveViewport || !liveContent || !outgoingFrame || !outgoingHost) {
+    if (!liveViewport || !liveContent) {
+      if (stage === 'closing') {
         onClosedRef.current?.();
-        setTimeout(() => {
-          onOpenedRef.current?.();
-        }, 100);
+      } else if (stage === 'opening') {
+        onOpenedRef.current?.();
+      }
+      return;
+    }
+
+    if (stage === 'closing') {
+      clearTimers();
+      if (tlRef.current) {
+        tlRef.current.kill();
+        tlRef.current = null;
+      }
+
+      liveViewport.setAttribute('data-page-transitioning', 'true');
+
+      if (prefersReducedMotion) {
+        gsap.set(liveContent, { opacity: 0 });
+        onClosedRef.current?.();
         return;
       }
 
-      // Check if menu was expanded right when navigation was triggered
-      const menuRect = liveMenuBox ? liveMenuBox.getBoundingClientRect() : null;
-      const wasMenuExpanded = Boolean(menuRect && menuRect.height > 60);
+      const { headings, media, items, fadeOnly } = collectVisibleEditorialTargets(liveContent);
+      const allTargets = [...headings, ...media, ...items, ...fadeOnly];
+      animatedElsRef.current = allTargets;
 
-      // 1. Capture exact visual snapshot of Page A at its current scroll position
-      const capturedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
-      outgoingHost.replaceChildren();
-
-      if (liveFooter) {
-        const footerClone = liveFooter.cloneNode(true) as HTMLElement;
-        stripDuplicateIds(footerClone);
-        footerClone.style.position = 'absolute';
-        footerClone.style.bottom = '0';
-        footerClone.style.left = '0';
-        footerClone.style.right = '0';
-        footerClone.style.zIndex = '0';
-        outgoingHost.appendChild(footerClone);
-      }
-
-      const contentClone = liveContent.cloneNode(true) as HTMLElement;
-      stripDuplicateIds(contentClone);
-      contentClone.style.position = 'absolute';
-      contentClone.style.top = '0';
-      contentClone.style.left = '0';
-      contentClone.style.right = '0';
-      contentClone.style.zIndex = '10';
-      contentClone.style.transform = `translate3d(0, -${capturedScrollY}px, 0)`;
-      outgoingHost.appendChild(contentClone);
-
-      // 2. Lock Outgoing Screen A at full viewport (scale 1, yPercent 0)
-      gsap.set(outgoingFrame, {
-        scale: 1,
-        yPercent: 0,
-        transformOrigin: 'center center',
-        force3D: true,
-      });
-
-      // If the menu was open when the user clicked a menu link, smoothly morph the outgoing menu box
-      // back to the exact closed MorphingMenu geometry (left: 0, 184x38, radius 8) alongside the 58x38 lang button
-      if (outgoingMenuPill && outgoingMenuBackdrop) {
-        if (wasMenuExpanded && menuRect) {
-          gsap.set(outgoingMenuBackdrop, { opacity: 1 });
-          gsap.to(outgoingMenuBackdrop, {
-            opacity: 0,
-            duration: 0.32,
-            ease: 'power2.out',
-          });
-          if (outgoingLangBtn) {
-            gsap.fromTo(
-              outgoingLangBtn,
-              { opacity: 0 },
-              { opacity: 1, duration: 0.25, delay: 0.12, ease: 'power2.out' }
-            );
-          }
-          gsap.fromTo(
-            outgoingMenuPill,
-            {
-              scale: 1.03,
-              opacity: 0.85,
-            },
-            {
-              scale: 1,
-              opacity: 1,
-              duration: 0.3,
-              ease: 'power3.out',
-            }
-          );
-        } else {
-          gsap.set(outgoingMenuBackdrop, { opacity: 0 });
-          if (outgoingLangBtn) {
-            gsap.set(outgoingLangBtn, { opacity: 1 });
-          }
-        }
-      }
-
-      // 3. Position Incoming Live Screen B (#page-transition-viewport) below the stage at scale 0.52
-      liveViewport.setAttribute('data-page-transitioning', 'true');
-      gsap.set(liveViewport, {
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        width: '100vw',
-        height: '100vh',
-        overflow: 'hidden',
-        backgroundColor: '#ffffff',
-        zIndex: 9999995,
-        boxShadow: '0 35px 100px rgba(0, 0, 0, 0.78)',
-        scale: 0.52,
-        yPercent: 112,
-        transformOrigin: 'center center',
-        willChange: 'transform',
-        force3D: true,
-      });
-
-      // 4. Switch React route to Page B immediately while Screen A covers the stage
-      onClosedRef.current?.();
-
-      // 5. Run Seamless 3-Step Choreography:
-      //    Phase 1: Screen A scales down (1 -> 0.52) in the center of the #0b0b0d dark canvas
-      //    Phase 2: Screen A slides UP (0 -> -112%) while Screen B slides UP from below (112% -> 0%)
-      //    Phase 3: Screen B scales up (0.52 -> 1) to seamlessly become the active viewport
       const tl = gsap.timeline({
         onComplete: () => {
-          clearSafetyTimer();
-          restoreLiveViewport();
-          isAnimatingRef.current = false;
-          onOpenedRef.current?.();
+          clearTimers();
+          // Hide outgoing shell cleanly before React swaps routes to prevent any 1-frame flash
+          gsap.set(liveContent, { opacity: 0 });
+          clearTransitionInlineProps(allTargets);
+          animatedElsRef.current = [];
+          onClosedRef.current?.();
         },
       });
       tlRef.current = tl;
 
-      // Phase 1: Scale down current Screen A into a centered card on the dark canvas
-      tl.to(outgoingFrame, {
-        scale: 0.52,
-        duration: 0.56,
-        ease: 'power3.inOut',
-      });
+      // Step 1: Project cards & images drop/retract cleanly first (as in 00:00 -> 00:01)
+      if (media.length > 0) {
+        tl.to(
+          media,
+          {
+            y: 34,
+            scale: 0.95,
+            opacity: 0,
+            clipPath: 'inset(0% 0% 100% 0%)',
+            duration: 0.3,
+            stagger: { each: 0.024, from: 'start' },
+            ease: 'power3.in',
+            force3D: true,
+          },
+          0
+        );
+      }
 
-      // Phase 2: Slide Screen A up and out while sliding Screen B up into center
-      tl.to(
-        outgoingFrame,
-        {
-          yPercent: -112,
-          duration: 0.68,
-          ease: 'power3.inOut',
-        },
-        '-=0.04'
-      );
+      // Step 2: Text blocks, list rows, metadata & buttons mask upward cleanly
+      if (items.length > 0) {
+        tl.to(
+          items,
+          {
+            y: -14,
+            opacity: 0,
+            clipPath: 'inset(100% 0% 0% 0%)',
+            duration: 0.25,
+            stagger: { each: 0.008, from: 'start' },
+            ease: 'power3.inOut',
+            force3D: true,
+          },
+          0.07
+        );
+      }
 
-      tl.to(
-        liveViewport,
-        {
-          yPercent: 0,
-          duration: 0.68,
-          ease: 'power3.inOut',
-        },
-        '<'
-      );
+      // Step 3: Main page headings mask upward cleanly
+      if (headings.length > 0) {
+        tl.to(
+          headings,
+          {
+            y: -22,
+            opacity: 0,
+            clipPath: 'inset(100% 0% 0% 0%)',
+            duration: 0.28,
+            stagger: { each: 0.02, from: 'start' },
+            ease: 'power3.inOut',
+            force3D: true,
+          },
+          0.11
+        );
+      }
 
-      // Phase 3: Expand Screen B smoothly to full screen
-      tl.to(
-        liveViewport,
-        {
-          scale: 1,
-          duration: 0.56,
-          ease: 'power3.inOut',
-        },
-        '-=0.04'
-      );
+      if (fadeOnly.length > 0) {
+        tl.to(
+          fadeOnly,
+          {
+            opacity: 0,
+            duration: 0.22,
+            ease: 'power2.in',
+          },
+          0.04
+        );
+      }
 
-      clearSafetyTimer();
+      if (liveFooter) {
+        tl.to(
+          liveFooter,
+          {
+            opacity: 0,
+            duration: 0.2,
+            ease: 'power2.in',
+          },
+          0
+        );
+      }
+
+      // Ensure at least a brief beat even if few elements matched
+      if (allTargets.length === 0) {
+        tl.to(liveContent, { opacity: 0, duration: 0.24, ease: 'power2.inOut' }, 0);
+      }
+
       safetyTimerRef.current = window.setTimeout(() => {
-        if (isAnimatingRef.current) {
-          tl.progress(1);
+        tl.progress(1);
+      }, 1200);
+    }
+
+    if (stage === 'opening') {
+      clearTimers();
+      if (tlRef.current) {
+        tlRef.current.kill();
+        tlRef.current = null;
+      }
+
+      // Wait one animation frame so React has finished committing Page B DOM at scrollY = 0
+      rafRef.current = window.requestAnimationFrame(() => {
+        if (prefersReducedMotion) {
+          gsap.set(liveContent, { opacity: 1 });
+          cleanupAllProps();
+          onOpenedRef.current?.();
+          return;
         }
-      }, 2400);
+
+        const { headings, media, items, fadeOnly } = collectVisibleEditorialTargets(liveContent);
+        const allTargets = [...headings, ...media, ...items, ...fadeOnly];
+        animatedElsRef.current = allTargets;
+
+        // Prime initial masked/offset state BEFORE revealing liveContent (zero flash)
+        if (headings.length > 0) {
+          gsap.set(headings, {
+            y: 36,
+            opacity: 0,
+            clipPath: 'inset(0% 0% 100% 0%)',
+            willChange: 'transform, opacity, clip-path',
+            force3D: true,
+          });
+        }
+        if (items.length > 0) {
+          gsap.set(items, {
+            y: 22,
+            opacity: 0,
+            clipPath: 'inset(0% 0% 100% 0%)',
+            willChange: 'transform, opacity, clip-path',
+            force3D: true,
+          });
+        }
+        if (media.length > 0) {
+          gsap.set(media, {
+            y: 52,
+            scale: 0.94,
+            opacity: 0,
+            clipPath: 'inset(100% 0% 0% 0%)',
+            willChange: 'transform, opacity, clip-path',
+            force3D: true,
+          });
+        }
+        if (fadeOnly.length > 0) {
+          gsap.set(fadeOnly, { opacity: 0 });
+        }
+
+        // Now reveal the white page canvas with targets cleanly masked for stagger entrance
+        gsap.set(liveContent, { opacity: 1 });
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            clearTimers();
+            cleanupAllProps();
+            onOpenedRef.current?.();
+          },
+        });
+        tlRef.current = tl;
+
+        // Step 1: Display headings unmask cleanly up (as in 00:02)
+        if (headings.length > 0) {
+          tl.to(
+            headings,
+            {
+              y: 0,
+              opacity: 1,
+              clipPath: 'inset(0% 0% 0% 0%)',
+              duration: 0.54,
+              stagger: { each: 0.045, from: 'start' },
+              ease: 'expo.out',
+              force3D: true,
+            },
+            0
+          );
+        }
+
+        // Step 2: Columns, metadata, text lines & controls cascade cleanly (00:02 -> 00:04)
+        if (items.length > 0) {
+          tl.to(
+            items,
+            {
+              y: 0,
+              opacity: 1,
+              clipPath: 'inset(0% 0% 0% 0%)',
+              duration: 0.48,
+              stagger: { each: 0.018, from: 'start' },
+              ease: 'power4.out',
+              force3D: true,
+            },
+            0.06
+          );
+        }
+
+        // Step 3: Project cards & media sweep up staggered across the grid (as in 00:05)
+        if (media.length > 0) {
+          tl.to(
+            media,
+            {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              clipPath: 'inset(0% 0% 0% 0%)',
+              duration: 0.6,
+              stagger: { each: 0.052, from: 'start' },
+              ease: 'expo.out',
+              force3D: true,
+            },
+            0.1
+          );
+        }
+
+        if (fadeOnly.length > 0) {
+          tl.to(
+            fadeOnly,
+            {
+              opacity: 1,
+              duration: 0.48,
+              ease: 'power3.out',
+            },
+            0.12
+          );
+        }
+
+        if (liveFooter) {
+          tl.to(
+            liveFooter,
+            {
+              opacity: 1,
+              duration: 0.36,
+              ease: 'power2.out',
+            },
+            0.22
+          );
+        }
+
+        if (allTargets.length === 0) {
+          tl.fromTo(liveContent, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 0);
+        }
+
+        safetyTimerRef.current = window.setTimeout(() => {
+          tl.progress(1);
+        }, 1600);
+      });
     }
   }, [stage]);
 
   useEffect(() => {
     return () => {
-      clearSafetyTimer();
+      clearTimers();
       if (tlRef.current) {
         tlRef.current.kill();
       }
-      restoreLiveViewport();
+      cleanupAllProps();
     };
   }, []);
 
   if (stage === 'idle' || typeof document === 'undefined') return null;
 
+  // Transparent interaction guard while editorial exit/enter choreography runs on the live white page
   return createPortal(
     <div
-      ref={stageOverlayRef}
       data-transition-clone="true"
       style={{ zIndex: 9999990 }}
-      className="fixed inset-0 bg-[#0b0b0d] pointer-events-auto overflow-hidden select-none"
+      className="fixed inset-0 bg-transparent pointer-events-auto cursor-wait select-none"
       aria-hidden="true"
-    >
-      {/* Outgoing Screen A Viewport Frame */}
-      <div
-        ref={outgoingFrameRef}
-        className="fixed inset-0 w-screen h-screen bg-white overflow-hidden shadow-[0_35px_100px_rgba(0,0,0,0.78)] will-change-transform"
-      >
-        {/* Optional fading menu backdrop if transition began from open menu */}
-        <div
-          ref={outgoingMenuBackdropRef}
-          className="absolute inset-0 bg-black/70 backdrop-blur-[4px] z-35 pointer-events-none opacity-0"
-        />
-
-        {/* Top Floating Header Snapshot inside Screen A (1:1 match with centered classic MorphingMenu) */}
-        <div className="absolute top-0 left-0 right-0 z-40 px-4 sm:px-8 py-3.5 sm:py-5 flex items-center justify-center pointer-events-none">
-          <div className="flex items-start justify-center gap-1.5 select-none">
-            <div
-              ref={outgoingMenuPillRef}
-              className="w-[184px] h-[38px] rounded-[8px] bg-[#0e0e0e] text-white border border-white/[0.07] shadow-[0_20px_60px_rgba(0,0,0,0.42)] px-3.5 flex items-center justify-between"
-            >
-              <span className="text-[12.5px] font-medium tracking-tight text-white lowercase">
-                jason
-              </span>
-              <span className="inline-flex items-center gap-2 text-[12px] font-mono-code text-zinc-300 lowercase">
-                <span>{menuLabel}</span>
-                <span className="relative w-3 h-3 flex items-center justify-center shrink-0" aria-hidden="true">
-                  <span className="absolute h-[1.4px] w-3 bg-current rounded-full -translate-y-[2.5px]" />
-                  <span className="absolute h-[1.4px] w-3 bg-current rounded-full translate-y-[2.5px]" />
-                </span>
-              </span>
-            </div>
-
-            <div
-              ref={outgoingLangBtnRef}
-              className={`w-[58px] h-[38px] rounded-[8px] text-[11.5px] font-mono-code font-semibold uppercase tracking-wider shadow-[0_10px_28px_rgba(0,0,0,0.18)] flex items-center justify-center text-white ${
-                lang === 'en'
-                  ? 'bg-[#cc2b36]'
-                  : lang === 'id'
-                  ? 'bg-emerald-600'
-                  : lang === 'de'
-                  ? 'bg-slate-700'
-                  : 'bg-[#0073db]'
-              }`}
-            >
-              {lang.toUpperCase()}
-            </div>
-          </div>
-        </div>
-
-        {/* Cloned Page A Content Host */}
-        <div ref={outgoingContentHostRef} className="relative w-full h-full overflow-hidden bg-white" />
-      </div>
-    </div>,
+    />,
     document.body
   );
 };
