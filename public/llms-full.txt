@@ -106,6 +106,7 @@ Jason is a designer and software engineer crafting refined, human-centered digit
 
 ### Project 06: Scotchy — Digital Menu & QR Ordering Platform
 - **URL**: [/project/scotchy](/project/scotchy)
+- **External URL**: https://scotchy.jayss.id
 - **Category**: F&B Digital Menu & QR Ordering
 - **Role**: Creator & Full-Stack Engineer
 - **Year**: 2026

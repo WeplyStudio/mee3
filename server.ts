@@ -1014,7 +1014,7 @@ FACTS ABOUT JASON (STEWARD JASON LIUWINDRA):
   3. Krigstudio (krigstudio.my.id): Bespoke interactive wedding & event invitation builder (custom designs, not rigid templates) featuring a drag-and-drop dashboard, automated publishing, RSVP, QR gifts, and 60fps audio/animations (500+ events, 95% RSVP rate).
   4. Waynx (waynx.jayss.id): Real-time speech and text translator platform featuring a custom glossary engine, automatic language detection, offline phrasebook packs, and multi-listener language rooms so people speaking different languages can communicate seamlessly without barriers.
   5. Prolab (prolab.jayss.id): Collaborative project creation and talent recruitment platform where owners define roles, set hourly bid caps (Rp 20K–500K/hr), hire via open bidding or direct invites, and protect 3-stage milestones with automated 0.75% Escrow or 0% Manual settlement, paired with the ProJob freelancer portal.
-  6. Scotchy: Digital menu and table QR ordering platform for cafes and restaurants featuring a live theme studio, app-free variant customization and QRIS/e-wallet checkout, 1-click barista stock controls, Bluetooth/LAN thermal kitchen printing, and OpenAPI POS webhooks.
+  6. Scotchy (scotchy.jayss.id): Digital menu and table QR ordering platform for cafes and restaurants featuring a live theme studio, app-free variant customization and QRIS/e-wallet checkout, 1-click barista stock controls, Bluetooth/LAN thermal kitchen printing, and OpenAPI POS webhooks.
 - Workflow & Contact: Designs in Figma and codes in React, Next.js, TypeScript, Tailwind CSS, Node.js, and GSAP. Sprints take 3–6 weeks (MVP) or 2–3 months (full platform). Reachable via the /contact page, Instagram (@jasonn.doc), or GitHub.
 
 RESPONSE LENGTH & FORMAT RULES:

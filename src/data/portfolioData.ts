@@ -319,6 +319,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       ],
       imageType: 'scotchy',
       imageUrl: '/scotchy.png',
+      liveUrl: 'https://scotchy.jayss.id',
       accentColor: '#18181b',
       nextProjectId: 'zylo',
       nextProjectTitle: 'zylo | platform cloud & website hosting berkinerja tinggi'
@@ -642,6 +643,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       ],
       imageType: 'scotchy',
       imageUrl: '/scotchy.png',
+      liveUrl: 'https://scotchy.jayss.id',
       accentColor: '#18181b',
       nextProjectId: 'zylo',
       nextProjectTitle: 'zylo | high-performance website hosting & cloud platform'
@@ -965,6 +967,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       ],
       imageType: 'scotchy',
       imageUrl: '/scotchy.png',
+      liveUrl: 'https://scotchy.jayss.id',
       accentColor: '#18181b',
       nextProjectId: 'zylo',
       nextProjectTitle: 'zylo | hochperformantes web-hosting & cloud-plattform'
@@ -1288,6 +1291,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
       ],
       imageType: 'scotchy',
       imageUrl: '/scotchy.png',
+      liveUrl: 'https://scotchy.jayss.id',
       accentColor: '#18181b',
       nextProjectId: 'zylo',
       nextProjectTitle: 'zylo | 高性能Webホスティング & クラウドプラットフォーム'

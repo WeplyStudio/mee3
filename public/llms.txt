@@ -88,6 +88,7 @@ Jason (Steward Jason Liuwindra) is a designer and software engineer with over 5 
 
 ### 6. Scotchy — Digital Menu & QR Ordering Platform
 - **URL**: [https://jayss.id/project/scotchy](https://jayss.id/project/scotchy)
+- **Live URL**: [https://scotchy.jayss.id](https://scotchy.jayss.id)
 - **Category**: F&B Digital Menu & QR Ordering
 - **Role**: Creator & Full-Stack Engineer
 - **Year**: 2026
