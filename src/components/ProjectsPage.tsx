@@ -73,14 +73,14 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 sm:pb-16 items-start">
           {/* Left Column Label */}
           <div className="md:col-span-3">
-            <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 lowercase">
+            <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
               [{t.works}]
             </div>
           </div>
 
           {/* Right Column Intro Text */}
           <div className="md:col-span-9">
-            <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-3xl lowercase">
+            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl lowercase">
               {lang === 'id'
                 ? 'koleksi kurasi proyek unggulan yang saya bangun — zylo (perusahaan website hosting & platform cloud), trufin (web verifikasi keaslian instansi keuangan & pinjol), krigstudio (platform web pembuat undangan digital), waynx (platform realtime translator dengan fitur glosarium khusus), prolab (platform buat proyek & rekrut talenta pengembangan), dan scotchy (platform pembuat menu digital & pemesanan qr untuk kafe serta restoran). fokus saya adalah arsitektur kode yang bersih dan antarmuka yang bermakna.'
                 : lang === 'de'
@@ -92,7 +92,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pb-12 text-xs sm:text-[13px] font-mono-code text-zinc-400 select-none">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pb-12 text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 select-none">
           {filters.map((filter) => {
             const isActive = activeFilterId === filter.id;
             return (
@@ -101,8 +101,8 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setActiveFilterId(filter.id)}
-                className={`transition-colors flex items-center gap-1.5 cursor-pointer hover:text-black py-1 ${
-                  isActive ? 'text-zinc-900 font-semibold' : 'text-zinc-400'
+                className={`transition-colors flex items-center gap-1.5 cursor-pointer hover:text-black dark:hover:text-white py-1 ${
+                  isActive ? 'text-zinc-900 dark:text-white font-semibold' : 'text-zinc-400 dark:text-zinc-500'
                 }`}
               >
                 <span className="lowercase">{filter.label}</span>
@@ -116,7 +116,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
       <ScrollReveal distance={28}>
         <div className="py-12">
           {filteredProjects.length === 0 ? (
-            <div className="py-24 text-center text-zinc-400 text-xs font-mono-code lowercase">
+            <div className="py-24 text-center text-zinc-400 dark:text-zinc-500 text-xs font-mono-code lowercase">
               {t.noProjects}
             </div>
           ) : (
@@ -134,7 +134,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                       onSelectProject(project);
                     }
                   }}
-                  className="group cursor-pointer flex flex-col justify-between h-full hover:bg-zinc-50 transition-all duration-300 relative overflow-hidden rounded-xl"
+                  className="group cursor-pointer flex flex-col justify-between h-full hover:bg-zinc-50 dark:hover:bg-zinc-900/70 transition-all duration-300 relative overflow-hidden rounded-xl"
                 >
                   {/* High fidelity mockup frame */}
                   <div className="w-full aspect-[4/3] relative overflow-hidden bg-[#090a0f] rounded-xl">
@@ -147,14 +147,14 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                   <div className="p-4 sm:p-5 space-y-1.5">
                     <div
                       data-scroll-blur="true"
-                      className="text-xs sm:text-[13px] font-bold text-zinc-950 group-hover:text-blue-700 transition-colors lowercase leading-tight"
+                      className="text-xs sm:text-[13px] font-bold text-zinc-950 dark:text-zinc-100 group-hover:text-blue-700 dark:group-hover:text-sky-400 transition-colors lowercase leading-tight"
                     >
                       {project.title}
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-zinc-400 font-mono-code lowercase">
+                    <div className="flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500 font-mono-code lowercase">
                       <span>{project.client}</span>
                       {project.liveUrl && (
-                        <span className="inline-flex items-center gap-1.5 text-[10.5px] text-zinc-500 group-hover:text-zinc-900 transition-colors">
+                        <span className="inline-flex items-center gap-1.5 text-[10.5px] text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 transition-colors">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                           <span>{project.liveUrl.replace(/^https?:\/\//, '')}</span>
                         </span>
@@ -178,7 +178,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
       {/* Section 4: Editorial Statement Section [not the end] */}
       <ScrollReveal distance={28}>
         <section className="py-28 sm:py-36 md:py-44 px-6 text-center max-w-2xl mx-auto space-y-7 sm:space-y-9">
-          <div className="text-[12px] sm:text-xs text-zinc-400 font-mono-code lowercase tracking-wider">
+          <div className="text-[12px] sm:text-xs text-zinc-400 dark:text-zinc-500 font-mono-code lowercase tracking-wider">
             {t.buildTag || '[not the end]'}
           </div>
 
@@ -188,10 +188,10 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
           />
 
           <div className="space-y-3 pt-2 sm:pt-4">
-            <h3 className="text-xl sm:text-2xl md:text-3xl text-zinc-900 font-light tracking-tight leading-snug max-w-md mx-auto lowercase">
+            <h3 className="text-xl sm:text-2xl md:text-3xl text-zinc-900 dark:text-zinc-100 font-light tracking-tight leading-snug max-w-md mx-auto lowercase">
               {t.buildHeading}
             </h3>
-            <p className="text-xs sm:text-[13px] text-zinc-400 font-light lowercase pt-1">
+            <p className="text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-light lowercase pt-1">
               {t.buildSub}
             </p>
           </div>

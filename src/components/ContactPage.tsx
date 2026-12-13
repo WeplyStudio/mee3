@@ -180,12 +180,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
   };
 
   return (
-    <div className="min-h-screen bg-white text-zinc-800 pt-24 sm:pt-28 pb-12 px-6 sm:px-12 md:px-16 max-w-7xl mx-auto flex flex-col justify-between selection:bg-zinc-200">
+    <div className="min-h-screen bg-white dark:bg-[#09090b] text-zinc-800 dark:text-zinc-200 pt-24 sm:pt-28 pb-12 px-6 sm:px-12 md:px-16 max-w-7xl mx-auto flex flex-col justify-between selection:bg-zinc-200 dark:selection:bg-zinc-800">
       
       {/* Top Center Tag */}
       <div className="text-center pt-2 pb-12">
         <ScrollReveal delay={100} distance={10}>
-          <span className="text-[12px] sm:text-xs text-zinc-400 font-mono-code lowercase tracking-wider">
+          <span className="text-[12px] sm:text-xs text-zinc-400 dark:text-zinc-500 font-mono-code lowercase tracking-wider">
             {c.tag}
           </span>
         </ScrollReveal>
@@ -197,10 +197,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
           
           {/* Left Column Statement */}
           <div className="lg:col-span-4 space-y-2">
-            <h1 className="text-base sm:text-lg md:text-xl font-normal text-zinc-800 tracking-tight lowercase">
+            <h1 className="text-base sm:text-lg md:text-xl font-normal text-zinc-800 dark:text-zinc-100 tracking-tight lowercase">
               {c.headline}
             </h1>
-            <p className="text-xs sm:text-sm text-zinc-400 font-normal lowercase leading-relaxed">
+            <p className="text-xs sm:text-sm text-zinc-400 dark:text-zinc-500 font-normal lowercase leading-relaxed">
               {c.subheadline}
             </p>
           </div>
@@ -208,25 +208,25 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
           {/* Center Conversational Form Column */}
           <div className="lg:col-span-7 lg:col-start-6">
             {isSuccess ? (
-              <div className="p-8 rounded-2xl bg-zinc-100/80 border border-zinc-200/80 space-y-4 max-w-md">
-                <div className="flex items-center gap-2.5 text-zinc-900 font-medium text-sm lowercase">
-                  <CheckCircle2 size={18} className="text-emerald-600" />
+              <div className="p-8 rounded-2xl bg-zinc-100/80 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-4 max-w-md">
+                <div className="flex items-center gap-2.5 text-zinc-900 dark:text-zinc-100 font-medium text-sm lowercase">
+                  <CheckCircle2 size={18} className="text-emerald-600 dark:text-emerald-400" />
                   <span>{c.successTitle}</span>
                 </div>
-                <p className="text-xs text-zinc-600 leading-relaxed lowercase">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed lowercase">
                   {c.successDesc}
                 </p>
                 <button
                   type="button"
                   onClick={() => setIsSuccess(false)}
-                  className="text-xs font-mono-code text-zinc-900 underline hover:text-zinc-600 transition-colors cursor-pointer lowercase pt-2"
+                  className="text-xs font-mono-code text-zinc-900 dark:text-zinc-100 underline hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors cursor-pointer lowercase pt-2"
                 >
                   {c.sendAnother}
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-8 max-w-lg">
-                <div className="space-y-6 text-base sm:text-lg md:text-xl font-normal text-zinc-800 leading-relaxed lowercase">
+                <div className="space-y-6 text-base sm:text-lg md:text-xl font-normal text-zinc-800 dark:text-zinc-200 leading-relaxed lowercase">
                   
                   {/* Sentence 1: Hello jason, i'm [your name]. */}
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-2">
@@ -237,28 +237,28 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       placeholder={c.namePlaceholder}
-                      className="bg-transparent border-b border-zinc-300 focus:border-zinc-800 text-zinc-900 placeholder:text-zinc-300 focus:outline-hidden px-1 py-0.5 text-base sm:text-lg md:text-xl font-normal transition-colors min-w-[160px] inline-block lowercase"
+                      className="bg-transparent border-b border-zinc-300 dark:border-zinc-700 focus:border-zinc-800 dark:focus:border-zinc-200 text-zinc-900 dark:text-white placeholder:text-zinc-300 dark:placeholder:text-zinc-600 focus:outline-hidden px-1 py-0.5 text-base sm:text-lg md:text-xl font-normal transition-colors min-w-[160px] inline-block lowercase"
                     />
                     <span>.</span>
                   </div>
 
                   {/* Sentence 2: What i wanted to write to you */}
                   <div>
-                    <span className="block text-zinc-800">{c.writeTopic}</span>
+                    <span className="block text-zinc-800 dark:text-zinc-200">{c.writeTopic}</span>
                   </div>
 
                   {/* Sentence 3: "whatever is on your mind." */}
                   <div className="relative pt-1 pb-2">
-                    <span className="text-zinc-300 text-2xl font-serif select-none mr-1.5 align-top">“</span>
+                    <span className="text-zinc-300 dark:text-zinc-700 text-2xl font-serif select-none mr-1.5 align-top">“</span>
                     <textarea
                       rows={2}
                       required
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       placeholder={c.messagePlaceholder}
-                      className="w-[90%] sm:w-[92%] bg-transparent border-b border-zinc-300 focus:border-zinc-800 text-zinc-900 placeholder:text-zinc-300 focus:outline-hidden px-1 py-1 text-base sm:text-lg md:text-xl font-normal transition-colors resize-none leading-relaxed inline-block lowercase"
+                      className="w-[90%] sm:w-[92%] bg-transparent border-b border-zinc-300 dark:border-zinc-700 focus:border-zinc-800 dark:focus:border-zinc-200 text-zinc-900 dark:text-white placeholder:text-zinc-300 dark:placeholder:text-zinc-600 focus:outline-hidden px-1 py-1 text-base sm:text-lg md:text-xl font-normal transition-colors resize-none leading-relaxed inline-block lowercase"
                     />
-                    <span className="text-zinc-300 text-2xl font-serif select-none ml-1 align-bottom">”</span>
+                    <span className="text-zinc-300 dark:text-zinc-700 text-2xl font-serif select-none ml-1 align-bottom">”</span>
                   </div>
 
                   {/* Sentence 4: You can reach me at [your email]. */}
@@ -270,7 +270,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder={c.emailPlaceholder}
-                      className="bg-transparent border-b border-zinc-300 focus:border-zinc-800 text-zinc-900 placeholder:text-zinc-300 focus:outline-hidden px-1 py-0.5 text-base sm:text-lg md:text-xl font-normal transition-colors min-w-[200px] inline-block lowercase"
+                      className="bg-transparent border-b border-zinc-300 dark:border-zinc-700 focus:border-zinc-800 dark:focus:border-zinc-200 text-zinc-900 dark:text-white placeholder:text-zinc-300 dark:placeholder:text-zinc-600 focus:outline-hidden px-1 py-0.5 text-base sm:text-lg md:text-xl font-normal transition-colors min-w-[200px] inline-block lowercase"
                     />
                     <span>.</span>
                   </div>
@@ -294,27 +294,27 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
                     disabled={!isFormValid || isSubmitting}
                     className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-md text-xs font-mono-code transition-all duration-300 lowercase ${
                       isFormValid && !isSubmitting
-                        ? 'bg-zinc-800 hover:bg-black text-white cursor-pointer active:scale-95 shadow-xs'
-                        : 'bg-zinc-300 text-zinc-500 cursor-not-allowed select-none opacity-80'
+                        ? 'bg-zinc-800 hover:bg-black text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 cursor-pointer active:scale-95 shadow-xs'
+                        : 'bg-zinc-300 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-500 cursor-not-allowed select-none opacity-80'
                     }`}
                   >
                     {isSubmitting ? (
                       <Loader2 size={12} className="animate-spin" />
                     ) : (
-                      <span className={`w-1.5 h-1.5 rounded-full ${isFormValid ? 'bg-emerald-400' : 'bg-zinc-400'}`}></span>
+                      <span className={`w-1.5 h-1.5 rounded-full ${isFormValid ? 'bg-emerald-400 dark:bg-emerald-500' : 'bg-zinc-400 dark:bg-zinc-600'}`}></span>
                     )}
                     <span>{isSubmitting ? c.btnSending : c.btnSend}</span>
                   </button>
 
                   {/* Plain unadorned text notice right beside the button */}
                   {!isFormValid && !isSubmitting && (
-                    <span className="text-xs font-mono-code text-zinc-400 lowercase select-none">
+                    <span className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase select-none">
                       {getFormStatusText(hasName, hasMessage, hasEmail, isEmailValid, isCaptchaValid, formData.email, lang)}
                     </span>
                   )}
 
                   {errorMessage && isFormValid && (
-                    <span className="text-xs font-mono-code text-rose-500 lowercase">
+                    <span className="text-xs font-mono-code text-rose-500 dark:text-rose-400 lowercase">
                       {errorMessage}
                     </span>
                   )}
@@ -329,13 +329,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
 
       {/* Bottom Footer Section */}
       <ScrollReveal distance={20}>
-        <div className="pt-16 pb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs font-mono-code text-zinc-400">
+        <div className="pt-16 pb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs font-mono-code text-zinc-400 dark:text-zinc-500">
           
           {/* Left: hello@itsjason.my.id */}
           <div className="flex items-center gap-3">
             <a
               href={`mailto:${c.email}`}
-              className="text-zinc-800 hover:text-black transition-colors font-sans lowercase font-normal"
+              className="text-zinc-800 dark:text-zinc-200 hover:text-black dark:hover:text-white transition-colors font-sans lowercase font-normal"
             >
               {c.email}
             </a>
@@ -343,21 +343,21 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
 
           {/* Right: instagram, github */}
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 text-zinc-800 font-sans font-normal">
+            <div className="flex items-center gap-2 text-zinc-800 dark:text-zinc-200 font-sans font-normal">
               <a
                 href="https://instagram.com/jasonn.doc"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-black transition-colors lowercase"
+                className="hover:text-black dark:hover:text-white transition-colors lowercase"
               >
                 instagram
               </a>
-              <span className="text-zinc-300">,</span>
+              <span className="text-zinc-300 dark:text-zinc-700">,</span>
               <a
                 href="https://github.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-black transition-colors lowercase"
+                className="hover:text-black dark:hover:text-white transition-colors lowercase"
               >
                 github
               </a>

@@ -105,8 +105,8 @@ export const EncryptedPrinciple: React.FC<EncryptedPrincipleProps> = ({
       aria-label={`Principle: ${text}. Click to decrypt animation.`}
       className={`group relative inline-flex items-center gap-2 cursor-pointer select-none py-1 px-1.5 -mx-1.5 rounded-sm transition-all duration-200 active:scale-[0.99] ${
         isAnimating
-          ? 'text-black font-mono-code font-medium tracking-tight bg-zinc-100/80'
-          : 'text-zinc-700 hover:text-black'
+          ? 'text-black dark:text-white font-mono-code font-medium tracking-tight bg-zinc-100/80 dark:bg-zinc-800/80'
+          : 'text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white'
       } ${className}`}
       title="click to encrypt/decrypt"
     >
@@ -118,8 +118,8 @@ export const EncryptedPrinciple: React.FC<EncryptedPrincipleProps> = ({
       <span
         className={`text-[10px] font-mono-code transition-all duration-200 ${
           isAnimating
-            ? 'opacity-100 text-zinc-900 animate-pulse'
-            : 'opacity-0 group-hover:opacity-40 text-zinc-400'
+            ? 'opacity-100 text-zinc-900 dark:text-zinc-100 animate-pulse'
+            : 'opacity-0 group-hover:opacity-40 text-zinc-400 dark:text-zinc-500'
         }`}
       >
         {isAnimating ? '⌁' : '//'}

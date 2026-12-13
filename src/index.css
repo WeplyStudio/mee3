@@ -1,4 +1,15 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --notes-hole-bg: #ffffff;
+  --dot-grid-color: #e2e8f0;
+}
+
+.dark {
+  --notes-hole-bg: #09090b;
+  --dot-grid-color: #27272a;
+}
 
 @theme {
   --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;

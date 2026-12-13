@@ -229,7 +229,7 @@ const HorizontalPerforationRow: React.FC = () => (
     aria-hidden="true"
     className="w-full h-[14px] pointer-events-none select-none"
     style={{
-      backgroundImage: 'radial-gradient(circle, #ffffff 5px, transparent 5.6px)',
+      backgroundImage: 'radial-gradient(circle, var(--notes-hole-bg, #ffffff) 5px, transparent 5.6px)',
       backgroundSize: '18px 14px',
       backgroundPosition: 'center center',
       backgroundRepeat: 'repeat-x',
@@ -247,7 +247,7 @@ const VerticalPerforationSeam: React.FC<{ position: 'left' | 'right' }> = ({ pos
       position === 'left' ? '-left-[7px]' : '-right-[7px]'
     }`}
     style={{
-      backgroundImage: 'radial-gradient(circle, #ffffff 5px, transparent 5.6px)',
+      backgroundImage: 'radial-gradient(circle, var(--notes-hole-bg, #ffffff) 5px, transparent 5.6px)',
       backgroundSize: '14px 18px',
       backgroundPosition: 'center center',
       backgroundRepeat: 'repeat-y',
@@ -270,11 +270,11 @@ const StampCard: React.FC<{
         onSelect(note.slug);
       }}
       onMouseEnter={() => uiSfx.playHover()}
-      className="group relative flex flex-col justify-between text-left bg-[#F7F7F7] hover:bg-[#F3F3F3] transition-colors duration-200 p-2.5 sm:p-5 md:p-6 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-zinc-900 h-full"
+      className="group relative flex flex-col justify-between text-left bg-[#F7F7F7] dark:bg-[#141417] hover:bg-[#F3F3F3] dark:hover:bg-[#1b1b20] transition-colors duration-200 p-2.5 sm:p-5 md:p-6 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 h-full"
       aria-label={`${loc.title} — ${note.stampDate}`}
     >
       {/* Top Square Monochrome Dithered Pixel Artwork */}
-      <div className="w-full overflow-hidden bg-white">
+      <div className="w-full overflow-hidden bg-white dark:bg-zinc-900">
         <DitheredStampArtwork
           artworkId={note.artworkId}
           inkColor={note.inkColor}
@@ -344,7 +344,7 @@ export const NotesStampSheet: React.FC<{
   return (
     <div
       aria-label={lang === 'id' ? 'Daftar catatan blog' : 'Blog notes archive'}
-      className={`relative bg-[#F7F7F7] px-1.5 sm:px-3 py-1 ${sheetWidthClass}`}
+      className={`relative bg-[#F7F7F7] dark:bg-[#141417] px-1.5 sm:px-3 py-1 ${sheetWidthClass}`}
     >
       {/* Outer Left & Right Sheet Edge Perforations */}
       <VerticalPerforationSeam position="left" />
@@ -394,7 +394,7 @@ export const NotesStampSheet: React.FC<{
 
 export const NotesIndexPage: React.FC<NotesIndexPageProps> = ({ lang, onSelectNote }) => {
   return (
-    <main className="min-h-screen bg-white text-[#121212] pt-24 sm:pt-28 pb-20 sm:pb-28 px-2.5 sm:px-6 lg:px-10">
+    <main className="min-h-screen bg-white dark:bg-[#09090b] text-[#121212] dark:text-zinc-100 pt-24 sm:pt-28 pb-20 sm:pb-28 px-2.5 sm:px-6 lg:px-10">
       <div className="max-w-[1380px] mx-auto">
         <h1 className="sr-only">
           {lang === 'id' ? 'Catatan & Esai — Jason' : 'Notes & Essays — Jason'}

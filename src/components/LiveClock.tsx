@@ -23,7 +23,7 @@ export const LiveClock: React.FC = () => {
   }, []);
 
   return (
-    <span className="text-zinc-500 font-mono-code select-none">
+    <span className="text-zinc-500 dark:text-zinc-400 font-mono-code select-none">
       {timeStr}
     </span>
   );

@@ -1,13 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { Sun, Moon, Monitor } from 'lucide-react';
 import { Language } from '../types';
 import { uiSfx } from '../utils/audio';
+import { ThemeMode } from '../utils/theme';
 
 interface Props {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   lang?: Language;
   onSelectLang?: (l: Language) => void;
+  themeMode?: ThemeMode;
+  onChangeTheme?: (mode: ThemeMode) => void;
   isAudioPlaying: boolean;
   onToggleAudio: () => void;
   onOpenContact: () => void;
@@ -72,6 +76,9 @@ interface MenuLocaleStrings {
   storeReviews: string;
   storeCart: string;
   backToPortfolio: string;
+  themeLight: string;
+  themeDark: string;
+  themeSystem: string;
 }
 
 const MENU_LOCALE_LABELS: Record<Language, MenuLocaleStrings> = {
@@ -89,6 +96,9 @@ const MENU_LOCALE_LABELS: Record<Language, MenuLocaleStrings> = {
     storeReviews: 'ulasan',
     storeCart: 'keranjang',
     backToPortfolio: 'portofolio',
+    themeLight: 'terang',
+    themeDark: 'gelap',
+    themeSystem: 'sistem',
   },
   en: {
     lendAnEar: 'lend an ear',
@@ -104,6 +114,9 @@ const MENU_LOCALE_LABELS: Record<Language, MenuLocaleStrings> = {
     storeReviews: 'reviews',
     storeCart: 'cart',
     backToPortfolio: 'portfolio',
+    themeLight: 'light',
+    themeDark: 'dark',
+    themeSystem: 'system',
   },
   de: {
     lendAnEar: 'hintergrundsound',
@@ -119,6 +132,9 @@ const MENU_LOCALE_LABELS: Record<Language, MenuLocaleStrings> = {
     storeReviews: 'bewertungen',
     storeCart: 'warenkorb',
     backToPortfolio: 'portfolio',
+    themeLight: 'hell',
+    themeDark: 'dunkel',
+    themeSystem: 'system',
   },
   ja: {
     lendAnEar: '環境音を聴く',
@@ -134,6 +150,9 @@ const MENU_LOCALE_LABELS: Record<Language, MenuLocaleStrings> = {
     storeReviews: 'レビュー',
     storeCart: 'カート',
     backToPortfolio: 'ポートフォリオ',
+    themeLight: 'ライト',
+    themeDark: 'ダーク',
+    themeSystem: 'システム',
   },
 };
 
@@ -142,6 +161,8 @@ export const MorphingMenu: React.FC<Props> = ({
   setIsOpen,
   lang = 'en',
   onSelectLang,
+  themeMode = 'system',
+  onChangeTheme,
   isAudioPlaying,
   onToggleAudio,
   onOpenContact,
@@ -276,7 +297,7 @@ export const MorphingMenu: React.FC<Props> = ({
             transformOrigin: 'top center',
             borderRadius: isOpen ? 20 : 8,
           }}
-          className={`relative bg-[#0e0e0e] text-white border border-white/[0.07] shadow-[0_20px_60px_rgba(0,0,0,0.42)] overflow-hidden select-none ${
+          className={`relative bg-[#0e0e0e] dark:bg-[#141417] text-white border border-white/[0.07] dark:border-white/[0.14] shadow-[0_20px_60px_rgba(0,0,0,0.42)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden select-none ${
             isOpen ? 'w-[296px] sm:w-[330px]' : 'w-[184px]'
           }`}
           onClick={(e) => e.stopPropagation()}
@@ -400,6 +421,46 @@ export const MorphingMenu: React.FC<Props> = ({
                   );
                 })}
               </nav>
+
+              {/* Theme Mode Segmented Selector (Light / Dark / System) */}
+              {onChangeTheme && (
+                <div
+                  role="group"
+                  aria-label="Theme mode"
+                  className="mb-3 p-1 rounded-[10px] bg-white/[0.04] border border-white/[0.08] grid grid-cols-3 gap-1"
+                >
+                  {(
+                    [
+                      { id: 'light', label: labels.themeLight, Icon: Sun },
+                      { id: 'dark', label: labels.themeDark, Icon: Moon },
+                      { id: 'system', label: labels.themeSystem, Icon: Monitor },
+                    ] as const
+                  ).map(({ id, label, Icon }) => {
+                    const active = themeMode === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          uiSfx.playSwitch();
+                          onChangeTheme(id);
+                        }}
+                        onMouseEnter={() => uiSfx.playHover()}
+                        className={`inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-[7px] text-[11px] font-mono-code lowercase transition-all cursor-pointer whitespace-nowrap ${
+                          active
+                            ? 'bg-white text-zinc-950 font-medium shadow-xs'
+                            : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        <Icon size={11} className="shrink-0" aria-hidden="true" />
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               {/* Bottom Row: [jason]  |  instagram  github */}
               <div className="flex items-center justify-between gap-4 pt-1">

@@ -54,10 +54,10 @@ export const BottomScrollProgress: React.FC<BottomScrollProgressProps> = ({ curr
     <aside
       aria-hidden="true"
       aria-label="Scroll progress indicator"
-      className="fixed bottom-0 left-0 right-0 w-full h-[3.5px] z-50 pointer-events-none bg-black/5"
+      className="fixed bottom-0 left-0 right-0 w-full h-[3.5px] z-50 pointer-events-none bg-black/5 dark:bg-white/10"
     >
       <div
-        className="h-full bg-black transition-transform duration-75 ease-out will-change-transform origin-left"
+        className="h-full bg-black dark:bg-white transition-transform duration-75 ease-out will-change-transform origin-left"
         style={{
           transform: `scaleX(${scrollProgress})`,
         }}

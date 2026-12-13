@@ -131,6 +131,8 @@ export const FooterLogo3D: React.FC<FooterLogo3DProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isActiveRef = useRef(isActive);
   isActiveRef.current = isActive;
+  const piecesRef = useRef<PieceMeta[]>([]);
+  const shadowMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -207,8 +209,9 @@ export const FooterLogo3D: React.FC<FooterLogo3DProps> = ({
       map: shadowTex,
       transparent: true,
       depthWrite: false,
-      opacity: 0.78,
+      opacity: isWhite ? 0.25 : 0.78,
     });
+    shadowMatRef.current = shadowMat;
     const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
     shadowPlane.rotation.x = -Math.PI / 2;
     shadowPlane.position.set(0, -1.96, 0);
@@ -269,8 +272,8 @@ export const FooterLogo3D: React.FC<FooterLogo3DProps> = ({
       geo.computeVertexNormals();
 
       const mat = new THREE.MeshPhysicalMaterial({
-        color: isWhite ? 0xffffff : 0x0b0b0e,
-        metalness: isWhite ? 0.08 : 0.35,
+        color: isWhite ? 0xfafafa : 0x0b0b0e,
+        metalness: isWhite ? 0.14 : 0.35,
         roughness: isWhite ? 0.12 : 0.14,
         clearcoat: 1.0,
         clearcoatRoughness: 0.06,
@@ -300,6 +303,7 @@ export const FooterLogo3D: React.FC<FooterLogo3DProps> = ({
       pieceMeshes.push(mesh);
       logoPivot.add(mesh);
     });
+    piecesRef.current = pieces;
 
     // Interaction State
     const mouseGlobal = new THREE.Vector2(0, 0);
@@ -534,8 +538,10 @@ export const FooterLogo3D: React.FC<FooterLogo3DProps> = ({
         p.mesh.geometry.dispose();
         p.mat.dispose();
       });
+      piecesRef.current = [];
       shadowGeo.dispose();
       shadowMat.dispose();
+      shadowMatRef.current = null;
       shadowTex.dispose();
       envRT.dispose();
       renderer.dispose();
@@ -544,6 +550,18 @@ export const FooterLogo3D: React.FC<FooterLogo3DProps> = ({
       }
     };
   }, []);
+
+  useEffect(() => {
+    piecesRef.current.forEach((piece) => {
+      piece.mat.color.setHex(isWhite ? 0xfafafa : 0x0b0b0e);
+      piece.mat.metalness = isWhite ? 0.14 : 0.35;
+      piece.mat.roughness = isWhite ? 0.12 : 0.14;
+      piece.mat.needsUpdate = true;
+    });
+    if (shadowMatRef.current) {
+      shadowMatRef.current.opacity = isWhite ? 0.25 : 0.78;
+    }
+  }, [isWhite]);
 
   return (
     <div

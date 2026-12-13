@@ -220,21 +220,21 @@ export const AntiSpamCaptcha = forwardRef<CaptchaRef, AntiSpamCaptchaProps>(
         {variant === 'conversational' ? (
           <div className="space-y-2">
             {/* Conversational Sentence Anti-Spam Check */}
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-2 text-base sm:text-lg md:text-xl font-normal text-zinc-800 leading-relaxed lowercase">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-2 text-base sm:text-lg md:text-xl font-normal text-zinc-800 dark:text-zinc-200 leading-relaxed lowercase">
               <span>{t.proveHumanPrefix}</span>
-              <span className="font-mono-code text-zinc-800 bg-zinc-200/70 border border-zinc-300/80 px-2 py-0.5 rounded text-sm sm:text-base font-semibold select-none">
+              <span className="font-mono-code text-zinc-800 dark:text-zinc-100 bg-zinc-200/70 dark:bg-zinc-800 border border-zinc-300/80 dark:border-zinc-700 px-2 py-0.5 rounded text-sm sm:text-base font-semibold select-none">
                 {question.num1} {question.operator} {question.num2}
               </span>
               <button
                 type="button"
                 onClick={refreshChallenge}
                 title={t.refreshTooltip}
-                className="p-1 rounded text-zinc-400 hover:text-zinc-800 transition-colors cursor-pointer inline-flex items-center align-middle"
+                className="p-1 rounded text-zinc-400 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer inline-flex items-center align-middle"
                 aria-label="Refresh math challenge"
               >
                 <RefreshCw
                   size={13}
-                  className={`transition-transform duration-300 ${isRefreshing ? 'rotate-180 text-zinc-800' : ''}`}
+                  className={`transition-transform duration-300 ${isRefreshing ? 'rotate-180 text-zinc-800 dark:text-zinc-200' : ''}`}
                 />
               </button>
               <span>=</span>
@@ -250,14 +250,14 @@ export const AntiSpamCaptcha = forwardRef<CaptchaRef, AntiSpamCaptchaProps>(
                   placeholder={t.mathPlaceholder}
                   className={`w-20 bg-transparent border-b text-center font-normal transition-colors px-1 py-0.5 text-base sm:text-lg md:text-xl focus:outline-hidden lowercase ${
                     status === 'valid'
-                      ? 'border-emerald-500 text-emerald-950 font-medium'
+                      ? 'border-emerald-500 text-emerald-950 dark:text-emerald-300 font-medium'
                       : status === 'invalid'
-                      ? 'border-rose-400 text-rose-950 focus:border-rose-600'
-                      : 'border-zinc-300 focus:border-zinc-800 text-zinc-900 placeholder:text-zinc-300'
+                      ? 'border-rose-400 text-rose-950 dark:text-rose-300 focus:border-rose-600'
+                      : 'border-zinc-300 dark:border-zinc-700 focus:border-zinc-800 dark:focus:border-zinc-200 text-zinc-900 dark:text-white placeholder:text-zinc-300 dark:placeholder:text-zinc-600'
                   }`}
                 />
                 {status === 'valid' && (
-                  <span className="absolute -right-5 top-1/2 -translate-y-1/2 text-emerald-600">
+                  <span className="absolute -right-5 top-1/2 -translate-y-1/2 text-emerald-600 dark:text-emerald-400">
                     <Check size={15} className="stroke-[2.5]" />
                   </span>
                 )}
@@ -267,14 +267,14 @@ export const AntiSpamCaptcha = forwardRef<CaptchaRef, AntiSpamCaptchaProps>(
 
             {/* Subtle Validation Feedback */}
             {status === 'valid' && (
-              <div className="flex items-center gap-1.5 text-xs font-mono-code text-emerald-600 lowercase pt-0.5">
+              <div className="flex items-center gap-1.5 text-xs font-mono-code text-emerald-600 dark:text-emerald-400 lowercase pt-0.5">
                 <ShieldCheck size={13} />
                 <span>{t.verified}</span>
               </div>
             )}
 
             {status === 'invalid' && errorMessage && (
-              <div className="flex items-center gap-1.5 text-xs font-mono-code text-rose-600 animate-in fade-in lowercase pt-0.5">
+              <div className="flex items-center gap-1.5 text-xs font-mono-code text-rose-600 dark:text-rose-400 animate-in fade-in lowercase pt-0.5">
                 <ShieldAlert size={13} />
                 <span>{errorMessage}</span>
               </div>
@@ -285,27 +285,27 @@ export const AntiSpamCaptcha = forwardRef<CaptchaRef, AntiSpamCaptchaProps>(
           <div
             className={`p-3 rounded-xl border transition-all duration-300 ${
               status === 'valid'
-                ? 'bg-emerald-50/60 border-emerald-300'
+                ? 'bg-emerald-50/60 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800/70'
                 : status === 'invalid'
-                ? 'bg-rose-50/60 border-rose-300'
-                : 'bg-zinc-100/70 border-zinc-200/80 hover:border-zinc-300'
+                ? 'bg-rose-50/60 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800/70'
+                : 'bg-zinc-100/70 dark:bg-zinc-900 border-zinc-200/80 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
             }`}
           >
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <div className="flex items-center justify-between sm:justify-start gap-2 bg-white px-3 py-1.5 rounded-lg border border-zinc-200/90 shadow-2xs select-none">
-                <span className="font-mono-code font-bold text-sm tracking-wider text-zinc-800">
+              <div className="flex items-center justify-between sm:justify-start gap-2 bg-white dark:bg-zinc-950 px-3 py-1.5 rounded-lg border border-zinc-200/90 dark:border-zinc-800 shadow-2xs select-none">
+                <span className="font-mono-code font-bold text-sm tracking-wider text-zinc-800 dark:text-zinc-100">
                   {question.num1} {question.operator} {question.num2} = ?
                 </span>
                 <button
                   type="button"
                   onClick={refreshChallenge}
                   title={t.refreshTooltip}
-                  className="p-1 rounded-md text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-all cursor-pointer"
+                  className="p-1 rounded-md text-zinc-400 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all cursor-pointer"
                   aria-label="Refresh Captcha"
                 >
                   <RefreshCw
                     size={12}
-                    className={`transition-transform duration-300 ${isRefreshing ? 'rotate-180 text-zinc-800' : ''}`}
+                    className={`transition-transform duration-300 ${isRefreshing ? 'rotate-180 text-zinc-800 dark:text-zinc-200' : ''}`}
                   />
                 </button>
               </div>
@@ -320,17 +320,17 @@ export const AntiSpamCaptcha = forwardRef<CaptchaRef, AntiSpamCaptchaProps>(
                   value={userInput}
                   onChange={(e) => handleInputChange(e.target.value)}
                   placeholder={t.mathPlaceholder}
-                  className={`w-full bg-white px-3 py-1.5 text-xs sm:text-sm font-mono-code rounded-lg border focus:outline-hidden transition-colors ${
+                  className={`w-full bg-white dark:bg-zinc-950 px-3 py-1.5 text-xs sm:text-sm font-mono-code rounded-lg border focus:outline-hidden transition-colors ${
                     status === 'valid'
-                      ? 'border-emerald-500 text-emerald-950 pr-8'
+                      ? 'border-emerald-500 text-emerald-950 dark:text-emerald-300 pr-8'
                       : status === 'invalid'
-                      ? 'border-rose-400 text-rose-950 focus:border-rose-600'
-                      : 'border-zinc-300 focus:border-zinc-800 text-zinc-900 placeholder:text-zinc-400'
+                      ? 'border-rose-400 text-rose-950 dark:text-rose-300 focus:border-rose-600'
+                      : 'border-zinc-300 dark:border-zinc-700 focus:border-zinc-800 dark:focus:border-zinc-200 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500'
                   }`}
                 />
 
                 {status === 'valid' && (
-                  <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center text-emerald-600">
+                  <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center text-emerald-600 dark:text-emerald-400">
                     <Check size={14} className="stroke-[2.5]" />
                   </div>
                 )}
@@ -338,14 +338,14 @@ export const AntiSpamCaptcha = forwardRef<CaptchaRef, AntiSpamCaptchaProps>(
             </div>
 
             {status === 'valid' && (
-              <div className="mt-2 flex items-center gap-1.5 text-[11px] font-mono-code text-emerald-700">
+              <div className="mt-2 flex items-center gap-1.5 text-[11px] font-mono-code text-emerald-700 dark:text-emerald-400">
                 <ShieldCheck size={12} />
                 <span>{t.verified}</span>
               </div>
             )}
 
             {status === 'invalid' && errorMessage && (
-              <div className="mt-2 flex items-center gap-1.5 text-[11px] font-mono-code text-rose-600 animate-in fade-in">
+              <div className="mt-2 flex items-center gap-1.5 text-[11px] font-mono-code text-rose-600 dark:text-rose-400 animate-in fade-in">
                 <ShieldAlert size={12} />
                 <span>{errorMessage}</span>
               </div>

@@ -414,18 +414,18 @@ export const ProjectDetailPage: React.FC<Props> = ({
   const activeScreen = selectedScreenIndex !== null ? screenItems[selectedScreenIndex] : null;
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900 font-sans selection:bg-zinc-900 selection:text-white pt-24 sm:pt-32">
+    <div className="min-h-screen bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 font-sans selection:bg-zinc-900 dark:selection:bg-zinc-100 selection:text-white dark:selection:text-zinc-900 pt-24 sm:pt-32">
       <main className="max-w-5xl mx-auto px-6 sm:px-12 space-y-16 sm:space-y-24 pb-20">
         {/* ------------------------------------------------------------- */}
         {/* HERO: Project Title & Summary */}
         {/* ------------------------------------------------------------- */}
         <ScrollReveal distance={28}>
           <section className="space-y-6">
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 leading-[1.1] lowercase">
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-zinc-900 dark:text-white leading-[1.1] lowercase">
               {project.title}
             </h1>
 
-            <p className="text-xs sm:text-[13.5px] text-zinc-600 leading-relaxed max-w-3xl font-normal lowercase">
+            <p className="text-xs sm:text-[13.5px] text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl font-normal lowercase">
               {project.summary || project.description}
             </p>
 
@@ -445,11 +445,11 @@ export const ProjectDetailPage: React.FC<Props> = ({
                     href={safeLiveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-1.5 text-white font-sans text-xs sm:text-[13px] rounded-[8px] sm:rounded-[9px] shadow-xs hover:shadow-sm transition-all duration-300 cursor-pointer select-none bg-zinc-800 hover:bg-black active:scale-95"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-1.5 text-white dark:text-zinc-950 font-sans text-xs sm:text-[13px] rounded-[8px] sm:rounded-[9px] shadow-xs hover:shadow-sm transition-all duration-300 cursor-pointer select-none bg-zinc-800 hover:bg-black dark:bg-zinc-100 dark:hover:bg-white active:scale-95"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 dark:bg-emerald-500"></span>
                     <span className="font-medium lowercase">{project.liveUrl.replace(/^https?:\/\//, '')}</span>
-                    <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 text-zinc-300 ml-0.5" />
+                    <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 text-zinc-300 dark:text-zinc-600 ml-0.5" />
                   </a>
                 </div>
               );
@@ -458,37 +458,37 @@ export const ProjectDetailPage: React.FC<Props> = ({
             {/* 4 Metadata Columns */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-8 sm:pt-10">
               <div className="space-y-1">
-                <div className="text-[11px] font-mono-code text-zinc-400 lowercase">
+                <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                   {l.company}
                 </div>
-                <div className="text-xs sm:text-[13px] font-medium text-zinc-900 lowercase">
+                <div className="text-xs sm:text-[13px] font-medium text-zinc-900 dark:text-zinc-100 lowercase">
                   {project.company || project.client}
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="text-[11px] font-mono-code text-zinc-400 lowercase">
+                <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                   {l.role}
                 </div>
-                <div className="text-xs sm:text-[13px] font-medium text-zinc-900 lowercase">
+                <div className="text-xs sm:text-[13px] font-medium text-zinc-900 dark:text-zinc-100 lowercase">
                   {project.role}
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="text-[11px] font-mono-code text-zinc-400 lowercase">
+                <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                   {l.type}
                 </div>
-                <div className="text-xs sm:text-[13px] font-medium text-zinc-900 lowercase">
+                <div className="text-xs sm:text-[13px] font-medium text-zinc-900 dark:text-zinc-100 lowercase">
                   {project.type || project.category}
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="text-[11px] font-mono-code text-zinc-400 lowercase">
+                <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                   {l.tech}
                 </div>
-                <div className="text-xs sm:text-[13px] font-mono-code text-zinc-800 lowercase">
+                <div className="text-xs sm:text-[13px] font-mono-code text-zinc-800 dark:text-zinc-200 lowercase">
                   {project.tech}
                 </div>
               </div>
@@ -503,10 +503,10 @@ export const ProjectDetailPage: React.FC<Props> = ({
           {/* [problem] */}
           <ScrollReveal distance={24}>
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-16 items-start">
-              <div className="md:col-span-3 text-xs sm:text-[13px] font-mono-code text-zinc-400 lowercase">
+              <div className="md:col-span-3 text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                 {l.problem}
               </div>
-              <p className="md:col-span-9 text-xs sm:text-[13px] text-zinc-700 leading-relaxed max-w-2xl">
+              <p className="md:col-span-9 text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-2xl">
                 {project.problem}
               </p>
             </div>
@@ -515,10 +515,10 @@ export const ProjectDetailPage: React.FC<Props> = ({
           {/* [decisions] */}
           <ScrollReveal distance={24}>
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-16 items-start">
-              <div className="md:col-span-3 text-xs sm:text-[13px] font-mono-code text-zinc-400 lowercase">
+              <div className="md:col-span-3 text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                 {l.decisions}
               </div>
-              <p className="md:col-span-9 text-xs sm:text-[13px] text-zinc-700 leading-relaxed max-w-2xl">
+              <p className="md:col-span-9 text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-2xl">
                 {project.decisions}
               </p>
             </div>
@@ -528,10 +528,10 @@ export const ProjectDetailPage: React.FC<Props> = ({
           {project.challenge && (
             <ScrollReveal distance={24}>
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-16 items-start">
-                <div className="md:col-span-3 text-xs sm:text-[13px] font-mono-code text-zinc-400 lowercase">
+                <div className="md:col-span-3 text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                   {l.challenge}
                 </div>
-                <p className="md:col-span-9 text-xs sm:text-[13px] text-zinc-700 leading-relaxed max-w-2xl">
+                <p className="md:col-span-9 text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-2xl">
                   {project.challenge}
                 </p>
               </div>
@@ -541,10 +541,10 @@ export const ProjectDetailPage: React.FC<Props> = ({
           {/* [impact] */}
           <ScrollReveal distance={24}>
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-16 items-start">
-              <div className="md:col-span-3 text-xs sm:text-[13px] font-mono-code text-zinc-400 lowercase">
+              <div className="md:col-span-3 text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                 {l.impact}
               </div>
-              <p className="md:col-span-9 text-xs sm:text-[13px] text-zinc-700 leading-relaxed max-w-2xl">
+              <p className="md:col-span-9 text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-2xl">
                 {project.impact}
               </p>
             </div>
@@ -558,7 +558,7 @@ export const ProjectDetailPage: React.FC<Props> = ({
           <section className="pt-12 sm:pt-16">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16 items-start">
               <div className="md:col-span-3">
-                <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 lowercase">
+                <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                   {l.achievements}
                 </div>
               </div>
@@ -566,14 +566,14 @@ export const ProjectDetailPage: React.FC<Props> = ({
               <div className="md:col-span-9 space-y-10 sm:space-y-12">
                 {project.achievements.map((item) => (
                   <div key={item.number + item.title} className="space-y-2 group">
-                    <div className="text-4xl sm:text-5xl font-black text-zinc-900 tracking-tight font-mono-code">
+                    <div className="text-4xl sm:text-5xl font-black text-zinc-900 dark:text-white tracking-tight font-mono-code">
                       {item.number}
                     </div>
                     <div className="space-y-1">
-                      <div className="text-sm font-bold text-zinc-900 lowercase">
+                      <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100 lowercase">
                         {item.title}
                       </div>
-                      <p className="text-xs sm:text-[12.5px] text-zinc-500 leading-relaxed max-w-xl lowercase">
+                      <p className="text-xs sm:text-[12.5px] text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-xl lowercase">
                         {item.description}
                       </p>
                     </div>
@@ -590,10 +590,10 @@ export const ProjectDetailPage: React.FC<Props> = ({
         <ScrollReveal distance={28}>
           <section className="pt-12 sm:pt-16 space-y-6">
             <div className="flex items-center justify-between">
-              <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 lowercase tracking-wider">
+              <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase tracking-wider">
                 {l.screens}
               </div>
-              <div className="text-[11px] font-mono-code text-zinc-400 lowercase">
+              <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                 [{screenItems.length} {l.screenCount}]
               </div>
             </div>
@@ -613,11 +613,11 @@ export const ProjectDetailPage: React.FC<Props> = ({
                       openLightbox(idx);
                     }
                   }}
-                  className="group relative cursor-zoom-in rounded-xl overflow-hidden bg-[#eef0f3] hover:bg-[#e6e9ed] border border-zinc-200/80 hover:border-zinc-400 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 p-2 sm:p-2.5 flex flex-col justify-center items-center aspect-[4/3] sm:aspect-[16/11] select-none"
+                  className="group relative cursor-zoom-in rounded-xl overflow-hidden bg-[#eef0f3] dark:bg-zinc-900 hover:bg-[#e6e9ed] dark:hover:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 p-2 sm:p-2.5 flex flex-col justify-center items-center aspect-[4/3] sm:aspect-[16/11] select-none"
                   title={`${screen.title} - ${l.clickToZoom}`}
                 >
                   {/* Inner Screen Preview Frame */}
-                  <div className="w-full h-full relative overflow-hidden rounded-lg bg-white shadow-2xs flex items-center justify-center">
+                  <div className="w-full h-full relative overflow-hidden rounded-lg bg-white dark:bg-zinc-950 shadow-2xs flex items-center justify-center">
                     <img
                       src={screen.imageUrl}
                       alt={screen.title}
@@ -641,7 +641,7 @@ export const ProjectDetailPage: React.FC<Props> = ({
                   </div>
 
                   {/* Corner Index Tag */}
-                  <div className="absolute bottom-2.5 left-2.5 text-[9px] font-mono-code text-zinc-600 bg-white/85 backdrop-blur-xs px-1.5 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-xs">
+                  <div className="absolute bottom-2.5 left-2.5 text-[9px] font-mono-code text-zinc-600 dark:text-zinc-200 bg-white/85 dark:bg-zinc-900/90 backdrop-blur-xs px-1.5 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-xs">
                     [{String(idx + 1).padStart(2, '0')}]
                   </div>
                 </div>
@@ -654,11 +654,11 @@ export const ProjectDetailPage: React.FC<Props> = ({
         {/* BOTTOM NAVIGATION: Back to works & Next Project */}
         {/* ------------------------------------------------------------- */}
         <ScrollReveal distance={24}>
-          <section className="pt-12 sm:pt-16 flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-zinc-100">
+          <section className="pt-12 sm:pt-16 flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-zinc-100 dark:border-zinc-800/80">
             <button
               type="button"
               onClick={onBack}
-              className="group flex items-center gap-2 text-xs sm:text-[13px] font-mono-code text-zinc-600 hover:text-black transition-colors cursor-pointer"
+              className="group flex items-center gap-2 text-xs sm:text-[13px] font-mono-code text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors cursor-pointer"
             >
               <ArrowLeft aria-hidden="true" className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
               <span>{l.backToWorks}</span>
@@ -678,11 +678,11 @@ export const ProjectDetailPage: React.FC<Props> = ({
                   href={safeLiveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-1.5 text-white font-sans text-xs sm:text-[13px] rounded-[8px] sm:rounded-[9px] shadow-xs hover:shadow-sm transition-all duration-300 cursor-pointer select-none bg-zinc-800 hover:bg-black active:scale-95"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-1.5 text-white dark:text-zinc-950 font-sans text-xs sm:text-[13px] rounded-[8px] sm:rounded-[9px] shadow-xs hover:shadow-sm transition-all duration-300 cursor-pointer select-none bg-zinc-800 hover:bg-black dark:bg-zinc-100 dark:hover:bg-white active:scale-95"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 dark:bg-emerald-500"></span>
                   <span className="font-medium lowercase">{project.liveUrl.replace(/^https?:\/\//, '')}</span>
-                  <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 text-zinc-300 ml-0.5" />
+                  <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 text-zinc-300 dark:text-zinc-600 ml-0.5" />
                 </a>
               );
             })()}
@@ -691,7 +691,7 @@ export const ProjectDetailPage: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => onSelectProject(nextProject)}
-                className="group flex items-center gap-2 text-xs sm:text-[13px] font-mono-code text-zinc-800 hover:text-black font-semibold transition-colors cursor-pointer text-right"
+                className="group flex items-center gap-2 text-xs sm:text-[13px] font-mono-code text-zinc-800 dark:text-zinc-200 hover:text-black dark:hover:text-white font-semibold transition-colors cursor-pointer text-right"
               >
                 <span className="truncate max-w-[280px] sm:max-w-none">{nextProject.title}</span>
                 <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform shrink-0" />

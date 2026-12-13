@@ -82,7 +82,7 @@ export const VisualCurationMarquee: React.FC<VisualCurationMarqueeProps> = ({ la
   }, []);
 
   return (
-    <section className="relative w-screen left-1/2 -translate-x-1/2 py-8 sm:py-10 my-4 overflow-hidden bg-white">
+    <section className="relative w-screen left-1/2 -translate-x-1/2 py-8 sm:py-10 my-4 overflow-hidden bg-white dark:bg-[#09090b]">
       {/* Viewport marquee with ample headroom preventing card clipping */}
       <div className="w-full h-[250px] sm:h-[260px] md:h-[280px] relative flex items-center justify-center select-none">
         <MarqueeAlongSvgPath
@@ -110,7 +110,7 @@ export const VisualCurationMarquee: React.FC<VisualCurationMarqueeProps> = ({ la
               className="group/item relative -translate-x-1/2 -translate-y-1/2"
             >
               <ImageTooltip tooltip={img.title.toLowerCase()} lang={lang} className="w-16 sm:w-20 md:w-22 aspect-[3/4]">
-                <div className="w-full h-full rounded-lg overflow-hidden bg-white p-1 sm:p-1.5 border border-zinc-200/90 shadow-sm hover:shadow-xl transition-all duration-300 ease-out hover:scale-115 hover:z-50 group-hover/item:border-zinc-900">
+                <div className="w-full h-full rounded-lg overflow-hidden bg-white dark:bg-zinc-900 p-1 sm:p-1.5 border border-zinc-200/90 dark:border-zinc-800 shadow-sm hover:shadow-xl transition-all duration-300 ease-out hover:scale-115 hover:z-50 group-hover/item:border-zinc-900 dark:group-hover/item:border-zinc-200">
                   <img
                     src={img.src}
                     alt={img.title}

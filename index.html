@@ -76,7 +76,25 @@
 
     <!-- Mobile App & Theme Styling -->
     <meta name="theme-color" content="#ffffff" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function() {
+        try {
+          var mode = localStorage.getItem('jayss_theme');
+          var isDark = mode === 'dark' || ((!mode || mode === 'system') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var root = document.documentElement;
+          if (isDark) {
+            root.classList.add('dark');
+            root.style.colorScheme = 'dark';
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute('content', '#09090b');
+          } else {
+            root.classList.remove('dark');
+            root.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta name="application-name" content="Jason" />
     <meta name="apple-mobile-web-app-title" content="Jason" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -258,7 +276,7 @@
       })();
     </script>
   </head>
-  <body class="bg-white text-[#111111] antialiased select-none overflow-x-clip" oncontextmenu="return false;">
+  <body class="bg-white dark:bg-[#09090b] text-[#111111] dark:text-zinc-100 antialiased select-none overflow-x-clip transition-colors duration-200" oncontextmenu="return false;">
     <!-- Google Tag Manager (noscript) -->
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PQGXQDW5"
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>

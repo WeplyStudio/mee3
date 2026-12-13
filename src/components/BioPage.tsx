@@ -152,7 +152,7 @@ export const BioPage: React.FC<BioPageProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-white text-[#121212] pt-24 sm:pt-28 pb-20 px-4 sm:px-6 relative overflow-hidden">
+    <div className="min-h-screen bg-white dark:bg-[#09090b] text-[#121212] dark:text-zinc-100 pt-24 sm:pt-28 pb-20 px-4 sm:px-6 relative overflow-hidden">
       <div className="max-w-[500px] mx-auto w-full space-y-3.5">
         {/* 1. TOP LARGE PROFILE / PORTFOLIO CARD */}
         <ScrollReveal distance={24}>
@@ -171,19 +171,19 @@ export const BioPage: React.FC<BioPageProps> = ({
                 onNavigateHome();
               }
             }}
-            className="w-full h-[210px] sm:h-[230px] rounded-[24px] bg-[#fafafa] hover:bg-[#f4f4f5] border border-zinc-200/90 hover:border-zinc-300 px-7 sm:px-9 py-6 flex items-center relative overflow-hidden group cursor-pointer transition-all duration-300 shadow-[0_8px_30px_rgba(0,0,0,0.03)]"
+            className="w-full h-[210px] sm:h-[230px] rounded-[24px] bg-[#fafafa] dark:bg-zinc-900 hover:bg-[#f4f4f5] dark:hover:bg-zinc-800/80 border border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 px-7 sm:px-9 py-6 flex items-center relative overflow-hidden group cursor-pointer transition-all duration-300 shadow-[0_8px_30px_rgba(0,0,0,0.03)]"
           >
             {/* Subtle radial highlight */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(0,0,0,0.02),transparent_65%)] pointer-events-none" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(0,0,0,0.02),transparent_65%)] dark:bg-[radial-gradient(circle_at_50%_42%,rgba(255,255,255,0.03),transparent_65%)] pointer-events-none" />
 
             {/* Top Right Arrow */}
             <div className="absolute top-6 right-6 z-10">
-              <ArrowUpRight aria-hidden="true" className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
+              <ArrowUpRight aria-hidden="true" className="w-4 h-4 text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-900 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
             </div>
 
             {/* Horizontal Profile Row: Avatar on Left + Jason (Verified) & jayss.id on Right */}
             <div className="relative z-10 flex items-center gap-5 sm:gap-6">
-              <div className="w-24 h-24 sm:w-[108px] sm:h-[108px] rounded-full overflow-hidden bg-[#201d1c] ring-4 ring-white border border-zinc-200/80 shadow-[0_12px_30px_rgba(0,0,0,0.12)] shrink-0 group-hover:scale-105 transition-transform duration-500">
+              <div className="w-24 h-24 sm:w-[108px] sm:h-[108px] rounded-full overflow-hidden bg-[#201d1c] ring-4 ring-white dark:ring-zinc-900 border border-zinc-200/80 dark:border-zinc-700 shadow-[0_12px_30px_rgba(0,0,0,0.12)] shrink-0 group-hover:scale-105 transition-transform duration-500">
                 <img
                   src="/profile-3.webp"
                   srcSet="/profile-3-400.webp 400w, /profile-3-600.webp 600w, /profile-3.webp 800w"
@@ -198,7 +198,7 @@ export const BioPage: React.FC<BioPageProps> = ({
               </div>
 
               <div className="text-left space-y-1">
-                <div className="flex items-center gap-2 text-lg sm:text-[21px] font-semibold text-zinc-900 tracking-tight leading-snug">
+                <div className="flex items-center gap-2 text-lg sm:text-[21px] font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight leading-snug">
                   <span>{t.portfolioTitle}</span>
                   <svg
                     viewBox="0 0 24 24"
@@ -211,7 +211,7 @@ export const BioPage: React.FC<BioPageProps> = ({
                     <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z" />
                   </svg>
                 </div>
-                <div className="text-[14px] sm:text-[15.5px] text-zinc-500 font-normal leading-snug">
+                <div className="text-[14px] sm:text-[15.5px] text-zinc-500 dark:text-zinc-400 font-normal leading-snug">
                   {t.portfolioSub}
                 </div>
               </div>
@@ -240,7 +240,7 @@ export const BioPage: React.FC<BioPageProps> = ({
                   onSelectProject(zyloProject);
                 }
               }}
-              className="h-[205px] sm:h-[215px] rounded-[24px] bg-zinc-900 border border-zinc-200/90 hover:border-zinc-400 p-5 flex flex-col justify-between relative overflow-hidden group cursor-pointer transition-all duration-300 shadow-[0_8px_30px_rgba(0,0,0,0.05)]"
+              className="h-[205px] sm:h-[215px] rounded-[24px] bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 p-5 flex flex-col justify-between relative overflow-hidden group cursor-pointer transition-all duration-300 shadow-[0_8px_30px_rgba(0,0,0,0.05)]"
             >
               {/* Actual Zylo Project Image */}
               <img
@@ -293,7 +293,7 @@ export const BioPage: React.FC<BioPageProps> = ({
                   onSelectProject(trufinProject);
                 }
               }}
-              className="h-[205px] sm:h-[215px] rounded-[24px] bg-zinc-900 border border-zinc-200/90 hover:border-zinc-400 p-5 flex flex-col justify-between relative overflow-hidden group cursor-pointer transition-all duration-300 shadow-[0_8px_30px_rgba(0,0,0,0.05)]"
+              className="h-[205px] sm:h-[215px] rounded-[24px] bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 p-5 flex flex-col justify-between relative overflow-hidden group cursor-pointer transition-all duration-300 shadow-[0_8px_30px_rgba(0,0,0,0.05)]"
             >
               {/* Actual Trufin Project Image */}
               <img
@@ -342,25 +342,25 @@ export const BioPage: React.FC<BioPageProps> = ({
                   target={isMailto ? undefined : '_blank'}
                   rel={isMailto ? undefined : 'noopener noreferrer'}
                   onClick={() => uiSfx.playClick()}
-                  className="w-full rounded-[20px] bg-[#fafafa] hover:bg-[#f4f4f5] border border-zinc-200/90 hover:border-zinc-300 px-4 py-3.5 flex items-center justify-between transition-all duration-300 group cursor-pointer shadow-[0_4px_20px_rgba(0,0,0,0.02)]"
+                  className="w-full rounded-[20px] bg-[#fafafa] dark:bg-zinc-900 hover:bg-[#f4f4f5] dark:hover:bg-zinc-800/80 border border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 px-4 py-3.5 flex items-center justify-between transition-all duration-300 group cursor-pointer shadow-[0_4px_20px_rgba(0,0,0,0.02)]"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <div
-                      className={`w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${item.iconBg}`}
+                      className={`w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${item.iconBg} ${item.iconBg === 'bg-zinc-900' ? 'dark:bg-zinc-800 dark:border dark:border-zinc-700' : ''}`}
                     >
                       {item.icon}
                     </div>
                     <div className="text-left truncate">
-                      <div className="text-[14px] font-semibold text-zinc-900 tracking-tight leading-tight truncate">
+                      <div className="text-[14px] font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight truncate">
                         {item.title}
                       </div>
-                      <div className="text-[12.5px] text-zinc-500 font-normal leading-tight mt-0.5 truncate">
+                      <div className="text-[12.5px] text-zinc-500 dark:text-zinc-400 font-normal leading-tight mt-0.5 truncate">
                         {item.subtitle}
                       </div>
                     </div>
                   </div>
 
-                  <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 shrink-0 ml-3" />
+                  <ArrowUpRight className="w-4 h-4 text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-900 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 shrink-0 ml-3" />
                 </a>
               );
             })}
@@ -372,22 +372,22 @@ export const BioPage: React.FC<BioPageProps> = ({
                 uiSfx.playClick();
                 onOpenContact();
               }}
-              className="w-full rounded-[20px] bg-[#fafafa] hover:bg-[#f4f4f5] border border-zinc-200/90 hover:border-zinc-300 px-4 py-3.5 flex items-center justify-between transition-all duration-300 group cursor-pointer shadow-[0_4px_20px_rgba(0,0,0,0.02)]"
+              className="w-full rounded-[20px] bg-[#fafafa] dark:bg-zinc-900 hover:bg-[#f4f4f5] dark:hover:bg-zinc-800/80 border border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 px-4 py-3.5 flex items-center justify-between transition-all duration-300 group cursor-pointer shadow-[0_4px_20px_rgba(0,0,0,0.02)]"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-11 h-11 rounded-[12px] bg-zinc-900 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                <div className="w-11 h-11 rounded-[12px] bg-zinc-900 dark:bg-zinc-800 dark:border dark:border-zinc-700 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
                   <span className="font-mono-code text-xs font-bold text-white">[ ]</span>
                 </div>
                 <div className="text-left truncate">
-                  <div className="text-[14px] font-semibold text-zinc-900 tracking-tight leading-tight truncate">
+                  <div className="text-[14px] font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight truncate">
                     {t.contactTitle}
                   </div>
-                  <div className="text-[12.5px] text-zinc-500 font-normal leading-tight mt-0.5 truncate">
+                  <div className="text-[12.5px] text-zinc-500 dark:text-zinc-400 font-normal leading-tight mt-0.5 truncate">
                     {t.contactSub}
                   </div>
                 </div>
               </div>
-              <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 shrink-0 ml-3" />
+              <ArrowUpRight className="w-4 h-4 text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-900 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 shrink-0 ml-3" />
             </button>
           </div>
         </ScrollReveal>

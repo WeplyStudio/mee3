@@ -81,7 +81,7 @@ export const InteractiveBrandName: React.FC<InteractiveBrandNameProps> = ({
         {/* Opening bracket */}
         <motion.span
           layout="position"
-          className="text-zinc-300 font-light font-sans group-hover:text-zinc-400 transition-colors duration-200"
+          className="text-zinc-300 dark:text-zinc-600 font-light font-sans group-hover:text-zinc-400 dark:group-hover:text-zinc-500 transition-colors duration-200"
           transition={{
             layout: { type: 'spring', stiffness: 350, damping: 28 },
           }}
@@ -107,7 +107,7 @@ export const InteractiveBrandName: React.FC<InteractiveBrandNameProps> = ({
                 duration: 0.18,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="text-zinc-900 font-medium px-0.5 tracking-tight lowercase whitespace-nowrap"
+              className="text-zinc-900 dark:text-zinc-100 font-medium px-0.5 tracking-tight lowercase whitespace-nowrap"
             >
               {currentText}
             </motion.span>
@@ -117,7 +117,7 @@ export const InteractiveBrandName: React.FC<InteractiveBrandNameProps> = ({
         {/* Closing bracket */}
         <motion.span
           layout="position"
-          className="text-zinc-300 font-light font-sans group-hover:text-zinc-400 transition-colors duration-200"
+          className="text-zinc-300 dark:text-zinc-600 font-light font-sans group-hover:text-zinc-400 dark:group-hover:text-zinc-500 transition-colors duration-200"
           transition={{
             layout: { type: 'spring', stiffness: 350, damping: 28 },
           }}

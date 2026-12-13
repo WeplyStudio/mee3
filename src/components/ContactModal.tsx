@@ -186,41 +186,41 @@ export const ContactModal: React.FC<Props> = ({ isOpen, onClose, lang }) => {
   const current = texts[lang] || texts.en;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/70 backdrop-blur-sm animate-in fade-in duration-300">
       <div 
-        className="bg-white text-zinc-900 w-full max-w-xl rounded-2xl p-6 sm:p-8 shadow-2xl border border-zinc-200 relative overflow-hidden animate-in zoom-in-95 duration-300"
+        className="bg-white dark:bg-[#141417] text-zinc-900 dark:text-zinc-100 w-full max-w-xl rounded-2xl p-6 sm:p-8 shadow-2xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden animate-in zoom-in-95 duration-300"
       >
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-black flex items-center justify-center transition-colors cursor-pointer"
+          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
           aria-label="Close modal"
         >
           <AnimatedClose size={15} />
         </button>
 
         <div className="space-y-1 mb-6">
-          <div className="text-[11px] font-mono-code uppercase tracking-wider text-zinc-400">[contact]</div>
-          <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">{current.title}</h3>
-          <p className="text-xs sm:text-sm text-zinc-500">{current.subtitle}</p>
+          <div className="text-[11px] font-mono-code uppercase tracking-wider text-zinc-400 dark:text-zinc-500">[contact]</div>
+          <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">{current.title}</h3>
+          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">{current.subtitle}</p>
         </div>
 
         {/* Quick Email Copy Box */}
-        <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-3.5 flex items-center justify-between gap-3 mb-6">
+        <div className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3.5 flex items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-8 h-8 rounded-lg bg-zinc-200/80 flex items-center justify-center shrink-0">
-              <AnimatedMail size={16} className="text-zinc-700" />
+            <div className="w-8 h-8 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 flex items-center justify-center shrink-0">
+              <AnimatedMail size={16} className="text-zinc-700 dark:text-zinc-300" />
             </div>
             <div className="truncate">
-              <div className="text-[10px] text-zinc-400 uppercase font-mono-code tracking-wider">{current.directEmail}</div>
-              <div className="text-xs sm:text-sm font-semibold text-zinc-800 truncate">{emailAddress}</div>
+              <div className="text-[10px] text-zinc-400 dark:text-zinc-500 uppercase font-mono-code tracking-wider">{current.directEmail}</div>
+              <div className="text-xs sm:text-sm font-semibold text-zinc-800 dark:text-zinc-100 truncate">{emailAddress}</div>
             </div>
           </div>
           <button
             type="button"
             onClick={handleCopy}
-            className="shrink-0 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-100 text-zinc-800 text-xs font-medium border border-zinc-200 flex items-center gap-1.5 transition-all active:scale-95 shadow-xs cursor-pointer"
+            className="shrink-0 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 text-xs font-medium border border-zinc-200 dark:border-zinc-700 flex items-center gap-1.5 transition-all active:scale-95 shadow-xs cursor-pointer"
           >
             <AnimatedCopy isCopied={copied} size={14} />
             <span>{copied ? current.copied : current.copy}</span>
@@ -228,14 +228,14 @@ export const ContactModal: React.FC<Props> = ({ isOpen, onClose, lang }) => {
         </div>
 
         {sent ? (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-6 text-center space-y-3 animate-in fade-in">
-            <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-xl font-bold">
+          <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 rounded-xl p-6 text-center space-y-3 animate-in fade-in">
+            <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto text-xl font-bold">
               ✓
             </div>
-            <h4 className="text-base font-bold text-emerald-950">
+            <h4 className="text-base font-bold text-emerald-950 dark:text-emerald-100">
               {current.successTitle}
             </h4>
-            <p className="text-xs text-emerald-700 max-w-sm mx-auto">
+            <p className="text-xs text-emerald-700 dark:text-emerald-300 max-w-sm mx-auto">
               {current.successDesc}
             </p>
             <button
@@ -250,38 +250,38 @@ export const ContactModal: React.FC<Props> = ({ isOpen, onClose, lang }) => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-mono-code text-zinc-500 uppercase mb-1">{current.nameLabel}</label>
+                <label className="block text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 uppercase mb-1">{current.nameLabel}</label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={current.namePlaceholder}
-                  className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-hidden focus:border-zinc-900 transition-colors"
+                  className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 rounded-lg focus:outline-hidden focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-mono-code text-zinc-500 uppercase mb-1">{current.emailLabel}</label>
+                <label className="block text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 uppercase mb-1">{current.emailLabel}</label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={current.emailPlaceholder}
-                  className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-hidden focus:border-zinc-900 transition-colors"
+                  className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 rounded-lg focus:outline-hidden focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-mono-code text-zinc-500 uppercase mb-1">{current.messageLabel}</label>
+              <label className="block text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 uppercase mb-1">{current.messageLabel}</label>
               <textarea
                 required
                 rows={3}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder={current.messagePlaceholder}
-                className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-hidden focus:border-zinc-900 transition-colors resize-none"
+                className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 rounded-lg focus:outline-hidden focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors resize-none"
               ></textarea>
             </div>
 
@@ -289,12 +289,12 @@ export const ContactModal: React.FC<Props> = ({ isOpen, onClose, lang }) => {
             <AntiSpamCaptcha ref={captchaRef} lang={lang} onValidationChange={(valid) => setIsCaptchaValid(valid)} />
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <div className="flex items-center gap-3 text-xs text-zinc-500">
+              <div className="flex items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400">
                 <a 
                   href="https://instagram.com/jasonn.doc" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="hover:text-black flex items-center gap-1 group"
+                  className="hover:text-black dark:hover:text-white flex items-center gap-1 group"
                 >
                   Instagram <AnimatedArrowUpRight size={12} />
                 </a>
@@ -302,7 +302,7 @@ export const ContactModal: React.FC<Props> = ({ isOpen, onClose, lang }) => {
                   href="https://github.com" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="hover:text-black flex items-center gap-1 group"
+                  className="hover:text-black dark:hover:text-white flex items-center gap-1 group"
                 >
                   GitHub <AnimatedArrowUpRight size={12} />
                 </a>
@@ -310,7 +310,7 @@ export const ContactModal: React.FC<Props> = ({ isOpen, onClose, lang }) => {
 
               <div className="flex items-center gap-3">
                 {!isFormValid && !isSubmitting && (
-                  <span className="text-xs font-mono-code text-zinc-400 lowercase select-none">
+                  <span className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase select-none">
                     {getFormStatusText(hasName, hasMessage, hasEmail, isEmailValid, isCaptchaValid, email, lang)}
                   </span>
                 )}
@@ -320,8 +320,8 @@ export const ContactModal: React.FC<Props> = ({ isOpen, onClose, lang }) => {
                   disabled={!isFormValid || isSubmitting}
                   className={`px-5 py-2 rounded-full text-xs font-semibold flex items-center gap-2 transition-all duration-200 group ${
                     isFormValid && !isSubmitting
-                      ? 'bg-black hover:bg-zinc-800 text-white cursor-pointer active:scale-95 shadow-md'
-                      : 'bg-zinc-200 text-zinc-400 cursor-not-allowed select-none'
+                      ? 'bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 cursor-pointer active:scale-95 shadow-md'
+                      : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 cursor-not-allowed select-none'
                   }`}
                 >
                   <span>{isSubmitting ? 'Mengirim...' : current.sendMessage}</span>

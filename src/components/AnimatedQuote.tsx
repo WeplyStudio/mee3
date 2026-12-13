@@ -26,7 +26,7 @@ export const AnimatedQuote: React.FC<Props> = ({
         <div className="max-w-[550px] mx-auto">
           <p
             data-explanatory="true"
-            className="max-w-[490px] text-left text-[15px] sm:text-[17px] md:text-[18px] leading-[1.6] font-normal tracking-[-0.01em] text-zinc-900"
+            className="max-w-[490px] text-left text-[15px] sm:text-[17px] md:text-[18px] leading-[1.6] font-normal tracking-[-0.01em] text-zinc-900 dark:text-zinc-100"
           >
             {cleanText}
           </p>
@@ -34,7 +34,7 @@ export const AnimatedQuote: React.FC<Props> = ({
           {subText && (
             <p
               data-explanatory="true"
-              className="mt-1.5 text-right text-[11px] sm:text-xs leading-relaxed font-normal text-zinc-400"
+              className="mt-1.5 text-right text-[11px] sm:text-xs leading-relaxed font-normal text-zinc-400 dark:text-zinc-500"
             >
               {subText}
             </p>

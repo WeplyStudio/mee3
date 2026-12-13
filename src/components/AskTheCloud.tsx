@@ -192,7 +192,7 @@ export const AskTheCloud: React.FC<Props> = ({ lang }) => {
       {/* Input Bar matching Screenshot 1 & 2 */}
       <form
         onSubmit={handleSubmit}
-        className="w-full bg-[#f5f5f6] hover:bg-[#f0f0f2] focus-within:bg-[#f0f0f2] rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3 transition-colors duration-200"
+        className="w-full bg-[#f5f5f6] dark:bg-zinc-900 hover:bg-[#f0f0f2] dark:hover:bg-zinc-800/80 focus-within:bg-[#f0f0f2] dark:focus-within:bg-zinc-800/90 border border-transparent dark:border-zinc-800 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3 transition-colors duration-200"
       >
         <PixelCloudIcon isThinking={isLoading} />
 
@@ -210,7 +210,7 @@ export const AskTheCloud: React.FC<Props> = ({ lang }) => {
           placeholder={PLACEHOLDERS[lang] || PLACEHOLDERS.en}
           disabled={isLoading}
           aria-label="Ask the cloud anything about Jason's portfolio"
-          className="flex-1 min-w-0 bg-transparent text-xs sm:text-[13.5px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none disabled:opacity-60 font-sans tracking-tight"
+          className="flex-1 min-w-0 bg-transparent text-xs sm:text-[13.5px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none disabled:opacity-60 font-sans tracking-tight"
         />
 
         <button
@@ -222,8 +222,8 @@ export const AskTheCloud: React.FC<Props> = ({ lang }) => {
           aria-label="Send question to the cloud"
           className={`w-7 h-7 min-w-7 min-h-7 aspect-square p-0 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ${
             inputValue.trim() && !isLoading
-              ? 'bg-zinc-800 hover:bg-black text-white cursor-pointer active:scale-95'
-              : 'bg-zinc-300 text-white cursor-default'
+              ? 'bg-zinc-800 hover:bg-black text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 cursor-pointer active:scale-95'
+              : 'bg-zinc-300 dark:bg-zinc-700 text-white dark:text-zinc-400 cursor-default'
           }`}
         >
           <ArrowUp className="w-3.5 h-3.5 stroke-[2.25] shrink-0" />
@@ -234,11 +234,11 @@ export const AskTheCloud: React.FC<Props> = ({ lang }) => {
       {(isLoading || reply) && (
         <div className="px-2 sm:px-2.5 pt-1.5 pb-1 transition-all duration-300">
           {isLoading ? (
-            <p className="text-xs sm:text-[13.5px] text-zinc-400 leading-relaxed animate-pulse font-sans">
+            <p className="text-xs sm:text-[13.5px] text-zinc-400 dark:text-zinc-500 leading-relaxed animate-pulse font-sans">
               {lang === 'id' ? 'awan sedang merangkai jawaban...' : 'floating an answer down from the sky...'}
             </p>
           ) : (
-            <p className="text-xs sm:text-[13.5px] text-zinc-600 leading-[1.65] font-sans">
+            <p className="text-xs sm:text-[13.5px] text-zinc-600 dark:text-zinc-300 leading-[1.65] font-sans">
               {reply}
             </p>
           )}
@@ -255,7 +255,7 @@ export const AskTheCloud: React.FC<Props> = ({ lang }) => {
               disabled={isLoading}
               onClick={() => askCloud(suggestion)}
               onMouseEnter={() => uiSfx.playHover()}
-              className="px-3.5 py-2 rounded-full bg-[#f3f3f4] hover:bg-[#e7e7ea] text-zinc-700 hover:text-zinc-950 text-xs sm:text-[13px] font-normal tracking-tight transition-all duration-200 cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-default text-left"
+              className="px-3.5 py-2 rounded-full bg-[#f3f3f4] dark:bg-zinc-900 hover:bg-[#e7e7ea] dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white border border-transparent dark:border-zinc-800 text-xs sm:text-[13px] font-normal tracking-tight transition-all duration-200 cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-default text-left"
             >
               {suggestion}
             </button>

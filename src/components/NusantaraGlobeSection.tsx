@@ -4,6 +4,7 @@ import { Language } from '../types';
 
 interface NusantaraGlobeSectionProps {
   lang?: Language;
+  isDark?: boolean;
   onAction?: () => void;
 }
 
@@ -384,6 +385,7 @@ const END_COPY: Record<
 
 export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
   lang = 'en',
+  isDark = false,
   onAction,
 }) => {
   const copy = END_COPY[lang] || END_COPY.en;
@@ -398,6 +400,9 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
   const travelerMarkerRef = useRef<HTMLDivElement | null>(null);
   const travelerSvgRef = useRef<SVGSVGElement | null>(null);
   const endOverlayRef = useRef<HTMLDivElement | null>(null);
+  const shaderMatRef = useRef<THREE.ShaderMaterial | null>(null);
+  const isDarkRef = useRef(isDark);
+  isDarkRef.current = isDark;
 
   const badgeJakartaRef = useRef<HTMLDivElement | null>(null);
   const badgeBaliRef = useRef<HTMLDivElement | null>(null);
@@ -475,6 +480,7 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
         uMap: { value: mapTexture },
         uLightDir: { value: new THREE.Vector3(0.45, 0.65, 0.85).normalize() },
         uScrollBgBlend: { value: 0.0 },
+        uIsDark: { value: isDarkRef.current ? 1.0 : 0.0 },
       },
       vertexShader: `
         varying vec2 vUv;
@@ -493,6 +499,7 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
         uniform sampler2D uMap;
         uniform vec3 uLightDir;
         uniform float uScrollBgBlend;
+        uniform float uIsDark;
 
         varying vec2 vUv;
         varying vec3 vNormalWorld;
@@ -547,6 +554,9 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
 
             if (rim > 0.78) {
               vec3 rimEdge = mix(slateGray, silverGray, step(0.87, rim));
+              if (uIsDark > 0.5) {
+                rimEdge = mix(silverGray, pureWhite, smoothstep(0.84, 0.94, rim));
+              }
               if (rim > 0.91 && uScrollBgBlend > 0.35) {
                 rimEdge = mix(silverGray, pureWhite, smoothstep(0.35, 0.75, uScrollBgBlend));
               }
@@ -562,6 +572,7 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
         }
       `,
     });
+    shaderMatRef.current = globeShaderMaterial;
 
     const GLOBE_RADIUS = 1.0;
     const globeGeo = new THREE.SphereGeometry(GLOBE_RADIUS, 96, 64);
@@ -965,9 +976,16 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
       mapTexture.dispose();
       globeGeo.dispose();
       globeShaderMaterial.dispose();
+      shaderMatRef.current = null;
       renderer.dispose();
     };
   }, []);
+
+  useEffect(() => {
+    if (shaderMatRef.current) {
+      shaderMatRef.current.uniforms.uIsDark.value = isDark ? 1.0 : 0.0;
+    }
+  }, [isDark]);
 
   return (
     <section
@@ -1072,9 +1090,9 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
                 className="flex flex-col items-center transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
                 style={{ transform: 'translate(-50%, -105%) scale(0.75)' }}
               >
-                <div className="flex items-center gap-2 bg-white text-zinc-950 px-3 py-1.5 rounded-lg shadow-[0_6px_20px_rgba(0,0,0,0.32)] border border-zinc-200 whitespace-nowrap">
+                <div className="flex items-center gap-2 bg-white dark:bg-zinc-900 text-zinc-950 dark:text-zinc-100 px-3 py-1.5 rounded-lg shadow-[0_6px_20px_rgba(0,0,0,0.32)] border border-zinc-200 dark:border-zinc-700 whitespace-nowrap">
                   <svg
-                    className="w-4 h-3 rounded-[2px] shadow-xs shrink-0 border border-zinc-200/80"
+                    className="w-4 h-3 rounded-[2px] shadow-xs shrink-0 border border-zinc-200/80 dark:border-zinc-700/80"
                     viewBox="0 0 24 16"
                     aria-hidden="true"
                     focusable="false"
@@ -1086,7 +1104,7 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
                     {stop.name}
                   </span>
                 </div>
-                <div className="w-2 h-2 bg-white rotate-45 -mt-1 shadow-xs" />
+                <div className="w-2 h-2 bg-white dark:bg-zinc-900 rotate-45 -mt-1 shadow-xs" />
               </div>
             </div>
           ))}
@@ -1105,21 +1123,21 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
             {/* Left: Portfolio Template Bracket Label */}
             <div className="shrink-0 flex items-center gap-2">
               <span className="text-[#0d8bf2] text-xs leading-none">✶</span>
-              <div className="text-xs sm:text-[13px] font-mono-code text-zinc-500 tracking-wider lowercase">
+              <div className="text-xs sm:text-[13px] font-mono-code text-zinc-500 dark:text-zinc-400 tracking-wider lowercase">
                 {copy.label}
               </div>
             </div>
 
             {/* Right: Description + Osmo Dark/Lime CTA */}
             <div className="max-w-[440px] flex flex-col items-start gap-6">
-              <p className="text-sm sm:text-[15.5px] leading-[1.55] font-normal text-zinc-600">
+              <p className="text-sm sm:text-[15.5px] leading-[1.55] font-normal text-zinc-600 dark:text-zinc-300">
                 {copy.description}
               </p>
 
               <button
                 type="button"
                 onClick={handleCtaClick}
-                className="inline-flex items-center gap-2.5 px-4 py-2 rounded-[7px] bg-[#1d1c1b] hover:bg-[#2c2b29] text-white text-xs font-medium tracking-tight lowercase transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap shadow-sm"
+                className="inline-flex items-center gap-2.5 px-4 py-2 rounded-[7px] bg-[#1d1c1b] dark:bg-zinc-900 hover:bg-[#2c2b29] dark:hover:bg-zinc-800 dark:border dark:border-zinc-700 text-white text-xs font-medium tracking-tight lowercase transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap shadow-sm"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-[#a3ff47] shrink-0" />
                 <span>{copy.cta}</span>

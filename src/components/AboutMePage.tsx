@@ -529,7 +529,7 @@ export const AboutMePage: React.FC<Props> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-white text-[#121212] pt-24 pb-20 px-4 sm:px-8 max-w-5xl mx-auto flex flex-col justify-between relative">
+    <div className="min-h-screen bg-white dark:bg-[#09090b] text-[#121212] dark:text-zinc-100 pt-24 pb-20 px-4 sm:px-8 max-w-5xl mx-auto flex flex-col justify-between relative">
       
       <div className="space-y-[250px]">
         
@@ -542,7 +542,7 @@ export const AboutMePage: React.FC<Props> = ({
           {/* FLOATING MORPHING PHOTO 1 (LEFT / MIDDLE IN STAGE 1 -> FAR LEFT IN STAGE 2 -> INNER LEFT IN STAGE 3) */}
           <div
             ref={floatingLeftRef}
-            className="absolute top-0 left-0 z-20 overflow-hidden border border-zinc-200/60 shadow-md bg-zinc-100 will-change-transform origin-top-left"
+            className="absolute top-0 left-0 z-20 overflow-hidden border border-zinc-200/60 dark:border-zinc-800 shadow-md bg-zinc-100 dark:bg-zinc-900 will-change-transform origin-top-left"
           >
             <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
               <img
@@ -562,7 +562,7 @@ export const AboutMePage: React.FC<Props> = ({
           {/* FLOATING MORPHING PHOTO 2 (RIGHT TILTED IN STAGE 1 -> FAR RIGHT IN STAGE 2 -> INNER RIGHT IN STAGE 3) */}
           <div
             ref={floatingRightRef}
-            className="absolute top-0 left-0 z-20 overflow-hidden border border-zinc-200/60 shadow-md bg-zinc-900 will-change-transform origin-center"
+            className="absolute top-0 left-0 z-20 overflow-hidden border border-zinc-200/60 dark:border-zinc-800 shadow-md bg-zinc-900 will-change-transform origin-center"
           >
             <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
               <img
@@ -586,10 +586,10 @@ export const AboutMePage: React.FC<Props> = ({
               <div className="col-span-2 md:col-span-4 space-y-6 flex flex-col justify-start md:pt-16">
                 <ScrollReveal distance={24}>
                   <div className="space-y-4 pt-1">
-                    <h1 className="text-3xl sm:text-4xl font-normal tracking-tight text-[#111111] leading-tight">
-                      i <span className="font-serif italic text-zinc-400 font-light">{t.trust}</span> my eye, not my hands.
+                    <h1 className="text-3xl sm:text-4xl font-normal tracking-tight text-[#111111] dark:text-white leading-tight">
+                      i <span className="font-serif italic text-zinc-400 dark:text-zinc-500 font-light">{t.trust}</span> my eye, not my hands.
                     </h1>
-                    <p className="text-xs sm:text-[13px] text-zinc-400 font-mono-code leading-relaxed">
+                    <p className="text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-mono-code leading-relaxed">
                       {t.catchWhatMostSkip}
                     </p>
                   </div>
@@ -632,15 +632,15 @@ export const AboutMePage: React.FC<Props> = ({
               <div className="flex-1 max-w-2xl mx-auto w-full px-1 sm:px-4">
                 <ScrollReveal distance={24}>
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-10 items-start">
-                    <div className="md:col-span-4 font-mono-code text-xs sm:text-[13px] text-zinc-400 lowercase tracking-wider text-left">
+                    <div className="md:col-span-4 font-mono-code text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 lowercase tracking-wider text-left">
                       {t.whoAmITitle}
                     </div>
                     <div className="md:col-span-8">
-                      <div className="text-[13.5px] sm:text-sm text-zinc-700 leading-relaxed font-normal lowercase space-y-4 text-left">
+                      <div className="text-[13.5px] sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-normal lowercase space-y-4 text-left">
                         <p>
-                          <span className="font-semibold text-zinc-900">hi</span>{' '}
+                          <span className="font-semibold text-zinc-900 dark:text-white">hi</span>{' '}
                           <span className="inline-block animate-wave origin-[70%_70%] text-base">👋</span>{' '}
-                          <span className="text-zinc-400">—</span>{' '}
+                          <span className="text-zinc-400 dark:text-zinc-500">—</span>{' '}
                           {t.whoAmIContent}
                         </p>
                       </div>
@@ -676,12 +676,12 @@ export const AboutMePage: React.FC<Props> = ({
               <div className="max-w-xs sm:max-w-[310px] text-center px-2 py-4 z-10">
                 <ScrollReveal distance={24}>
                   <div className="space-y-4">
-                    <div className="font-mono-code text-[11px] text-zinc-400 lowercase tracking-widest">
+                    <div className="font-mono-code text-[11px] text-zinc-400 dark:text-zinc-500 lowercase tracking-widest">
                       {t.whatIDoTitle}
                     </div>
-                    <div className="space-y-4 text-xs sm:text-[13px] leading-relaxed text-zinc-600 font-normal lowercase">
-                      <p className="font-semibold text-zinc-900 leading-relaxed">{t.whatIDoContentMain}</p>
-                      <p className="text-zinc-400 leading-relaxed">{t.whatIDoContentSub}</p>
+                    <div className="space-y-4 text-xs sm:text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400 font-normal lowercase">
+                      <p className="font-semibold text-zinc-900 dark:text-white leading-relaxed">{t.whatIDoContentMain}</p>
+                      <p className="text-zinc-400 dark:text-zinc-500 leading-relaxed">{t.whatIDoContentSub}</p>
                     </div>
                   </div>
                 </ScrollReveal>
@@ -705,10 +705,10 @@ export const AboutMePage: React.FC<Props> = ({
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16 max-w-4xl mx-auto items-start">
               {/* Left Column: [selected works] label & subtitle */}
               <div className="md:col-span-4 space-y-3 text-left">
-                <div className="font-mono-code text-xs sm:text-[13px] text-zinc-400 lowercase tracking-wider">
+                <div className="font-mono-code text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 lowercase tracking-wider">
                   {t.selectedWorksTitle}
                 </div>
-                <p className="text-xs sm:text-[13.5px] text-zinc-800 font-sans leading-relaxed lowercase">
+                <p className="text-xs sm:text-[13.5px] text-zinc-800 dark:text-zinc-200 font-sans leading-relaxed lowercase">
                   {t.selectedWorksSub}
                 </p>
               </div>
@@ -724,12 +724,12 @@ export const AboutMePage: React.FC<Props> = ({
                       }}
                       className="flex items-start gap-4 group cursor-pointer"
                     >
-                      <span className="font-mono-code text-xs text-zinc-400 shrink-0 w-5 pt-0.5">0{idx + 1}</span>
+                      <span className="font-mono-code text-xs text-zinc-400 dark:text-zinc-500 shrink-0 w-5 pt-0.5">0{idx + 1}</span>
                       <div className="space-y-0.5">
-                        <h3 className="text-xs sm:text-[14px] font-bold text-zinc-900 group-hover:underline lowercase leading-snug">
+                        <h3 className="text-xs sm:text-[14px] font-bold text-zinc-900 dark:text-zinc-100 group-hover:underline lowercase leading-snug">
                           {proj.title}
                         </h3>
-                        <p className="text-[11px] text-zinc-400 font-sans lowercase">
+                        <p className="text-[11px] text-zinc-400 dark:text-zinc-500 font-sans lowercase">
                           {proj.type}
                         </p>
                       </div>
@@ -741,9 +741,9 @@ export const AboutMePage: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={onSeeAllProjects}
-                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[6px] bg-zinc-200/70 hover:bg-zinc-300/80 text-zinc-900 font-sans text-xs font-medium cursor-pointer transition-colors lowercase"
+                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[6px] bg-zinc-200/70 dark:bg-zinc-800/80 hover:bg-zinc-300/80 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 font-sans text-xs font-medium cursor-pointer transition-colors lowercase"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-zinc-900"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 dark:bg-zinc-100"></span>
                     <span>{t.seeAll}</span>
                   </button>
                 </div>
@@ -756,8 +756,8 @@ export const AboutMePage: React.FC<Props> = ({
         <ScrollReveal distance={28}>
           <div className="py-4 sm:py-6">
             <div className="text-center space-y-2 mb-12">
-              <span className="font-mono-code text-[11px] text-zinc-400 lowercase tracking-widest block">{t.discoverMeTitle}</span>
-              <p className="text-xs sm:text-sm text-zinc-400 font-mono-code max-w-md mx-auto lowercase">{t.discoverMeSub}</p>
+              <span className="font-mono-code text-[11px] text-zinc-400 dark:text-zinc-500 lowercase tracking-widest block">{t.discoverMeTitle}</span>
+              <p className="text-xs sm:text-sm text-zinc-400 dark:text-zinc-500 font-mono-code max-w-md mx-auto lowercase">{t.discoverMeSub}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -765,28 +765,28 @@ export const AboutMePage: React.FC<Props> = ({
               {/* Card 1: Puzzle Piece */}
               <div className="flex flex-col items-center">
                 <div className="w-full max-w-[240px] space-y-3 text-center">
-                  <div className="flex items-center justify-between text-[11px] font-mono-code text-zinc-400 lowercase">
+                  <div className="flex items-center justify-between text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                     <span>{t.discovery01Title}</span>
-                    {completedShapes.puzzle && <span className="text-emerald-600 flex items-center gap-1"><Check size={11} /> Ok</span>}
+                    {completedShapes.puzzle && <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><Check size={11} /> Ok</span>}
                   </div>
-                  <div className="text-xs font-mono-code font-semibold text-zinc-800 lowercase">{t.discovery01Shape}</div>
+                  <div className="text-xs font-mono-code font-semibold text-zinc-800 dark:text-zinc-200 lowercase">{t.discovery01Shape}</div>
                   
                   {/* Board Drawing Window */}
                   <div 
                     className={`relative aspect-square w-full border border-dashed rounded-2xl select-none touch-none overflow-hidden transition-all duration-300 ${
                       completedShapes.puzzle 
-                        ? 'bg-emerald-50/20 border-emerald-300' 
-                        : 'bg-white border-zinc-300 hover:border-zinc-500'
+                        ? 'bg-emerald-50/20 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700' 
+                        : 'bg-white dark:bg-zinc-950 border-zinc-300 dark:border-zinc-700 hover:border-zinc-500 dark:hover:border-zinc-500'
                     }`}
                     style={{
-                      backgroundImage: 'radial-gradient(circle, #e2e8f0 1.2px, transparent 1.2px)',
+                      backgroundImage: 'radial-gradient(circle, var(--dot-grid-color, #e2e8f0) 1.2px, transparent 1.2px)',
                       backgroundSize: '16px 16px'
                     }}
                   >
                     <svg
                       ref={canvasRefs.puzzle}
                       viewBox="0 0 160 160"
-                      className="w-full h-full cursor-crosshair"
+                      className="w-full h-full cursor-crosshair text-zinc-900 dark:text-zinc-100"
                       role="img"
                       aria-label={t.discovery01Shape}
                       onPointerDown={(e) => handlePointerDown('puzzle', e)}
@@ -796,7 +796,7 @@ export const AboutMePage: React.FC<Props> = ({
                       {/* Outline trace */}
                       <path
                         d="M 50,35 H 70 C 70,25 90,25 90,35 H 110 V 55 C 120,55 120,75 110,75 V 110 H 90 C 90,120 70,120 70,110 H 50 V 90 C 40,90 40,70 50,70 Z"
-                        className={`fill-none stroke-2 transition-colors ${completedShapes.puzzle ? 'stroke-emerald-500 stroke-2' : 'stroke-zinc-300/80 stroke-dash'}`}
+                        className={`fill-none stroke-2 transition-colors ${completedShapes.puzzle ? 'stroke-emerald-500 stroke-2' : 'stroke-zinc-300/80 dark:stroke-zinc-700 stroke-dash'}`}
                         strokeDasharray={completedShapes.puzzle ? "none" : "4,4"}
                       />
                       
@@ -805,7 +805,7 @@ export const AboutMePage: React.FC<Props> = ({
                         <path
                           d={`M ${paths.puzzle[0].x},${paths.puzzle[0].y} ` + paths.puzzle.slice(1).map(p => `L ${p.x},${p.y}`).join(' ')}
                           fill="none"
-                          stroke={completedShapes.puzzle ? 'transparent' : '#18181b'}
+                          stroke={completedShapes.puzzle ? 'transparent' : 'currentColor'}
                           strokeWidth="3.5"
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -823,7 +823,7 @@ export const AboutMePage: React.FC<Props> = ({
                             completedShapes.puzzle 
                               ? 'fill-emerald-500' 
                               : visitedPoints.puzzle.has(idx) 
-                                ? 'fill-zinc-800' 
+                                ? 'fill-zinc-800 dark:fill-zinc-200' 
                                 : 'fill-transparent'
                           }`}
                         />
@@ -835,7 +835,7 @@ export const AboutMePage: React.FC<Props> = ({
                       <button
                         type="button"
                         onClick={() => resetCanvas('puzzle')}
-                        className="absolute bottom-2.5 right-2.5 w-6 h-6 rounded-full bg-white/90 hover:bg-white text-zinc-600 border border-zinc-200 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-90"
+                        className="absolute bottom-2.5 right-2.5 w-6 h-6 rounded-full bg-white/90 dark:bg-zinc-900/90 hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-90"
                         title="Reset canvas"
                         aria-label="Reset puzzle canvas"
                       >
@@ -847,11 +847,11 @@ export const AboutMePage: React.FC<Props> = ({
                   {/* Secret content revealed */}
                   <div className="h-10">
                     {completedShapes.puzzle ? (
-                      <p className="text-[11px] font-mono-code text-emerald-700 animate-in fade-in slide-in-from-bottom-2 duration-300 lowercase">
+                      <p className="text-[11px] font-mono-code text-emerald-700 dark:text-emerald-400 animate-in fade-in slide-in-from-bottom-2 duration-300 lowercase">
                         {t.discovery01Reveal}
                       </p>
                     ) : (
-                      <span className="text-[10px] text-zinc-400 font-mono-code">---</span>
+                      <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono-code">---</span>
                     )}
                   </div>
                 </div>
@@ -860,28 +860,28 @@ export const AboutMePage: React.FC<Props> = ({
               {/* Card 2: Pen */}
               <div className="flex flex-col items-center">
                 <div className="w-full max-w-[240px] space-y-3 text-center">
-                  <div className="flex items-center justify-between text-[11px] font-mono-code text-zinc-400 lowercase">
+                  <div className="flex items-center justify-between text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                     <span>{t.discovery02Title}</span>
-                    {completedShapes.pen && <span className="text-emerald-600 flex items-center gap-1"><Check size={11} /> Ok</span>}
+                    {completedShapes.pen && <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><Check size={11} /> Ok</span>}
                   </div>
-                  <div className="text-xs font-mono-code font-semibold text-zinc-800 lowercase">{t.discovery02Shape}</div>
+                  <div className="text-xs font-mono-code font-semibold text-zinc-800 dark:text-zinc-200 lowercase">{t.discovery02Shape}</div>
                   
                   {/* Board Drawing Window */}
                   <div 
                     className={`relative aspect-square w-full border border-dashed rounded-2xl select-none touch-none overflow-hidden transition-all duration-300 ${
                       completedShapes.pen 
-                        ? 'bg-emerald-50/20 border-emerald-300' 
-                        : 'bg-white border-zinc-300 hover:border-zinc-500'
+                        ? 'bg-emerald-50/20 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700' 
+                        : 'bg-white dark:bg-zinc-950 border-zinc-300 dark:border-zinc-700 hover:border-zinc-500 dark:hover:border-zinc-500'
                     }`}
                     style={{
-                      backgroundImage: 'radial-gradient(circle, #e2e8f0 1.2px, transparent 1.2px)',
+                      backgroundImage: 'radial-gradient(circle, var(--dot-grid-color, #e2e8f0) 1.2px, transparent 1.2px)',
                       backgroundSize: '16px 16px'
                     }}
                   >
                     <svg
                       ref={canvasRefs.pen}
                       viewBox="0 0 160 160"
-                      className="w-full h-full cursor-crosshair"
+                      className="w-full h-full cursor-crosshair text-zinc-900 dark:text-zinc-100"
                       role="img"
                       aria-label={t.discovery02Shape}
                       onPointerDown={(e) => handlePointerDown('pen', e)}
@@ -891,7 +891,7 @@ export const AboutMePage: React.FC<Props> = ({
                       {/* Outline trace */}
                       <path
                         d="M 80,30 L 105,95 L 90,105 L 80,135 L 70,105 L 55,95 Z M 80,30 L 80,135 M 55,95 L 105,95"
-                        className={`fill-none stroke-2 transition-colors ${completedShapes.pen ? 'stroke-emerald-500 stroke-2' : 'stroke-zinc-300/80 stroke-dash'}`}
+                        className={`fill-none stroke-2 transition-colors ${completedShapes.pen ? 'stroke-emerald-500 stroke-2' : 'stroke-zinc-300/80 dark:stroke-zinc-700 stroke-dash'}`}
                         strokeDasharray={completedShapes.pen ? "none" : "4,4"}
                       />
                       
@@ -900,7 +900,7 @@ export const AboutMePage: React.FC<Props> = ({
                         <path
                           d={`M ${paths.pen[0].x},${paths.pen[0].y} ` + paths.pen.slice(1).map(p => `L ${p.x},${p.y}`).join(' ')}
                           fill="none"
-                          stroke={completedShapes.pen ? 'transparent' : '#18181b'}
+                          stroke={completedShapes.pen ? 'transparent' : 'currentColor'}
                           strokeWidth="3.5"
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -918,7 +918,7 @@ export const AboutMePage: React.FC<Props> = ({
                             completedShapes.pen 
                               ? 'fill-emerald-500' 
                               : visitedPoints.pen.has(idx) 
-                                ? 'fill-zinc-800' 
+                                ? 'fill-zinc-800 dark:fill-zinc-200' 
                                 : 'fill-transparent'
                           }`}
                         />
@@ -930,7 +930,7 @@ export const AboutMePage: React.FC<Props> = ({
                       <button
                         type="button"
                         onClick={() => resetCanvas('pen')}
-                        className="absolute bottom-2.5 right-2.5 w-6 h-6 rounded-full bg-white/90 hover:bg-white text-zinc-600 border border-zinc-200 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-90"
+                        className="absolute bottom-2.5 right-2.5 w-6 h-6 rounded-full bg-white/90 dark:bg-zinc-900/90 hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-90"
                         title="Reset canvas"
                         aria-label="Reset pen canvas"
                       >
@@ -942,11 +942,11 @@ export const AboutMePage: React.FC<Props> = ({
                   {/* Secret content revealed */}
                   <div className="h-10">
                     {completedShapes.pen ? (
-                      <p className="text-[11px] font-mono-code text-emerald-700 animate-in fade-in slide-in-from-bottom-2 duration-300 lowercase">
+                      <p className="text-[11px] font-mono-code text-emerald-700 dark:text-emerald-400 animate-in fade-in slide-in-from-bottom-2 duration-300 lowercase">
                         {t.discovery02Reveal}
                       </p>
                     ) : (
-                      <span className="text-[10px] text-zinc-400 font-mono-code">---</span>
+                      <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono-code">---</span>
                     )}
                   </div>
                 </div>
@@ -955,28 +955,28 @@ export const AboutMePage: React.FC<Props> = ({
               {/* Card 3: Checkmark inside Circle layout */}
               <div className="flex flex-col items-center">
                 <div className="w-full max-w-[240px] space-y-3 text-center">
-                  <div className="flex items-center justify-between text-[11px] font-mono-code text-zinc-400 lowercase">
+                  <div className="flex items-center justify-between text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                     <span>{t.discovery03Title}</span>
-                    {completedShapes.checkmark && <span className="text-emerald-600 flex items-center gap-1"><Check size={11} /> Ok</span>}
+                    {completedShapes.checkmark && <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><Check size={11} /> Ok</span>}
                   </div>
-                  <div className="text-xs font-mono-code font-semibold text-zinc-800 lowercase">{t.discovery03Shape}</div>
+                  <div className="text-xs font-mono-code font-semibold text-zinc-800 dark:text-zinc-200 lowercase">{t.discovery03Shape}</div>
                   
                   {/* Board Drawing Window */}
                   <div 
                     className={`relative aspect-square w-full border border-dashed rounded-2xl select-none touch-none overflow-hidden transition-all duration-300 ${
                       completedShapes.checkmark 
-                        ? 'bg-emerald-50/20 border-emerald-300' 
-                        : 'bg-white border-zinc-300 hover:border-zinc-500'
+                        ? 'bg-emerald-50/20 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700' 
+                        : 'bg-white dark:bg-zinc-950 border-zinc-300 dark:border-zinc-700 hover:border-zinc-500 dark:hover:border-zinc-500'
                     }`}
                     style={{
-                      backgroundImage: 'radial-gradient(circle, #e2e8f0 1.2px, transparent 1.2px)',
+                      backgroundImage: 'radial-gradient(circle, var(--dot-grid-color, #e2e8f0) 1.2px, transparent 1.2px)',
                       backgroundSize: '16px 16px'
                     }}
                   >
                     <svg
                       ref={canvasRefs.checkmark}
                       viewBox="0 0 160 160"
-                      className="w-full h-full cursor-crosshair"
+                      className="w-full h-full cursor-crosshair text-zinc-900 dark:text-zinc-100"
                       role="img"
                       aria-label={t.discovery03Shape}
                       onPointerDown={(e) => handlePointerDown('checkmark', e)}
@@ -989,7 +989,7 @@ export const AboutMePage: React.FC<Props> = ({
                         cy="80" 
                         r="45" 
                         fill="none" 
-                        stroke="#e4e4e7" 
+                        className="stroke-zinc-200 dark:stroke-zinc-800"
                         strokeWidth="1.5" 
                         strokeDasharray="3,3" 
                       />
@@ -997,7 +997,7 @@ export const AboutMePage: React.FC<Props> = ({
                       {/* Outline checkmark trace */}
                       <path
                         d="M 45,85 L 70,110 L 115,55"
-                        className={`fill-none stroke-2 transition-colors ${completedShapes.checkmark ? 'stroke-emerald-500 stroke-2' : 'stroke-zinc-300/80 stroke-dash'}`}
+                        className={`fill-none stroke-2 transition-colors ${completedShapes.checkmark ? 'stroke-emerald-500 stroke-2' : 'stroke-zinc-300/80 dark:stroke-zinc-700 stroke-dash'}`}
                         strokeDasharray={completedShapes.checkmark ? "none" : "4,4"}
                       />
                       
@@ -1006,7 +1006,7 @@ export const AboutMePage: React.FC<Props> = ({
                         <path
                           d={`M ${paths.checkmark[0].x},${paths.checkmark[0].y} ` + paths.checkmark.slice(1).map(p => `L ${p.x},${p.y}`).join(' ')}
                           fill="none"
-                          stroke={completedShapes.checkmark ? 'transparent' : '#18181b'}
+                          stroke={completedShapes.checkmark ? 'transparent' : 'currentColor'}
                           strokeWidth="3.5"
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -1024,7 +1024,7 @@ export const AboutMePage: React.FC<Props> = ({
                             completedShapes.checkmark 
                               ? 'fill-emerald-500' 
                               : visitedPoints.checkmark.has(idx) 
-                                ? 'fill-zinc-800' 
+                                ? 'fill-zinc-800 dark:fill-zinc-200' 
                                 : 'fill-transparent'
                           }`}
                         />
@@ -1036,7 +1036,7 @@ export const AboutMePage: React.FC<Props> = ({
                       <button
                         type="button"
                         onClick={() => resetCanvas('checkmark')}
-                        className="absolute bottom-2.5 right-2.5 w-6 h-6 rounded-full bg-white/90 hover:bg-white text-zinc-600 border border-zinc-200 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-90"
+                        className="absolute bottom-2.5 right-2.5 w-6 h-6 rounded-full bg-white/90 dark:bg-zinc-900/90 hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-90"
                         title="Reset canvas"
                         aria-label="Reset checkmark canvas"
                       >
@@ -1048,11 +1048,11 @@ export const AboutMePage: React.FC<Props> = ({
                   {/* Secret content revealed */}
                   <div className="h-10">
                     {completedShapes.checkmark ? (
-                      <p className="text-[11px] font-mono-code text-emerald-700 animate-in fade-in slide-in-from-bottom-2 duration-300 lowercase">
+                      <p className="text-[11px] font-mono-code text-emerald-700 dark:text-emerald-400 animate-in fade-in slide-in-from-bottom-2 duration-300 lowercase">
                         {t.discovery03Reveal}
                       </p>
                     ) : (
-                      <span className="text-[10px] text-zinc-400 font-mono-code">---</span>
+                      <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono-code">---</span>
                     )}
                   </div>
                 </div>
@@ -1066,16 +1066,16 @@ export const AboutMePage: React.FC<Props> = ({
         <ScrollReveal distance={28}>
           <div className="py-4 sm:py-6 text-center">
             <div className="space-y-1.5 mb-10">
-              <span className="font-mono-code text-[11px] text-zinc-400 lowercase tracking-widest block">{t.whatIWorkWith}</span>
+              <span className="font-mono-code text-[11px] text-zinc-400 dark:text-zinc-500 lowercase tracking-widest block">{t.whatIWorkWith}</span>
             </div>
 
             <div className="flex flex-col items-center justify-center max-w-2xl mx-auto">
-              <div className="flex flex-wrap justify-center gap-2.5 sm:gap-3 text-zinc-500">
+              <div className="flex flex-wrap justify-center gap-2.5 sm:gap-3 text-zinc-500 dark:text-zinc-400">
                 {techLogos.map((tech) => (
                   <div
                     key={tech.name}
                     aria-label={tech.name}
-                    className="w-12 h-12 sm:w-13 sm:h-13 bg-zinc-50/60 hover:bg-zinc-900 text-zinc-500 hover:text-white rounded-xl border border-zinc-200/70 hover:border-zinc-900 flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5 cursor-default"
+                    className="w-12 h-12 sm:w-13 sm:h-13 bg-zinc-50/60 dark:bg-zinc-900 hover:bg-zinc-900 dark:hover:bg-white text-zinc-500 dark:text-zinc-400 hover:text-white dark:hover:text-zinc-950 rounded-xl border border-zinc-200/70 dark:border-zinc-800 hover:border-zinc-900 dark:hover:border-white flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5 cursor-default"
                   >
                     {tech.svg}
                   </div>
@@ -1090,15 +1090,15 @@ export const AboutMePage: React.FC<Props> = ({
           <div className="py-4 sm:py-6">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16 max-w-4xl mx-auto items-start">
               {/* Left Column: [now] label */}
-              <div className="md:col-span-4 font-mono-code text-xs sm:text-[13px] text-zinc-400 lowercase tracking-wider text-left">
+              <div className="md:col-span-4 font-mono-code text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 lowercase tracking-wider text-left">
                 {t.nowTitle}
               </div>
 
               {/* Right Column: items list */}
               <div className="md:col-span-8">
-                <div className="space-y-3.5 text-xs sm:text-[13.5px] text-zinc-800 font-normal lowercase text-left">
+                <div className="space-y-3.5 text-xs sm:text-[13.5px] text-zinc-800 dark:text-zinc-200 font-normal lowercase text-left">
                   {t.nowItems.map((item, index) => (
-                    <div key={index} className="hover:text-black transition-colors py-0.5">
+                    <div key={index} className="hover:text-black dark:hover:text-white transition-colors py-0.5">
                       {item}
                     </div>
                   ))}
@@ -1112,11 +1112,11 @@ export const AboutMePage: React.FC<Props> = ({
         <ScrollReveal distance={28}>
           <div className="py-4 sm:py-6">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16 max-w-4xl mx-auto items-start">
-              <div className="md:col-span-4 font-mono-code text-xs sm:text-[13px] text-zinc-400 lowercase tracking-wider text-left">
+              <div className="md:col-span-4 font-mono-code text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 lowercase tracking-wider text-left">
                 {tMaster.thoughtLabel}
               </div>
               <div className="md:col-span-8 space-y-6 text-left">
-                <p className="text-xs sm:text-[13.5px] text-zinc-700 leading-relaxed lowercase text-left">
+                <p className="text-xs sm:text-[13.5px] text-zinc-700 dark:text-zinc-300 leading-relaxed lowercase text-left">
                   {tMaster.thoughtIntro}
                 </p>
 
@@ -1124,16 +1124,16 @@ export const AboutMePage: React.FC<Props> = ({
                   {philosophy.map((item, index) => (
                     <div
                       key={item.number}
-                      className={`border-b border-zinc-200/40 pb-4 ${
+                      className={`border-b border-zinc-200/40 dark:border-zinc-800 pb-4 ${
                         index > 0 ? 'opacity-70 hover:opacity-100 transition-opacity' : ''
                       }`}
                     >
                       <div className="flex items-baseline gap-4">
-                        <span className="text-xs font-mono-code text-zinc-400">{item.number}</span>
-                        <span className="text-sm font-bold text-zinc-900 lowercase">{item.title}</span>
+                        <span className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500">{item.number}</span>
+                        <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100 lowercase">{item.title}</span>
                       </div>
                       {index === 0 && (
-                        <p className="text-xs text-zinc-500 italic mt-1.5 pl-8 max-w-lg lowercase">
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 italic mt-1.5 pl-8 max-w-lg lowercase">
                           {item.headline}
                         </p>
                       )}
@@ -1146,9 +1146,9 @@ export const AboutMePage: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={onOpenThoughts}
-                      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[6px] bg-zinc-200/70 hover:bg-zinc-300/80 text-zinc-900 font-sans text-xs font-medium cursor-pointer transition-colors lowercase"
+                      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[6px] bg-zinc-200/70 dark:bg-zinc-800/80 hover:bg-zinc-300/80 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 font-sans text-xs font-medium cursor-pointer transition-colors lowercase"
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-zinc-900"></span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 dark:bg-zinc-100"></span>
                       <span>{tMaster.readHowIThink}</span>
                     </button>
                   </div>
@@ -1162,7 +1162,7 @@ export const AboutMePage: React.FC<Props> = ({
         <ScrollReveal distance={28}>
           <div className="py-4 sm:py-6">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16 max-w-4xl mx-auto items-start">
-              <div className="md:col-span-4 font-mono-code text-xs sm:text-[13px] text-zinc-400 lowercase tracking-wider text-left">
+              <div className="md:col-span-4 font-mono-code text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 lowercase tracking-wider text-left">
                 [the cloud]
               </div>
               <div className="md:col-span-8 text-left -mt-8 sm:-mt-10">

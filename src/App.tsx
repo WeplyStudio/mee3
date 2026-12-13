@@ -28,6 +28,7 @@ import { AskTheCloud } from './components/AskTheCloud';
 import { GsapGlobalAnimator } from './components/GsapGlobalAnimator';
 import { NusantaraGlobeSection } from './components/NusantaraGlobeSection';
 import { ambientSound, setupGlobalUISFX, uiSfx } from './utils/audio';
+import { useThemeMode } from './utils/theme';
 import { Language, Project } from './types';
 
 import { AboutMePage } from './components/AboutMePage';
@@ -183,6 +184,7 @@ function parseLocationFromUrl(currentLang: Language = 'en'): {
 
 export default function App() {
   const [lang, setLang] = useState<Language>(() => getInitialLang());
+  const { themeMode, isDark, setThemeMode } = useThemeMode();
   const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(false);
   const [expandedThought, setExpandedThought] = useState<string>('01');
   const [expandedService, setExpandedService] = useState<string>('01');
@@ -637,7 +639,7 @@ export default function App() {
   const localizedActiveProject = activeProject ? (currentProjects.find((p) => p.id === activeProject.id) || activeProject) : null;
 
   return (
-    <div id="page-transition-viewport" className="min-h-screen bg-white text-[#121212] font-sans selection:bg-black selection:text-white relative">
+    <div id="page-transition-viewport" className="min-h-screen bg-white dark:bg-[#09090b] text-[#121212] dark:text-zinc-100 font-sans selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-zinc-950 transition-colors duration-200 relative">
       <GsapGlobalAnimator pageKey={`${currentPage}-${activeProject?.id || ''}-${currentPage === 'notes-detail' ? activeNoteSlug : ''}`} lang={lang} />
       {/* ------------------------------------------------------------- */}
       {/* TOP FLOATING / STICKY HEADER (UNIFIED CENTERED PILL) */}
@@ -649,6 +651,8 @@ export default function App() {
             setIsOpen={setIsMenuOpen}
             lang={lang}
             onSelectLang={setLang}
+            themeMode={themeMode}
+            onChangeTheme={setThemeMode}
             isAudioPlaying={isAudioPlaying}
             onToggleAudio={toggleSound}
             onOpenContact={() => {
@@ -697,17 +701,17 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       {/* MAIN CONTENT LAYER (SLIDES UP OVER STICKY FOOTER REVEAL) */}
       {/* ------------------------------------------------------------- */}
-      <div id="page-transition-content" className={`relative z-10 bg-white min-h-screen ${currentPage === '404' ? 'pb-0 flex flex-col justify-center' : 'pb-16'}`}>
-        <Suspense fallback={<div className="min-h-screen bg-white" />}>
+      <div id="page-transition-content" className={`relative z-10 bg-white dark:bg-[#09090b] min-h-screen transition-colors duration-200 ${currentPage === '404' ? 'pb-0 flex flex-col justify-center' : 'pb-16'}`}>
+        <Suspense fallback={<div className="min-h-screen bg-white dark:bg-[#09090b]" />}>
           {currentPage === 'home' ? (
             <>
               {/* ------------------------------------------------------------- */}
               {/* HERO SECTION */}
               {/* ------------------------------------------------------------- */}
-            <section id="hero" className="relative pt-24 sm:pt-28 pb-8 overflow-hidden mb-12 bg-white">
-              <ScrollReveal distance={28} className="bg-white">
+            <section id="hero" className="relative pt-24 sm:pt-28 pb-8 overflow-hidden mb-12 bg-white dark:bg-[#09090b] transition-colors duration-200">
+              <ScrollReveal distance={28} className="bg-white dark:bg-[#09090b]">
                 {/* Hero Top Metadata Row (Aligned with center photo width) */}
-                <div className="w-64 sm:w-80 md:w-96 mx-auto px-0 flex justify-between items-center text-xs sm:text-[13px] text-zinc-400 font-mono-code mb-8 sm:mb-12">
+                <div className="w-64 sm:w-80 md:w-96 mx-auto px-0 flex justify-between items-center text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-mono-code mb-8 sm:mb-12">
                   {/* Left: Real-time Clock */}
                   <div className="flex items-center gap-2">
                     <LiveClock />
@@ -716,7 +720,7 @@ export default function App() {
                   {/* Right: lend an ear (Ambient sound toggle) */}
                   <button
                     onClick={toggleSound}
-                    className="group flex items-center gap-2 text-zinc-400 hover:text-zinc-900 transition-colors cursor-pointer"
+                    className="group flex items-center gap-2 text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
                   >
                     <AnimatedSoundWave isPlaying={isAudioPlaying} size={13} />
                     <span>{t.lendAnEar}</span>
@@ -724,11 +728,11 @@ export default function App() {
                 </div>
 
                 {/* Hero Portrait & Infinite Slide Text Container */}
-                <div className="relative w-full bg-white flex flex-col items-center justify-center py-6 sm:py-10">
+                <div className="relative w-full bg-white dark:bg-[#09090b] flex flex-col items-center justify-center py-6 sm:py-10 transition-colors duration-200">
                   
                   {/* Center Avatar Photo matching the reference */}
                   <div className="relative z-10 flex flex-col items-center">
-                    <div className="w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-none bg-[#201d1c] overflow-hidden shadow-2xl relative group border border-zinc-900/10">
+                    <div className="w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-none bg-[#201d1c] overflow-hidden shadow-2xl relative group border border-zinc-900/10 dark:border-white/15">
                       {/* Photo Image with scroll-triggered shutter reveal & interactive tooltip */}
                       <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
                         <ShutterRevealImage
@@ -746,7 +750,7 @@ export default function App() {
                     </div>
 
                     {/* [steward jason liuwindra] caption */}
-                    <div className="mt-4 text-[11px] sm:text-xs font-mono-code text-zinc-500 tracking-wide">
+                    <div className="mt-4 text-[11px] sm:text-xs font-mono-code text-zinc-500 dark:text-zinc-400 tracking-wide">
                       {t.nameBracket}
                     </div>
                   </div>
@@ -771,14 +775,14 @@ export default function App() {
             {/* Left Column: [hey, i'm] [steward jason liuwindra] */}
             <div className="justify-self-center md:justify-self-start text-center md:text-left">
               <div className="space-y-0.5 font-mono-code text-[11px] sm:text-xs leading-snug tracking-tight">
-                <div className="text-zinc-900 font-semibold">[{t.heyIm}]</div>
-                <div className="text-zinc-500 font-normal">{t.nameBracket}</div>
+                <div className="text-zinc-900 dark:text-zinc-100 font-semibold">[{t.heyIm}]</div>
+                <div className="text-zinc-500 dark:text-zinc-400 font-normal">{t.nameBracket}</div>
               </div>
             </div>
 
             {/* Center Column: Geometrically Centered Portrait Photo */}
             <div className="justify-self-center flex justify-center">
-              <div className="w-24 h-32 sm:w-[108px] sm:h-[144px] rounded-none bg-zinc-100 overflow-hidden">
+              <div className="w-24 h-32 sm:w-[108px] sm:h-[144px] rounded-none bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
                 <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
                   <ShutterRevealImage
                     src={siteSettings?.aboutImage || "/profile-2.webp"}
@@ -798,7 +802,7 @@ export default function App() {
             <div className="justify-self-center md:justify-self-end text-center md:text-left">
               <p
                 data-explanatory="true"
-                className="text-[11px] sm:text-xs text-zinc-600 leading-[1.55] font-normal max-w-[240px]"
+                className="text-[11px] sm:text-xs text-zinc-600 dark:text-zinc-400 leading-[1.55] font-normal max-w-[240px]"
               >
                 {t.introRole}
               </p>
@@ -819,14 +823,14 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       {/* NUSANTARA 3D PIXELATED GLOBE (BELOW MY STORY) */}
       {/* ------------------------------------------------------------- */}
-      <NusantaraGlobeSection lang={lang} onAction={() => navigateTo('projects')} />
+      <NusantaraGlobeSection lang={lang} isDark={isDark} onAction={() => navigateTo('projects')} />
 
       {/* ------------------------------------------------------------- */}
       {/* PROJECTS SHOWCASE SECTION (SELECTED WORKS) */}
       {/* ------------------------------------------------------------- */}
       <section id="projects" className="py-12 mt-16 sm:mt-24 md:mt-32 mb-12">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 text-left px-6 sm:px-12 max-w-7xl mx-auto mb-8 sm:mb-12 lowercase tracking-wider">
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 text-left px-6 sm:px-12 max-w-7xl mx-auto mb-8 sm:mb-12 lowercase tracking-wider">
             {t.selectedWorksLabel || '[selected works]'}
           </div>
           <div className="w-full">
@@ -837,7 +841,7 @@ export default function App() {
                   onClick={() => {
                     navigateTo('project-detail', undefined, { project });
                   }}
-                  className="group cursor-pointer flex flex-col justify-between h-full hover:bg-zinc-100/50 transition-colors"
+                  className="group cursor-pointer flex flex-col justify-between h-full hover:bg-zinc-100/50 dark:hover:bg-zinc-900/70 transition-colors"
                 >
                   <div className="w-full aspect-[4/3] relative overflow-hidden bg-[#090a0f]">
                     <ImageTooltip tooltip={getProjectTooltipText(project.id, lang)} lang={lang} className="w-full h-full">
@@ -847,12 +851,12 @@ export default function App() {
                   <div className="p-4 sm:p-5 space-y-0.5">
                     <div
                       data-scroll-blur="true"
-                      className="text-xs sm:text-[13px] font-medium text-zinc-900 group-hover:underline lowercase flex items-center justify-between"
+                      className="text-xs sm:text-[13px] font-medium text-zinc-900 dark:text-zinc-100 group-hover:underline lowercase flex items-center justify-between"
                     >
                       <span>{project.title}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-zinc-500" />
+                      <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-zinc-500 dark:text-zinc-400" />
                     </div>
-                    <div className="text-[11px] text-zinc-400 font-normal lowercase">
+                    <div className="text-[11px] text-zinc-400 dark:text-zinc-500 font-normal lowercase">
                       {project.client}
                     </div>
                   </div>
@@ -868,10 +872,10 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="principles" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 mb-6 tracking-wide text-left">
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
             {t.principlesLabel}
           </div>
-          <div className="space-y-3 sm:space-y-4 text-xs sm:text-[13.5px] text-zinc-800 font-normal leading-relaxed text-left">
+          <div className="space-y-3 sm:space-y-4 text-xs sm:text-[13.5px] text-zinc-800 dark:text-zinc-200 font-normal leading-relaxed text-left">
             {currentPrinciples.map((principle, index) => (
               <div key={index}>
                 <EncryptedPrinciple text={principle} lang={lang} />
@@ -886,12 +890,12 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="thought" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 mb-6 tracking-wide text-left">
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
             {t.thoughtLabel}
           </div>
 
           <div className="space-y-8 text-left">
-            <p className="text-xs sm:text-[13px] text-zinc-600 leading-relaxed text-left">
+            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {t.thoughtIntro}
             </p>
 
@@ -899,19 +903,19 @@ export default function App() {
               {currentPhilosophy.map((item) => {
                 const isExpanded = expandedThought === item.number;
                 return (
-                  <div key={item.number} className="border-b border-zinc-100 pb-4 transition-colors">
+                  <div key={item.number} className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors">
                     <button
                       onClick={() => setExpandedThought(isExpanded ? '' : item.number)}
                       className="flex items-baseline gap-4 w-full text-left group cursor-pointer py-1"
                       aria-expanded={isExpanded}
                     >
                       <span className={`text-xs sm:text-[13px] font-mono-code transition-colors duration-300 ${
-                        isExpanded ? 'text-zinc-900 font-semibold' : 'text-zinc-400 group-hover:text-zinc-800'
+                        isExpanded ? 'text-zinc-900 dark:text-zinc-100 font-semibold' : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-800 dark:group-hover:text-zinc-200'
                       }`}>
                         {item.number}
                       </span>
                       <span className={`text-lg sm:text-xl font-bold tracking-tight transition-all duration-300 ${
-                        isExpanded ? 'text-black translate-x-1' : 'text-zinc-800 group-hover:text-black group-hover:translate-x-0.5'
+                        isExpanded ? 'text-black dark:text-white translate-x-1' : 'text-zinc-800 dark:text-zinc-200 group-hover:text-black dark:group-hover:text-white group-hover:translate-x-0.5'
                       }`}>
                         {item.title}
                       </span>
@@ -926,12 +930,12 @@ export default function App() {
                       }}
                     >
                       <div className="min-h-0 pl-8 sm:pl-9 space-y-1.5 pt-2">
-                        <p className={`text-xs sm:text-[13px] text-zinc-500 italic transition-all duration-500 delay-75 ${
+                        <p className={`text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 italic transition-all duration-500 delay-75 ${
                           isExpanded ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
                         }`}>
                           {item.headline}
                         </p>
-                        <p className={`text-xs sm:text-[12.5px] text-zinc-600 leading-relaxed pt-1 transition-all duration-500 delay-100 ${
+                        <p className={`text-xs sm:text-[12.5px] text-zinc-600 dark:text-zinc-400 leading-relaxed pt-1 transition-all duration-500 delay-100 ${
                           isExpanded ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
                         }`}>
                           {item.content}
@@ -958,12 +962,12 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="services" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 mb-6 tracking-wide text-left">
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
             {t.servicesLabel}
           </div>
 
           <div className="space-y-8 text-left">
-            <p className="text-xs sm:text-[13px] text-zinc-600 leading-relaxed text-left">
+            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {t.servicesIntro}
             </p>
 
@@ -971,7 +975,7 @@ export default function App() {
               {currentServices.map((service) => {
                 const isExpanded = expandedService === service.number;
                 return (
-                  <div key={service.number} className="border-b border-zinc-100 pb-4 transition-colors">
+                  <div key={service.number} className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors">
                     <button
                       onClick={() => setExpandedService(isExpanded ? '' : service.number)}
                       className="flex items-baseline justify-between w-full text-left group cursor-pointer py-1"
@@ -979,17 +983,17 @@ export default function App() {
                     >
                       <div className="flex items-baseline gap-4">
                         <span className={`text-xs sm:text-[13px] font-mono-code transition-colors duration-300 ${
-                          isExpanded ? 'text-zinc-900 font-semibold' : 'text-zinc-400 group-hover:text-zinc-800'
+                          isExpanded ? 'text-zinc-900 dark:text-zinc-100 font-semibold' : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-800 dark:group-hover:text-zinc-200'
                         }`}>
                           {service.number}
                         </span>
                         <span className={`text-lg sm:text-xl font-bold tracking-tight transition-all duration-300 ${
-                          isExpanded ? 'text-black translate-x-1' : 'text-zinc-800 group-hover:text-black group-hover:translate-x-0.5'
+                          isExpanded ? 'text-black dark:text-white translate-x-1' : 'text-zinc-800 dark:text-zinc-200 group-hover:text-black dark:group-hover:text-white group-hover:translate-x-0.5'
                         }`}>
                           {service.title}
                         </span>
                       </div>
-                      <span className="text-[11px] font-mono-code text-zinc-400 hidden sm:inline-block">
+                      <span className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 hidden sm:inline-block">
                         [{service.category}]
                       </span>
                     </button>
@@ -1003,7 +1007,7 @@ export default function App() {
                       }}
                     >
                       <div className="min-h-0 pl-8 sm:pl-9 space-y-3 pt-2">
-                        <p className={`text-xs sm:text-[12.5px] text-zinc-600 leading-relaxed transition-all duration-500 delay-75 ${
+                        <p className={`text-xs sm:text-[12.5px] text-zinc-600 dark:text-zinc-400 leading-relaxed transition-all duration-500 delay-75 ${
                           isExpanded ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
                         }`}>
                           {service.description}
@@ -1016,9 +1020,9 @@ export default function App() {
                           {service.deliverables.map((item) => (
                             <span
                               key={item}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 border border-zinc-200/80 text-[11px] font-mono-code text-zinc-700"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 text-[11px] font-mono-code text-zinc-700 dark:text-zinc-300"
                             >
-                              <span className="w-1 h-1 rounded-full bg-zinc-400"></span>
+                              <span className="w-1 h-1 rounded-full bg-zinc-400 dark:bg-zinc-500"></span>
                               <span>{item}</span>
                             </span>
                           ))}
@@ -1035,9 +1039,9 @@ export default function App() {
                 onClick={() => {
                   navigateTo('contact');
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-zinc-300 hover:border-zinc-900 bg-white hover:bg-zinc-50 text-zinc-800 hover:text-black text-xs font-medium transition-all shadow-xs active:scale-95 cursor-pointer lowercase"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-zinc-300 dark:border-zinc-700 hover:border-zinc-900 dark:hover:border-zinc-200 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 hover:text-black dark:hover:text-white text-xs font-medium transition-all shadow-xs active:scale-95 cursor-pointer lowercase"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-zinc-900"></span>
+                <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 dark:bg-zinc-100"></span>
                 <span>{t.discussProject}</span>
               </button>
             </div>
@@ -1050,12 +1054,12 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="stats" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 mb-6 tracking-wide text-left">
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
             {t.statsLabel}
           </div>
 
           <div className="space-y-8 text-left">
-            <p className="text-xs sm:text-[13px] text-zinc-600 leading-relaxed text-left">
+            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {t.statsIntro}
             </p>
 
@@ -1077,7 +1081,7 @@ export default function App() {
       <section id="notes" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
           <div className="flex items-center justify-between gap-4 mb-6">
-            <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 tracking-wide text-left lowercase">
+            <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 tracking-wide text-left lowercase">
               {lang === 'id' ? '[catatan]' : lang === 'de' ? '[notizen]' : lang === 'ja' ? '[ノート]' : '[notes]'}
             </div>
             <button
@@ -1086,7 +1090,7 @@ export default function App() {
                 uiSfx.playClick();
                 navigateTo('notes', '/notes');
               }}
-              className="inline-flex items-center gap-1 text-xs sm:text-[13px] font-mono-code text-zinc-500 hover:text-zinc-950 transition-colors cursor-pointer lowercase whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-xs sm:text-[13px] font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer lowercase whitespace-nowrap"
             >
               <span>
                 {lang === 'id'
@@ -1102,7 +1106,7 @@ export default function App() {
           </div>
 
           <div className="space-y-7 text-left">
-            <p className="text-xs sm:text-[13px] text-zinc-600 leading-relaxed text-left">
+            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {lang === 'id'
                 ? 'catatan singkat tentang rasa desain, friksi yang disengaja, dan keputusan craft di balik setiap karya.'
                 : lang === 'de'
@@ -1129,12 +1133,12 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="faq" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 mb-6 tracking-wide text-left">
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
             {t.faqLabel}
           </div>
 
           <div className="space-y-8 text-left">
-            <p className="text-xs sm:text-[13px] text-zinc-600 leading-relaxed text-left">
+            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {t.faqIntro}
             </p>
 
@@ -1142,7 +1146,7 @@ export default function App() {
               {currentFaq.map((faqItem) => {
                 const isExpanded = expandedFaq === faqItem.number;
                 return (
-                  <div key={faqItem.number} className="border-b border-zinc-100 pb-4 transition-colors">
+                  <div key={faqItem.number} className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors">
                     <button
                       onClick={() => {
                         uiSfx.playPop();
@@ -1153,12 +1157,12 @@ export default function App() {
                     >
                       <div className="flex items-baseline gap-4">
                         <span className={`text-xs sm:text-[13px] font-mono-code transition-colors duration-300 ${
-                          isExpanded ? 'text-zinc-900 font-semibold' : 'text-zinc-400 group-hover:text-zinc-800'
+                          isExpanded ? 'text-zinc-900 dark:text-zinc-100 font-semibold' : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-800 dark:group-hover:text-zinc-200'
                         }`}>
                           {faqItem.number}
                         </span>
                         <span className={`text-base sm:text-lg font-bold tracking-tight lowercase transition-all duration-300 ${
-                          isExpanded ? 'text-black translate-x-1' : 'text-zinc-800 group-hover:text-black group-hover:translate-x-0.5'
+                          isExpanded ? 'text-black dark:text-white translate-x-1' : 'text-zinc-800 dark:text-zinc-200 group-hover:text-black dark:group-hover:text-white group-hover:translate-x-0.5'
                         }`}>
                           {faqItem.question}
                         </span>
@@ -1166,7 +1170,7 @@ export default function App() {
                       <span
                         data-gsap-custom="true"
                         className={`text-xs font-mono-code shrink-0 ml-4 transition-colors duration-200 ${
-                          isExpanded ? 'text-zinc-900 font-bold' : 'text-zinc-400 group-hover:text-zinc-700'
+                          isExpanded ? 'text-zinc-900 dark:text-zinc-100 font-bold' : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-200'
                         }`}
                       >
                         {isExpanded ? '[-]' : '[+]'}
@@ -1182,7 +1186,7 @@ export default function App() {
                       }}
                     >
                       <div className="min-h-0 pl-8 sm:pl-9 space-y-3 pt-2">
-                        <p className={`text-xs sm:text-[12.5px] text-zinc-600 leading-relaxed transition-all duration-500 delay-75 ${
+                        <p className={`text-xs sm:text-[12.5px] text-zinc-600 dark:text-zinc-400 leading-relaxed transition-all duration-500 delay-75 ${
                           isExpanded ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
                         }`}>
                           {faqItem.answer}
@@ -1195,7 +1199,7 @@ export default function App() {
                             {faqItem.tags.map((tag) => (
                               <span
                                 key={tag}
-                                className="text-[10px] font-mono-code text-zinc-400 lowercase"
+                                className="text-[10px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase"
                               >
                                 #{tag}
                               </span>
@@ -1222,7 +1226,7 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <ScrollReveal distance={28}>
         <section className="py-12 px-6 text-center max-w-2xl mx-auto space-y-7 sm:space-y-9 my-12">
-          <div className="text-[12px] sm:text-xs text-zinc-400 font-mono-code lowercase tracking-wider">
+          <div className="text-[12px] sm:text-xs text-zinc-400 dark:text-zinc-500 font-mono-code lowercase tracking-wider">
             {t.buildTag || '[not the end]'}
           </div>
 
@@ -1232,10 +1236,10 @@ export default function App() {
           />
 
           <div className="space-y-3 pt-2 sm:pt-4">
-            <h3 className="text-xl sm:text-2xl md:text-3xl text-zinc-900 font-light tracking-tight leading-snug max-w-md mx-auto lowercase">
+            <h3 className="text-xl sm:text-2xl md:text-3xl text-zinc-900 dark:text-zinc-100 font-light tracking-tight leading-snug max-w-md mx-auto lowercase">
               {t.buildHeading}
             </h3>
-            <p className="text-xs sm:text-[13px] text-zinc-400 font-light lowercase pt-1">
+            <p className="text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-light lowercase pt-1">
               {t.buildSub}
             </p>
           </div>
@@ -1367,6 +1371,7 @@ export default function App() {
         <Footer
           footerProgress={footerProgress}
           lang={lang}
+          isDark={isDark}
           onNavigateHome={() => {
             navigateTo('home');
           }}

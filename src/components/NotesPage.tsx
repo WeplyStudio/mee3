@@ -142,9 +142,9 @@ const GoogleLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4
 const VerifiedAuthorBadge: React.FC<{ isId: boolean }> = ({ isId }) => (
   <span
     title={isId ? 'Akun Pemilik Terverifikasi' : 'Verified Author'}
-    className="inline-flex items-center gap-0.5 text-[11.5px] font-medium text-sky-600 select-none align-middle"
+    className="inline-flex items-center gap-0.5 text-[11.5px] font-medium text-sky-600 dark:text-sky-400 select-none align-middle"
   >
-    <BadgeCheck size={14} className="fill-sky-600 text-white shrink-0" aria-hidden="true" />
+    <BadgeCheck size={14} className="fill-sky-600 dark:fill-sky-500 text-white shrink-0" aria-hidden="true" />
     <span>Verified</span>
   </span>
 );
@@ -158,14 +158,14 @@ function renderInlineRichText(text: string): React.ReactNode {
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={idx} className="font-medium text-zinc-900">
+        <strong key={idx} className="font-medium text-zinc-900 dark:text-zinc-100">
           {part.slice(2, -2)}
         </strong>
       );
     }
     if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
       return (
-        <em key={idx} className="italic text-zinc-800">
+        <em key={idx} className="italic text-zinc-800 dark:text-zinc-200">
           {part.slice(1, -1)}
         </em>
       );
@@ -174,7 +174,7 @@ function renderInlineRichText(text: string): React.ReactNode {
       return (
         <code
           key={idx}
-          className="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-800 text-[0.86em] font-mono tabular-nums"
+          className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800/80 text-zinc-800 dark:text-zinc-200 text-[0.86em] font-mono tabular-nums"
         >
           {part.slice(1, -1)}
         </code>
@@ -208,14 +208,16 @@ const NoteDiagram: React.FC<{
     const isRight = feelMode === 'right';
     return (
       <div className="my-7">
-        <div className="bg-[#F5F5F7] rounded-2xl px-5 py-6 sm:px-8 sm:py-7 select-none">
+        <div className="bg-[#F5F5F7] dark:bg-[#141417] border border-transparent dark:border-zinc-800/80 rounded-2xl px-5 py-6 sm:px-8 sm:py-7 select-none">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <div className="inline-flex items-center bg-zinc-200/75 p-0.5 rounded-lg text-[11.5px]">
+            <div className="inline-flex items-center bg-zinc-200/75 dark:bg-zinc-800 p-0.5 rounded-lg text-[11.5px]">
               <button
                 type="button"
                 onClick={() => triggerReplay('works')}
                 className={`px-3 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                  !isRight ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-500 hover:text-zinc-800'
+                  !isRight
+                    ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-xs'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
                 }`}
               >
                 {isId ? 'Sekadar jalan' : 'Just works'}
@@ -224,7 +226,9 @@ const NoteDiagram: React.FC<{
                 type="button"
                 onClick={() => triggerReplay('right')}
                 className={`px-3 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                  isRight ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-500 hover:text-zinc-800'
+                  isRight
+                    ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-xs'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
                 }`}
               >
                 {isId ? 'Terasa tepat' : 'Feels right'}
@@ -234,16 +238,16 @@ const NoteDiagram: React.FC<{
             <button
               type="button"
               onClick={() => triggerReplay(feelMode)}
-              className="text-[11px] text-zinc-500 hover:text-zinc-900 underline underline-offset-4 decoration-zinc-300 transition-colors cursor-pointer"
+              className="text-[11px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 underline underline-offset-4 decoration-zinc-300 dark:decoration-zinc-700 transition-colors cursor-pointer"
             >
               {isId ? 'Putar ulang transisi' : 'Replay motion'}
             </button>
           </div>
 
-          <div className="bg-white rounded-xl border border-zinc-200/70 overflow-hidden min-h-[156px] flex items-center justify-center p-4 sm:p-5">
+          <div className="bg-white dark:bg-zinc-950 rounded-xl border border-zinc-200/70 dark:border-zinc-800 overflow-hidden min-h-[156px] flex items-center justify-center p-4 sm:p-5">
             <div
               key={`${feelMode}-${replayKey}`}
-              className={`w-full max-w-[440px] rounded-lg border border-zinc-200/80 bg-[#FAFAFA] ${
+              className={`w-full max-w-[440px] rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-[#FAFAFA] dark:bg-zinc-900 ${
                 isRight ? 'px-5 py-5 space-y-3.5' : 'p-4 space-y-1.5'
               }`}
               style={{
@@ -258,15 +262,15 @@ const NoteDiagram: React.FC<{
                 transitionTimingFunction: isRight ? 'cubic-bezier(0.16, 1, 0.3, 1)' : 'linear',
               }}
             >
-              <div className={isRight ? 'pb-2.5 border-b border-zinc-200/70' : ''}>
-                <div className="text-[11px] text-zinc-400 tabular-nums">
+              <div className={isRight ? 'pb-2.5 border-b border-zinc-200/70 dark:border-zinc-800' : ''}>
+                <div className="text-[11px] text-zinc-400 dark:text-zinc-500 tabular-nums">
                   {isRight ? 'ease-out · 180ms' : 'linear · 350ms'}
                 </div>
-                <div className="text-[14.5px] font-medium text-zinc-900 tracking-tight mt-0.5">
+                <div className="text-[14.5px] font-medium text-zinc-900 dark:text-zinc-100 tracking-tight mt-0.5">
                   {isId ? 'Ritme jarak yang memberi ruang' : 'Spacing rhythm with breathing room'}
                 </div>
               </div>
-              <p className="text-[12.5px] leading-relaxed text-zinc-500">
+              <p className="text-[12.5px] leading-relaxed text-zinc-500 dark:text-zinc-400">
                 {isRight
                   ? isId
                     ? 'Jeda visual halus memisahkan judul dari catatan sehingga mata langsung tahu ke mana harus fokus.'
@@ -278,9 +282,9 @@ const NoteDiagram: React.FC<{
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 tabular-nums">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
             <span>{isRight ? '180ms · ease-out · stepped rhythm' : '350ms · linear · uniform 16px'}</span>
-            <span className={isRight ? 'text-sky-600 font-medium' : 'text-zinc-400'}>
+            <span className={isRight ? 'text-sky-600 dark:text-sky-400 font-medium' : 'text-zinc-400 dark:text-zinc-500'}>
               {isRight ? (isId ? 'Mendarat cepat & tenang' : 'Fast upfront, settles cleanly') : isId ? 'Datar & kaku' : 'Flat speed, abrupt stop'}
             </span>
           </div>
@@ -300,7 +304,7 @@ const NoteDiagram: React.FC<{
 
     return (
       <div className="my-7">
-        <div className="bg-[#F5F5F7] rounded-2xl px-5 py-7 sm:px-9 sm:py-8 select-none">
+        <div className="bg-[#F5F5F7] dark:bg-[#141417] border border-transparent dark:border-zinc-800/80 rounded-2xl px-5 py-7 sm:px-9 sm:py-8 select-none">
           <div className="relative h-[180px] sm:h-[196px] w-full">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full overflow-visible" aria-hidden="true" focusable="false">
               {/* Quiet dashed boundary around the average cluster */}
@@ -331,14 +335,14 @@ const NoteDiagram: React.FC<{
               ))}
 
               {/* The refined version that leaves the center */}
-              <circle cx="82" cy="24" r="3.4" fill="#D6EFFF" />
+              <circle cx="82" cy="24" r="3.4" className="fill-[#D6EFFF] dark:fill-sky-900/70" />
               <circle cx="82" cy="24" r="2.1" fill="#0099FF" />
             </svg>
 
-            <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[11px] text-zinc-400">
+            <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[11px] text-zinc-400 dark:text-zinc-500">
               {isId ? 'draf awal / nilai rata-rata' : 'rough first drafts / safe midpoint'}
             </span>
-            <span className="absolute top-3 right-3 sm:right-6 text-[11px] font-medium text-sky-600">
+            <span className="absolute top-3 right-3 sm:right-6 text-[11px] font-medium text-sky-600 dark:text-sky-400">
               {isId ? 'versi yang dipertahankan' : 'the version you keep'}
             </span>
           </div>
@@ -358,15 +362,15 @@ const NoteDiagram: React.FC<{
 
   return (
     <div className="my-7">
-      <div className="bg-[#F5F5F7] rounded-2xl px-5 py-7 sm:px-8 sm:py-8 select-none">
+      <div className="bg-[#F5F5F7] dark:bg-[#141417] border border-transparent dark:border-zinc-800/80 rounded-2xl px-5 py-7 sm:px-8 sm:py-8 select-none">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
           {steps.map((label, idx) => (
             <div
               key={label}
-              className="bg-white rounded-xl border border-zinc-200/75 px-4 py-4 flex flex-col justify-between gap-2"
+              className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/75 dark:border-zinc-800 px-4 py-4 flex flex-col justify-between gap-2"
             >
-              <span className="text-[11px] tabular-nums text-sky-600 font-medium">0{idx + 1}</span>
-              <span className="text-[13.5px] leading-snug text-zinc-800">{label}</span>
+              <span className="text-[11px] tabular-nums text-sky-600 dark:text-sky-400 font-medium">0{idx + 1}</span>
+              <span className="text-[13.5px] leading-snug text-zinc-800 dark:text-zinc-200">{label}</span>
             </div>
           ))}
         </div>
@@ -428,13 +432,13 @@ const HoldToConfirmDemo: React.FC<{ isId: boolean }> = ({ isId }) => {
 
   return (
     <div className="my-7">
-      <div className="bg-[#F5F5F7] rounded-2xl px-5 py-6 sm:px-8 sm:py-7 select-none">
+      <div className="bg-[#F5F5F7] dark:bg-[#141417] border border-transparent dark:border-zinc-800/80 rounded-2xl px-5 py-6 sm:px-8 sm:py-7 select-none">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Frictionless single click */}
-          <div className="bg-white rounded-xl border border-zinc-200/75 p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/75 dark:border-zinc-800 p-4 sm:p-5 flex flex-col justify-between gap-4">
             <div>
-              <div className="text-[11px] text-zinc-400 tabular-nums mb-1">onClick · 0ms</div>
-              <div className="text-[14px] font-medium text-zinc-900">
+              <div className="text-[11px] text-zinc-400 dark:text-zinc-500 tabular-nums mb-1">onClick · 0ms</div>
+              <div className="text-[14px] font-medium text-zinc-900 dark:text-zinc-100">
                 {isId ? 'Tanpa friksi' : 'Frictionless'}
               </div>
             </div>
@@ -449,7 +453,7 @@ const HoldToConfirmDemo: React.FC<{ isId: boolean }> = ({ isId }) => {
                 className={`w-full py-2.5 px-4 rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${
                   instantRevoked
                     ? 'bg-red-600 text-white'
-                    : 'bg-zinc-900 hover:bg-zinc-800 text-white'
+                    : 'bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950'
                 }`}
               >
                 {instantRevoked
@@ -460,7 +464,7 @@ const HoldToConfirmDemo: React.FC<{ isId: boolean }> = ({ isId }) => {
                   ? 'Cabut kunci aktif'
                   : 'Revoke active key'}
               </button>
-              <p className="text-[11.5px] leading-snug text-zinc-400 min-h-[30px]">
+              <p className="text-[11.5px] leading-snug text-zinc-400 dark:text-zinc-500 min-h-[30px]">
                 {instantRevoked
                   ? isId
                     ? 'Langsung tereksekusi dalam 80ms — tak ada kesempatan berhenti.'
@@ -473,10 +477,10 @@ const HoldToConfirmDemo: React.FC<{ isId: boolean }> = ({ isId }) => {
           </div>
 
           {/* Intentional 600ms press-and-hold */}
-          <div className="bg-white rounded-xl border border-zinc-200/75 p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/75 dark:border-zinc-800 p-4 sm:p-5 flex flex-col justify-between gap-4">
             <div>
-              <div className="text-[11px] text-zinc-400 tabular-nums mb-1">hold · 600ms</div>
-              <div className="text-[14px] font-medium text-zinc-900">
+              <div className="text-[11px] text-zinc-400 dark:text-zinc-500 tabular-nums mb-1">hold · 600ms</div>
+              <div className="text-[14px] font-medium text-zinc-900 dark:text-zinc-100">
                 {isId ? 'Friksi terukur' : 'Intentional friction'}
               </div>
             </div>
@@ -514,7 +518,7 @@ const HoldToConfirmDemo: React.FC<{ isId: boolean }> = ({ isId }) => {
                 className={`relative w-full py-2.5 px-4 rounded-lg text-[13px] font-medium overflow-hidden border transition-colors cursor-pointer touch-none ${
                   holdStatus === 'revoked'
                     ? 'bg-red-600 border-red-600 text-white'
-                    : 'bg-zinc-50 border-zinc-300 text-zinc-900 hover:border-zinc-400'
+                    : 'bg-zinc-50 dark:bg-zinc-950 border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 hover:border-zinc-400 dark:hover:border-zinc-500'
                 }`}
               >
                 {/* Sweeping red fill bar */}
@@ -542,7 +546,7 @@ const HoldToConfirmDemo: React.FC<{ isId: boolean }> = ({ isId }) => {
                     : 'Hold 600ms to revoke'}
                 </span>
               </button>
-              <p className="text-[11.5px] leading-snug text-zinc-400 min-h-[30px]">
+              <p className="text-[11.5px] leading-snug text-zinc-400 dark:text-zinc-500 min-h-[30px]">
                 {holdStatus === 'revoked'
                   ? isId
                     ? 'Terkonfirmasi secara sadar setelah menahan 600ms.'
@@ -571,35 +575,35 @@ const HoldToConfirmDemo: React.FC<{ isId: boolean }> = ({ isId }) => {
 const NextNotePosterThumb: React.FC<{ note: BlogNote; caption: string }> = ({ note, caption }) => {
   const gradientClass =
     note.accentHue === 'emerald'
-      ? 'from-emerald-100 via-emerald-200/70 to-teal-50'
+      ? 'from-emerald-100 via-emerald-200/70 to-teal-50 dark:from-emerald-950 dark:via-emerald-900/60 dark:to-teal-950'
       : note.accentHue === 'sky'
-      ? 'from-sky-100 via-blue-200/70 to-white'
-      : 'from-zinc-200 via-zinc-100 to-white';
+      ? 'from-sky-100 via-blue-200/70 to-white dark:from-sky-950 dark:via-blue-900/60 dark:to-zinc-900'
+      : 'from-zinc-200 via-zinc-100 to-white dark:from-zinc-800 dark:via-zinc-800/70 dark:to-zinc-900';
 
   const inkClass =
     note.accentHue === 'emerald'
-      ? 'text-emerald-900/80'
+      ? 'text-emerald-900/80 dark:text-emerald-200/90'
       : note.accentHue === 'sky'
-      ? 'text-sky-900/80'
-      : 'text-zinc-800';
+      ? 'text-sky-900/80 dark:text-sky-200/90'
+      : 'text-zinc-800 dark:text-zinc-200';
 
   return (
-    <div className="relative w-full sm:w-[210px] h-[160px] rounded-2xl bg-[#F5F5F7] flex items-center justify-center p-5 shrink-0 overflow-hidden group-hover:bg-zinc-200/70 transition-colors duration-200">
-      <div className="w-[92px] h-[122px] rounded-md bg-white shadow-sm border border-zinc-200/80 p-2.5 flex flex-col justify-between transition-transform duration-300 group-hover:-translate-y-0.5">
+    <div className="relative w-full sm:w-[210px] h-[160px] rounded-2xl bg-[#F5F5F7] dark:bg-[#141417] border border-transparent dark:border-zinc-800/80 flex items-center justify-center p-5 shrink-0 overflow-hidden group-hover:bg-zinc-200/70 dark:group-hover:bg-zinc-800/70 transition-colors duration-200">
+      <div className="w-[92px] h-[122px] rounded-md bg-white dark:bg-zinc-900 shadow-sm border border-zinc-200/80 dark:border-zinc-800 p-2.5 flex flex-col justify-between transition-transform duration-300 group-hover:-translate-y-0.5">
         <div className={`w-full h-[64px] rounded-[4px] bg-gradient-to-br ${gradientClass} relative overflow-hidden`}>
-          <div className="absolute -bottom-3 -left-2 w-14 h-10 rounded-full bg-white/60 blur-[1px]" />
-          <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-white/75" />
+          <div className="absolute -bottom-3 -left-2 w-14 h-10 rounded-full bg-white/60 dark:bg-white/10 blur-[1px]" />
+          <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-white/75 dark:bg-white/15" />
         </div>
         <div className={`font-editorial-serif italic text-[10px] leading-tight line-clamp-2 ${inkClass}`}>
           {caption}
         </div>
         <div className="flex items-center justify-between">
-          <span className="w-5 h-[2px] bg-zinc-200 rounded-full" />
-          <span className="text-[7px] text-zinc-400">jayss.id</span>
+          <span className="w-5 h-[2px] bg-zinc-200 dark:bg-zinc-700 rounded-full" />
+          <span className="text-[7px] text-zinc-400 dark:text-zinc-500">jayss.id</span>
         </div>
       </div>
       <span
-        className="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/90 border border-zinc-200/80 flex items-center justify-center text-zinc-600 group-hover:text-zinc-950 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+        className="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/90 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-700 flex items-center justify-center text-zinc-600 dark:text-zinc-300 group-hover:text-zinc-950 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
         aria-hidden="true"
       >
         <ArrowUpRight size={13} />
@@ -1104,22 +1108,22 @@ export const NotesPage: React.FC<NotesPageProps> = ({
   }, [comments, commentSort]);
 
   return (
-    <main className="relative min-h-screen bg-white text-[#121212] select-text">
+    <main className="relative min-h-screen bg-white dark:bg-[#09090b] text-[#121212] dark:text-zinc-100 select-text transition-colors duration-300">
       {/* Subtle Desktop Right-Edge Utility Rail (mirrors quiet right-margin affordance in reference) */}
       <aside
         aria-label="Reading quick actions"
-        className="hidden xl:flex fixed right-7 top-1/2 -translate-y-1/2 z-20 flex-col items-center gap-4 text-zinc-400"
+        className="hidden xl:flex fixed right-7 top-1/2 -translate-y-1/2 z-20 flex-col items-center gap-4 text-zinc-400 dark:text-zinc-500"
       >
         {viewCount !== null && (
           <>
             <div
               title={isId ? `${viewCount} kali dilihat` : `${viewCount} views`}
-              className="flex flex-col items-center gap-1 text-zinc-400"
+              className="flex flex-col items-center gap-1 text-zinc-400 dark:text-zinc-500"
             >
               <Eye size={14} aria-hidden="true" />
               <span className="text-[11px] tabular-nums">{viewCount.toLocaleString(isId ? 'id-ID' : 'en-US')}</span>
             </div>
-            <span className="w-px h-5 bg-zinc-200" aria-hidden="true" />
+            <span className="w-px h-5 bg-zinc-200 dark:bg-zinc-800" aria-hidden="true" />
           </>
         )}
         <button
@@ -1129,19 +1133,19 @@ export const NotesPage: React.FC<NotesPageProps> = ({
             commentsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }}
           title={isId ? 'Lompat ke komentar' : 'Jump to comments'}
-          className="flex flex-col items-center gap-1 hover:text-zinc-900 transition-colors cursor-pointer"
+          className="flex flex-col items-center gap-1 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
         >
           <MessageSquare size={14} />
           <span className="text-[11px] tabular-nums">{comments.length}</span>
         </button>
-        <span className="w-px h-5 bg-zinc-200" aria-hidden="true" />
+        <span className="w-px h-5 bg-zinc-200 dark:bg-zinc-800" aria-hidden="true" />
         <button
           type="button"
           onClick={handleCopyShareLink}
           title={isId ? 'Salin tautan catatan' : 'Copy note link'}
-          className="flex flex-col items-center gap-1 hover:text-zinc-900 transition-colors cursor-pointer"
+          className="flex flex-col items-center gap-1 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
         >
-          {copiedLink ? <Check size={14} className="text-zinc-900" /> : <Link2 size={14} />}
+          {copiedLink ? <Check size={14} className="text-zinc-900 dark:text-zinc-100" /> : <Link2 size={14} />}
           <span className="text-[10px] tracking-wide">
             {copiedLink ? (isId ? 'salin' : 'done') : isId ? 'bagi' : 'link'}
           </span>
@@ -1151,14 +1155,14 @@ export const NotesPage: React.FC<NotesPageProps> = ({
       {/* Main Narrow Editorial Reading Column */}
       <article className="max-w-[650px] mx-auto px-5 sm:px-6 pt-28 sm:pt-36 pb-20 sm:pb-28">
         {/* Top Quiet Navigation Row */}
-        <div className="flex items-center justify-between gap-4 mb-10 text-[13px] text-zinc-400">
+        <div className="flex items-center justify-between gap-4 mb-10 text-[13px] text-zinc-400 dark:text-zinc-500">
           <button
             type="button"
             onClick={() => {
               uiSfx.playClick();
               onBackToNotes();
             }}
-            className="inline-flex items-center gap-1.5 hover:text-zinc-900 transition-colors cursor-pointer lowercase whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer lowercase whitespace-nowrap"
           >
             <ArrowLeft size={13} />
             <span>{isId ? 'catatan' : 'notes'}</span>
@@ -1172,7 +1176,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                 setIsArchiveOpen((prev) => !prev);
               }}
               aria-expanded={isArchiveOpen}
-              className="inline-flex items-center gap-1.5 text-zinc-500 hover:text-zinc-950 transition-colors cursor-pointer lowercase whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer lowercase whitespace-nowrap"
             >
               <span>
                 {isId ? `semua catatan (${BLOG_NOTES.length})` : `all notes (${BLOG_NOTES.length})`}
@@ -1187,7 +1191,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
 
         {/* Collapsible Clean Notes Archive List */}
         {isArchiveOpen && (
-          <div className="mb-10 pb-6 border-b border-zinc-100 space-y-1">
+          <div className="mb-10 pb-6 border-b border-zinc-100 dark:border-zinc-800 space-y-1">
             {BLOG_NOTES.map((item) => {
               const loc = getLocalizedNote(item, lang);
               const isCurrent = item.slug === currentNote.slug;
@@ -1201,11 +1205,13 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                     if (!isCurrent) onSelectNote(item.slug);
                   }}
                   className={`w-full text-left py-2.5 px-3 -mx-3 rounded-lg flex items-baseline justify-between gap-4 transition-colors cursor-pointer ${
-                    isCurrent ? 'bg-zinc-100/90 text-zinc-950' : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950'
+                    isCurrent
+                      ? 'bg-zinc-100/90 dark:bg-zinc-900 text-zinc-950 dark:text-white'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-900/60 hover:text-zinc-950 dark:hover:text-white'
                   }`}
                 >
                   <span className="text-[14px] truncate">{loc.title}</span>
-                  <span className="text-[12px] text-zinc-400 shrink-0 tabular-nums">{loc.dateLabel}</span>
+                  <span className="text-[12px] text-zinc-400 dark:text-zinc-500 shrink-0 tabular-nums">{loc.dateLabel}</span>
                 </button>
               );
             })}
@@ -1219,25 +1225,25 @@ export const NotesPage: React.FC<NotesPageProps> = ({
           </div>
 
           <h1
-            className="font-editorial-serif italic font-normal text-[40px] sm:text-[54px] leading-[1.06] tracking-[-0.02em] text-[#111111] mb-4"
+            className="font-editorial-serif italic font-normal text-[40px] sm:text-[54px] leading-[1.06] tracking-[-0.02em] text-[#111111] dark:text-white mb-4"
             style={{ textWrap: 'balance' }}
           >
             {noteContent.title}
           </h1>
 
-          <p className="text-[16px] sm:text-[17.5px] leading-[1.6] text-zinc-600 font-normal mb-5">
+          <p className="text-[16px] sm:text-[17.5px] leading-[1.6] text-zinc-600 dark:text-zinc-400 font-normal mb-5">
             {noteContent.subtitle}
           </p>
 
           {/* Clean unboxed editorial metadata line (zero pills) */}
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] text-zinc-400">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] text-zinc-400 dark:text-zinc-500">
             <time dateTime={currentNote.publishedAt}>{noteContent.dateLabel}</time>
             <span aria-hidden="true">·</span>
             <span>{noteContent.readTime}</span>
             {viewCount !== null && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1 tabular-nums text-zinc-500">
+                <span className="inline-flex items-center gap-1 tabular-nums text-zinc-500 dark:text-zinc-400">
                   <Eye size={12} aria-hidden="true" />
                   <span>
                     {viewCount.toLocaleString(isId ? 'id-ID' : 'en-US')}{' '}
@@ -1249,24 +1255,24 @@ export const NotesPage: React.FC<NotesPageProps> = ({
             {noteContent.tags.map((tag) => (
               <React.Fragment key={tag}>
                 <span aria-hidden="true">·</span>
-                <span className="underline underline-offset-4 decoration-zinc-300 text-zinc-500">{tag}</span>
+                <span className="underline underline-offset-4 decoration-zinc-300 dark:decoration-zinc-700 text-zinc-500 dark:text-zinc-400">{tag}</span>
               </React.Fragment>
             ))}
           </div>
         </header>
 
         {/* "In short" Summary & 2-Column Editorial Key-Value Table */}
-        <section className="mb-12 pt-7 border-t border-zinc-100">
-          <h2 className="text-[15px] font-medium text-[#111111] tracking-tight mb-2.5">
+        <section className="mb-12 pt-7 border-t border-zinc-100 dark:border-zinc-800">
+          <h2 className="text-[15px] font-medium text-[#111111] dark:text-white tracking-tight mb-2.5">
             {noteContent.inShortHeading}
           </h2>
-          <p className="text-[15px] leading-[1.72] text-zinc-600 mb-6">{noteContent.inShortSummary}</p>
+          <p className="text-[15px] leading-[1.72] text-zinc-600 dark:text-zinc-400 mb-6">{noteContent.inShortSummary}</p>
 
           <dl className="space-y-2 text-[13.5px]">
             {noteContent.specs.map((row) => (
               <div key={row.label} className="grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-0.5 sm:gap-4">
-                <dt className="text-zinc-400">{row.label}</dt>
-                <dd className="text-zinc-800">{row.value}</dd>
+                <dt className="text-zinc-400 dark:text-zinc-500">{row.label}</dt>
+                <dd className="text-zinc-800 dark:text-zinc-200">{row.value}</dd>
               </div>
             ))}
           </dl>
@@ -1276,13 +1282,13 @@ export const NotesPage: React.FC<NotesPageProps> = ({
         <div className="space-y-10">
           {noteContent.sections.map((sec) => (
             <section key={sec.id} id={sec.id}>
-              <h2 className="text-[19px] sm:text-[21px] font-medium tracking-[-0.015em] text-[#111111] mb-3.5">
+              <h2 className="text-[19px] sm:text-[21px] font-medium tracking-[-0.015em] text-[#111111] dark:text-white mb-3.5">
                 {sec.heading}
               </h2>
 
               <div className="space-y-4">
                 {sec.paragraphs.map((p, idx) => (
-                  <p key={idx} className="text-[15.5px] leading-[1.78] text-zinc-700">
+                  <p key={idx} className="text-[15.5px] leading-[1.78] text-zinc-700 dark:text-zinc-300">
                     {renderInlineRichText(p.text)}
                     {p.linkLabel && p.linkHref && p.linkHref.startsWith('/') && !p.linkHref.startsWith('//') && (
                       <a
@@ -1292,7 +1298,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                           uiSfx.playClick();
                           onNavigatePath(p.linkHref!);
                         }}
-                        className="text-sky-600 hover:text-sky-700 underline underline-offset-4 decoration-sky-300/80 transition-colors"
+                        className="text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 underline underline-offset-4 decoration-sky-300/80 dark:decoration-sky-700/80 transition-colors"
                       >
                         {p.linkLabel}
                       </a>
@@ -1306,7 +1312,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                 <div className="my-7 overflow-x-auto">
                   <table className="w-full border-collapse text-left text-[13.5px] leading-[1.6]">
                     <thead>
-                      <tr className="border-b border-zinc-200 text-zinc-400">
+                      <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-400 dark:text-zinc-500">
                         {sec.table.headers.map((header) => (
                           <th key={header} className="py-2.5 pr-4 font-normal text-[12px] tracking-wide">
                             {header}
@@ -1314,14 +1320,14 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-100 text-zinc-700">
+                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80 text-zinc-700 dark:text-zinc-300">
                       {sec.table.rows.map((row, rowIdx) => (
                         <tr key={rowIdx}>
                           {row.map((cell, cellIdx) => (
                             <td
                               key={cellIdx}
                               className={`py-3.5 pr-4 align-top ${
-                                cellIdx === 0 ? 'whitespace-nowrap text-zinc-900' : ''
+                                cellIdx === 0 ? 'whitespace-nowrap text-zinc-900 dark:text-zinc-100' : ''
                               }`}
                             >
                               {renderInlineRichText(cell)}
@@ -1336,19 +1342,19 @@ export const NotesPage: React.FC<NotesPageProps> = ({
 
               {sec.bullets && sec.bullets.length > 0 && (
                 <figure className="my-7">
-                  <ul className="divide-y divide-zinc-100 border-t border-b border-zinc-100">
+                  <ul className="divide-y divide-zinc-100 dark:divide-zinc-800/80 border-t border-b border-zinc-100 dark:border-zinc-800">
                     {sec.bullets.map((item) => (
                       <li
                         key={item.label}
                         className="py-3.5 grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-1 sm:gap-5 text-[14px] leading-[1.65]"
                       >
-                        <span className="font-medium text-zinc-900">{item.label}</span>
-                        <span className="text-zinc-600">{item.detail}</span>
+                        <span className="font-medium text-zinc-900 dark:text-zinc-100">{item.label}</span>
+                        <span className="text-zinc-600 dark:text-zinc-400">{item.detail}</span>
                       </li>
                     ))}
                   </ul>
                   {sec.bulletsCaption && (
-                    <figcaption className="text-[12.5px] leading-[1.6] text-zinc-400 mt-3">
+                    <figcaption className="text-[12.5px] leading-[1.6] text-zinc-400 dark:text-zinc-500 mt-3">
                       {sec.bulletsCaption}
                     </figcaption>
                   )}
@@ -1359,7 +1365,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                 <figure>
                   <NoteDiagram type={sec.diagram} lang={lang} />
                   {sec.diagramCaption && (
-                    <figcaption className="text-[12.5px] leading-[1.6] text-zinc-400 -mt-3 mb-2">
+                    <figcaption className="text-[12.5px] leading-[1.6] text-zinc-400 dark:text-zinc-500 -mt-3 mb-2">
                       {sec.diagramCaption}
                     </figcaption>
                   )}
@@ -1369,7 +1375,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
               {sec.afterParagraphs && sec.afterParagraphs.length > 0 && (
                 <div className="space-y-4 mt-6">
                   {sec.afterParagraphs.map((p, idx) => (
-                    <p key={idx} className="text-[15.5px] leading-[1.78] text-zinc-700">
+                    <p key={idx} className="text-[15.5px] leading-[1.78] text-zinc-700 dark:text-zinc-300">
                       {renderInlineRichText(p.text)}
                       {p.linkLabel && p.linkHref && p.linkHref.startsWith('/') && !p.linkHref.startsWith('//') && (
                         <a
@@ -1379,7 +1385,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                             uiSfx.playClick();
                             onNavigatePath(p.linkHref!);
                           }}
-                          className="text-sky-600 hover:text-sky-700 underline underline-offset-4 decoration-sky-300/80 transition-colors"
+                          className="text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 underline underline-offset-4 decoration-sky-300/80 dark:decoration-sky-700/80 transition-colors"
                         >
                           {p.linkLabel}
                         </a>
@@ -1394,12 +1400,12 @@ export const NotesPage: React.FC<NotesPageProps> = ({
         </div>
 
         {/* Questions Accordion + Embedded "Ask about this note" Cloud Bar */}
-        <section className="mt-16 pt-10 border-t border-zinc-100">
-          <h2 className="text-[17px] sm:text-[18px] font-medium tracking-[-0.01em] text-[#111111] mb-4">
+        <section className="mt-16 pt-10 border-t border-zinc-100 dark:border-zinc-800">
+          <h2 className="text-[17px] sm:text-[18px] font-medium tracking-[-0.01em] text-[#111111] dark:text-white mb-4">
             {noteContent.faqHeading}
           </h2>
 
-          <div className="divide-y divide-zinc-100 border-t border-b border-zinc-100">
+          <div className="divide-y divide-zinc-100 dark:divide-zinc-800 border-t border-b border-zinc-100 dark:border-zinc-800">
             {noteContent.faqs.map((faq, idx) => {
               const isOpen = openFaqIdx === idx;
               return (
@@ -1411,15 +1417,15 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                       setOpenFaqIdx(isOpen ? null : idx);
                     }}
                     aria-expanded={isOpen}
-                    className="w-full py-3.5 flex items-center justify-between gap-4 text-left text-[14.5px] text-zinc-800 hover:text-zinc-950 transition-colors cursor-pointer"
+                    className="w-full py-3.5 flex items-center justify-between gap-4 text-left text-[14.5px] text-zinc-800 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
                   >
                     <span>{renderInlineRichText(faq.question)}</span>
-                    <span className="text-zinc-400 shrink-0" aria-hidden="true">
+                    <span className="text-zinc-400 dark:text-zinc-500 shrink-0" aria-hidden="true">
                       {isOpen ? <Minus size={14} /> : <Plus size={14} />}
                     </span>
                   </button>
                   {isOpen && (
-                    <div className="pb-4 pr-8 text-[14px] leading-[1.7] text-zinc-500">
+                    <div className="pb-4 pr-8 text-[14px] leading-[1.7] text-zinc-500 dark:text-zinc-400">
                       {renderInlineRichText(faq.answer)}
                     </div>
                   )}
@@ -1437,33 +1443,33 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                   onChange={(e) => setAskInput(e.target.value)}
                   placeholder={noteContent.askPlaceholder}
                   disabled={askLoading}
-                  className="flex-1 bg-transparent text-[14px] text-zinc-800 placeholder:text-zinc-400 focus:outline-none py-1"
+                  className="flex-1 bg-transparent text-[14px] text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none py-1"
                 />
                 <button
                   type="submit"
                   disabled={!askInput.trim() || askLoading}
                   aria-label={isId ? 'Kirim pertanyaan' : 'Ask question'}
-                  className="w-7 h-7 rounded-full bg-zinc-200/80 hover:bg-zinc-900 hover:text-white disabled:opacity-40 disabled:hover:bg-zinc-200/80 disabled:hover:text-zinc-500 text-zinc-600 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  className="w-7 h-7 rounded-full bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-900 dark:hover:bg-white hover:text-white dark:hover:text-zinc-950 disabled:opacity-40 disabled:hover:bg-zinc-200/80 dark:disabled:hover:bg-zinc-800 disabled:hover:text-zinc-500 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   <ArrowUp size={13} />
                 </button>
               </form>
 
               {askLoading && (
-                <p className="mt-2.5 pl-8 text-[13px] text-zinc-400">
+                <p className="mt-2.5 pl-8 text-[13px] text-zinc-400 dark:text-zinc-500">
                   {isId ? 'Awan sedang membaca catatan ini...' : 'The cloud is reading through this note...'}
                 </p>
               )}
-              {askError && <p className="mt-2.5 pl-8 text-[13px] text-red-600">{askError}</p>}
+              {askError && <p className="mt-2.5 pl-8 text-[13px] text-red-600 dark:text-red-400">{askError}</p>}
               {askAnswer && !askLoading && (
-                <div className="mt-3 ml-8 p-3.5 rounded-xl bg-[#F5F5F7] text-[13.5px] leading-[1.68] text-zinc-700">
+                <div className="mt-3 ml-8 p-3.5 rounded-xl bg-[#F5F5F7] dark:bg-zinc-900 border border-transparent dark:border-zinc-800 text-[13.5px] leading-[1.68] text-zinc-700 dark:text-zinc-300">
                   {askAnswer}
                 </div>
               )}
             </div>
           </div>
 
-          <p className="mt-4 text-[12px] leading-[1.6] text-zinc-400">{noteContent.colophon}</p>
+          <p className="mt-4 text-[12px] leading-[1.6] text-zinc-400 dark:text-zinc-500">{noteContent.colophon}</p>
         </section>
 
         {/* ============================================================ */}
@@ -1472,17 +1478,17 @@ export const NotesPage: React.FC<NotesPageProps> = ({
         <section
           ref={commentsSectionRef}
           id="note-comments"
-          className="mt-16 pt-10 border-t border-zinc-100"
+          className="mt-16 pt-10 border-t border-zinc-100 dark:border-zinc-800"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div>
-              <h2 className="text-[18px] sm:text-[19px] font-medium tracking-[-0.015em] text-[#111111]">
+              <h2 className="text-[18px] sm:text-[19px] font-medium tracking-[-0.015em] text-[#111111] dark:text-white">
                 {isId ? 'Komentar' : 'Comments'}
-                <span className="ml-2 text-[14px] font-normal text-zinc-400 tabular-nums">
+                <span className="ml-2 text-[14px] font-normal text-zinc-400 dark:text-zinc-500 tabular-nums">
                   {visibleCommentCount}
                 </span>
               </h2>
-              <p className="text-[13px] text-zinc-400 mt-0.5">
+              <p className="text-[13px] text-zinc-400 dark:text-zinc-500 mt-0.5">
                 {isId
                   ? 'Bagikan tanggapan, pertanyaan, atau pengalaman Anda tentang catatan ini.'
                   : 'Share a thought, question, or counter-point on this note.'}
@@ -1490,12 +1496,14 @@ export const NotesPage: React.FC<NotesPageProps> = ({
             </div>
 
             {topLevelComments.length > 1 && (
-              <div className="inline-flex items-center bg-zinc-100 p-0.5 rounded-lg text-[12px]">
+              <div className="inline-flex items-center bg-zinc-100 dark:bg-zinc-900 p-0.5 rounded-lg text-[12px]">
                 <button
                   type="button"
                   onClick={() => setCommentSort('newest')}
                   className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                    commentSort === 'newest' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-500 hover:text-zinc-800'
+                    commentSort === 'newest'
+                      ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs'
+                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
                   }`}
                 >
                   {isId ? 'Terbaru' : 'Newest'}
@@ -1504,7 +1512,9 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                   type="button"
                   onClick={() => setCommentSort('helpful')}
                   className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                    commentSort === 'helpful' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-500 hover:text-zinc-800'
+                    commentSort === 'helpful'
+                      ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs'
+                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
                   }`}
                 >
                   {isId ? 'Disukai' : 'Helpful'}
@@ -1515,24 +1525,24 @@ export const NotesPage: React.FC<NotesPageProps> = ({
 
           {/* Minimalist Google-Authenticated Comment Composer */}
           {!authUser ? (
-            <div className="mb-10 bg-[#F5F5F7]/80 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="mb-10 bg-[#F5F5F7]/80 dark:bg-[#141417] border border-transparent dark:border-zinc-800/80 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <p className="text-[14.5px] font-medium text-zinc-900">
+                <p className="text-[14.5px] font-medium text-zinc-900 dark:text-zinc-100">
                   {isId ? 'Masuk dengan Google untuk berkomentar' : 'Sign in with Google to comment'}
                 </p>
-                <p className="text-[13px] text-zinc-500 leading-relaxed">
+                <p className="text-[13px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
                   {isId
                     ? 'Setelah masuk, Anda dapat mengirim komentar memakai nama akun Google atau sebagai Anonymous.'
                     : 'Once signed in, you can post using your Google account name or as Anonymous.'}
                 </p>
-                {authError && <p className="text-[12.5px] text-red-600 pt-1">{authError}</p>}
+                {authError && <p className="text-[12.5px] text-red-600 dark:text-red-400 pt-1">{authError}</p>}
               </div>
 
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={authLoading}
-                className="inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-50 border border-zinc-200/90 hover:border-zinc-400 text-zinc-900 text-[13.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 border border-zinc-200/90 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 text-zinc-900 dark:text-zinc-100 text-[13.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
               >
                 <GoogleLogoIcon className="w-4 h-4 shrink-0" />
                 <span>
@@ -1547,9 +1557,9 @@ export const NotesPage: React.FC<NotesPageProps> = ({
               </button>
             </div>
           ) : (
-            <form onSubmit={handleCreateComment} className="mb-10 bg-[#F5F5F7]/75 rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <form onSubmit={handleCreateComment} className="mb-10 bg-[#F5F5F7]/75 dark:bg-[#141417] border border-transparent dark:border-zinc-800/80 rounded-2xl p-4 sm:p-5 space-y-3.5">
               {/* Signed-In Account Header & Identity Mode Switcher */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-200/70">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-200/70 dark:border-zinc-800">
                 <div className="flex items-center gap-2.5 min-w-0">
                   {!postAsAnonymous && authUser.photoURL ? (
                     <img
@@ -1560,24 +1570,24 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="w-7 h-7 rounded-full object-cover border border-zinc-200/80 shrink-0"
+                      className="w-7 h-7 rounded-full object-cover border border-zinc-200/80 dark:border-zinc-700 shrink-0"
                     />
                   ) : (
                     <div
                       aria-hidden="true"
-                      className="w-7 h-7 rounded-full bg-zinc-200 text-zinc-600 text-[11px] font-medium flex items-center justify-center shrink-0"
+                      className="w-7 h-7 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-[11px] font-medium flex items-center justify-center shrink-0"
                     >
                       {postAsAnonymous ? '?' : googleDisplayName.slice(0, 1).toUpperCase()}
                     </div>
                   )}
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5 text-[13.5px]">
-                      <span className="font-medium text-zinc-900 truncate">
+                      <span className="font-medium text-zinc-900 dark:text-zinc-100 truncate">
                         {postAsAnonymous ? 'Anonymous' : googleDisplayName}
                       </span>
                       {isVerifiedOwner && <VerifiedAuthorBadge isId={isId} />}
                     </div>
-                    <div className="text-[11.5px] text-zinc-400 truncate">
+                    <div className="text-[11.5px] text-zinc-400 dark:text-zinc-500 truncate">
                       {postAsAnonymous
                         ? isId
                           ? 'Nama akun Google disembunyikan'
@@ -1592,7 +1602,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                   <div
                     role="group"
                     aria-label={isId ? 'Pilih identitas komentar' : 'Choose comment identity'}
-                    className="inline-flex items-center bg-zinc-200/70 p-0.5 rounded-lg text-[11.5px]"
+                    className="inline-flex items-center bg-zinc-200/70 dark:bg-zinc-800 p-0.5 rounded-lg text-[11.5px]"
                   >
                     <button
                       type="button"
@@ -1602,8 +1612,8 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                       }}
                       className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                         !postAsAnonymous
-                          ? 'bg-white text-zinc-900 font-medium shadow-xs'
-                          : 'text-zinc-500 hover:text-zinc-800'
+                          ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white font-medium shadow-xs'
+                          : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
                       }`}
                     >
                       {isId ? 'Akun Google' : 'Google Name'}
@@ -1616,8 +1626,8 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                       }}
                       className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                         postAsAnonymous
-                          ? 'bg-white text-zinc-900 font-medium shadow-xs'
-                          : 'text-zinc-500 hover:text-zinc-800'
+                          ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white font-medium shadow-xs'
+                          : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
                       }`}
                     >
                       Anonymous
@@ -1628,7 +1638,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                     type="button"
                     onClick={handleGoogleSignOut}
                     title={isId ? 'Keluar dari akun Google' : 'Sign out'}
-                    className="inline-flex items-center gap-1 text-[11.5px] text-zinc-400 hover:text-zinc-900 transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1 text-[11.5px] text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <LogOut size={12} aria-hidden="true" />
                     <span className="hidden sm:inline">{isId ? 'Keluar' : 'Sign out'}</span>
@@ -1648,7 +1658,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                     value={authorRole}
                     onChange={(e) => setAuthorRole(e.target.value)}
                     placeholder={isId ? 'Peran / @handle (opsional)' : 'Role or @handle (optional)'}
-                    className="w-full sm:w-72 bg-white rounded-xl border border-zinc-200/80 px-3.5 py-2 text-[13.5px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors"
+                    className="w-full sm:w-72 bg-white dark:bg-zinc-950 rounded-xl border border-zinc-200/80 dark:border-zinc-800 px-3.5 py-2 text-[13.5px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors"
                   />
                 </div>
               )}
@@ -1666,23 +1676,23 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                   placeholder={
                     isId ? 'Tulis komentar atau pikiran Anda di sini...' : 'Write your comment or reflection here...'
                   }
-                  className="w-full bg-white rounded-xl border border-zinc-200/80 px-3.5 py-3 text-[14px] leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors resize-y min-h-[92px]"
+                  className="w-full bg-white dark:bg-zinc-950 rounded-xl border border-zinc-200/80 dark:border-zinc-800 px-3.5 py-3 text-[14px] leading-relaxed text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors resize-y min-h-[92px]"
                 />
               </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
-              <span className="text-[12px] text-zinc-400">
+              <span className="text-[12px] text-zinc-400 dark:text-zinc-500">
                 <span className="tabular-nums">{commentText.length} / 1500</span>
-                <span className="mx-2 text-zinc-300" aria-hidden="true">·</span>
+                <span className="mx-2 text-zinc-300 dark:text-zinc-700" aria-hidden="true">·</span>
                 <span>{isId ? 'Tanpa link & bahasa kasar' : 'No links or offensive language'}</span>
               </span>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#111111] hover:bg-zinc-800 disabled:opacity-50 text-white text-[13px] font-medium transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#111111] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-50 text-white dark:text-zinc-950 text-[13px] font-medium transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-white/80" aria-hidden="true" />
+                <span className="w-1.5 h-1.5 rounded-full bg-white/80 dark:bg-zinc-950/80" aria-hidden="true" />
                 <span>
                   {submitting
                     ? isId
@@ -1695,45 +1705,45 @@ export const NotesPage: React.FC<NotesPageProps> = ({
               </button>
             </div>
 
-              {submitError && <p className="text-[13px] text-red-600">{submitError}</p>}
-              {submitSuccess && <p className="text-[13px] text-emerald-700">{submitSuccess}</p>}
+              {submitError && <p className="text-[13px] text-red-600 dark:text-red-400">{submitError}</p>}
+              {submitSuccess && <p className="text-[13px] text-emerald-700 dark:text-emerald-400">{submitSuccess}</p>}
             </form>
           )}
 
           {/* Comments List (Loading / Error / Empty / Threaded Items) */}
           {commentsLoading ? (
             <div className="space-y-4 py-4">
-              <div className="h-16 rounded-xl bg-zinc-100/80 animate-pulse" />
-              <div className="h-16 rounded-xl bg-zinc-100/60 animate-pulse" />
+              <div className="h-16 rounded-xl bg-zinc-100/80 dark:bg-zinc-900 animate-pulse" />
+              <div className="h-16 rounded-xl bg-zinc-100/60 dark:bg-zinc-900/70 animate-pulse" />
             </div>
           ) : commentsError ? (
-            <div className="py-6 text-[14px] text-zinc-500 flex items-center justify-between gap-4 border-t border-zinc-100">
+            <div className="py-6 text-[14px] text-zinc-500 dark:text-zinc-400 flex items-center justify-between gap-4 border-t border-zinc-100 dark:border-zinc-800">
               <span>{commentsError}</span>
               <button
                 type="button"
                 onClick={() => setCommentsRetryTick((n) => n + 1)}
-                className="text-zinc-900 underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                className="text-zinc-900 dark:text-zinc-100 underline underline-offset-4 cursor-pointer whitespace-nowrap"
               >
                 {isId ? 'Coba lagi' : 'Retry'}
               </button>
             </div>
           ) : topLevelComments.length === 0 ? (
-            <div className="py-8 text-center border-t border-b border-zinc-100">
-              <p className="text-[14px] text-zinc-400">
+            <div className="py-8 text-center border-t border-b border-zinc-100 dark:border-zinc-800">
+              <p className="text-[14px] text-zinc-400 dark:text-zinc-500">
                 {isId
                   ? 'Belum ada komentar pada catatan ini. Jadilah yang pertama berbagi perspektif Anda.'
                   : 'No comments on this note yet. Be the first to leave a thought above.'}
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-zinc-100">
+            <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
               {deleteError && (
-                <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200/80 flex items-center justify-between gap-3 text-[12.5px] text-red-700">
+                <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200/80 dark:border-red-800/70 flex items-center justify-between gap-3 text-[12.5px] text-red-700 dark:text-red-300">
                   <span>{deleteError}</span>
                   <button
                     type="button"
                     onClick={() => setDeleteError(null)}
-                    className="text-red-500 hover:text-red-800 font-medium cursor-pointer shrink-0"
+                    className="text-red-500 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200 font-medium cursor-pointer shrink-0"
                   >
                     {isId ? 'Tutup' : 'Dismiss'}
                   </button>
@@ -1753,36 +1763,36 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                   <div key={comment.id} className="py-5 first:pt-2">
                     <div className="flex items-baseline justify-between gap-3 mb-1.5">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13.5px]">
-                        <span className="font-medium text-zinc-900">{comment.authorName}</span>
+                        <span className="font-medium text-zinc-900 dark:text-zinc-100">{comment.authorName}</span>
                         {comment.isVerifiedAuthor && <VerifiedAuthorBadge isId={isId} />}
                         {comment.authorRole && (
                           <>
-                            <span className="text-zinc-300" aria-hidden="true">·</span>
-                            <span className="text-zinc-400 text-[12.5px]">{comment.authorRole}</span>
+                            <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">·</span>
+                            <span className="text-zinc-400 dark:text-zinc-500 text-[12.5px]">{comment.authorRole}</span>
                           </>
                         )}
                       </div>
                       <time
                         dateTime={comment.createdAt}
-                        className="text-[12px] text-zinc-400 shrink-0 tabular-nums"
+                        className="text-[12px] text-zinc-400 dark:text-zinc-500 shrink-0 tabular-nums"
                       >
                         {formatRelativeTime(comment.createdAt, isId)}
                       </time>
                     </div>
 
-                    <p className="text-[14.5px] leading-[1.7] text-zinc-700 whitespace-pre-line break-words mb-3">
+                    <p className="text-[14.5px] leading-[1.7] text-zinc-700 dark:text-zinc-300 whitespace-pre-line break-words mb-3">
                       {comment.content}
                     </p>
 
-                    <div className="flex items-center gap-4 text-[12px] text-zinc-400">
+                    <div className="flex items-center gap-4 text-[12px] text-zinc-400 dark:text-zinc-500">
                       <button
                         type="button"
                         onClick={() => handleToggleLike(comment.id)}
                         className={`inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                          isLiked ? 'text-zinc-950 font-medium' : 'hover:text-zinc-800'
+                          isLiked ? 'text-zinc-950 dark:text-white font-medium' : 'hover:text-zinc-800 dark:hover:text-zinc-200'
                         }`}
                       >
-                        <Heart size={12} className={isLiked ? 'fill-zinc-900 text-zinc-900' : ''} />
+                        <Heart size={12} className={isLiked ? 'fill-zinc-900 text-zinc-900 dark:fill-white dark:text-white' : ''} />
                         <span className="tabular-nums">{comment.likes > 0 ? comment.likes : isId ? 'Suka' : 'Helpful'}</span>
                       </button>
 
@@ -1794,7 +1804,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                           setReplyError(null);
                           setReplyAsAnonymous(postAsAnonymous);
                         }}
-                        className="inline-flex items-center gap-1 hover:text-zinc-800 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
                       >
                         <CornerDownRight size={12} />
                         <span>{isReplying ? (isId ? 'Batal' : 'Cancel') : isId ? 'Balas' : 'Reply'}</span>
@@ -1808,7 +1818,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                                 type="button"
                                 disabled={isDeletingThis}
                                 onClick={() => handleDeleteComment(comment)}
-                                className="inline-flex items-center gap-1 text-red-600 hover:text-red-700 font-medium transition-colors cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center gap-1 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium transition-colors cursor-pointer disabled:opacity-50"
                               >
                                 <Trash2 size={12} />
                                 <span>
@@ -1825,7 +1835,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                                 type="button"
                                 disabled={isDeletingThis}
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="text-zinc-400 hover:text-zinc-700 transition-colors cursor-pointer"
+                                className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors cursor-pointer"
                               >
                                 {isId ? 'Batal' : 'Cancel'}
                               </button>
@@ -1847,7 +1857,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                                   ? 'Hapus komentar Anda'
                                   : 'Delete your comment'
                               }
-                              className="inline-flex items-center gap-1 hover:text-red-600 transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
                             >
                               <Trash2 size={12} />
                               <span>
@@ -1867,9 +1877,9 @@ export const NotesPage: React.FC<NotesPageProps> = ({
 
                     {/* Inline Reply Form (Google Auth Gated) */}
                     {isReplying && (
-                      <div className="mt-4 pl-4 border-l border-zinc-200">
+                      <div className="mt-4 pl-4 border-l border-zinc-200 dark:border-zinc-800">
                         {!authUser ? (
-                          <div className="flex flex-wrap items-center justify-between gap-3 py-2 text-[13px] text-zinc-500">
+                          <div className="flex flex-wrap items-center justify-between gap-3 py-2 text-[13px] text-zinc-500 dark:text-zinc-400">
                             <span>
                               {isId
                                 ? 'Masuk dengan akun Google untuk membalas komentar ini.'
@@ -1879,7 +1889,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                               type="button"
                               onClick={handleGoogleSignIn}
                               disabled={authLoading}
-                              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200/90 hover:border-zinc-400 text-zinc-900 text-[12px] font-medium transition-colors cursor-pointer whitespace-nowrap"
+                              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 border border-zinc-200/90 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 text-zinc-900 dark:text-zinc-100 text-[12px] font-medium transition-colors cursor-pointer whitespace-nowrap"
                             >
                               <GoogleLogoIcon className="w-3.5 h-3.5 shrink-0" />
                               <span>{isId ? 'Masuk dengan Google' : 'Sign in with Google'}</span>
@@ -1891,20 +1901,20 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                             className="space-y-2.5"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                              <div className="flex items-center gap-1.5 text-zinc-600">
+                              <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
                                 <span>{isId ? 'Membalas sebagai' : 'Replying as'}</span>
-                                <span className="font-medium text-zinc-900">
+                                <span className="font-medium text-zinc-900 dark:text-zinc-100">
                                   {replyAsAnonymous ? 'Anonymous' : googleDisplayName}
                                 </span>
                                 {isVerifiedOwner && <VerifiedAuthorBadge isId={isId} />}
                               </div>
 
-                              <div className="inline-flex items-center bg-zinc-100 p-0.5 rounded-md text-[11px]">
+                              <div className="inline-flex items-center bg-zinc-100 dark:bg-zinc-900 p-0.5 rounded-md text-[11px]">
                                 <button
                                   type="button"
                                   onClick={() => setReplyAsAnonymous(false)}
                                   className={`px-2 py-0.5 rounded transition-colors cursor-pointer whitespace-nowrap ${
-                                    !replyAsAnonymous ? 'bg-white text-zinc-900 font-medium shadow-xs' : 'text-zinc-500'
+                                    !replyAsAnonymous ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white font-medium shadow-xs' : 'text-zinc-500 dark:text-zinc-400'
                                   }`}
                                 >
                                   {isId ? 'Google' : 'Google'}
@@ -1913,7 +1923,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                                   type="button"
                                   onClick={() => setReplyAsAnonymous(true)}
                                   className={`px-2 py-0.5 rounded transition-colors cursor-pointer whitespace-nowrap ${
-                                    replyAsAnonymous ? 'bg-white text-zinc-900 font-medium shadow-xs' : 'text-zinc-500'
+                                    replyAsAnonymous ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white font-medium shadow-xs' : 'text-zinc-500 dark:text-zinc-400'
                                   }`}
                                 >
                                   Anonymous
@@ -1931,13 +1941,13 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                                   ? `Balas komentar ${comment.authorName}...`
                                   : `Reply to ${comment.authorName}...`
                               }
-                              className="w-full bg-[#F5F5F7] rounded-lg border border-zinc-200/80 px-3 py-2 text-[13.5px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:border-zinc-900 resize-y"
+                              className="w-full bg-[#F5F5F7] dark:bg-zinc-900 rounded-lg border border-zinc-200/80 dark:border-zinc-800 px-3 py-2 text-[13.5px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:bg-white dark:focus:bg-zinc-950 focus:border-zinc-900 dark:focus:border-zinc-300 resize-y"
                             />
                             <div className="flex items-center gap-3">
                               <button
                                 type="submit"
                                 disabled={replySubmitting}
-                                className="px-3.5 py-1.5 rounded-lg bg-[#111111] hover:bg-zinc-800 disabled:opacity-50 text-white text-[12px] transition-colors cursor-pointer"
+                                className="px-3.5 py-1.5 rounded-lg bg-[#111111] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-50 text-white dark:text-zinc-950 text-[12px] font-medium transition-colors cursor-pointer"
                               >
                                 {replySubmitting
                                   ? isId
@@ -1947,7 +1957,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                                   ? 'Kirim balasan'
                                   : 'Post reply'}
                               </button>
-                              {replyError && <span className="text-[12px] text-red-600">{replyError}</span>}
+                              {replyError && <span className="text-[12px] text-red-600 dark:text-red-400">{replyError}</span>}
                             </div>
                           </form>
                         )}
@@ -1956,7 +1966,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
 
                     {/* Nested Replies */}
                     {replies.length > 0 && (
-                      <div className="mt-4 pl-4 sm:pl-5 border-l border-zinc-200/80 space-y-4">
+                      <div className="mt-4 pl-4 sm:pl-5 border-l border-zinc-200/80 dark:border-zinc-800 space-y-4">
                         {replies.map((reply) => {
                           const replyLiked = Boolean(likedIds[`${currentNote.slug}:${reply.id}`]);
                           const isOwnReply = isOwnComment(reply.authorUid);
@@ -1968,28 +1978,28 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                             <div key={reply.id}>
                               <div className="flex items-baseline justify-between gap-2 mb-1">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="text-[13px] font-medium text-zinc-900">{reply.authorName}</span>
+                                  <span className="text-[13px] font-medium text-zinc-900 dark:text-zinc-100">{reply.authorName}</span>
                                   {reply.isVerifiedAuthor && <VerifiedAuthorBadge isId={isId} />}
                                 </div>
                                 <time
                                   dateTime={reply.createdAt}
-                                  className="text-[11.5px] text-zinc-400 shrink-0 tabular-nums"
+                                  className="text-[11.5px] text-zinc-400 dark:text-zinc-500 shrink-0 tabular-nums"
                                 >
                                   {formatRelativeTime(reply.createdAt, isId)}
                                 </time>
                               </div>
-                              <p className="text-[13.5px] leading-[1.65] text-zinc-600 whitespace-pre-line break-words mb-2">
+                              <p className="text-[13.5px] leading-[1.65] text-zinc-600 dark:text-zinc-400 whitespace-pre-line break-words mb-2">
                                 {reply.content}
                               </p>
-                              <div className="flex items-center gap-4 text-[11.5px] text-zinc-400">
+                              <div className="flex items-center gap-4 text-[11.5px] text-zinc-400 dark:text-zinc-500">
                                 <button
                                   type="button"
                                   onClick={() => handleToggleLike(reply.id)}
                                   className={`inline-flex items-center gap-1 transition-colors cursor-pointer ${
-                                    replyLiked ? 'text-zinc-950 font-medium' : 'hover:text-zinc-800'
+                                    replyLiked ? 'text-zinc-950 dark:text-white font-medium' : 'hover:text-zinc-800 dark:hover:text-zinc-200'
                                   }`}
                                 >
-                                  <Heart size={11} className={replyLiked ? 'fill-zinc-900 text-zinc-900' : ''} />
+                                  <Heart size={11} className={replyLiked ? 'fill-zinc-900 text-zinc-900 dark:fill-white dark:text-white' : ''} />
                                   <span className="tabular-nums">
                                     {reply.likes > 0 ? reply.likes : isId ? 'Suka' : 'Helpful'}
                                   </span>
@@ -2002,7 +2012,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                                           type="button"
                                           disabled={isDeletingReply}
                                           onClick={() => handleDeleteComment(reply)}
-                                          className="inline-flex items-center gap-1 text-red-600 hover:text-red-700 font-medium transition-colors cursor-pointer disabled:opacity-50"
+                                          className="inline-flex items-center gap-1 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium transition-colors cursor-pointer disabled:opacity-50"
                                         >
                                           <Trash2 size={11} />
                                           <span>
@@ -2019,7 +2029,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                                           type="button"
                                           disabled={isDeletingReply}
                                           onClick={() => setConfirmDeleteId(null)}
-                                          className="text-zinc-400 hover:text-zinc-700 transition-colors cursor-pointer"
+                                          className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors cursor-pointer"
                                         >
                                           {isId ? 'Batal' : 'Cancel'}
                                         </button>
@@ -2041,7 +2051,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
                                             ? 'Hapus balasan Anda'
                                             : 'Delete your reply'
                                         }
-                                        className="inline-flex items-center gap-1 hover:text-red-600 transition-colors cursor-pointer"
+                                        className="inline-flex items-center gap-1 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
                                       >
                                         <Trash2 size={11} />
                                         <span>
@@ -2072,7 +2082,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
 
         {/* Bottom "Next Note" Split Preview Card (only shown when more than one note exists) */}
         {BLOG_NOTES.length > 1 && (
-          <section className="mt-16 pt-10 border-t border-zinc-100">
+          <section className="mt-16 pt-10 border-t border-zinc-100 dark:border-zinc-800">
             <button
               type="button"
               onClick={() => {
@@ -2084,13 +2094,13 @@ export const NotesPage: React.FC<NotesPageProps> = ({
               <NextNotePosterThumb note={nextNote} caption={nextNoteContent.posterCaption} />
 
               <div className="pb-1">
-                <div className="text-[11px] text-zinc-400 tracking-wide mb-1.5">
+                <div className="text-[11px] text-zinc-400 dark:text-zinc-500 tracking-wide mb-1.5">
                   {isId ? 'Catatan berikutnya' : 'Next note'}
                 </div>
-                <div className="text-[17px] sm:text-[18px] font-medium text-zinc-900 group-hover:text-sky-700 transition-colors leading-snug mb-1">
+                <div className="text-[17px] sm:text-[18px] font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors leading-snug mb-1">
                   {nextNoteContent.title}
                 </div>
-                <div className="text-[12.5px] text-zinc-400">
+                <div className="text-[12.5px] text-zinc-400 dark:text-zinc-500">
                   {nextNoteContent.dateLabel} · {nextNoteContent.readTime}
                 </div>
               </div>

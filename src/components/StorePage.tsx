@@ -2460,50 +2460,50 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
   }, [paymentTx]);
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-zinc-900 pt-24 sm:pt-28 pb-28 px-4 sm:px-8 lg:px-12 overflow-x-clip">
+    <div className="min-h-screen bg-[#fafafa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 pt-24 sm:pt-28 pb-28 px-4 sm:px-8 lg:px-12 overflow-x-clip transition-colors duration-300">
       <div className="max-w-[1440px] mx-auto space-y-5 sm:space-y-7">
         {/* ============================================================= */}
         {/* STORE HEADER CARD (Hidden on /produk/:nama-produk) */}
         {/* ============================================================= */}
         {storeLocation.routePage !== 'product' && (
-          <div className="bg-white border border-zinc-200/90 rounded-2xl p-6 sm:p-8">
+          <div className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2">
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-medium tracking-tight text-zinc-950">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-medium tracking-tight text-zinc-950 dark:text-white">
                   Digital Store
                 </h1>
-                <p className="text-xs sm:text-sm text-zinc-500 max-w-3xl font-light leading-relaxed">
+                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-3xl font-light leading-relaxed">
                   Layanan produk digital dengan verifikasi pembayaran otomatis (QRIS, BCA/BNI Virtual Account, Alfamart, Indomaret), pengiriman instan akun, kode redeem, maupun link invite, serta jaminan garansi resmi 3 hari.
                 </p>
               </div>
 
               {/* Unified User / Admin Account Box */}
-              <div className="flex items-center gap-4 self-start lg:self-center bg-zinc-50 border border-zinc-200/80 rounded-xl px-4 py-3 text-xs shrink-0">
+              <div className="flex items-center gap-4 self-start lg:self-center bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-xl px-4 py-3 text-xs shrink-0">
                 {currentUser ? (
                   <div className="flex items-center gap-4">
                     <div className="min-w-0">
-                      <div className="font-medium text-zinc-900 truncate max-w-[220px]">
+                      <div className="font-medium text-zinc-900 dark:text-zinc-100 truncate max-w-[220px]">
                         {currentUser.email}
                       </div>
-                      <div className="text-[11px] font-mono-code text-zinc-500 lowercase mt-0.5">
+                      <div className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 lowercase mt-0.5">
                         {adminMode ? 'akses: administrator' : 'akses: pembeli terverifikasi'}
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="px-3 py-1.5 rounded-lg border border-zinc-300 hover:border-zinc-950 text-zinc-700 hover:text-zinc-950 font-mono-code text-[11px] transition-colors cursor-pointer lowercase whitespace-nowrap shrink-0"
+                      className="px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white font-mono-code text-[11px] transition-colors cursor-pointer lowercase whitespace-nowrap shrink-0"
                     >
                       keluar
                     </button>
                   </div>
                 ) : (
                   <div className="flex items-center gap-4">
-                    <span className="text-zinc-500 whitespace-nowrap">Belum masuk sesi</span>
+                    <span className="text-zinc-500 dark:text-zinc-400 whitespace-nowrap">Belum masuk sesi</span>
                     <button
                       type="button"
                       onClick={handleLogin}
-                      className="px-4 py-2 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white font-mono-code text-xs transition-colors cursor-pointer lowercase whitespace-nowrap shrink-0"
+                      className="px-4 py-2 rounded-lg bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-mono-code text-xs transition-colors cursor-pointer lowercase whitespace-nowrap shrink-0"
                     >
                       masuk dengan google
                     </button>
@@ -2517,17 +2517,17 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
         {/* Status Toast Notification */}
         {statusMessage && (
           <div
-            className={`flex items-center justify-between gap-3 px-5 py-3.5 border text-xs ${
+            className={`flex items-center justify-between gap-3 px-5 py-3.5 border text-xs rounded-xl ${
               statusMessage.type === 'success'
-                ? 'bg-white border-zinc-900 text-zinc-900'
-                : 'bg-red-50 border-red-300 text-red-900'
+                ? 'bg-white dark:bg-[#141417] border-zinc-900 dark:border-zinc-400 text-zinc-900 dark:text-zinc-100'
+                : 'bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800/70 text-red-900 dark:text-red-300'
             }`}
           >
             <span className="font-medium">{statusMessage.text}</span>
             <button
               type="button"
               onClick={() => setStatusMessage(null)}
-              className="text-zinc-400 hover:text-zinc-900 cursor-pointer"
+              className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
             >
               <X size={14} />
             </button>
@@ -2536,11 +2536,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
         {/* Automatic Restock Notification Banner */}
         {triggeredRestockNotifications.length > 0 && (
-          <div className="bg-white border border-zinc-900 p-5 space-y-3">
-            <div className="text-[11px] font-mono-code text-emerald-700 lowercase">
+          <div className="bg-white dark:bg-[#141417] border border-zinc-900 dark:border-zinc-700 rounded-2xl p-5 space-y-3">
+            <div className="text-[11px] font-mono-code text-emerald-700 dark:text-emerald-400 lowercase">
               [pemberitahuan otomatis • stok produk kembali tersedia]
             </div>
-            <div className="divide-y divide-zinc-100">
+            <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {triggeredRestockNotifications.map((alert) => {
                 const prod = products.find((p) => p.id === alert.productId);
                 return (
@@ -2548,8 +2548,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     key={alert.id}
                     className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                   >
-                    <div className="text-zinc-800">
-                      Stok untuk <span className="font-medium text-zinc-950">{alert.productTitle}</span> telah tersedia kembali
+                    <div className="text-zinc-800 dark:text-zinc-200">
+                      Stok untuk <span className="font-medium text-zinc-950 dark:text-white">{alert.productTitle}</span> telah tersedia kembali
                       {prod ? ` (${prod.stockCount} tersedia)` : ''}.
                     </div>
                     <div className="flex items-center gap-4 font-mono-code">
@@ -2557,7 +2557,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         <button
                           type="button"
                           onClick={() => handleSelectProductForCheckout(prod)}
-                          className="text-zinc-950 underline underline-offset-4 cursor-pointer lowercase"
+                          className="text-zinc-950 dark:text-white underline underline-offset-4 cursor-pointer lowercase"
                         >
                           [lihat produk →]
                         </button>
@@ -2565,7 +2565,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       <button
                         type="button"
                         onClick={() => dismissRestockAlert(alert.id)}
-                        className="text-zinc-400 hover:text-zinc-800 cursor-pointer lowercase"
+                        className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer lowercase"
                       >
                         [tutup]
                       </button>
@@ -2583,7 +2583,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
         {storeLocation.routePage === 'catalog' && (
           <div className="space-y-6">
             {/* Standalone Card: Category Filter & Search Bar */}
-            <div className="bg-white border border-zinc-200/90 rounded-2xl p-5 sm:p-6">
+            <div className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-mono-code">
                   {categories.map((cat) => (
@@ -2593,8 +2593,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       onClick={() => setSelectedCategory(cat)}
                       className={`px-3.5 py-1.5 rounded-lg border transition-colors cursor-pointer lowercase whitespace-nowrap ${
                         selectedCategory === cat
-                          ? 'bg-zinc-950 text-white border-zinc-950'
-                          : 'bg-zinc-50 text-zinc-600 border-zinc-200 hover:border-zinc-400'
+                          ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 border-zinc-950 dark:border-white'
+                          : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
                       }`}
                     >
                       {cat}
@@ -2607,7 +2607,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     <button
                       type="button"
                       onClick={handleStartCreateNewProduct}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-mono-code cursor-pointer lowercase shrink-0 whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-mono-code cursor-pointer lowercase shrink-0 whitespace-nowrap"
                     >
                       <Plus size={13} />
                       <span>produk baru</span>
@@ -2617,14 +2617,14 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     <div className="relative flex-1 md:w-72">
                       <Search
                         size={14}
-                        className="text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                        className="text-zinc-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                       />
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Cari produk atau kategori..."
-                        className="w-full pl-9 pr-3.5 py-2 rounded-lg border border-zinc-200 text-xs focus:outline-none focus:border-zinc-950 bg-zinc-50/50"
+                        className="w-full pl-9 pr-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300 bg-zinc-50/50 dark:bg-zinc-950"
                       />
                     </div>
 
@@ -2640,8 +2640,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         title="Urutkan & filter produk"
                         className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-mono-code transition-colors cursor-pointer whitespace-nowrap ${
                           productSort !== 'default' || isSortMenuOpen
-                            ? 'bg-zinc-950 text-white border-zinc-950'
-                            : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:border-zinc-950'
+                            ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 border-zinc-950 dark:border-white'
+                            : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-400'
                         }`}
                       >
                         <SlidersHorizontal size={14} />
@@ -2659,8 +2659,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       </button>
 
                       {isSortMenuOpen && (
-                        <div className="absolute right-0 top-full mt-2 w-52 bg-white border border-zinc-200 rounded-xl shadow-lg p-1.5 z-30 space-y-0.5 text-xs">
-                          <div className="px-2.5 py-1.5 text-[10px] font-mono-code text-zinc-400 uppercase tracking-wider">
+                        <div className="absolute right-0 top-full mt-2 w-52 bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg p-1.5 z-30 space-y-0.5 text-xs">
+                          <div className="px-2.5 py-1.5 text-[10px] font-mono-code text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
                             Urutkan Produk
                           </div>
                           {(
@@ -2683,8 +2683,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 }}
                                 className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition-colors cursor-pointer whitespace-nowrap ${
                                   active
-                                    ? 'bg-zinc-950 text-white font-medium'
-                                    : 'text-zinc-700 hover:bg-zinc-100'
+                                    ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-medium'
+                                    : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                                 }`}
                               >
                                 <span>{opt.label}</span>
@@ -2693,7 +2693,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             );
                           })}
                           {productSort !== 'default' && (
-                            <div className="pt-1 mt-1 border-t border-zinc-100">
+                            <div className="pt-1 mt-1 border-t border-zinc-100 dark:border-zinc-800">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -2701,7 +2701,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   setProductSort('default');
                                   setIsSortMenuOpen(false);
                                 }}
-                                className="w-full px-2.5 py-1.5 rounded-lg text-left text-[11px] font-mono-code text-zinc-500 hover:text-zinc-950 hover:bg-zinc-50 cursor-pointer lowercase"
+                                className="w-full px-2.5 py-1.5 rounded-lg text-left text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer lowercase"
                               >
                                 reset urutan (default)
                               </button>
@@ -2717,15 +2717,15 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
             {/* Product Grid (Standalone cards, no outer wrapper card) */}
             {loadingProducts ? (
-              <div className="bg-white border border-zinc-200/90 rounded-2xl py-16 text-center text-xs font-mono-code text-zinc-400 lowercase">
+              <div className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl py-16 text-center text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                 memuat daftar produk digital...
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="bg-white py-16 text-center space-y-3 border border-dashed border-zinc-200 rounded-2xl p-8">
-                <div className="text-sm font-medium text-zinc-900">
+              <div className="bg-white dark:bg-[#141417] py-16 text-center space-y-3 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-2xl p-8">
+                <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                   Belum ada produk digital yang tersedia.
                 </div>
-                <p className="text-xs text-zinc-500 max-w-md mx-auto">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
                   {adminMode
                     ? 'Tambahkan produk pertama Anda melalui halaman /new/product.'
                     : 'Silakan kembali lagi nanti saat produk baru telah ditambahkan.'}
@@ -2734,7 +2734,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   <button
                     type="button"
                     onClick={handleStartCreateNewProduct}
-                    className="mt-2 px-4 py-2 rounded-lg bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                    className="mt-2 px-4 py-2 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-mono-code cursor-pointer lowercase"
                   >
                     buat produk baru (/new/product) →
                   </button>
@@ -2771,11 +2771,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     <div
                       key={product.id}
                       onClick={() => handleSelectProductForCheckout(product)}
-                      className="border border-zinc-200/90 rounded-2xl p-6 flex flex-col justify-between gap-6 hover:border-zinc-950 transition-all bg-white cursor-pointer group"
+                      className="border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 flex flex-col justify-between gap-6 hover:border-zinc-950 dark:hover:border-zinc-500 transition-all bg-white dark:bg-[#141417] cursor-pointer group"
                     >
                       <div className="space-y-4">
                         <div className="flex items-center justify-between gap-2 text-[11px] font-mono-code">
-                          <span className="text-zinc-500 lowercase truncate">
+                          <span className="text-zinc-500 dark:text-zinc-400 lowercase truncate">
                             {product.category} ·{' '}
                             {delivType === 'link'
                               ? 'link invite'
@@ -2786,7 +2786,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           </span>
                           <span
                             className={`whitespace-nowrap shrink-0 font-medium ${
-                              inStock ? 'text-emerald-700' : 'text-red-600'
+                              inStock ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                             }`}
                           >
                             {inStock ? `stok ${product.stockCount}` : 'habis'}
@@ -2794,7 +2794,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         </div>
 
                         <div className="flex items-start gap-4">
-                          <div className="w-12 h-12 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-center shrink-0 text-zinc-900">
+                          <div className="w-12 h-12 rounded-xl bg-zinc-50 dark:bg-zinc-100 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center shrink-0 text-zinc-900">
                             <ProductBrandIcon
                               iconUrl={getProductIconUrl(product)}
                               title={product.title}
@@ -2803,17 +2803,17 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
-                              <h3 className="text-lg font-medium text-zinc-950 tracking-tight group-hover:underline underline-offset-4 truncate">
+                              <h3 className="text-lg font-medium text-zinc-950 dark:text-white tracking-tight group-hover:underline underline-offset-4 truncate">
                                 {product.title}
                               </h3>
                               {maxDiscountPct > 0 && (
-                                <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-mono-code font-medium shrink-0">
+                                <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono-code font-medium shrink-0">
                                   -{maxDiscountPct}%
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-2 text-[11px] font-mono-code text-zinc-500 mt-1">
-                              <span className="inline-flex items-center gap-1 font-medium text-amber-600">
+                            <div className="flex items-center gap-2 text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 mt-1">
+                              <span className="inline-flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400">
                                 <Star size={11} className="fill-amber-500 text-amber-500" />
                                 {(product.ratingAvg && product.ratingAvg > 0
                                   ? product.ratingAvg
@@ -2821,11 +2821,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 ).toFixed(1)}
                               </span>
                               <span>·</span>
-                              <span className="text-zinc-700 font-medium">
+                              <span className="text-zinc-700 dark:text-zinc-300 font-medium">
                                 {formatSoldCount(getProductSoldCount(product))} terjual
                               </span>
                             </div>
-                            <p className="text-xs text-zinc-500 font-light leading-relaxed mt-1.5 line-clamp-2">
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400 font-light leading-relaxed mt-1.5 line-clamp-2">
                               {product.description}
                             </p>
                           </div>
@@ -2833,17 +2833,17 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                       </div>
 
-                      <div className="pt-4 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                      <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                         <div>
-                          <div className="text-[11px] font-mono-code text-zinc-400 lowercase">
+                          <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                             mulai dari
                           </div>
                           <div className="flex items-baseline gap-2 flex-wrap">
-                            <span className="text-xl font-semibold text-zinc-950 tabular-nums">
+                            <span className="text-xl font-semibold text-zinc-950 dark:text-white tabular-nums">
                               {formatRupiah(lowestDiscount.finalPrice || product.price)}
                             </span>
                             {lowestDiscount.hasDiscount && (
-                              <span className="text-xs text-zinc-400 line-through tabular-nums">
+                              <span className="text-xs text-zinc-400 dark:text-zinc-500 line-through tabular-nums">
                                 {formatRupiah(lowestDiscount.originalPrice)}
                               </span>
                             )}
@@ -2859,7 +2859,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               <button
                                 type="button"
                                 onClick={() => handleStartEditProduct(product)}
-                                className="px-3 py-2 rounded-lg border border-zinc-200 hover:border-zinc-950 text-xs font-mono-code text-zinc-700 cursor-pointer lowercase whitespace-nowrap"
+                                className="px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-xs font-mono-code text-zinc-700 dark:text-zinc-300 cursor-pointer lowercase whitespace-nowrap"
                               >
                                 edit
                               </button>
@@ -2876,7 +2876,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteProductId(null)}
-                                    className="px-2.5 py-2 rounded-lg border border-zinc-200 text-xs font-mono-code text-zinc-500 cursor-pointer lowercase whitespace-nowrap"
+                                    className="px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-mono-code text-zinc-500 dark:text-zinc-400 cursor-pointer lowercase whitespace-nowrap"
                                   >
                                     batal
                                   </button>
@@ -2885,7 +2885,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteProductId(product.id)}
-                                  className="px-3 py-2 rounded-lg border border-red-200 hover:border-red-600 text-xs font-mono-code text-red-600 cursor-pointer lowercase whitespace-nowrap"
+                                  className="px-3 py-2 rounded-lg border border-red-200 dark:border-red-900/70 hover:border-red-600 dark:hover:border-red-500 text-xs font-mono-code text-red-600 dark:text-red-400 cursor-pointer lowercase whitespace-nowrap"
                                 >
                                   hapus
                                 </button>
@@ -2895,14 +2895,14 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                           {!inStock && (
                             existingAlert ? (
-                              <span className="px-3 py-2 rounded-lg bg-zinc-100 text-zinc-600 text-xs font-mono-code lowercase whitespace-nowrap">
+                              <span className="px-3 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs font-mono-code lowercase whitespace-nowrap">
                                 pengingat aktif
                               </span>
                             ) : (
                               <button
                                 type="button"
                                 onClick={() => handleSubscribeRestock(product)}
-                                className="px-3 py-2 rounded-lg border border-zinc-300 hover:border-zinc-950 text-xs font-mono-code text-zinc-700 cursor-pointer lowercase whitespace-nowrap"
+                                className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-xs font-mono-code text-zinc-700 dark:text-zinc-300 cursor-pointer lowercase whitespace-nowrap"
                               >
                                 ingatkan stok
                               </button>
@@ -2912,7 +2912,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           <button
                             type="button"
                             onClick={() => handleSelectProductForCheckout(product)}
-                            className="px-4 py-2 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap"
+                            className="px-4 py-2 rounded-lg bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap"
                           >
                             {inStock ? 'pilih produk →' : 'lihat detail →'}
                           </button>
@@ -2932,14 +2932,14 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
         {storeLocation.routePage === 'product' && (
           <div className="space-y-8">
             {!activeProduct ? (
-              <div className="bg-white border border-zinc-200 p-10 text-center space-y-4">
-                <div className="text-sm font-medium text-zinc-900">
+              <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-10 text-center space-y-4">
+                <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                   Produk tidak ditemukan ({storeLocation.paramId})
                 </div>
                 <button
                   type="button"
                   onClick={() => navigateStorePath('/store')}
-                  className="px-4 py-2 bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                  className="px-4 py-2 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-mono-code cursor-pointer lowercase"
                 >
                   ← kembali ke katalog produk
                 </button>
@@ -2978,16 +2978,16 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                 return (
                   <>
                     {/* Minimal Top Navigation Text: Produk / Nama Produk */}
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
                       <button
                         type="button"
                         onClick={() => navigateStorePath('/store')}
-                        className="hover:text-zinc-950 transition-colors cursor-pointer"
+                        className="hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
                       >
                         Produk
                       </button>
                       <span>/</span>
-                      <span className="font-medium text-zinc-950">{activeProduct.title}</span>
+                      <span className="font-medium text-zinc-950 dark:text-white">{activeProduct.title}</span>
                     </div>
 
                     {/* Main 2-Column Product Detail Grid */}
@@ -2995,8 +2995,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       {/* LEFT COLUMN: Product Summary Card + Benefit/Garansi/Deskripsi Tabs */}
                       <div className="lg:col-span-4 space-y-5">
                         {/* Card 1: Product Identity & Status */}
-                        <div className="bg-white border border-zinc-200 rounded-xl p-5 sm:p-6 space-y-4">
-                          <div className="w-14 h-14 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-center text-zinc-900">
+                        <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6 space-y-4">
+                          <div className="w-14 h-14 rounded-xl bg-zinc-50 dark:bg-zinc-100 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-900">
                             <ProductBrandIcon
                               iconUrl={getProductIconUrl(activeProduct)}
                               title={activeProduct.title}
@@ -3005,16 +3005,16 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           </div>
 
                           <div className="space-y-1.5">
-                            <h2 className="text-xl font-semibold text-zinc-950 tracking-tight">
+                            <h2 className="text-xl font-semibold text-zinc-950 dark:text-white tracking-tight">
                               {activeProduct.title}
                             </h2>
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-600">
-                              <span className="inline-flex items-center gap-1 font-medium text-amber-600">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+                              <span className="inline-flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400">
                                 <Star size={13} className="fill-amber-500 text-amber-500" />
                                 {avgRating}
                               </span>
                               <span>•</span>
-                              <span className="font-medium text-zinc-900">
+                              <span className="font-medium text-zinc-900 dark:text-zinc-100">
                                 {formatSoldCount(soldCount)} terjual
                               </span>
                               <span>•</span>
@@ -3026,20 +3026,20 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                           <div className="flex flex-wrap items-center gap-2 pt-1">
                             {totalStock > 0 ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-medium">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium">
                                 <Check size={12} />
                                 Ready ({totalStock})
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-50 border border-red-200 text-red-700 text-[11px] font-medium">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-300 text-[11px] font-medium">
                                 Stok Habis (0)
                               </span>
                             )}
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-medium">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium">
                               <ShieldCheck size={12} />
                               Garansi 3 Hari
                             </span>
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-700 text-[11px] font-mono-code lowercase">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] font-mono-code lowercase">
                               {delivType === 'link'
                                 ? 'link invite'
                                 : delivType === 'redeem'
@@ -3049,16 +3049,16 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           </div>
 
                           {totalStock <= 0 && (
-                            <div className="pt-3 border-t border-zinc-100">
+                            <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800">
                               {existingAlert ? (
-                                <div className="w-full py-2 px-3 bg-zinc-100 text-zinc-600 text-xs font-mono-code text-center rounded-lg lowercase">
+                                <div className="w-full py-2 px-3 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs font-mono-code text-center rounded-lg lowercase">
                                   pengingat stok aktif untuk produk ini
                                 </div>
                               ) : (
                                 <button
                                   type="button"
                                   onClick={() => handleSubscribeRestock(activeProduct)}
-                                  className="w-full py-2 px-3 border border-zinc-300 hover:border-zinc-950 text-xs font-mono-code text-zinc-800 rounded-lg cursor-pointer lowercase transition-colors"
+                                  className="w-full py-2 px-3 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-xs font-mono-code text-zinc-800 dark:text-zinc-200 rounded-lg cursor-pointer lowercase transition-colors"
                                 >
                                   + ingatkan saya saat stok tersedia
                                 </button>
@@ -3068,15 +3068,15 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         </div>
 
                         {/* Card 2: Benefit / Garansi / Deskripsi Tabs */}
-                        <div className="bg-white border border-zinc-200 rounded-xl p-5 sm:p-6 space-y-5">
-                          <div className="flex items-center gap-5 border-b border-zinc-200 text-xs font-medium">
+                        <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6 space-y-5">
+                          <div className="flex items-center gap-5 border-b border-zinc-200 dark:border-zinc-800 text-xs font-medium">
                             <button
                               type="button"
                               onClick={() => setProductInfoTab('benefit')}
                               className={`pb-3 border-b-2 transition-colors cursor-pointer ${
                                 productInfoTab === 'benefit'
-                                  ? 'border-zinc-950 text-zinc-950 font-semibold'
-                                  : 'border-transparent text-zinc-400 hover:text-zinc-700'
+                                  ? 'border-zinc-950 dark:border-white text-zinc-950 dark:text-white font-semibold'
+                                  : 'border-transparent text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-200'
                               }`}
                             >
                               Benefit
@@ -3086,8 +3086,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               onClick={() => setProductInfoTab('garansi')}
                               className={`pb-3 border-b-2 transition-colors cursor-pointer ${
                                 productInfoTab === 'garansi'
-                                  ? 'border-zinc-950 text-zinc-950 font-semibold'
-                                  : 'border-transparent text-zinc-400 hover:text-zinc-700'
+                                  ? 'border-zinc-950 dark:border-white text-zinc-950 dark:text-white font-semibold'
+                                  : 'border-transparent text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-200'
                               }`}
                             >
                               Garansi
@@ -3097,8 +3097,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               onClick={() => setProductInfoTab('deskripsi')}
                               className={`pb-3 border-b-2 transition-colors cursor-pointer ${
                                 productInfoTab === 'deskripsi'
-                                  ? 'border-zinc-950 text-zinc-950 font-semibold'
-                                  : 'border-transparent text-zinc-400 hover:text-zinc-700'
+                                  ? 'border-zinc-950 dark:border-white text-zinc-950 dark:text-white font-semibold'
+                                  : 'border-transparent text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-200'
                               }`}
                             >
                               Deskripsi
@@ -3111,13 +3111,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 <div key={idx} className="flex items-start gap-3">
                                   <Check
                                     size={15}
-                                    className="text-emerald-600 shrink-0 mt-0.5"
+                                    className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
                                   />
                                   <div className="space-y-0.5 text-xs">
-                                    <div className="font-semibold text-zinc-900">
+                                    <div className="font-semibold text-zinc-900 dark:text-zinc-100">
                                       {item.title}
                                     </div>
-                                    <p className="text-zinc-500 font-light leading-relaxed">
+                                    <p className="text-zinc-500 dark:text-zinc-400 font-light leading-relaxed">
                                       {item.desc}
                                     </p>
                                   </div>
@@ -3129,34 +3129,34 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           {productInfoTab === 'garansi' && (
                             <div className="space-y-4 text-xs">
                               <div className="flex items-start gap-3">
-                                <Check size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                                <Check size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                                 <div>
-                                  <div className="font-semibold text-zinc-900">
+                                  <div className="font-semibold text-zinc-900 dark:text-zinc-100">
                                     Garansi Penuh 3 Hari (72 Jam)
                                   </div>
-                                  <p className="text-zinc-500 font-light leading-relaxed mt-0.5">
+                                  <p className="text-zinc-500 dark:text-zinc-400 font-light leading-relaxed mt-0.5">
                                     Setiap pembelian dilindungi garansi selama 3 hari sejak waktu transaksi selesai.
                                   </p>
                                 </div>
                               </div>
                               <div className="flex items-start gap-3">
-                                <Check size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                                <Check size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                                 <div>
-                                  <div className="font-semibold text-zinc-900">
+                                  <div className="font-semibold text-zinc-900 dark:text-zinc-100">
                                     Opsi Penggantian Produk atau Pengembalian Dana
                                   </div>
-                                  <p className="text-zinc-500 font-light leading-relaxed mt-0.5">
+                                  <p className="text-zinc-500 dark:text-zinc-400 font-light leading-relaxed mt-0.5">
                                     Anda dapat memilih pengiriman barang ulang (penggantian akun/kode baru) atau refund dana penuh disertai foto bukti kendala.
                                   </p>
                                 </div>
                               </div>
                               <div className="flex items-start gap-3">
-                                <Check size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                                <Check size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                                 <div>
-                                  <div className="font-semibold text-zinc-900">
+                                  <div className="font-semibold text-zinc-900 dark:text-zinc-100">
                                     Klaim Mulai 10 Menit Setelah Transaksi
                                   </div>
-                                  <p className="text-zinc-500 font-light leading-relaxed mt-0.5">
+                                  <p className="text-zinc-500 dark:text-zinc-400 font-light leading-relaxed mt-0.5">
                                     Untuk keamanan sistem, form klaim garansi/refund dapat diajukan setelah 10 menit sejak transaksi berhasil.
                                   </p>
                                 </div>
@@ -3165,14 +3165,14 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           )}
 
                           {productInfoTab === 'deskripsi' && (
-                            <div className="space-y-4 text-xs text-zinc-600 leading-relaxed">
+                            <div className="space-y-4 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
                               <p className="whitespace-pre-line">{activeProduct.description}</p>
                               {activeProduct.usageGuide && (
-                                <div className="p-3.5 bg-zinc-50 border border-zinc-200 rounded-lg space-y-1">
-                                  <div className="font-mono-code text-[11px] text-zinc-900 uppercase">
+                                <div className="p-3.5 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg space-y-1">
+                                  <div className="font-mono-code text-[11px] text-zinc-900 dark:text-zinc-100 uppercase">
                                     Ringkasan Cara Pakai:
                                   </div>
-                                  <p className="whitespace-pre-line text-zinc-500 font-light">
+                                  <p className="whitespace-pre-line text-zinc-500 dark:text-zinc-400 font-light">
                                     {activeProduct.usageGuide}
                                   </p>
                                 </div>
@@ -3182,8 +3182,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         </div>
 
                         {/* Card 3: Safe Checkout Guarantee Box */}
-                        <div className="bg-white border border-zinc-200 rounded-xl p-4 flex items-center gap-3 text-xs text-zinc-600">
-                          <ShieldCheck size={18} className="text-emerald-600 shrink-0" />
+                        <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 flex items-center gap-3 text-xs text-zinc-600 dark:text-zinc-300">
+                          <ShieldCheck size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                           <span>
                             Checkout aman dengan pengiriman otomatis & jaminan garansi resmi 100%.
                           </span>
@@ -3193,34 +3193,36 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       {/* RIGHT COLUMN: Step 1 (Pilih Varian) + Step 2 (Data Pembeli) + Tombol Beli */}
                       <div className="lg:col-span-8 space-y-5">
                         {/* Step 1: Pilih Nominal / Varian */}
-                        <div className="bg-white border border-zinc-200 rounded-xl p-5 sm:p-6 space-y-5">
-                          <div className="flex items-center gap-3 pb-4 border-b border-zinc-100">
-                            <span className="w-6 h-6 rounded-full bg-zinc-950 text-white text-xs font-semibold flex items-center justify-center">
+                        <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6 space-y-5">
+                          <div className="flex items-center gap-3 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+                            <span className="w-6 h-6 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold flex items-center justify-center">
                               1
                             </span>
-                            <h3 className="text-sm sm:text-base font-semibold text-zinc-950">
+                            <h3 className="text-sm sm:text-base font-semibold text-zinc-950 dark:text-white">
                               Pilih Nominal / Varian
                             </h3>
                           </div>
 
                           {/* Paket */}
                           <div className="space-y-2">
-                            <div className="text-xs font-medium text-zinc-700">Paket</div>
-                            <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-lg border-2 border-zinc-950 bg-zinc-50 text-xs font-semibold text-zinc-950">
-                              <ProductBrandIcon
-                                iconUrl={getProductIconUrl(activeProduct)}
-                                title={activeProduct.title}
-                                size={16}
-                              />
+                            <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Paket</div>
+                            <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-lg border-2 border-zinc-950 dark:border-zinc-300 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold text-zinc-950 dark:text-white">
+                              <span className="w-5 h-5 rounded bg-zinc-100 flex items-center justify-center shrink-0">
+                                <ProductBrandIcon
+                                  iconUrl={getProductIconUrl(activeProduct)}
+                                  title={activeProduct.title}
+                                  size={14}
+                                />
+                              </span>
                               <span>{activeProduct.title}</span>
-                              <Check size={14} className="text-zinc-950" />
+                              <Check size={14} className="text-zinc-950 dark:text-white" />
                             </div>
                           </div>
 
                           {/* Tipe Pengiriman */}
                           <div className="space-y-2">
-                            <div className="text-xs font-medium text-zinc-700">Tipe Produk</div>
-                            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border-2 border-zinc-950 bg-zinc-50 text-xs font-semibold text-zinc-950">
+                            <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Tipe Produk</div>
+                            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border-2 border-zinc-950 dark:border-zinc-300 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold text-zinc-950 dark:text-white">
                               <span>
                                 {delivType === 'link'
                                   ? 'Link Invite / Tautan Akses'
@@ -3228,13 +3230,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   ? 'Kode Redeem / Voucher'
                                   : 'Akun (Email & Password)'}
                               </span>
-                              <Check size={14} className="text-zinc-950" />
+                              <Check size={14} className="text-zinc-950 dark:text-white" />
                             </div>
                           </div>
 
                           {/* Duration / Variasi */}
                           <div className="space-y-2.5">
-                            <div className="text-xs font-medium text-zinc-700">
+                            <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                               Pilih Variasi & Durasi
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -3257,24 +3259,24 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     }}
                                     className={`p-3.5 rounded-lg border-2 text-left transition-all cursor-pointer relative flex flex-col justify-between gap-2 ${
                                       isSelected
-                                        ? 'border-zinc-950 bg-zinc-50/80'
-                                        : 'border-zinc-200 bg-white hover:border-zinc-400'
+                                        ? 'border-zinc-950 dark:border-white bg-zinc-50/80 dark:bg-zinc-900'
+                                        : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-zinc-400 dark:hover:border-zinc-600'
                                     }`}
                                   >
                                     <div className="flex items-start justify-between gap-2">
                                       <div>
-                                        <div className="text-xs font-semibold text-zinc-950">
+                                        <div className="text-xs font-semibold text-zinc-950 dark:text-white">
                                           {variant.label}
                                         </div>
-                                        <div className="text-[11px] text-zinc-500">
+                                        <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                                           {variant.durationLabel}
                                         </div>
                                       </div>
                                       <span
                                         className={`px-2 py-0.5 rounded text-[10px] font-medium whitespace-nowrap ${
                                           varStock > 0
-                                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                            : 'bg-red-50 text-red-600 border border-red-200'
+                                            ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70'
+                                            : 'bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-300 border border-red-200 dark:border-red-800/70'
                                         }`}
                                       >
                                         {varStock > 0 ? `Stok ${varStock}` : 'Habis'}
@@ -3285,20 +3287,20 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                       <div>
                                         {disc.hasDiscount && (
                                           <div className="flex items-center gap-1.5 text-[10px]">
-                                            <span className="line-through text-zinc-400 tabular-nums">
+                                            <span className="line-through text-zinc-400 dark:text-zinc-500 tabular-nums">
                                               {formatRupiah(disc.originalPrice)}
                                             </span>
-                                            <span className="text-emerald-700 font-semibold">
+                                            <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
                                               -{disc.discountPercent}%
                                             </span>
                                           </div>
                                         )}
-                                        <span className="text-xs sm:text-sm font-semibold text-zinc-950 tabular-nums">
+                                        <span className="text-xs sm:text-sm font-semibold text-zinc-950 dark:text-white tabular-nums">
                                           {formatRupiah(variant.price)}
                                         </span>
                                       </div>
                                       {isSelected && (
-                                        <span className="w-4 h-4 rounded-full bg-zinc-950 text-white flex items-center justify-center shrink-0">
+                                        <span className="w-4 h-4 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center shrink-0">
                                           <Check size={10} />
                                         </span>
                                       )}
@@ -3311,19 +3313,19 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         </div>
 
                         {/* Step 2: Masukkan Data Pembeli */}
-                        <div className="bg-white border border-zinc-200 rounded-xl p-5 sm:p-6 space-y-5">
-                          <div className="flex items-center gap-3 pb-4 border-b border-zinc-100">
-                            <span className="w-6 h-6 rounded-full bg-zinc-950 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                        <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6 space-y-5">
+                          <div className="flex items-center gap-3 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+                            <span className="w-6 h-6 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold flex items-center justify-center shrink-0">
                               2
                             </span>
-                            <h3 className="text-sm sm:text-base font-semibold text-zinc-950">
+                            <h3 className="text-sm sm:text-base font-semibold text-zinc-950 dark:text-white">
                               Masukkan Data Pembeli
                             </h3>
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-1.5">
-                              <label className="block text-xs font-medium text-zinc-800">
+                              <label className="block text-xs font-medium text-zinc-800 dark:text-zinc-200">
                                 Nama Lengkap
                               </label>
                               <input
@@ -3331,15 +3333,15 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 value={buyerFullName}
                                 onChange={(e) => setBuyerFullName(e.target.value)}
                                 placeholder="Masukkan nama lengkap"
-                                className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-200 bg-zinc-50/40 focus:bg-white text-xs focus:outline-none focus:border-zinc-950 transition-colors"
+                                className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50/40 dark:bg-zinc-950 focus:bg-white dark:focus:bg-zinc-950 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300 transition-colors"
                               />
-                              <p className="text-[11px] text-zinc-400 leading-relaxed">
+                              <p className="text-[11px] text-zinc-400 dark:text-zinc-500 leading-relaxed">
                                 Gunakan nama penerima pesanan agar transaksi mudah dikenali.
                               </p>
                             </div>
 
                             <div className="space-y-1.5">
-                              <label className="block text-xs font-medium text-zinc-800">
+                              <label className="block text-xs font-medium text-zinc-800 dark:text-zinc-200">
                                 Alamat Email
                               </label>
                               <input
@@ -3347,20 +3349,20 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 value={buyerEmailInput}
                                 onChange={(e) => setBuyerEmailInput(e.target.value)}
                                 placeholder="pembeli@email.com"
-                                className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-200 bg-zinc-50/40 focus:bg-white text-xs focus:outline-none focus:border-zinc-950 transition-colors"
+                                className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50/40 dark:bg-zinc-950 focus:bg-white dark:focus:bg-zinc-950 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300 transition-colors"
                               />
-                              <p className="text-[11px] text-zinc-400 leading-relaxed">
+                              <p className="text-[11px] text-zinc-400 dark:text-zinc-500 leading-relaxed">
                                 Invoice dan info akun dikirim otomatis ke halaman receipt.
                               </p>
                             </div>
                           </div>
 
                           <div className="space-y-1.5">
-                            <label className="block text-xs font-medium text-zinc-800">
+                            <label className="block text-xs font-medium text-zinc-800 dark:text-zinc-200">
                               No. WhatsApp (Opsional)
                             </label>
                             <div className="flex items-center gap-2">
-                              <div className="px-3.5 py-2.5 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-mono-code text-zinc-700 shrink-0">
+                              <div className="px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-mono-code text-zinc-700 dark:text-zinc-300 shrink-0">
                                 +62
                               </div>
                               <input
@@ -3368,38 +3370,38 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 value={buyerWhatsapp}
                                 onChange={(e) => setBuyerWhatsapp(e.target.value)}
                                 placeholder="8123456789"
-                                className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-200 bg-zinc-50/40 focus:bg-white text-xs focus:outline-none focus:border-zinc-950 transition-colors"
+                                className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50/40 dark:bg-zinc-950 focus:bg-white dark:focus:bg-zinc-950 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300 transition-colors"
                               />
                             </div>
-                            <p className="text-[11px] text-zinc-400 leading-relaxed">
+                            <p className="text-[11px] text-zinc-400 dark:text-zinc-500 leading-relaxed">
                               Dipakai untuk notifikasi pesanan dan bantuan jika ada kendala.
                             </p>
                           </div>
                         </div>
 
                         {/* Action Box: Selected Price & Beli Sekarang Button (Disabled if Out of Stock!) */}
-                        <div className="bg-white border border-zinc-200 rounded-xl p-5 sm:p-6 space-y-5">
+                        <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6 space-y-5">
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="min-w-0 space-y-1">
-                              <div className="text-[11px] font-mono-code text-zinc-400 lowercase">
+                              <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                                 variasi dipilih
                               </div>
-                              <div className="text-sm sm:text-base font-semibold text-zinc-950 leading-snug">
+                              <div className="text-sm sm:text-base font-semibold text-zinc-950 dark:text-white leading-snug">
                                 {currentVar
                                   ? `${currentVar.label} (${currentVar.durationLabel})`
                                   : activeProduct.title}
                               </div>
                               <div
                                 className={`text-[11px] font-mono-code ${
-                                  selectedVarStock > 0 ? 'text-emerald-700' : 'text-red-600'
+                                  selectedVarStock > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                                 }`}
                               >
                                 Stok tersedia: {selectedVarStock}
                               </div>
                             </div>
 
-                            <div className="sm:text-right border-t sm:border-t-0 pt-3 sm:pt-0 border-zinc-100 shrink-0">
-                              <div className="text-[11px] font-mono-code text-zinc-400 lowercase">
+                            <div className="sm:text-right border-t sm:border-t-0 pt-3 sm:pt-0 border-zinc-100 dark:border-zinc-800 shrink-0">
+                              <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                                 harga paket
                               </div>
                               {(() => {
@@ -3409,16 +3411,16 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 );
                                 return (
                                   <div className="flex flex-wrap items-center sm:justify-end gap-2 mt-1">
-                                    <span className="text-xl sm:text-2xl font-bold text-zinc-950 tabular-nums whitespace-nowrap">
+                                    <span className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tabular-nums whitespace-nowrap">
                                       {formatRupiah(curDisc.finalPrice)}
                                     </span>
                                     {curDisc.hasDiscount && (
-                                      <span className="text-xs text-zinc-400 line-through tabular-nums whitespace-nowrap">
+                                      <span className="text-xs text-zinc-400 dark:text-zinc-500 line-through tabular-nums whitespace-nowrap">
                                         {formatRupiah(curDisc.originalPrice)}
                                       </span>
                                     )}
                                     {curDisc.hasDiscount && (
-                                      <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-medium whitespace-nowrap">
+                                      <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium whitespace-nowrap">
                                         Hemat {curDisc.discountPercent}%
                                       </span>
                                     )}
@@ -3434,8 +3436,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             disabled={!isProductInStock}
                             className={`w-full py-3.5 px-5 rounded-lg text-xs font-mono-code uppercase tracking-wider transition-colors text-center ${
                               isProductInStock
-                                ? 'bg-zinc-950 hover:bg-zinc-800 text-white cursor-pointer'
-                                : 'bg-zinc-200 text-zinc-500 cursor-not-allowed'
+                                ? 'bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 cursor-pointer'
+                                : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-500 cursor-not-allowed'
                             }`}
                           >
                             {isProductInStock
@@ -3448,18 +3450,18 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                     {/* FAQ PRODUK (Per-poin dari Admin, tampil sebelum Ulasan) */}
                     {productFaqs.length > 0 && (
-                      <div className="pt-8 border-t border-zinc-200 space-y-5">
+                      <div className="pt-8 border-t border-zinc-200 dark:border-zinc-800 space-y-5">
                         <div className="flex flex-wrap items-center gap-3">
-                          <h3 className="text-lg font-semibold text-zinc-950 inline-flex items-center gap-2">
-                            <HelpCircle size={18} className="text-zinc-700" />
+                          <h3 className="text-lg font-semibold text-zinc-950 dark:text-white inline-flex items-center gap-2">
+                            <HelpCircle size={18} className="text-zinc-700 dark:text-zinc-300" />
                             <span>FAQ Produk</span>
                           </h3>
-                          <span className="text-xs text-zinc-400">
+                          <span className="text-xs text-zinc-400 dark:text-zinc-500">
                             ({productFaqs.length} pertanyaan yang sering diajukan)
                           </span>
                         </div>
 
-                        <div className="bg-white border border-zinc-200 rounded-xl divide-y divide-zinc-100 overflow-hidden">
+                        <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl divide-y divide-zinc-100 dark:divide-zinc-800 overflow-hidden">
                           {productFaqs.map((faqItem, faqIdx) => {
                             const isOpen = openProductFaqIdx === faqIdx;
                             return (
@@ -3472,25 +3474,25 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                       prev === faqIdx ? null : faqIdx
                                     );
                                   }}
-                                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-zinc-50/80 transition-colors cursor-pointer"
+                                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-zinc-50/80 dark:hover:bg-zinc-900/60 transition-colors cursor-pointer"
                                 >
                                   <div className="flex items-start gap-3 min-w-0">
-                                    <span className="font-mono-code text-[11px] font-semibold text-zinc-400 pt-0.5 shrink-0">
+                                    <span className="font-mono-code text-[11px] font-semibold text-zinc-400 dark:text-zinc-500 pt-0.5 shrink-0">
                                       {String(faqIdx + 1).padStart(2, '0')}
                                     </span>
-                                    <span className="text-xs sm:text-sm font-medium text-zinc-950 leading-snug">
+                                    <span className="text-xs sm:text-sm font-medium text-zinc-950 dark:text-white leading-snug">
                                       {faqItem.question}
                                     </span>
                                   </div>
                                   <ChevronDown
                                     size={16}
-                                    className={`text-zinc-400 shrink-0 transition-transform duration-200 ${
-                                      isOpen ? 'rotate-180 text-zinc-950' : ''
+                                    className={`text-zinc-400 dark:text-zinc-500 shrink-0 transition-transform duration-200 ${
+                                      isOpen ? 'rotate-180 text-zinc-950 dark:text-white' : ''
                                     }`}
                                   />
                                 </button>
                                 {isOpen && (
-                                  <div className="px-5 pb-4 pl-12 text-xs text-zinc-600 font-light leading-relaxed whitespace-pre-line">
+                                  <div className="px-5 pb-4 pl-12 text-xs text-zinc-600 dark:text-zinc-400 font-light leading-relaxed whitespace-pre-line">
                                     {faqItem.answer}
                                   </div>
                                 )}
@@ -3502,20 +3504,20 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     )}
 
                     {/* BOTTOM FULL-WIDTH SECTION: ULASAN PRODUK (PER 10 ULASAN) */}
-                    <div className="pt-8 border-t border-zinc-200 space-y-5">
+                    <div className="pt-8 border-t border-zinc-200 dark:border-zinc-800 space-y-5">
                       <div className="flex flex-wrap items-center gap-3">
-                        <h3 className="text-lg font-semibold text-zinc-950">Ulasan</h3>
-                        <div className="flex items-center gap-1.5 text-sm font-semibold text-zinc-900">
+                        <h3 className="text-lg font-semibold text-zinc-950 dark:text-white">Ulasan</h3>
+                        <div className="flex items-center gap-1.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                           <span>{avgRating}</span>
                           <span className="text-amber-500">★★★★★</span>
                         </div>
-                        <span className="text-xs text-zinc-400">
+                        <span className="text-xs text-zinc-400 dark:text-zinc-500">
                           ({productReviews.length} ulasan pada produk ini)
                         </span>
                       </div>
 
                       {productReviews.length === 0 ? (
-                        <div className="bg-white border border-zinc-200 rounded-xl p-8 text-center text-xs text-zinc-400 font-mono-code lowercase">
+                        <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl p-8 text-center text-xs text-zinc-400 dark:text-zinc-500 font-mono-code lowercase">
                           [belum ada ulasan untuk produk {activeProduct.title}]
                         </div>
                       ) : (
@@ -3531,23 +3533,23 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               return (
                                 <div
                                   key={rev.id}
-                                  className="bg-white border border-zinc-200 rounded-xl p-5 flex items-start gap-3.5"
+                                  className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 flex items-start gap-3.5"
                                 >
-                                  <div className="w-9 h-9 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-xs font-semibold text-zinc-700 shrink-0">
+                                  <div className="w-9 h-9 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-xs font-semibold text-zinc-700 dark:text-zinc-200 shrink-0">
                                     {getInitials(displayReviewerName)}
                                   </div>
                                   <div className="flex-1 min-w-0 space-y-2">
                                     <div className="flex items-center justify-between gap-2">
                                       <div className="flex items-center gap-2 min-w-0">
-                                        <span className="text-xs font-semibold text-zinc-950 truncate">
+                                        <span className="text-xs font-semibold text-zinc-950 dark:text-white truncate">
                                           {displayReviewerName}
                                         </span>
-                                        <span className="text-zinc-300">|</span>
+                                        <span className="text-zinc-300 dark:text-zinc-700">|</span>
                                         <span className="text-xs text-amber-500 leading-none shrink-0">
                                           {'★'.repeat(Math.max(1, Math.min(5, rev.rating)))}
                                         </span>
                                       </div>
-                                      <span className="text-[11px] text-zinc-400 shrink-0">
+                                      <span className="text-[11px] text-zinc-400 dark:text-zinc-500 shrink-0">
                                         {formatShortDate(rev.createdAtMs || 0)}
                                       </span>
                                     </div>
@@ -3556,7 +3558,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                         {revTags.map((tag) => (
                                           <span
                                             key={tag}
-                                            className="px-3 py-1 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-normal"
+                                            className="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] font-normal"
                                           >
                                             {tag}
                                           </span>
@@ -3564,7 +3566,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                       </div>
                                     )}
                                     {cleanComment && (
-                                      <p className="text-xs text-zinc-600 font-light leading-relaxed pt-0.5">
+                                      <p className="text-xs text-zinc-600 dark:text-zinc-400 font-light leading-relaxed pt-0.5">
                                         {cleanComment}
                                       </p>
                                     )}
@@ -3575,7 +3577,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           </div>
 
                           {/* Per-10 Pagination Bar matching reference screenshot */}
-                          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-zinc-500">
+                          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-zinc-500 dark:text-zinc-400">
                             <span>
                               {(productReviewPage - 1) * 10 + 1}–
                               {Math.min(productReviewPage * 10, productReviews.length)} dari{' '}
@@ -3589,7 +3591,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 onClick={() =>
                                   setProductReviewPage((p) => Math.max(1, p - 1))
                                 }
-                                className="w-8 h-8 rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-950 disabled:opacity-40 cursor-pointer flex items-center justify-center"
+                                className="w-8 h-8 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#141417] text-zinc-600 dark:text-zinc-400 hover:border-zinc-950 dark:hover:border-zinc-400 disabled:opacity-40 cursor-pointer flex items-center justify-center"
                               >
                                 ‹
                               </button>
@@ -3603,8 +3605,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   onClick={() => setProductReviewPage(pageNum)}
                                   className={`w-8 h-8 rounded-lg text-xs font-medium cursor-pointer flex items-center justify-center ${
                                     productReviewPage === pageNum
-                                      ? 'bg-zinc-950 text-white'
-                                      : 'border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-950'
+                                      ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
+                                      : 'border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#141417] text-zinc-700 dark:text-zinc-300 hover:border-zinc-950 dark:hover:border-zinc-400'
                                   }`}
                                 >
                                   {pageNum}
@@ -3618,7 +3620,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     Math.min(totalProductReviewPages, p + 1)
                                   )
                                 }
-                                className="w-8 h-8 rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-950 disabled:opacity-40 cursor-pointer flex items-center justify-center"
+                                className="w-8 h-8 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#141417] text-zinc-600 dark:text-zinc-400 hover:border-zinc-950 dark:hover:border-zinc-400 disabled:opacity-40 cursor-pointer flex items-center justify-center"
                               >
                                 ›
                               </button>
@@ -3640,17 +3642,17 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
         {storeLocation.routePage === 'cart' && (
           <div className="space-y-6">
             {!selectedProduct && !activeProduct ? (
-              <div className="bg-white border border-zinc-200 rounded-xl p-10 text-center space-y-4">
-                <div className="text-sm font-medium text-zinc-900">
+              <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl p-10 text-center space-y-4">
+                <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                   Keranjang belanja Anda masih kosong.
                 </div>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   Silakan pilih produk dan variasi terlebih dahulu di katalog.
                 </p>
                 <button
                   type="button"
                   onClick={() => navigateStorePath('/store')}
-                  className="px-5 py-2.5 bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                  className="px-5 py-2.5 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-mono-code cursor-pointer lowercase"
                 >
                   lihat katalog produk →
                 </button>
@@ -3669,11 +3671,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                 return (
                   <>
                     {/* Breadcrumb */}
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
                       <button
                         type="button"
                         onClick={() => navigateStorePath('/store')}
-                        className="hover:text-zinc-950 cursor-pointer"
+                        className="hover:text-zinc-950 dark:hover:text-white cursor-pointer"
                       >
                         Semua Produk
                       </button>
@@ -3683,20 +3685,20 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         onClick={() =>
                           navigateStorePath(`/produk/${toProductSlug(cartProd.title)}`)
                         }
-                        className="hover:text-zinc-950 cursor-pointer"
+                        className="hover:text-zinc-950 dark:hover:text-white cursor-pointer"
                       >
                         {cartProd.title}
                       </button>
                       <span>/</span>
-                      <span className="font-medium text-zinc-950">Keranjang & Checkout</span>
+                      <span className="font-medium text-zinc-950 dark:text-white">Keranjang & Checkout</span>
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                       {/* Left Column: Selected Product & Buyer Info Summary */}
                       <div className="lg:col-span-4 space-y-5">
-                        <div className="bg-white border border-zinc-200 rounded-xl p-6 space-y-4">
-                          <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
-                            <span className="text-xs font-mono-code text-zinc-500 uppercase">
+                        <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 space-y-4">
+                          <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
+                            <span className="text-xs font-mono-code text-zinc-500 dark:text-zinc-400 uppercase">
                               Item di Keranjang
                             </span>
                             <button
@@ -3704,14 +3706,14 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               onClick={() =>
                                 navigateStorePath(`/produk/${toProductSlug(cartProd.title)}`)
                               }
-                              className="text-xs font-mono-code text-zinc-900 underline cursor-pointer lowercase"
+                              className="text-xs font-mono-code text-zinc-900 dark:text-zinc-100 underline cursor-pointer lowercase"
                             >
                               ubah varian
                             </button>
                           </div>
 
                           <div className="flex items-start gap-3.5">
-                            <div className="w-11 h-11 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-center shrink-0 text-zinc-900">
+                            <div className="w-11 h-11 rounded-xl bg-zinc-50 dark:bg-zinc-100 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center shrink-0 text-zinc-900">
                               <ProductBrandIcon
                                 iconUrl={getProductIconUrl(cartProd)}
                                 title={cartProd.title}
@@ -3719,18 +3721,18 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               />
                             </div>
                             <div className="space-y-1 min-w-0">
-                              <div className="text-lg font-semibold text-zinc-950 truncate">
+                              <div className="text-lg font-semibold text-zinc-950 dark:text-white truncate">
                                 {cartProd.title}
                               </div>
-                              <div className="text-xs text-zinc-600">
+                              <div className="text-xs text-zinc-600 dark:text-zinc-400">
                                 Variasi:{' '}
-                                <span className="font-medium text-zinc-900">
+                                <span className="font-medium text-zinc-900 dark:text-zinc-100">
                                   {cartVar
                                     ? `${cartVar.label} (${cartVar.durationLabel})`
                                     : '-'}
                                 </span>
                               </div>
-                              <div className="text-xs text-zinc-500">
+                              <div className="text-xs text-zinc-500 dark:text-zinc-400">
                                 Tipe:{' '}
                                 {delivType === 'link'
                                   ? 'Link Invite / Tautan Akses'
@@ -3741,33 +3743,33 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             </div>
                           </div>
 
-                          <div className="pt-3 border-t border-zinc-100 space-y-1.5 text-xs">
-                            <div className="text-[11px] font-mono-code text-zinc-400 uppercase">
+                          <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 space-y-1.5 text-xs">
+                            <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 uppercase">
                               Data Pembeli
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-zinc-500">Nama:</span>
-                              <span className="text-zinc-900 font-medium">
+                              <span className="text-zinc-500 dark:text-zinc-400">Nama:</span>
+                              <span className="text-zinc-900 dark:text-zinc-100 font-medium">
                                 {buyerFullName || currentUser?.displayName || 'Pembeli'}
                               </span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-zinc-500">Email:</span>
-                              <span className="text-zinc-900 truncate max-w-[180px]">
+                              <span className="text-zinc-500 dark:text-zinc-400">Email:</span>
+                              <span className="text-zinc-900 dark:text-zinc-100 truncate max-w-[180px]">
                                 {buyerEmailInput || currentUser?.email || '-'}
                               </span>
                             </div>
                             {buyerWhatsapp && (
                               <div className="flex justify-between">
-                                <span className="text-zinc-500">WhatsApp:</span>
-                                <span className="text-zinc-900">+62{buyerWhatsapp}</span>
+                                <span className="text-zinc-500 dark:text-zinc-400">WhatsApp:</span>
+                                <span className="text-zinc-900 dark:text-zinc-100">+62{buyerWhatsapp}</span>
                               </div>
                             )}
                           </div>
                         </div>
 
-                        <div className="bg-white border border-zinc-200 rounded-xl p-4 flex items-center gap-3 text-xs text-zinc-600">
-                          <ShieldCheck size={18} className="text-emerald-600 shrink-0" />
+                        <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 flex items-center gap-3 text-xs text-zinc-600 dark:text-zinc-300">
+                          <ShieldCheck size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                           <span>
                             Setelah klik Checkout, Anda akan diarahkan ke halaman kode bayar (/pay/id-transaksi).
                           </span>
@@ -3777,19 +3779,19 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       {/* Right Column: Step 3 (Pilih Metode Pembayaran) + Step 4 (Voucher & Ringkasan Pembayaran) */}
                       <div className="lg:col-span-8 space-y-5">
                         {/* Step 3: Pilih Metode Pembayaran */}
-                        <div className="bg-white border border-zinc-200 rounded-xl p-6 space-y-5">
-                          <div className="flex items-center gap-3 pb-4 border-b border-zinc-100">
-                            <span className="w-6 h-6 rounded-full bg-zinc-950 text-white text-xs font-semibold flex items-center justify-center">
+                        <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 space-y-5">
+                          <div className="flex items-center gap-3 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+                            <span className="w-6 h-6 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold flex items-center justify-center">
                               3
                             </span>
-                            <h3 className="text-sm sm:text-base font-semibold text-zinc-950">
+                            <h3 className="text-sm sm:text-base font-semibold text-zinc-950 dark:text-white">
                               Pilih Metode Pembayaran
                             </h3>
                           </div>
 
                           {/* QRIS */}
                           <div className="space-y-2">
-                            <div className="text-[11px] font-mono-code text-zinc-500 uppercase tracking-wider">
+                            <div className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                               QRIS (Instan Semua E-Wallet & m-Banking)
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3803,20 +3805,20 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                       onClick={() => setSelectedPayment(pm.id)}
                                       className={`p-4 rounded-lg border-2 text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
                                         isSelected
-                                          ? 'border-zinc-950 bg-zinc-50'
-                                          : 'border-zinc-200 bg-white hover:border-zinc-400'
+                                          ? 'border-zinc-950 dark:border-white bg-zinc-50 dark:bg-zinc-900'
+                                          : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-zinc-400 dark:hover:border-zinc-600'
                                       }`}
                                     >
                                       <div>
-                                        <div className="text-xs font-bold text-zinc-950">
+                                        <div className="text-xs font-bold text-zinc-950 dark:text-white">
                                           {pm.shortLabel}
                                         </div>
-                                        <div className="text-[11px] text-zinc-500 mt-0.5">
+                                        <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                                           {pm.label}
                                         </div>
                                       </div>
                                       {isSelected && (
-                                        <span className="w-5 h-5 rounded-full bg-zinc-950 text-white flex items-center justify-center shrink-0">
+                                        <span className="w-5 h-5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center shrink-0">
                                           <Check size={12} />
                                         </span>
                                       )}
@@ -3829,7 +3831,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                           {/* VIRTUAL ACCOUNT */}
                           <div className="space-y-2">
-                            <div className="text-[11px] font-mono-code text-zinc-500 uppercase tracking-wider">
+                            <div className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                               Virtual Account Bank
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3844,20 +3846,20 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     onClick={() => setSelectedPayment(pm.id)}
                                     className={`p-4 rounded-lg border-2 text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
                                       isSelected
-                                        ? 'border-zinc-950 bg-zinc-50'
-                                        : 'border-zinc-200 bg-white hover:border-zinc-400'
+                                        ? 'border-zinc-950 dark:border-white bg-zinc-50 dark:bg-zinc-900'
+                                        : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-zinc-400 dark:hover:border-zinc-600'
                                     }`}
                                   >
                                     <div>
-                                      <div className="text-xs font-bold text-zinc-950">
+                                      <div className="text-xs font-bold text-zinc-950 dark:text-white">
                                         {pm.shortLabel}
                                       </div>
-                                      <div className="text-[11px] text-zinc-500 mt-0.5">
+                                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                                         {pm.label}
                                       </div>
                                     </div>
                                     {isSelected && (
-                                      <span className="w-5 h-5 rounded-full bg-zinc-950 text-white flex items-center justify-center shrink-0">
+                                      <span className="w-5 h-5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center shrink-0">
                                         <Check size={12} />
                                       </span>
                                     )}
@@ -3869,7 +3871,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                           {/* RETAIL OUTLET */}
                           <div className="space-y-2">
-                            <div className="text-[11px] font-mono-code text-zinc-500 uppercase tracking-wider">
+                            <div className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                               Retail Outlet (Minimarket)
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3884,20 +3886,20 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     onClick={() => setSelectedPayment(pm.id)}
                                     className={`p-4 rounded-lg border-2 text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
                                       isSelected
-                                        ? 'border-zinc-950 bg-zinc-50'
-                                        : 'border-zinc-200 bg-white hover:border-zinc-400'
+                                        ? 'border-zinc-950 dark:border-white bg-zinc-50 dark:bg-zinc-900'
+                                        : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-zinc-400 dark:hover:border-zinc-600'
                                     }`}
                                   >
                                     <div>
-                                      <div className="text-xs font-bold text-zinc-950">
+                                      <div className="text-xs font-bold text-zinc-950 dark:text-white">
                                         {pm.shortLabel}
                                       </div>
-                                      <div className="text-[11px] text-zinc-500 mt-0.5">
+                                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                                         {pm.label}
                                       </div>
                                     </div>
                                     {isSelected && (
-                                      <span className="w-5 h-5 rounded-full bg-zinc-950 text-white flex items-center justify-center shrink-0">
+                                      <span className="w-5 h-5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center shrink-0">
                                         <Check size={12} />
                                       </span>
                                     )}
@@ -3909,12 +3911,12 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         </div>
 
                         {/* Step 4: Voucher & Ringkasan Pembayaran */}
-                        <div className="bg-white border border-zinc-200 rounded-xl p-6 space-y-5">
-                          <div className="flex items-center gap-3 pb-4 border-b border-zinc-100">
-                            <span className="w-6 h-6 rounded-full bg-zinc-950 text-white text-xs font-semibold flex items-center justify-center">
+                        <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 space-y-5">
+                          <div className="flex items-center gap-3 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+                            <span className="w-6 h-6 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold flex items-center justify-center">
                               4
                             </span>
-                            <h3 className="text-sm sm:text-base font-semibold text-zinc-950">
+                            <h3 className="text-sm sm:text-base font-semibold text-zinc-950 dark:text-white">
                               Voucher & Ringkasan Pembayaran
                             </h3>
                           </div>
@@ -3922,13 +3924,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           {/* Promo Voucher Input */}
                           <div className="space-y-2.5">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-mono-code text-zinc-600 uppercase">
+                              <span className="font-mono-code text-zinc-600 dark:text-zinc-400 uppercase">
                                 Kode Promo / Voucher
                               </span>
                               <button
                                 type="button"
                                 onClick={() => setShowVoucherList((prev) => !prev)}
-                                className="text-zinc-900 underline cursor-pointer text-xs font-medium"
+                                className="text-zinc-900 dark:text-zinc-100 underline cursor-pointer text-xs font-medium"
                               >
                                 {showVoucherList ? 'Tutup Daftar Voucher' : 'Lihat Semua Voucher'}
                               </button>
@@ -3940,12 +3942,12 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 value={promoCodeInput}
                                 onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
                                 placeholder="MASUKKAN KODE VOUCHER"
-                                className="flex-1 px-3.5 py-2.5 rounded-lg border border-zinc-300 text-xs font-mono-code uppercase focus:outline-none focus:border-zinc-950"
+                                className="flex-1 px-3.5 py-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 text-xs font-mono-code uppercase focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                               />
                               <button
                                 type="button"
                                 onClick={() => handleApplyPromoCode()}
-                                className="px-5 py-2.5 rounded-lg border border-zinc-300 hover:border-zinc-950 bg-zinc-50 hover:bg-zinc-950 hover:text-white text-xs font-medium transition-colors cursor-pointer"
+                                className="px-5 py-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-white bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-950 dark:hover:bg-white hover:text-white dark:hover:text-zinc-950 text-zinc-900 dark:text-zinc-100 text-xs font-medium transition-colors cursor-pointer"
                               >
                                 Gunakan
                               </button>
@@ -3955,8 +3957,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               <div
                                 className={`flex items-start justify-between gap-2 px-3.5 py-2.5 rounded-lg border text-xs ${
                                   activePromoEligibility.eligible
-                                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                                    : 'bg-amber-50 border-amber-200 text-amber-800'
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300'
+                                    : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-300'
                                 }`}
                               >
                                 <div className="space-y-1">
@@ -3974,7 +3976,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   </div>
                                   {activePromoEligibility.eligible &&
                                     typeof activePromoEligibility.newUserRemainingHours === 'number' && (
-                                      <div className="text-[11px] font-mono-code text-emerald-700">
+                                      <div className="text-[11px] font-mono-code text-emerald-700 dark:text-emerald-400">
                                         Khusus pengguna baru · Sisa waktu klaim: ~{activePromoEligibility.newUserRemainingHours} jam
                                       </div>
                                     )}
@@ -3995,7 +3997,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             {showVoucherList && (
                               <div className="pt-2">
                                 {activeStorePromos.length === 0 ? (
-                                  <div className="p-4 rounded-lg border border-dashed border-zinc-300 text-xs text-zinc-500 text-center">
+                                  <div className="p-4 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 text-xs text-zinc-500 dark:text-zinc-400 text-center">
                                     Belum ada kode promo aktif saat ini.
                                   </div>
                                 ) : (
@@ -4018,25 +4020,25 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                           onClick={() => handleApplyPromoCode(v.code)}
                                           className={`p-3 rounded-lg border border-dashed text-left cursor-pointer space-y-1.5 transition-colors ${
                                             vCheck.eligible
-                                              ? 'border-zinc-300 hover:border-zinc-950 bg-zinc-50/70'
-                                              : 'border-zinc-200 bg-zinc-50/40 opacity-75 hover:border-zinc-400'
+                                              ? 'border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 bg-zinc-50/70 dark:bg-zinc-900'
+                                              : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-950 opacity-75 hover:border-zinc-400 dark:hover:border-zinc-600'
                                           }`}
                                         >
                                           <div className="flex items-center justify-between gap-2">
-                                            <span className="text-xs font-mono-code font-bold text-zinc-950">
+                                            <span className="text-xs font-mono-code font-bold text-zinc-950 dark:text-white">
                                               {v.code}
                                             </span>
-                                            <span className="text-[11px] font-medium text-emerald-700">
+                                            <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                                               {v.discountType === 'percent'
                                                 ? `${v.discountValue}%`
                                                 : formatRupiah(v.discountValue)}
                                             </span>
                                           </div>
-                                          <div className="text-[11px] font-medium text-zinc-800">
+                                          <div className="text-[11px] font-medium text-zinc-800 dark:text-zinc-200">
                                             {v.title}
                                           </div>
                                           {v.description && (
-                                            <div className="text-[10px] text-zinc-500 leading-snug">
+                                            <div className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-snug">
                                               {v.description}
                                             </div>
                                           )}
@@ -4045,7 +4047,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                               {vCheck.tags.map((tag) => (
                                                 <span
                                                   key={tag}
-                                                  className="px-2 py-0.5 rounded bg-white border border-zinc-200 text-[10px] text-zinc-600"
+                                                  className="px-2 py-0.5 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-[10px] text-zinc-600 dark:text-zinc-400"
                                                 >
                                                   {tag}
                                                 </span>
@@ -4053,7 +4055,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                             </div>
                                           )}
                                           {!vCheck.eligible && vCheck.reason && (
-                                            <div className="text-[10px] text-amber-700 font-medium pt-0.5">
+                                            <div className="text-[10px] text-amber-700 dark:text-amber-400 font-medium pt-0.5">
                                               {vCheck.reason}
                                             </div>
                                           )}
@@ -4067,16 +4069,16 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           </div>
 
                           {/* Price Breakdown */}
-                          <div className="space-y-2.5 pt-3 border-t border-zinc-100 text-xs">
+                          <div className="space-y-2.5 pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs">
                             {cartPricing.productSavingsAmount > 0 && (
                               <>
-                                <div className="flex justify-between text-zinc-400">
+                                <div className="flex justify-between text-zinc-400 dark:text-zinc-500">
                                   <span>Harga Normal ({cartVar?.label || cartProd.title})</span>
                                   <span className="line-through tabular-nums">
                                     {formatRupiah(cartPricing.originalPrice)}
                                   </span>
                                 </div>
-                                <div className="flex justify-between text-emerald-700 font-medium">
+                                <div className="flex justify-between text-emerald-700 dark:text-emerald-400 font-medium">
                                   <span>Diskon Produk (-{cartPricing.productDiscountPercent}%)</span>
                                   <span className="tabular-nums">
                                     -{formatRupiah(cartPricing.productSavingsAmount)}
@@ -4085,15 +4087,15 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               </>
                             )}
 
-                            <div className="flex justify-between text-zinc-500">
+                            <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
                               <span>Harga Produk ({cartVar?.label || cartProd.title})</span>
-                              <span className="text-zinc-900 font-medium tabular-nums">
+                              <span className="text-zinc-900 dark:text-zinc-100 font-medium tabular-nums">
                                 {formatRupiah(cartPricing.basePrice)}
                               </span>
                             </div>
 
                             {cartPricing.discountAmount > 0 && (
-                              <div className="flex justify-between text-emerald-700 font-medium">
+                              <div className="flex justify-between text-emerald-700 dark:text-emerald-400 font-medium">
                                 <span>Hemat (Voucher {activePromoVoucher?.code})</span>
                                 <span className="tabular-nums">
                                   -{formatRupiah(cartPricing.discountAmount)}
@@ -4101,31 +4103,31 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               </div>
                             )}
 
-                            <div className="flex justify-between text-zinc-500">
+                            <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
                               <span>Subtotal</span>
-                              <span className="text-zinc-900 font-medium tabular-nums">
+                              <span className="text-zinc-900 dark:text-zinc-100 font-medium tabular-nums">
                                 {formatRupiah(cartPricing.subtotal)}
                               </span>
                             </div>
 
-                            <div className="flex justify-between text-zinc-500">
+                            <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
                               <span>Biaya Layanan ({selectedPayment})</span>
-                              <span className="text-zinc-900 tabular-nums">
+                              <span className="text-zinc-900 dark:text-zinc-100 tabular-nums">
                                 {formatRupiah(cartPricing.estimatedFee)}
                               </span>
                             </div>
 
-                            <div className="pt-3 border-t border-zinc-200 flex items-baseline justify-between">
-                              <span className="text-sm font-semibold text-zinc-950">
+                            <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex items-baseline justify-between">
+                              <span className="text-sm font-semibold text-zinc-950 dark:text-white">
                                 Total Pembayaran
                               </span>
                               <div className="text-right">
-                                <div className="text-2xl font-bold text-zinc-950 tabular-nums">
+                                <div className="text-2xl font-bold text-zinc-950 dark:text-white tabular-nums">
                                   {formatRupiah(cartPricing.totalEstimate)}
                                 </div>
                                 {cartPricing.discountAmount + cartPricing.productSavingsAmount >
                                   0 && (
-                                  <span className="inline-block mt-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-medium">
+                                  <span className="inline-block mt-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-medium">
                                     Total Hemat{' '}
                                     {formatRupiah(
                                       cartPricing.discountAmount + cartPricing.productSavingsAmount
@@ -4142,8 +4144,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             disabled={isCreatingInvoice || !isCartItemAvailable}
                             className={`w-full py-3.5 px-6 rounded-lg text-xs font-mono-code uppercase tracking-wider transition-colors ${
                               isCartItemAvailable
-                                ? 'bg-zinc-950 hover:bg-zinc-800 text-white cursor-pointer'
-                                : 'bg-zinc-200 text-zinc-500 cursor-not-allowed'
+                                ? 'bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 cursor-pointer'
+                                : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500 cursor-not-allowed'
                             } disabled:opacity-50`}
                           >
                             {isCreatingInvoice
@@ -4166,63 +4168,63 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
         {/* PAGE 1D: /pay/:id-transaksi — INSTRUKSI BAYAR QRIS / VA / RETAIL */}
         {/* ============================================================= */}
         {storeLocation.routePage === 'pay' && (
-          <div className="bg-white border border-zinc-200 rounded-xl p-6 sm:p-10 max-w-3xl mx-auto space-y-8">
-            <div className="flex items-center justify-between pb-4 border-b border-zinc-200">
+          <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 sm:p-10 max-w-3xl mx-auto space-y-8">
+            <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
               <button
                 type="button"
                 onClick={() => navigateStorePath('/cart')}
-                className="inline-flex items-center gap-2 text-xs font-mono-code text-zinc-500 hover:text-zinc-950 cursor-pointer lowercase"
+                className="inline-flex items-center gap-2 text-xs font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white cursor-pointer lowercase"
               >
                 <ArrowLeft size={14} />
                 <span>[kembali ke keranjang (/cart)]</span>
               </button>
-              <span className="text-xs font-mono-code text-zinc-400">
+              <span className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500">
                 /pay/{storeLocation.paramId || paymentTx?.ref_id || ''}
               </span>
             </div>
 
             {!paymentTx ? (
               <div className="py-12 text-center space-y-4">
-                <div className="text-sm font-medium text-zinc-900">
+                <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                   Data tagihan pembayaran ({storeLocation.paramId}) tidak ditemukan atau sudah selesai.
                 </div>
                 <button
                   type="button"
                   onClick={() => navigateStorePath('/store')}
-                  className="px-5 py-2.5 bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                  className="px-5 py-2.5 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-mono-code cursor-pointer lowercase"
                 >
                   kembali ke katalog produk →
                 </button>
               </div>
             ) : (
               <>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-100">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-100 dark:border-zinc-800">
                   <div className="space-y-1">
-                    <div className="text-xs font-mono-code text-amber-700 uppercase">
+                    <div className="text-xs font-mono-code text-amber-700 dark:text-amber-400 uppercase">
                       Menunggu Pembayaran • {paymentTx.payment_name}
                     </div>
-                    <h2 className="text-2xl font-semibold text-zinc-950">
+                    <h2 className="text-2xl font-semibold text-zinc-950 dark:text-white">
                       Selesaikan Pembayaran Anda
                     </h2>
-                    <div className="text-xs font-mono-code text-zinc-400">
+                    <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500">
                       ID Transaksi: {paymentTx.ref_id} • Batas Waktu: {paymentTx.expired}
                     </div>
                   </div>
 
-                  <div className="bg-zinc-50 border border-zinc-200 rounded-lg px-5 py-3 text-left sm:text-right">
-                    <div className="text-[11px] font-mono-code text-zinc-400 lowercase">
+                  <div className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-5 py-3 text-left sm:text-right">
+                    <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                       total harus dibayar
                     </div>
-                    <div className="text-2xl font-bold text-zinc-950 mt-0.5">
+                    <div className="text-2xl font-bold text-zinc-950 dark:text-white mt-0.5">
                       {formatRupiah(paymentTx.total_bayar)}
                     </div>
                   </div>
                 </div>
 
-                {/* QRIS VIEW: Clean QR Image ONLY (NO copy qr_string box!) */}
+                {/* QRIS VIEW: Clean QR Image ONLY (bg-white kept around QR for scanner legibility) */}
                 {paymentTx.payment_method === 'QRIS' && (
-                  <div className="flex flex-col items-center text-center space-y-4 py-4 bg-zinc-50 border border-zinc-200 rounded-xl p-6">
-                    <div className="border border-zinc-200 p-4 bg-white rounded-xl">
+                  <div className="flex flex-col items-center text-center space-y-4 py-4 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6">
+                    <div className="border border-zinc-200 dark:border-zinc-700 p-4 bg-white rounded-xl">
                       {qrCodeDataUrl ? (
                         <img
                           src={qrCodeDataUrl}
@@ -4238,12 +4240,12 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       )}
                     </div>
                     <div className="space-y-1 max-w-md">
-                      <div className="text-sm font-semibold text-zinc-900">
+                      <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                         Scan QRIS untuk Membayar
                       </div>
-                      <p className="text-xs text-zinc-500 font-light leading-relaxed">
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 font-light leading-relaxed">
                         Buka aplikasi m-Banking atau E-Wallet (GoPay, OVO, DANA, ShopeePay, BCA, Mandiri, BRI) lalu scan kode QRIS di atas sebesar{' '}
-                        <span className="font-semibold text-zinc-900">
+                        <span className="font-semibold text-zinc-900 dark:text-white">
                           {formatRupiah(paymentTx.total_bayar)}
                         </span>.
                       </p>
@@ -4253,15 +4255,15 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                 {/* VIRTUAL ACCOUNT (BCAVA / BNIVA) OR RETAIL (ALFAMART / INDOMARET): Prominent VA / Payment Number */}
                 {paymentTx.payment_method !== 'QRIS' && (
-                  <div className="space-y-3 bg-zinc-50 border border-zinc-200 rounded-xl p-6">
-                    <div className="text-xs font-mono-code text-zinc-500 uppercase tracking-wider">
+                  <div className="space-y-3 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6">
+                    <div className="text-xs font-mono-code text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                       {paymentTx.payment_method === 'BCAVA' ||
                       paymentTx.payment_method === 'BNIVA'
                         ? `Nomor ${paymentTx.payment_name}:`
                         : `Kode Pembayaran ${paymentTx.payment_name}:`}
                     </div>
 
-                    <div className="p-4 bg-zinc-950 text-white rounded-lg flex items-center justify-between gap-3">
+                    <div className="p-4 bg-zinc-950 dark:bg-zinc-950 border border-transparent dark:border-zinc-800 text-white rounded-lg flex items-center justify-between gap-3">
                       <span className="text-lg sm:text-2xl font-mono-code tracking-wider select-all break-all">
                         {activePaymentCode || '-'}
                       </span>
@@ -4276,34 +4278,34 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       )}
                     </div>
 
-                    <p className="text-xs text-zinc-500 font-light leading-relaxed">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 font-light leading-relaxed">
                       Bayar tepat sebesar{' '}
-                      <span className="font-semibold text-zinc-900">
+                      <span className="font-semibold text-zinc-900 dark:text-white">
                         {formatRupiah(paymentTx.total_bayar)}
                       </span>{' '}
                       menggunakan nomor/kode di atas sebelum{' '}
-                      <span className="font-mono-code text-zinc-800">{paymentTx.expired}</span>.
+                      <span className="font-mono-code text-zinc-800 dark:text-zinc-200">{paymentTx.expired}</span>.
                     </p>
                   </div>
                 )}
 
                 {paymentTx.tutorial_pembayaran && (
-                  <div className="p-5 bg-zinc-50 border border-zinc-200 rounded-xl space-y-2 text-xs">
-                    <div className="font-mono-code text-zinc-700 uppercase">
+                  <div className="p-5 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl space-y-2 text-xs">
+                    <div className="font-mono-code text-zinc-700 dark:text-zinc-200 uppercase">
                       Panduan Langkah Pembayaran:
                     </div>
-                    <div className="text-zinc-600 font-light whitespace-pre-line leading-relaxed">
+                    <div className="text-zinc-600 dark:text-zinc-400 font-light whitespace-pre-line leading-relaxed">
                       {paymentTx.tutorial_pembayaran}
                     </div>
                   </div>
                 )}
 
-                <div className="pt-4 border-t border-zinc-200 space-y-3">
+                <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
                   <button
                     type="button"
                     onClick={handleVerifyPaymentStatus}
                     disabled={isCompletingPayment}
-                    className="w-full py-3.5 bg-zinc-950 hover:bg-zinc-800 text-white rounded-lg text-xs font-mono-code uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                    className="w-full py-3.5 bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 rounded-lg text-xs font-mono-code uppercase tracking-wider cursor-pointer disabled:opacity-50"
                   >
                     {isCompletingPayment
                       ? 'Memverifikasi Pembayaran & Mengirim Produk...'
@@ -4314,7 +4316,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     <button
                       type="button"
                       onClick={() => navigateStorePath('/cart')}
-                      className="text-xs font-mono-code text-zinc-500 hover:text-zinc-900 cursor-pointer lowercase"
+                      className="text-xs font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer lowercase"
                     >
                       ← ganti metode pembayaran di /cart
                     </button>
@@ -4324,7 +4326,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         type="button"
                         onClick={() => deliverPurchasedItem()}
                         disabled={isCompletingPayment}
-                        className="text-xs font-mono-code text-blue-600 hover:text-blue-800 underline underline-offset-4 cursor-pointer lowercase"
+                        className="text-xs font-mono-code text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline underline-offset-4 cursor-pointer lowercase"
                       >
                         [simulasi lunas admin → ke /receipt/{paymentTx.ref_id}]
                       </button>
@@ -4340,46 +4342,46 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
         {/* PAGE 2: /receipt/:receiptId — HALAMAN RECEIPT & KREDENSIAL */}
         {/* ============================================================= */}
         {storeLocation.routePage === 'receipt' && (
-          <div className="bg-white border border-zinc-200 p-6 sm:p-10 max-w-4xl mx-auto space-y-8">
-            <div className="flex items-center justify-between pb-4 border-b border-zinc-200">
+          <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-10 max-w-4xl mx-auto space-y-8">
+            <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
               <button
                 type="button"
                 onClick={() => navigateStorePath('/store/transaksi')}
-                className="inline-flex items-center gap-2 text-xs font-mono-code text-zinc-500 hover:text-zinc-950 cursor-pointer lowercase"
+                className="inline-flex items-center gap-2 text-xs font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white cursor-pointer lowercase"
               >
                 <ArrowLeft size={14} />
                 <span>[ke histori transaksi]</span>
               </button>
-              <span className="text-xs font-mono-code text-zinc-400">
+              <span className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500">
                 /receipt/{storeLocation.paramId}
               </span>
             </div>
 
             {!currentUser ? (
               <div className="py-12 text-center space-y-4">
-                <div className="text-sm text-zinc-800">
+                <div className="text-sm text-zinc-800 dark:text-zinc-200">
                   Silakan masuk untuk membuka halaman receipt transaksi Anda.
                 </div>
                 <button
                   type="button"
                   onClick={handleLogin}
-                  className="px-5 py-2.5 bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                  className="px-5 py-2.5 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-mono-code cursor-pointer lowercase"
                 >
                   masuk dengan google
                 </button>
               </div>
             ) : !activeReceiptOrder ? (
               <div className="py-12 text-center space-y-3">
-                <div className="text-sm font-medium text-zinc-900">
+                <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                   Receipt tidak ditemukan ({storeLocation.paramId})
                 </div>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   Pastikan Anda masuk menggunakan akun pembeli yang sesuai atau buka melalui halaman histori transaksi.
                 </p>
                 <button
                   type="button"
                   onClick={() => navigateStorePath('/store/transaksi')}
-                  className="px-4 py-2 bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                  className="px-4 py-2 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-mono-code cursor-pointer lowercase"
                 >
                   lihat histori transaksi →
                 </button>
@@ -4387,48 +4389,48 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
             ) : (
               <>
                 {/* Receipt Header */}
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-zinc-200">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-zinc-200 dark:border-zinc-800">
                   <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono-code lowercase">
+                    <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300 text-[11px] font-mono-code lowercase">
                       <Check size={12} />
                       <span>pembayaran selesai • pengiriman otomatis berhasil</span>
                     </div>
-                    <h2 className="text-2xl sm:text-3xl font-light text-zinc-950 tracking-tight pt-1">
+                    <h2 className="text-2xl sm:text-3xl font-light text-zinc-950 dark:text-white tracking-tight pt-1">
                       Receipt & Informasi Produk
                     </h2>
-                    <div className="text-xs font-mono-code text-zinc-400">
+                    <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500">
                       ID Receipt: {activeReceiptOrder.id} • Invoice: {activeReceiptOrder.invoiceCode} •{' '}
                       {formatDateTime(activeReceiptOrder.purchasedAtMs)}
                     </div>
                   </div>
 
-                  <div className="bg-zinc-50 border border-zinc-200 px-5 py-3 text-left sm:text-right">
-                    <div className="text-[11px] font-mono-code text-zinc-400 lowercase">
+                  <div className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-5 py-3 text-left sm:text-right">
+                    <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                       total dibayar ({activeReceiptOrder.paymentMethod})
                     </div>
-                    <div className="text-xl font-medium text-zinc-950 mt-0.5">
+                    <div className="text-xl font-medium text-zinc-950 dark:text-white mt-0.5">
                       {formatRupiah(activeReceiptOrder.price)}
                     </div>
                   </div>
                 </div>
 
                 {/* Order Meta Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs pb-6 border-b border-zinc-100">
-                  <div className="p-3.5 bg-zinc-50 border border-zinc-200">
-                    <div className="text-zinc-400 font-mono-code lowercase">produk & variasi</div>
-                    <div className="text-zinc-950 font-medium mt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs pb-6 border-b border-zinc-100 dark:border-zinc-800">
+                  <div className="p-3.5 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg">
+                    <div className="text-zinc-400 dark:text-zinc-500 font-mono-code lowercase">produk & variasi</div>
+                    <div className="text-zinc-950 dark:text-white font-medium mt-1">
                       {activeReceiptOrder.productTitle}
                     </div>
                   </div>
-                  <div className="p-3.5 bg-zinc-50 border border-zinc-200">
-                    <div className="text-zinc-400 font-mono-code lowercase">durasi paket</div>
-                    <div className="text-zinc-950 font-medium mt-1">
+                  <div className="p-3.5 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg">
+                    <div className="text-zinc-400 dark:text-zinc-500 font-mono-code lowercase">durasi paket</div>
+                    <div className="text-zinc-950 dark:text-white font-medium mt-1">
                       {activeReceiptOrder.durationLabel}
                     </div>
                   </div>
-                  <div className="p-3.5 bg-zinc-50 border border-zinc-200">
-                    <div className="text-zinc-400 font-mono-code lowercase">email penerima</div>
-                    <div className="text-zinc-950 font-medium mt-1 truncate">
+                  <div className="p-3.5 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg">
+                    <div className="text-zinc-400 dark:text-zinc-500 font-mono-code lowercase">email penerima</div>
+                    <div className="text-zinc-950 dark:text-white font-medium mt-1 truncate">
                       {activeReceiptOrder.buyerEmail}
                     </div>
                   </div>
@@ -4443,7 +4445,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       isUrlLike(activeReceiptOrder.deliveredEmail));
                   return (
                     <>
-                      <div className="bg-zinc-950 text-white p-6 space-y-5">
+                      <div className="bg-zinc-950 dark:bg-zinc-900 border border-transparent dark:border-zinc-800 rounded-xl text-white p-6 space-y-5">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-800">
                           <div className="text-xs font-mono-code text-zinc-300 lowercase">
                             {activeReceiptOrder.deliveredPassword
@@ -4470,7 +4472,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 `receipt_all_${activeReceiptOrder.id}`
                               )
                             }
-                            className="px-3 py-1 bg-white text-zinc-950 text-xs font-mono-code cursor-pointer lowercase self-start sm:self-auto whitespace-nowrap"
+                            className="px-3 py-1 bg-white text-zinc-950 rounded text-xs font-mono-code cursor-pointer lowercase self-start sm:self-auto whitespace-nowrap"
                           >
                             {copiedKey === `receipt_all_${activeReceiptOrder.id}`
                               ? 'tersalin ✓'
@@ -4484,7 +4486,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                         {activeReceiptOrder.deliveredPassword ? (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="bg-zinc-900 border border-zinc-800 p-4 flex items-center justify-between gap-3">
+                            <div className="bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 rounded-lg p-4 flex items-center justify-between gap-3">
                               <div className="min-w-0">
                                 <div className="text-[10px] font-mono-code text-zinc-400 lowercase">
                                   email / username akun
@@ -4501,7 +4503,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     `receipt_email_${activeReceiptOrder.id}`
                                   )
                                 }
-                                className="px-2.5 py-1 border border-zinc-700 hover:border-white text-xs font-mono-code text-zinc-200 cursor-pointer lowercase shrink-0 whitespace-nowrap"
+                                className="px-2.5 py-1 border border-zinc-700 hover:border-white rounded text-xs font-mono-code text-zinc-200 cursor-pointer lowercase shrink-0 whitespace-nowrap"
                               >
                                 {copiedKey === `receipt_email_${activeReceiptOrder.id}`
                                   ? 'copied'
@@ -4509,7 +4511,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               </button>
                             </div>
 
-                            <div className="bg-zinc-900 border border-zinc-800 p-4 flex items-center justify-between gap-3">
+                            <div className="bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 rounded-lg p-4 flex items-center justify-between gap-3">
                               <div className="min-w-0">
                                 <div className="text-[10px] font-mono-code text-zinc-400 lowercase">
                                   password akun
@@ -4526,7 +4528,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     `receipt_pass_${activeReceiptOrder.id}`
                                   )
                                 }
-                                className="px-2.5 py-1 border border-zinc-700 hover:border-white text-xs font-mono-code text-zinc-200 cursor-pointer lowercase shrink-0 whitespace-nowrap"
+                                className="px-2.5 py-1 border border-zinc-700 hover:border-white rounded text-xs font-mono-code text-zinc-200 cursor-pointer lowercase shrink-0 whitespace-nowrap"
                               >
                                 {copiedKey === `receipt_pass_${activeReceiptOrder.id}`
                                   ? 'copied'
@@ -4535,7 +4537,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             </div>
                           </div>
                         ) : (
-                          <div className="bg-zinc-900 border border-zinc-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                          <div className="bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="min-w-0">
                               <div className="text-[10px] font-mono-code text-zinc-400 lowercase inline-flex items-center gap-1.5">
                                 {isReceiptLink && <Link2 size={11} />}
@@ -4555,7 +4557,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   href={normalizeExternalUrl(activeReceiptOrder.deliveredEmail)}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-mono-code font-medium lowercase whitespace-nowrap"
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-mono-code font-medium lowercase whitespace-nowrap"
                                 >
                                   <span>buka link</span>
                                   <ExternalLink size={12} />
@@ -4569,7 +4571,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     `receipt_email_${activeReceiptOrder.id}`
                                   )
                                 }
-                                className="px-3 py-1.5 bg-white text-zinc-950 text-xs font-mono-code cursor-pointer lowercase shrink-0 whitespace-nowrap"
+                                className="px-3 py-1.5 rounded bg-white text-zinc-950 text-xs font-mono-code cursor-pointer lowercase shrink-0 whitespace-nowrap"
                               >
                                 {copiedKey === `receipt_email_${activeReceiptOrder.id}`
                                   ? 'tersalin ✓'
@@ -4582,7 +4584,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         )}
 
                         {activeReceiptOrder.deliveredNotes && (
-                          <div className="bg-zinc-900 border border-zinc-800 p-3.5 text-xs text-zinc-300">
+                          <div className="bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 rounded-lg p-3.5 text-xs text-zinc-300">
                             <span className="font-mono-code text-zinc-400 lowercase">
                               catatan / profil / pin:{' '}
                             </span>
@@ -4592,11 +4594,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       </div>
 
                       {/* CARA MENGGUNAKAN PRODUK (Displayed directly below credentials) */}
-                      <div className="border border-zinc-200 p-6 space-y-3 bg-zinc-50">
-                        <div className="text-xs font-mono-code text-zinc-900 uppercase tracking-wider">
+                      <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 space-y-3 bg-zinc-50 dark:bg-zinc-900">
+                        <div className="text-xs font-mono-code text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
                           Cara Menggunakan Produk — {activeReceiptOrder.productTitle}
                         </div>
-                        <div className="text-xs sm:text-sm text-zinc-700 font-light whitespace-pre-line leading-relaxed">
+                        <div className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 font-light whitespace-pre-line leading-relaxed">
                           {activeReceiptOrder.usageGuide ||
                             (activeReceiptOrder.deliveredPassword
                               ? '1. Masuk menggunakan email dan password akun di atas.\n2. Gunakan sesuai variasi yang dipilih.'
@@ -4610,12 +4612,12 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                 })()}
 
                 {/* Rating Form on Receipt (with Toxic Filter note) */}
-                <div className="border border-zinc-200 p-6 space-y-4">
+                <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 space-y-4">
                   <div className="flex items-center justify-between">
-                    <div className="text-xs font-mono-code text-zinc-900 uppercase tracking-wider">
+                    <div className="text-xs font-mono-code text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
                       Berikan Rating & Ulasan Pembelian
                     </div>
-                    <span className="text-[11px] font-mono-code text-zinc-400 lowercase">
+                    <span className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                       [filter kata kasar aktif otomatis]
                     </span>
                   </div>
@@ -4627,9 +4629,9 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         ? censorToxicWords(activeReceiptOrder.reviewComment)
                         : '';
                       return (
-                        <div className="p-4 bg-zinc-50 border border-zinc-200 rounded-xl text-xs text-zinc-800 space-y-3">
+                        <div className="p-4 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs text-zinc-800 dark:text-zinc-200 space-y-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 font-semibold text-zinc-950">
+                            <div className="flex items-center gap-2 font-semibold text-zinc-950 dark:text-white">
                               <span className="text-amber-500">
                                 {'★'.repeat(Math.max(1, Math.min(5, activeReceiptOrder.rating)))}
                               </span>
@@ -4638,7 +4640,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             <button
                               type="button"
                               onClick={() => handleStartEditReview(activeReceiptOrder)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white hover:border-zinc-950 text-zinc-800 text-[11px] font-mono-code cursor-pointer lowercase"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:border-zinc-950 dark:hover:border-zinc-300 text-zinc-800 dark:text-zinc-200 text-[11px] font-mono-code cursor-pointer lowercase"
                             >
                               <Pencil size={11} />
                               <span>edit ulasan &amp; capsule</span>
@@ -4650,7 +4652,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               {existingTags.map((tag) => (
                                 <span
                                   key={tag}
-                                  className="px-3 py-1 rounded-full bg-white border border-zinc-200 text-zinc-700 text-[11px]"
+                                  className="px-3 py-1 rounded-full bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px]"
                                 >
                                   {tag}
                                 </span>
@@ -4659,13 +4661,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           )}
 
                           {cleanExistingComment && (
-                            <div className="text-zinc-700 leading-relaxed">
+                            <div className="text-zinc-700 dark:text-zinc-300 leading-relaxed">
                               &ldquo;{cleanExistingComment}&rdquo;
                             </div>
                           )}
 
                           {activeReceiptOrder.isAnonymous && (
-                            <div className="text-[11px] font-mono-code text-zinc-500">
+                            <div className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400">
                               [Dipublikasikan sebagai Anonim · Profil:{' '}
                               {getInitials(maskAnonymousBuyerName(activeReceiptOrder.buyerName))}{' '}
                               · Nama: {maskAnonymousBuyerName(activeReceiptOrder.buyerName)}]
@@ -4727,12 +4729,12 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     className={
                                       star <= currentRating
                                         ? 'fill-amber-400 text-amber-400'
-                                        : 'text-zinc-300'
+                                        : 'text-zinc-300 dark:text-zinc-700'
                                     }
                                   />
                                 </button>
                               ))}
-                              <span className="ml-1.5 text-xs font-mono-code text-zinc-500">
+                              <span className="ml-1.5 text-xs font-mono-code text-zinc-500 dark:text-zinc-400">
                                 ({currentRating}/5)
                               </span>
                             </div>
@@ -4741,7 +4743,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               <button
                                 type="button"
                                 onClick={() => setEditingReviewOrderId(null)}
-                                className="px-3 py-1 rounded-lg border border-zinc-300 text-zinc-600 hover:border-zinc-950 text-[11px] font-mono-code cursor-pointer lowercase"
+                                className="px-3 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:border-zinc-950 dark:hover:border-zinc-300 text-[11px] font-mono-code cursor-pointer lowercase"
                               >
                                 batal edit
                               </button>
@@ -4750,7 +4752,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                           {/* Star-Tiered Review Capsules */}
                           <div className="space-y-2">
-                            <div className="text-[11px] font-mono-code text-zinc-500">
+                            <div className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400">
                               {currentRating <= 2
                                 ? 'Pilih kendala ulasan (Bintang 1–2):'
                                 : 'Pilih kesan ulasan (Bintang 3–5):'}
@@ -4771,8 +4773,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     }
                                     className={`px-3.5 py-1.5 rounded-full text-xs border transition-colors cursor-pointer ${
                                       isPicked
-                                        ? 'bg-zinc-950 text-white border-zinc-950'
-                                        : 'bg-zinc-100 text-zinc-700 border-zinc-200 hover:border-zinc-400'
+                                        ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 border-zinc-950 dark:border-white'
+                                        : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500'
                                     }`}
                                   >
                                     {isPicked ? `✓ ${capsule}` : capsule}
@@ -4796,13 +4798,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 }))
                               }
                               placeholder="Tulis pengalaman pembelian Anda (opsional jika sudah pilih capsule)..."
-                              className="flex-1 px-3.5 py-2 border border-zinc-300 text-xs focus:outline-none focus:border-zinc-950"
+                              className="flex-1 px-3.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 text-xs focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                             />
                             <button
                               type="button"
                               onClick={() => handleRatingSubmit(activeReceiptOrder)}
                               disabled={submittingRatingOrderId === activeReceiptOrder.id}
-                              className="px-5 py-2 bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase disabled:opacity-50"
+                              className="px-5 py-2 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-mono-code cursor-pointer lowercase disabled:opacity-50"
                             >
                               {submittingRatingOrderId === activeReceiptOrder.id
                                 ? 'menyimpan...'
@@ -4813,8 +4815,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           </div>
 
                           {/* Anonymous Toggle (Agus -> A**s, Avatar -> karakter pertama) */}
-                          <label className="flex flex-wrap items-center justify-between gap-2 p-3 bg-zinc-50 border border-zinc-200 rounded-lg cursor-pointer select-none">
-                            <div className="flex items-center gap-2.5 text-xs text-zinc-800">
+                          <label className="flex flex-wrap items-center justify-between gap-2 p-3 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg cursor-pointer select-none">
+                            <div className="flex items-center gap-2.5 text-xs text-zinc-800 dark:text-zinc-200">
                               <input
                                 type="checkbox"
                                 checked={isAnonDraft}
@@ -4827,14 +4829,14 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     },
                                   }))
                                 }
-                                className="w-4 h-4 accent-zinc-950 cursor-pointer"
+                                className="w-4 h-4 accent-zinc-950 dark:accent-white cursor-pointer"
                               />
                               <span className="font-medium">
                                 Kirim sebagai Anonim (Sembunyikan nama akun)
                               </span>
                             </div>
-                            <span className="text-[11px] font-mono-code text-zinc-500 flex items-center gap-1.5">
-                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white border border-zinc-300 text-[10px] font-semibold text-zinc-800">
+                            <span className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-[10px] font-semibold text-zinc-800 dark:text-zinc-200">
                                 {getInitials(
                                   isAnonDraft ? maskAnonymousBuyerName(buyerBaseName) : buyerBaseName
                                 )}
@@ -4857,7 +4859,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   <button
                     type="button"
                     onClick={() => navigateStorePath('/store')}
-                    className="text-zinc-600 hover:text-zinc-950 cursor-pointer lowercase"
+                    className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white cursor-pointer lowercase"
                   >
                     ← kembali belanja di /store
                   </button>
@@ -4867,7 +4869,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       setRefundSelectedOrderId(activeReceiptOrder.id);
                       navigateStorePath('/store/refund');
                     }}
-                    className="text-zinc-950 underline underline-offset-4 cursor-pointer lowercase"
+                    className="text-zinc-950 dark:text-white underline underline-offset-4 cursor-pointer lowercase"
                   >
                     butuh bantuan / ajukan refund di /store/refund →
                   </button>
@@ -4881,20 +4883,20 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
         {/* PAGE 3: /store/transaksi — HISTORI TRANSAKSI LENGKAP */}
         {/* ============================================================= */}
         {storeLocation.routePage === 'transactions' && (
-          <div className="bg-white border border-zinc-200 p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-200">
+          <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8 space-y-6 transition-colors">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-200 dark:border-zinc-800">
               <div>
-                <div className="text-xs font-mono-code text-zinc-400 lowercase">
+                <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                   [/store/transaksi]
                 </div>
-                <h2 className="text-xl sm:text-2xl font-normal text-zinc-950 mt-0.5">
+                <h2 className="text-xl sm:text-2xl font-normal text-zinc-950 dark:text-zinc-50 mt-0.5">
                   Histori Transaksi & Kredensial Produk
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => navigateStorePath('/store/refund')}
-                className="px-4 py-2 border border-zinc-300 hover:border-zinc-950 text-xs font-mono-code text-zinc-800 cursor-pointer lowercase self-start sm:self-auto"
+                className="px-4 py-2 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-xs font-mono-code text-zinc-800 dark:text-zinc-200 cursor-pointer lowercase self-start sm:self-auto transition-colors"
               >
                 form pengajuan refund (/store/refund) →
               </button>
@@ -4902,26 +4904,26 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
             {!currentUser ? (
               <div className="py-12 text-center space-y-4">
-                <div className="text-sm text-zinc-800">
+                <div className="text-sm text-zinc-800 dark:text-zinc-200">
                   Masuk dengan Google untuk melihat histori transaksi dan kredensial produk Anda.
                 </div>
                 <button
                   type="button"
                   onClick={handleLogin}
-                  className="px-5 py-2.5 bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                  className="px-5 py-2.5 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-mono-code cursor-pointer lowercase transition-colors"
                 >
                   masuk dengan google
                 </button>
               </div>
             ) : myOrders.length === 0 ? (
               <div className="py-12 text-center space-y-3">
-                <div className="text-sm text-zinc-700">
+                <div className="text-sm text-zinc-700 dark:text-zinc-300">
                   Belum ada histori transaksi pada akun ini.
                 </div>
                 <button
                   type="button"
                   onClick={() => navigateStorePath('/store')}
-                  className="px-4 py-2 bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                  className="px-4 py-2 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-mono-code cursor-pointer lowercase transition-colors"
                 >
                   lihat katalog produk →
                 </button>
@@ -4939,35 +4941,35 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   return (
                     <div
                       key={order.id}
-                      className="border border-zinc-200 p-5 sm:p-6 space-y-4 hover:border-zinc-400 transition-colors"
+                      className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#141417] p-5 sm:p-6 space-y-4 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
                     >
-                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-zinc-100">
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-zinc-100 dark:border-zinc-800">
                         <div className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-code text-zinc-400">
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500">
                             <span>{order.invoiceCode}</span>
                             <span>•</span>
                             <span>{formatDateTime(order.purchasedAtMs)}</span>
                             <span>•</span>
                             <span>{order.paymentMethod}</span>
                           </div>
-                          <h3 className="text-base sm:text-lg font-medium text-zinc-950">
+                          <h3 className="text-base sm:text-lg font-medium text-zinc-950 dark:text-zinc-50">
                             {order.productTitle} ({order.durationLabel})
                           </h3>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3 font-mono-code text-xs">
-                          <span className="text-base font-medium text-zinc-950">
+                          <span className="text-base font-medium text-zinc-950 dark:text-zinc-100">
                             {formatRupiah(order.price)}
                           </span>
                           <span
                             className={`px-2.5 py-1 border text-[11px] lowercase ${
                               order.status === 'paid'
-                                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300'
                                 : order.status === 'refund_requested'
-                                ? 'bg-amber-50 border-amber-200 text-amber-800'
+                                ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-300'
                                 : order.status === 'refunded'
-                                ? 'bg-zinc-100 border-zinc-300 text-zinc-700'
-                                : 'bg-red-50 border-red-200 text-red-700'
+                                ? 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300'
+                                : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/70 text-red-700 dark:text-red-300'
                             }`}
                           >
                             {order.status}
@@ -4975,7 +4977,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           <button
                             type="button"
                             onClick={() => navigateStorePath(`/store/receipt/${order.id}`)}
-                            className="px-3 py-1 bg-zinc-950 text-white text-[11px] cursor-pointer lowercase"
+                            className="px-3 py-1 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-[11px] cursor-pointer lowercase transition-colors"
                           >
                             buka receipt →
                           </button>
@@ -4984,13 +4986,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                       {/* Delivered Credentials Preview */}
                       {order.deliveredPassword ? (
-                        <div className="bg-zinc-50 border border-zinc-200 p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                           <div className="flex items-center justify-between gap-2">
                             <div className="min-w-0">
-                              <span className="text-zinc-400 font-mono-code block lowercase">
+                              <span className="text-zinc-400 dark:text-zinc-500 font-mono-code block lowercase">
                                 email / username akun:
                               </span>
-                              <span className="font-mono-code text-zinc-950 truncate block mt-0.5">
+                              <span className="font-mono-code text-zinc-950 dark:text-zinc-100 truncate block mt-0.5">
                                 {order.deliveredEmail}
                               </span>
                             </div>
@@ -4999,7 +5001,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               onClick={() =>
                                 copyToClipboard(order.deliveredEmail, `hist_email_${order.id}`)
                               }
-                              className="font-mono-code text-zinc-600 hover:text-zinc-950 underline cursor-pointer lowercase"
+                              className="font-mono-code text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 underline cursor-pointer lowercase"
                             >
                               {copiedKey === `hist_email_${order.id}` ? 'copied' : 'salin'}
                             </button>
@@ -5007,10 +5009,10 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                           <div className="flex items-center justify-between gap-2">
                             <div className="min-w-0">
-                              <span className="text-zinc-400 font-mono-code block lowercase">
+                              <span className="text-zinc-400 dark:text-zinc-500 font-mono-code block lowercase">
                                 password akun:
                               </span>
-                              <span className="font-mono-code text-zinc-950 truncate block mt-0.5">
+                              <span className="font-mono-code text-zinc-950 dark:text-zinc-100 truncate block mt-0.5">
                                 {showPass ? order.deliveredPassword : '••••••••••••'}
                               </span>
                             </div>
@@ -5023,7 +5025,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     [order.id]: !prev[order.id],
                                   }))
                                 }
-                                className="text-zinc-500 hover:text-zinc-950 cursor-pointer"
+                                className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
                               >
                                 {showPass ? <EyeOff size={14} /> : <Eye size={14} />}
                               </button>
@@ -5032,7 +5034,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 onClick={() =>
                                   copyToClipboard(order.deliveredPassword, `hist_pass_${order.id}`)
                                 }
-                                className="text-zinc-600 hover:text-zinc-950 underline cursor-pointer lowercase"
+                                className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 underline cursor-pointer lowercase"
                               >
                                 {copiedKey === `hist_pass_${order.id}` ? 'copied' : 'salin'}
                               </button>
@@ -5046,14 +5048,14 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             (orderProd && getProductDeliveryType(orderProd) === 'link') ||
                             isUrlLike(order.deliveredEmail);
                           return (
-                            <div className="bg-zinc-50 border border-zinc-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                            <div className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                               <div className="min-w-0">
-                                <span className="text-zinc-400 font-mono-code block lowercase">
+                                <span className="text-zinc-400 dark:text-zinc-500 font-mono-code block lowercase">
                                   {isOrderLink
                                     ? 'link invite / tautan akses:'
                                     : 'kode redeem / voucher:'}
                                 </span>
-                                <span className="font-mono-code text-sm text-zinc-950 break-all block mt-0.5">
+                                <span className="font-mono-code text-sm text-zinc-950 dark:text-zinc-100 break-all block mt-0.5">
                                   {order.deliveredEmail}
                                 </span>
                               </div>
@@ -5063,7 +5065,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     href={normalizeExternalUrl(order.deliveredEmail)}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-950 text-white font-mono-code text-xs lowercase whitespace-nowrap"
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-mono-code text-xs lowercase whitespace-nowrap transition-colors"
                                   >
                                     <span>buka link</span>
                                     <ExternalLink size={12} />
@@ -5074,7 +5076,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   onClick={() =>
                                     copyToClipboard(order.deliveredEmail, `hist_email_${order.id}`)
                                   }
-                                  className="font-mono-code text-zinc-950 underline cursor-pointer lowercase shrink-0 whitespace-nowrap"
+                                  className="font-mono-code text-zinc-950 dark:text-zinc-100 underline cursor-pointer lowercase shrink-0 whitespace-nowrap"
                                 >
                                   {copiedKey === `hist_email_${order.id}`
                                     ? 'copied'
@@ -5090,7 +5092,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                       {/* Footer Row: Refund Cooldown/Eligibility & Ticket Link */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs font-mono-code">
-                        <span className="text-zinc-500">{refundEligibility.label}</span>
+                        <span className="text-zinc-500 dark:text-zinc-400">{refundEligibility.label}</span>
 
                         <div className="flex flex-wrap items-center gap-4">
                           <button
@@ -5101,7 +5103,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               }
                               navigateStorePath(`/store/receipt/${order.id}`);
                             }}
-                            className="text-zinc-950 hover:underline underline-offset-4 cursor-pointer lowercase"
+                            className="text-zinc-950 dark:text-zinc-100 hover:underline underline-offset-4 cursor-pointer lowercase"
                           >
                             {order.rating > 0 ? `[★ ${order.rating}/5 · edit ulasan]` : '[★ beri ulasan]'}
                           </button>
@@ -5109,7 +5111,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             <button
                               type="button"
                               onClick={() => navigateStorePath(`/store/ticket/${linkedTicket.id}`)}
-                              className="px-3.5 py-1.5 bg-zinc-950 text-white cursor-pointer lowercase"
+                              className="px-3.5 py-1.5 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 cursor-pointer lowercase transition-colors"
                             >
                               buka chat tiket refund (/store/ticket/{linkedTicket.id}) →
                             </button>
@@ -5121,7 +5123,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   setRefundSelectedOrderId(order.id);
                                   navigateStorePath('/store/refund');
                                 }}
-                                className="text-red-700 hover:text-red-900 underline underline-offset-4 cursor-pointer lowercase"
+                                className="text-red-700 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300 underline underline-offset-4 cursor-pointer lowercase"
                               >
                                 [ajukan refund di /store/refund]
                               </button>
@@ -5141,23 +5143,23 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
         {/* PAGE 4: /store/ulasan — ULASAN PEMBELI DENGAN TOXIC FILTER */}
         {/* ============================================================= */}
         {storeLocation.routePage === 'reviews' && (
-          <div className="bg-white border border-zinc-200 p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-200">
+          <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8 space-y-6 transition-colors">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-200 dark:border-zinc-800">
               <div>
-                <div className="text-xs font-mono-code text-zinc-400 lowercase">
+                <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                   [/store/ulasan • toxic filter aktif]
                 </div>
-                <h2 className="text-xl sm:text-2xl font-normal text-zinc-950 mt-0.5">
+                <h2 className="text-xl sm:text-2xl font-normal text-zinc-950 dark:text-zinc-50 mt-0.5">
                   Ulasan & Rating Pembeli Terverifikasi ({reviews.length})
                 </h2>
               </div>
-              <div className="text-xs font-mono-code text-zinc-500">
+              <div className="text-xs font-mono-code text-zinc-500 dark:text-zinc-400">
                 Setiap kata kasar/toxic otomatis disensor menjadi tanda bintang (*) sesuai panjang karakter.
               </div>
             </div>
 
             {reviews.length === 0 ? (
-              <div className="py-16 text-center text-xs font-mono-code text-zinc-400 lowercase">
+              <div className="py-16 text-center text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                 [belum ada ulasan pembeli]
               </div>
             ) : (
@@ -5173,28 +5175,28 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     return (
                       <div
                         key={rev.id}
-                        className="border border-zinc-200 rounded-xl p-5 space-y-2.5 bg-white"
+                        className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 space-y-2.5 bg-white dark:bg-[#18181c]"
                       >
                         <div className="flex items-center justify-between gap-2 text-xs">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="w-8 h-8 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-xs font-semibold text-zinc-800 shrink-0">
+                            <span className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-xs font-semibold text-zinc-800 dark:text-zinc-200 shrink-0">
                               {getInitials(displayReviewerName)}
                             </span>
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="font-semibold text-zinc-950 truncate">
+                              <span className="font-semibold text-zinc-950 dark:text-zinc-100 truncate">
                                 {displayReviewerName}
                               </span>
-                              <span className="text-zinc-300">|</span>
+                              <span className="text-zinc-300 dark:text-zinc-700">|</span>
                               <span className="text-amber-500 shrink-0">
                                 {'★'.repeat(Math.max(1, Math.min(5, rev.rating)))}
                               </span>
                             </div>
                           </div>
-                          <span className="text-[11px] text-zinc-400 shrink-0">
+                          <span className="text-[11px] text-zinc-400 dark:text-zinc-500 shrink-0">
                             {formatShortDate(rev.createdAtMs || 0)}
                           </span>
                         </div>
-                        <div className="text-[11px] font-mono-code text-zinc-400">
+                        <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500">
                           Produk: {rev.productTitle}
                         </div>
                         {revTags.length > 0 && (
@@ -5202,7 +5204,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             {revTags.map((tag) => (
                               <span
                                 key={tag}
-                                className="px-3 py-1 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-normal"
+                                className="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] font-normal"
                               >
                                 {tag}
                               </span>
@@ -5210,7 +5212,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           </div>
                         )}
                         {cleanComment && (
-                          <p className="text-xs sm:text-sm text-zinc-700 font-light leading-relaxed pt-1">
+                          <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 font-light leading-relaxed pt-1">
                             &ldquo;{cleanComment}&rdquo;
                           </p>
                         )}
@@ -5223,7 +5225,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   <button
                     type="button"
                     onClick={() => setGlobalReviewLimit((prev) => prev + 10)}
-                    className="w-full py-3 border border-zinc-300 hover:border-zinc-950 text-xs font-mono-code text-zinc-700 hover:text-zinc-950 transition-colors cursor-pointer lowercase"
+                    className="w-full py-3 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-xs font-mono-code text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors cursor-pointer lowercase"
                   >
                     [muat 10 ulasan berikutnya...]
                   </button>
@@ -5237,41 +5239,41 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
         {/* PAGE 5: /store/refund — FORM PENGAJUAN REFUND (10M WAIT + 1-2 PHOTOS) */}
         {/* ============================================================= */}
         {storeLocation.routePage === 'refund' && (
-          <div className="bg-white border border-zinc-200 p-6 sm:p-8 max-w-3xl mx-auto space-y-8">
-            <div className="space-y-1.5 pb-5 border-b border-zinc-200">
-              <div className="text-xs font-mono-code text-zinc-400 lowercase">
+          <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8 max-w-3xl mx-auto space-y-8 transition-colors">
+            <div className="space-y-1.5 pb-5 border-b border-zinc-200 dark:border-zinc-800">
+              <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                 [/store/refund • garansi 3 hari • minimal 10 menit setelah transaksi]
               </div>
-              <h2 className="text-2xl font-normal text-zinc-950">
+              <h2 className="text-2xl font-normal text-zinc-950 dark:text-zinc-50">
                 Form Pengajuan Refund & Klaim Garansi
               </h2>
-              <p className="text-xs text-zinc-500 font-light leading-relaxed">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 font-light leading-relaxed">
                 Untuk mencegah penyalahgunaan sistem, pengajuan refund baru dapat dikirimkan minimal <strong>10 menit</strong> setelah transaksi selesai dan maksimal <strong>3 hari (72 jam)</strong> setelah pembelian, dengan melampirkan 1–2 foto bukti kendala.
               </p>
             </div>
 
             {!currentUser ? (
               <div className="py-12 text-center space-y-4">
-                <div className="text-sm text-zinc-800">
+                <div className="text-sm text-zinc-800 dark:text-zinc-200">
                   Silakan masuk terlebih dahulu untuk memilih transaksi yang ingin di-refund.
                 </div>
                 <button
                   type="button"
                   onClick={handleLogin}
-                  className="px-5 py-2.5 bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                  className="px-5 py-2.5 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-mono-code cursor-pointer lowercase transition-colors"
                 >
                   masuk dengan google
                 </button>
               </div>
             ) : myOrders.length === 0 ? (
               <div className="py-12 text-center space-y-3">
-                <div className="text-sm text-zinc-700">
+                <div className="text-sm text-zinc-700 dark:text-zinc-300">
                   Anda belum memiliki transaksi yang dapat diajukan refund.
                 </div>
                 <button
                   type="button"
                   onClick={() => navigateStorePath('/store')}
-                  className="px-4 py-2 bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                  className="px-4 py-2 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-mono-code cursor-pointer lowercase transition-colors"
                 >
                   kembali ke /store
                 </button>
@@ -5280,13 +5282,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
               <form onSubmit={handleSubmitRefundPageForm} className="space-y-6 text-xs">
                 {/* 1. Pilih Transaksi */}
                 <div className="space-y-2">
-                  <label className="block font-mono-code text-zinc-900 uppercase tracking-wider">
+                  <label className="block font-mono-code text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
                     1. Pilih Transaksi yang Ingin Direfund *
                   </label>
                   <select
                     value={refundSelectedOrderId}
                     onChange={(e) => setRefundSelectedOrderId(e.target.value)}
-                    className="w-full p-3 border border-zinc-300 bg-white text-xs focus:outline-none focus:border-zinc-950"
+                    className="w-full p-3 border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-xs focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                   >
                     {myOrders.map((ord) => {
                       const elig = evaluateOrderRefundEligibility(ord.purchasedAtMs, nowMs);
@@ -5310,10 +5312,10 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       <div
                         className={`p-3.5 border font-mono-code text-[11px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                           existingTicket
-                            ? 'bg-zinc-100 border-zinc-300 text-zinc-800'
+                            ? 'bg-zinc-100 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200'
                             : elig.eligible
-                            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                            : 'bg-amber-50 border-amber-200 text-amber-900'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-900 dark:text-emerald-300'
+                            : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-300'
                         }`}
                       >
                         <span>
@@ -5338,7 +5340,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                 {/* 2. Solusi yang Diinginkan */}
                 <div className="space-y-2">
-                  <label className="block font-mono-code text-zinc-900 uppercase tracking-wider">
+                  <label className="block font-mono-code text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
                     2. Pilih Solusi yang Diinginkan *
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -5347,8 +5349,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       onClick={() => setRefundSolutionInput('refund_money')}
                       className={`p-4 border text-left cursor-pointer transition-colors ${
                         refundSolutionInput === 'refund_money'
-                          ? 'bg-zinc-950 text-white border-zinc-950'
-                          : 'bg-white text-zinc-800 border-zinc-200 hover:border-zinc-400'
+                          ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 border-zinc-950 dark:border-white'
+                          : 'bg-white dark:bg-[#18181c] text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
                       }`}
                     >
                       <div className="font-mono-code text-xs font-medium">
@@ -5356,7 +5358,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       </div>
                       <p
                         className={`text-[11px] mt-1 ${
-                          refundSolutionInput === 'refund_money' ? 'text-zinc-300' : 'text-zinc-500'
+                          refundSolutionInput === 'refund_money' ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'
                         }`}
                       >
                         Dana pembelian dikembalikan penuh apabila produk terbukti bermasalah.
@@ -5368,8 +5370,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       onClick={() => setRefundSolutionInput('replace_item')}
                       className={`p-4 border text-left cursor-pointer transition-colors ${
                         refundSolutionInput === 'replace_item'
-                          ? 'bg-zinc-950 text-white border-zinc-950'
-                          : 'bg-white text-zinc-800 border-zinc-200 hover:border-zinc-400'
+                          ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 border-zinc-950 dark:border-white'
+                          : 'bg-white dark:bg-[#18181c] text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
                       }`}
                     >
                       <div className="font-mono-code text-xs font-medium">
@@ -5377,7 +5379,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       </div>
                       <p
                         className={`text-[11px] mt-1 ${
-                          refundSolutionInput === 'replace_item' ? 'text-zinc-300' : 'text-zinc-500'
+                          refundSolutionInput === 'replace_item' ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'
                         }`}
                       >
                         Penggantian akun, kode redeem, atau link baru yang aktif sesuai variasi pesanan.
@@ -5388,7 +5390,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                 {/* 3. Alasan Refund */}
                 <div className="space-y-2">
-                  <label className="block font-mono-code text-zinc-900 uppercase tracking-wider">
+                  <label className="block font-mono-code text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
                     3. Jelaskan Alasan & Kendala yang Dialami *
                   </label>
                   <textarea
@@ -5398,17 +5400,17 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     value={refundReasonInput}
                     onChange={(e) => setRefundReasonInput(e.target.value)}
                     placeholder="Jelaskan detail kendala pada akun, kode redeem, atau link invite yang diterima..."
-                    className="w-full p-3.5 border border-zinc-300 focus:outline-none focus:border-zinc-950"
+                    className="w-full p-3.5 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                   />
                 </div>
 
                 {/* 4. Upload Foto Bukti (Wajib Min 1, Maks 2, Auto-compress > 1MB) */}
                 <div className="space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                    <label className="block font-mono-code text-zinc-900 uppercase tracking-wider">
+                    <label className="block font-mono-code text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
                       4. Upload Foto Bukti Kendala * (Wajib Min. 1 Foto, Maks. 2 Foto)
                     </label>
-                    <span className="text-[11px] font-mono-code text-zinc-400">
+                    <span className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500">
                       Maks 1MB/foto (Otomatis dikompres jika &gt; 1MB • Dihapus otomatis saat tiket ditutup)
                     </span>
                   </div>
@@ -5426,7 +5428,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     {refundPhotos.map((photo, idx) => (
                       <div
                         key={photo.id}
-                        className="border border-zinc-200 p-3 bg-zinc-50 space-y-2 relative"
+                        className="border border-zinc-200 dark:border-zinc-800 p-3 bg-zinc-50 dark:bg-zinc-900 space-y-2 relative"
                       >
                         <div className="aspect-video bg-zinc-900 overflow-hidden flex items-center justify-center">
                           <img
@@ -5438,10 +5440,10 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           />
                         </div>
                         <div className="flex items-center justify-between gap-2 text-[11px] font-mono-code">
-                          <div className="truncate text-zinc-600">
+                          <div className="truncate text-zinc-600 dark:text-zinc-400">
                             Foto #{idx + 1}: {formatBytes(photo.compressedBytes)}
                             {photo.wasCompressed && (
-                              <span className="text-emerald-700">
+                              <span className="text-emerald-700 dark:text-emerald-400">
                                 {' '}
                                 (dikompres dari {formatBytes(photo.originalBytes)})
                               </span>
@@ -5450,7 +5452,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           <button
                             type="button"
                             onClick={() => handleRemoveRefundPhoto(photo.id)}
-                            className="text-red-600 hover:text-red-800 cursor-pointer lowercase shrink-0"
+                            className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 cursor-pointer lowercase shrink-0"
                           >
                             [hapus]
                           </button>
@@ -5463,7 +5465,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         disabled={isCompressingPhoto}
-                        className="border border-dashed border-zinc-300 hover:border-zinc-950 p-6 flex flex-col items-center justify-center gap-2 text-zinc-500 hover:text-zinc-950 cursor-pointer min-h-[160px]"
+                        className="border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 bg-white dark:bg-zinc-900/50 p-6 flex flex-col items-center justify-center gap-2 text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer min-h-[160px] transition-colors"
                       >
                         <Upload size={18} />
                         <span className="font-mono-code text-xs lowercase">
@@ -5471,7 +5473,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             ? '[mengompres foto otomatis...]'
                             : `[+ pilih foto bukti (${refundPhotos.length}/2)]`}
                         </span>
-                        <span className="text-[11px] text-zinc-400">
+                        <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
                           JPG / PNG / WebP • Auto-compress &lt; 1MB
                         </span>
                       </button>
@@ -5479,11 +5481,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-zinc-200 flex items-center justify-between gap-4">
+                <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4">
                   <button
                     type="button"
                     onClick={() => navigateStorePath('/store/transaksi')}
-                    className="text-xs font-mono-code text-zinc-500 hover:text-zinc-950 cursor-pointer lowercase"
+                    className="text-xs font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer lowercase"
                   >
                     ← kembali ke transaksi
                   </button>
@@ -5491,7 +5493,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   <button
                     type="submit"
                     disabled={isSubmittingRefund || isCompressingPhoto}
-                    className="px-6 py-3 bg-zinc-950 hover:bg-zinc-800 text-white font-mono-code text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                    className="px-6 py-3 bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-mono-code text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-colors"
                   >
                     {isSubmittingRefund
                       ? 'Membuat Tiket Refund...'
@@ -5503,22 +5505,22 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
             {/* Existing Tickets List on /store/refund */}
             {myTickets.length > 0 && (
-              <div className="pt-6 border-t border-zinc-200 space-y-3">
-                <div className="text-xs font-mono-code text-zinc-500 uppercase tracking-wider">
+              <div className="pt-6 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
+                <div className="text-xs font-mono-code text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                   Daftar Tiket Refund Anda ({myTickets.length})
                 </div>
-                <div className="divide-y divide-zinc-200 border border-zinc-200">
+                <div className="divide-y divide-zinc-200 dark:divide-zinc-800 border border-zinc-200 dark:border-zinc-800">
                   {myTickets.map((tkt) => (
                     <div
                       key={tkt.id}
-                      className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                      className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs bg-white dark:bg-[#18181c]"
                     >
                       <div className="space-y-0.5">
-                        <div className="font-mono-code text-[11px] text-zinc-400">
+                        <div className="font-mono-code text-[11px] text-zinc-400 dark:text-zinc-500">
                           Tiket: {tkt.id} • Invoice: {tkt.invoiceCode}
                         </div>
-                        <div className="font-medium text-zinc-950">{tkt.productTitle}</div>
-                        <div className="text-zinc-500">
+                        <div className="font-medium text-zinc-950 dark:text-zinc-100">{tkt.productTitle}</div>
+                        <div className="text-zinc-500 dark:text-zinc-400">
                           Solusi:{' '}
                           {tkt.solutionType === 'replace_item'
                             ? 'Pengiriman Barang Ulang'
@@ -5529,7 +5531,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       <button
                         type="button"
                         onClick={() => navigateStorePath(`/store/ticket/${tkt.id}`)}
-                        className="px-4 py-2 bg-zinc-950 text-white font-mono-code text-xs cursor-pointer lowercase self-start sm:self-center"
+                        className="px-4 py-2 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 font-mono-code text-xs cursor-pointer lowercase self-start sm:self-center transition-colors"
                       >
                         buka /store/ticket/{tkt.id} →
                       </button>
@@ -5545,43 +5547,43 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
         {/* PAGE 6: /store/ticket/:refundId — SESI CHAT TIKET REFUND */}
         {/* ============================================================= */}
         {storeLocation.routePage === 'ticket' && (
-          <div className="bg-white border border-zinc-200 p-6 sm:p-8 max-w-4xl mx-auto space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-zinc-200">
+          <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8 max-w-4xl mx-auto space-y-6 transition-colors">
+            <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
               <button
                 type="button"
                 onClick={() => navigateStorePath('/store/refund')}
-                className="inline-flex items-center gap-2 text-xs font-mono-code text-zinc-500 hover:text-zinc-950 cursor-pointer lowercase"
+                className="inline-flex items-center gap-2 text-xs font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer lowercase transition-colors"
               >
                 <ArrowLeft size={14} />
                 <span>[kembali ke /store/refund]</span>
               </button>
-              <span className="text-xs font-mono-code text-zinc-400">
+              <span className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500">
                 /store/ticket/{storeLocation.paramId}
               </span>
             </div>
 
             {!currentUser ? (
               <div className="py-12 text-center space-y-4">
-                <div className="text-sm text-zinc-800">
+                <div className="text-sm text-zinc-800 dark:text-zinc-200">
                   Silakan masuk untuk mengakses sesi chat tiket refund ini.
                 </div>
                 <button
                   type="button"
                   onClick={handleLogin}
-                  className="px-5 py-2.5 bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                  className="px-5 py-2.5 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-mono-code cursor-pointer lowercase transition-colors"
                 >
                   masuk dengan google
                 </button>
               </div>
             ) : !activeRefundTicket ? (
               <div className="py-12 text-center space-y-3">
-                <div className="text-sm font-medium text-zinc-900">
+                <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                   Tiket refund tidak ditemukan ({storeLocation.paramId})
                 </div>
                 <button
                   type="button"
                   onClick={() => navigateStorePath('/store/refund')}
-                  className="px-4 py-2 bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                  className="px-4 py-2 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-mono-code cursor-pointer lowercase transition-colors"
                 >
                   ke halaman /store/refund →
                 </button>
@@ -5589,17 +5591,17 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
             ) : (
               <>
                 {/* Ticket Summary Header */}
-                <div className="bg-zinc-50 border border-zinc-200 p-5 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-zinc-200">
+                <div className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-zinc-200 dark:border-zinc-800">
                     <div className="space-y-1">
-                      <div className="text-xs font-mono-code text-zinc-400">
+                      <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500">
                         Tiket #{activeRefundTicket.id} • Invoice: {activeRefundTicket.invoiceCode} •{' '}
                         {formatDateTime(activeRefundTicket.createdAtMs)}
                       </div>
-                      <h2 className="text-xl font-medium text-zinc-950">
+                      <h2 className="text-xl font-medium text-zinc-950 dark:text-zinc-50">
                         {activeRefundTicket.productTitle} — {formatRupiah(activeRefundTicket.price)}
                       </h2>
-                      <div className="text-xs text-zinc-600">
+                      <div className="text-xs text-zinc-600 dark:text-zinc-400">
                         Pembeli: {activeRefundTicket.buyerName} ({activeRefundTicket.buyerEmail})
                       </div>
                     </div>
@@ -5608,15 +5610,15 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       <span
                         className={`px-3 py-1 border ${
                           activeRefundTicket.status === 'open'
-                            ? 'bg-amber-50 border-amber-300 text-amber-900'
+                            ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800/70 text-amber-900 dark:text-amber-300'
                             : activeRefundTicket.status === 'rejected'
-                            ? 'bg-red-50 border-red-300 text-red-900'
-                            : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                            ? 'bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800/70 text-red-900 dark:text-red-300'
+                            : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800/70 text-emerald-900 dark:text-emerald-300'
                         }`}
                       >
                         status: {activeRefundTicket.status}
                       </span>
-                      <span className="text-[11px] text-zinc-500">
+                      <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                         solusi diminta:{' '}
                         {activeRefundTicket.solutionType === 'replace_item'
                           ? 'pengiriman barang ulang'
@@ -5626,16 +5628,16 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   </div>
 
                   <div className="text-xs space-y-1">
-                    <div className="font-mono-code text-zinc-400 lowercase">alasan klaim refund:</div>
-                    <div className="text-zinc-800 leading-relaxed">{activeRefundTicket.reason}</div>
+                    <div className="font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">alasan klaim refund:</div>
+                    <div className="text-zinc-800 dark:text-zinc-200 leading-relaxed">{activeRefundTicket.reason}</div>
                   </div>
 
                   {activeRefundTicket.replacementCredentials && (
-                    <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-xs space-y-1">
-                      <div className="font-mono-code text-emerald-800 lowercase">
+                    <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-xs space-y-1">
+                      <div className="font-mono-code text-emerald-800 dark:text-emerald-300 lowercase">
                         [barang / kredensial pengganti yang dikirim admin]:
                       </div>
-                      <div className="font-mono-code text-zinc-950 select-all">
+                      <div className="font-mono-code text-zinc-950 dark:text-zinc-100 select-all">
                         {activeRefundTicket.replacementCredentials}
                       </div>
                     </div>
@@ -5646,22 +5648,22 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     const photos = parseTicketProofImages(activeRefundTicket.proofImagesJson);
                     if (activeRefundTicket.status !== 'open') {
                       return (
-                        <div className="p-3 bg-white border border-zinc-200 text-[11px] font-mono-code text-zinc-500">
+                        <div className="p-3 bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400">
                           [tiket telah ditutup • seluruh foto bukti telah dihapus otomatis dari database]
                         </div>
                       );
                     }
                     if (photos.length === 0) return null;
                     return (
-                      <div className="space-y-2 pt-2 border-t border-zinc-200">
-                        <div className="text-[11px] font-mono-code text-zinc-500 lowercase">
+                      <div className="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+                        <div className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 lowercase">
                           lampiran foto bukti ({photos.length} foto — akan dihapus otomatis dari database saat tiket ditutup):
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           {photos.map((src, idx) => (
                             <div
                               key={idx}
-                              className="border border-zinc-200 bg-zinc-900 aspect-video overflow-hidden"
+                              className="border border-zinc-200 dark:border-zinc-800 bg-zinc-900 aspect-video overflow-hidden"
                             >
                               <img
                                 src={src}
@@ -5679,10 +5681,10 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                 </div>
 
                 {/* Chat Messages Stream */}
-                <div className="border border-zinc-200 bg-white flex flex-col">
-                  <div className="px-5 py-3 border-b border-zinc-200 bg-zinc-50 flex items-center justify-between text-xs font-mono-code">
+                <div className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#141417] flex flex-col">
+                  <div className="px-5 py-3 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-between text-xs font-mono-code text-zinc-800 dark:text-zinc-200">
                     <span>[sesi percakapan tiket refund]</span>
-                    <span className="text-zinc-500">
+                    <span className="text-zinc-500 dark:text-zinc-400">
                       {activeRefundTicket.canUserReply
                         ? 'sesi balasan pembeli: aktif'
                         : 'menunggu pesan pertama dari admin'}
@@ -5694,10 +5696,10 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       const messages = parseTicketMessages(activeRefundTicket.messagesJson);
                       if (messages.length === 0) {
                         return (
-                          <div className="py-12 text-center space-y-2 text-xs text-zinc-400 font-mono-code">
-                            <Lock size={18} className="mx-auto text-zinc-400" />
+                          <div className="py-12 text-center space-y-2 text-xs text-zinc-400 dark:text-zinc-500 font-mono-code">
+                            <Lock size={18} className="mx-auto text-zinc-400 dark:text-zinc-500" />
                             <div>Belum ada percakapan pada tiket ini.</div>
-                            <p className="text-[11px] text-zinc-500 max-w-md mx-auto font-sans">
+                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 max-w-md mx-auto font-sans">
                               {adminMode
                                 ? 'Kirim pesan pertama di bawah untuk membuka akses balas pesan bagi pembeli.'
                                 : 'Anda tidak dapat memulai chat terlebih dahulu. Kolom pesan akan terbuka otomatis saat Admin mengirimkan pesan kepada Anda.'}
@@ -5718,8 +5720,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             <div
                               className={`max-w-lg p-4 border text-xs space-y-1.5 ${
                                 isFromAdmin
-                                  ? 'bg-zinc-950 text-white border-zinc-950'
-                                  : 'bg-zinc-50 text-zinc-900 border-zinc-200'
+                                  ? 'bg-zinc-950 dark:bg-zinc-800 text-white border-zinc-950 dark:border-zinc-700'
+                                  : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 border-zinc-200 dark:border-zinc-800'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-4 text-[10px] font-mono-code opacity-70">
@@ -5737,13 +5739,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   </div>
 
                   {/* Chat Input Bar */}
-                  <div className="p-4 border-t border-zinc-200 bg-zinc-50">
+                  <div className="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
                     {activeRefundTicket.status !== 'open' ? (
-                      <div className="text-xs font-mono-code text-zinc-500 text-center py-2">
+                      <div className="text-xs font-mono-code text-zinc-500 dark:text-zinc-400 text-center py-2">
                         [tiket refund ini telah ditutup]
                       </div>
                     ) : !adminMode && !activeRefundTicket.canUserReply ? (
-                      <div className="flex items-center justify-center gap-2 py-2.5 px-4 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-mono-code">
+                      <div className="flex items-center justify-center gap-2 py-2.5 px-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-300 text-xs font-mono-code">
                         <Lock size={13} />
                         <span>
                           Menunggu Admin mengirim pesan. Anda baru dapat membalas chat setelah Admin mengirim pesan.
@@ -5763,12 +5765,12 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               ? 'Ketik pesan Admin (otomatis membuka kunci balasan untuk pembeli)...'
                               : 'Ketik balasan Anda untuk Admin...'
                           }
-                          className="flex-1 px-4 py-2.5 bg-white border border-zinc-300 text-xs focus:outline-none focus:border-zinc-950"
+                          className="flex-1 px-4 py-2.5 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 text-xs focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                         />
                         <button
                           type="submit"
                           disabled={isSendingTicketMsg || !ticketMessageInput.trim()}
-                          className="px-5 py-2.5 bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase disabled:opacity-50 inline-flex items-center gap-2"
+                          className="px-5 py-2.5 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-mono-code cursor-pointer lowercase disabled:opacity-50 inline-flex items-center gap-2 transition-colors"
                         >
                           <Send size={13} />
                           <span>{isSendingTicketMsg ? 'mengirim...' : 'kirim pesan'}</span>
@@ -5780,13 +5782,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                 {/* Admin Resolution Controls on /store/ticket/:refundId */}
                 {adminMode && activeRefundTicket.status === 'open' && (
-                  <div className="border border-zinc-900 p-5 bg-zinc-50 space-y-4 text-xs">
-                    <div className="font-mono-code text-zinc-900 uppercase tracking-wider">
+                  <div className="border border-zinc-900 dark:border-zinc-700 p-5 bg-zinc-50 dark:bg-zinc-900 space-y-4 text-xs">
+                    <div className="font-mono-code text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
                       Keputusan Admin & Tutup Tiket (Otomatis Hapus Foto Bukti dari Database)
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-zinc-500 mb-1">
+                        <label className="block text-zinc-500 dark:text-zinc-400 mb-1">
                           Akun / Kode Redeem Pengganti (Jika Pengiriman Ulang)
                         </label>
                         <input
@@ -5794,11 +5796,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           value={adminReplacementInput}
                           onChange={(e) => setAdminReplacementInput(e.target.value)}
                           placeholder="Email & Password baru atau Kode Redeem baru..."
-                          className="w-full px-3 py-2 bg-white border border-zinc-300 focus:outline-none focus:border-zinc-950"
+                          className="w-full px-3 py-2 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                         />
                       </div>
                       <div>
-                        <label className="block text-zinc-500 mb-1">
+                        <label className="block text-zinc-500 dark:text-zinc-400 mb-1">
                           Catatan Penutup Admin (Opsional)
                         </label>
                         <input
@@ -5806,7 +5808,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           value={adminClosingNoteInput}
                           onChange={(e) => setAdminClosingNoteInput(e.target.value)}
                           placeholder="Dana telah dikembalikan / akun baru telah dikirim..."
-                          className="w-full px-3 py-2 bg-white border border-zinc-300 focus:outline-none focus:border-zinc-950"
+                          className="w-full px-3 py-2 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                         />
                       </div>
                     </div>
@@ -5828,7 +5830,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         onClick={() =>
                           handleAdminResolveTicket(activeRefundTicket, 'approved_replace')
                         }
-                        className="px-4 py-2 bg-zinc-950 hover:bg-zinc-800 text-white cursor-pointer lowercase disabled:opacity-50"
+                        className="px-4 py-2 bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 cursor-pointer lowercase disabled:opacity-50 transition-colors"
                       >
                         [setujui pengiriman barang ulang & tutup tiket]
                       </button>
@@ -5854,30 +5856,30 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
         {storeLocation.routePage === 'dashboard' && (
           <div className="space-y-8">
             {!currentUser ? (
-              <div className="bg-white border border-zinc-200 p-10 text-center space-y-4">
-                <div className="text-base font-medium text-zinc-950">
+              <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 p-10 text-center space-y-4 transition-colors">
+                <div className="text-base font-medium text-zinc-950 dark:text-zinc-50">
                   Masuk untuk Mengakses Dashboard (/store/dashboard)
                 </div>
-                <p className="text-xs text-zinc-500 max-w-md mx-auto">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
                   Halaman login disatukan untuk Pembeli dan Administrator. Jika Anda masuk dengan email Administrator, ruang kerja manajemen produk & stok akan terbuka otomatis.
                 </p>
                 <button
                   type="button"
                   onClick={handleLogin}
-                  className="px-6 py-2.5 bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                  className="px-6 py-2.5 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-mono-code cursor-pointer lowercase transition-colors"
                 >
                   masuk dengan google
                 </button>
               </div>
             ) : !adminMode ? (
               /* MEMBER DASHBOARD (/store/dashboard for regular users) */
-              <div className="bg-white border border-zinc-200 p-6 sm:p-8 space-y-8">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-200">
+              <div className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8 space-y-8 transition-colors">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-200 dark:border-zinc-800">
                   <div>
-                    <div className="text-xs font-mono-code text-zinc-400 lowercase">
+                    <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                       [/store/dashboard • member]
                     </div>
-                    <h2 className="text-2xl font-normal text-zinc-950 mt-0.5">
+                    <h2 className="text-2xl font-normal text-zinc-950 dark:text-zinc-50 mt-0.5">
                       Dashboard Akun — {currentUser.displayName || currentUser.email}
                     </h2>
                   </div>
@@ -5885,14 +5887,14 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     <button
                       type="button"
                       onClick={() => navigateStorePath('/store/transaksi')}
-                      className="px-3.5 py-2 border border-zinc-300 hover:border-zinc-950 cursor-pointer lowercase"
+                      className="px-3.5 py-2 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-zinc-800 dark:text-zinc-200 cursor-pointer lowercase transition-colors"
                     >
                       histori transaksi ({myOrders.length})
                     </button>
                     <button
                       type="button"
                       onClick={() => navigateStorePath('/store/refund')}
-                      className="px-3.5 py-2 bg-zinc-950 text-white cursor-pointer lowercase"
+                      className="px-3.5 py-2 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 cursor-pointer lowercase transition-colors"
                     >
                       ajukan refund
                     </button>
@@ -5900,27 +5902,27 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="border border-zinc-200 p-5 bg-zinc-50">
-                    <div className="text-xs font-mono-code text-zinc-400 lowercase">
+                  <div className="border border-zinc-200 dark:border-zinc-800 p-5 bg-zinc-50 dark:bg-zinc-900">
+                    <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                       total pembelian
                     </div>
-                    <div className="text-2xl font-medium text-zinc-950 mt-1">
+                    <div className="text-2xl font-medium text-zinc-950 dark:text-zinc-100 mt-1">
                       {myOrders.length} transaksi
                     </div>
                   </div>
-                  <div className="border border-zinc-200 p-5 bg-zinc-50">
-                    <div className="text-xs font-mono-code text-zinc-400 lowercase">
+                  <div className="border border-zinc-200 dark:border-zinc-800 p-5 bg-zinc-50 dark:bg-zinc-900">
+                    <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                       tiket refund
                     </div>
-                    <div className="text-2xl font-medium text-zinc-950 mt-1">
+                    <div className="text-2xl font-medium text-zinc-950 dark:text-zinc-100 mt-1">
                       {myTickets.length} tiket
                     </div>
                   </div>
-                  <div className="border border-zinc-200 p-5 bg-zinc-50">
-                    <div className="text-xs font-mono-code text-zinc-400 lowercase">
+                  <div className="border border-zinc-200 dark:border-zinc-800 p-5 bg-zinc-50 dark:bg-zinc-900">
+                    <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                       pengingat stok aktif
                     </div>
-                    <div className="text-2xl font-medium text-zinc-950 mt-1">
+                    <div className="text-2xl font-medium text-zinc-950 dark:text-zinc-100 mt-1">
                       {restockAlerts.filter((a) => a.userUid === currentUser.uid).length} produk
                     </div>
                   </div>
@@ -5928,32 +5930,32 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                 {/* Recent Orders & Active Tickets */}
                 <div className="space-y-3">
-                  <div className="text-xs font-mono-code text-zinc-900 uppercase tracking-wider">
+                  <div className="text-xs font-mono-code text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
                     Transaksi Terakhir Anda
                   </div>
                   {myOrders.length === 0 ? (
-                    <div className="p-6 border border-zinc-200 text-xs text-zinc-500">
+                    <div className="p-6 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400">
                       Belum ada transaksi.
                     </div>
                   ) : (
-                    <div className="divide-y divide-zinc-200 border border-zinc-200">
+                    <div className="divide-y divide-zinc-200 dark:divide-zinc-800 border border-zinc-200 dark:border-zinc-800">
                       {myOrders.slice(0, 5).map((ord) => (
                         <div
                           key={ord.id}
-                          className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                          className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs bg-white dark:bg-[#18181c]"
                         >
                           <div>
-                            <div className="font-mono-code text-[11px] text-zinc-400">
+                            <div className="font-mono-code text-[11px] text-zinc-400 dark:text-zinc-500">
                               {ord.invoiceCode} • {formatDateTime(ord.purchasedAtMs)}
                             </div>
-                            <div className="font-medium text-zinc-950">{ord.productTitle}</div>
+                            <div className="font-medium text-zinc-950 dark:text-zinc-100">{ord.productTitle}</div>
                           </div>
                           <div className="flex items-center gap-3 font-mono-code">
-                            <span>{formatRupiah(ord.price)}</span>
+                            <span className="text-zinc-900 dark:text-zinc-100">{formatRupiah(ord.price)}</span>
                             <button
                               type="button"
                               onClick={() => navigateStorePath(`/store/receipt/${ord.id}`)}
-                              className="px-3 py-1 bg-zinc-950 text-white cursor-pointer lowercase"
+                              className="px-3 py-1 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 cursor-pointer lowercase transition-colors"
                             >
                               receipt →
                             </button>
@@ -5968,32 +5970,32 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
               /* ADMIN DASHBOARD (/store/dashboard for Admin) */
               <div className="space-y-8">
                 {/* Admin Header Banner */}
-                <div className="bg-white border border-zinc-200/90 rounded-2xl p-6 sm:p-8 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+                <div className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 flex flex-col xl:flex-row xl:items-center justify-between gap-5 transition-colors">
                   <div className="space-y-1">
-                    <div className="text-xs font-mono-code text-emerald-700 lowercase">
+                    <div className="text-xs font-mono-code text-emerald-700 dark:text-emerald-400 lowercase">
                       /store/dashboard · administrator workspace · {currentUser.email}
                     </div>
-                    <h2 className="text-2xl font-medium tracking-tight text-zinc-950">
+                    <h2 className="text-2xl font-medium tracking-tight text-zinc-950 dark:text-zinc-50">
                       Kelola Card Produk, Stok &amp; Tiket Refund
                     </h2>
-                    <p className="text-xs text-zinc-500">
-                      Tambah/edit produk melalui halaman khusus <span className="font-mono-code text-zinc-800">/new/product</span> dan kelola kode voucher promo di <span className="font-mono-code text-zinc-800">/promo</span>.
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                      Tambah/edit produk melalui halaman khusus <span className="font-mono-code text-zinc-800 dark:text-zinc-200">/new/product</span> dan kelola kode voucher promo di <span className="font-mono-code text-zinc-800 dark:text-zinc-200">/promo</span>.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2.5 font-mono-code text-xs">
-                    <span className="px-3 py-1.5 rounded-lg bg-zinc-50 border border-zinc-200 text-zinc-700 tabular-nums whitespace-nowrap">
+                    <span className="px-3 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 tabular-nums whitespace-nowrap">
                       produk: {products.length}
                     </span>
-                    <span className="px-3 py-1.5 rounded-lg bg-zinc-50 border border-zinc-200 text-zinc-700 tabular-nums whitespace-nowrap">
+                    <span className="px-3 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 tabular-nums whitespace-nowrap">
                       stok: {adminStock.filter((s) => s.status === 'available').length}
                     </span>
-                    <span className="px-3 py-1.5 rounded-lg bg-zinc-50 border border-zinc-200 text-zinc-700 tabular-nums whitespace-nowrap">
+                    <span className="px-3 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 tabular-nums whitespace-nowrap">
                       refund terbuka: {refundTickets.filter((t) => t.status === 'open').length}
                     </span>
                     <button
                       type="button"
                       onClick={() => navigateStorePath('/promo')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-zinc-300 hover:border-zinc-950 bg-white text-zinc-900 cursor-pointer lowercase whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 cursor-pointer lowercase whitespace-nowrap transition-colors"
                     >
                       <Tag size={13} />
                       <span>kelola kode promo ({storePromos.length})</span>
@@ -6001,7 +6003,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     <button
                       type="button"
                       onClick={handleStartCreateNewProduct}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white cursor-pointer lowercase whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 cursor-pointer lowercase whitespace-nowrap transition-colors"
                     >
                       <Plus size={14} />
                       <span>buat produk baru</span>
@@ -6012,13 +6014,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                 {/* ========================================================= */}
                 {/* ADMIN SECTION 01: CARD PRODUK TOKO (EDIT -> /new/product) */}
                 {/* ========================================================= */}
-                <div className="bg-white border border-zinc-200/90 rounded-2xl p-6 sm:p-8 space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-100">
+                <div className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6 transition-colors">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-100 dark:border-zinc-800">
                     <div>
-                      <div className="text-xs font-mono-code text-zinc-400 lowercase">
+                      <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                         01 · daftar card produk toko ({products.length} produk)
                       </div>
-                      <h3 className="text-lg font-medium text-zinc-950 mt-0.5">
+                      <h3 className="text-lg font-medium text-zinc-950 dark:text-zinc-50 mt-0.5">
                         Card Produk Digital — Edit, Isi Stok, atau Hapus Langsung
                       </h3>
                     </div>
@@ -6026,20 +6028,20 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       <div className="relative flex-1 sm:w-72">
                         <Search
                           size={14}
-                          className="text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                          className="text-zinc-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                         />
                         <input
                           type="text"
                           value={adminDashboardSearch}
                           onChange={(e) => setAdminDashboardSearch(e.target.value)}
                           placeholder="Cari card produk..."
-                          className="w-full pl-9 pr-3.5 py-2 rounded-lg border border-zinc-200 text-xs focus:outline-none focus:border-zinc-950 bg-zinc-50/50"
+                          className="w-full pl-9 pr-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300 bg-zinc-50/50 dark:bg-zinc-950"
                         />
                       </div>
                       <button
                         type="button"
                         onClick={handleStartCreateNewProduct}
-                        className="px-3.5 py-2 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-mono-code cursor-pointer lowercase shrink-0 whitespace-nowrap"
+                        className="px-3.5 py-2 rounded-lg bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-mono-code cursor-pointer lowercase shrink-0 whitespace-nowrap transition-colors"
                       >
                         + produk
                       </button>
@@ -6047,23 +6049,23 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   </div>
 
                   {loadingProducts ? (
-                    <div className="py-10 text-center text-xs font-mono-code text-zinc-400 lowercase">
+                    <div className="py-10 text-center text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                       memuat card produk dari database...
                     </div>
                   ) : filteredAdminProducts.length === 0 ? (
-                    <div className="py-12 border border-dashed border-zinc-300 rounded-xl p-6 text-center space-y-3">
-                      <div className="text-sm font-medium text-zinc-900">
+                    <div className="py-12 border border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl p-6 text-center space-y-3">
+                      <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                         {products.length === 0
                           ? 'Belum ada produk di toko.'
                           : `Tidak ada produk yang cocok dengan "${adminDashboardSearch}".`}
                       </div>
-                      <p className="text-xs text-zinc-500 max-w-md mx-auto">
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
                         Buat produk pertama melalui halaman khusus /new/product lengkap dengan icon thesvg.org, 1–10 poin benefit terpisah, dan harga diskon.
                       </p>
                       <button
                         type="button"
                         onClick={handleStartCreateNewProduct}
-                        className="px-4 py-2 rounded-lg bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                        className="px-4 py-2 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-mono-code cursor-pointer lowercase transition-colors"
                       >
                         buka /new/product →
                       </button>
@@ -6087,12 +6089,12 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         return (
                           <div
                             key={product.id}
-                            className="border border-zinc-200/90 rounded-2xl p-5 flex flex-col justify-between gap-4 bg-white hover:border-zinc-950 transition-all"
+                            className="border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-5 flex flex-col justify-between gap-4 bg-white dark:bg-[#18181c] hover:border-zinc-950 dark:hover:border-zinc-500 transition-all"
                           >
                             <div className="space-y-3.5">
                               {/* Unboxed metadata row */}
                               <div className="flex items-center justify-between gap-2 text-[11px] font-mono-code">
-                                <span className="text-zinc-500 lowercase truncate">
+                                <span className="text-zinc-500 dark:text-zinc-400 lowercase truncate">
                                   {product.category} ·{' '}
                                   {delivType === 'link'
                                     ? 'link invite'
@@ -6103,7 +6105,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 </span>
                                 <span
                                   className={`whitespace-nowrap shrink-0 font-medium ${
-                                    inStock ? 'text-emerald-700' : 'text-red-600'
+                                    inStock ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                                   }`}
                                 >
                                   {inStock ? `stok ${product.stockCount}` : 'habis'}
@@ -6112,7 +6114,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                               {/* Icon + Title + Price */}
                               <div className="flex items-start gap-3.5">
-                                <div className="w-12 h-12 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-center shrink-0">
+                                <div className="w-12 h-12 rounded-xl bg-zinc-50 dark:bg-zinc-100 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center shrink-0">
                                   <ProductBrandIcon
                                     iconUrl={getProductIconUrl(product)}
                                     title={product.title}
@@ -6121,29 +6123,29 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-start justify-between gap-2">
-                                    <h4 className="text-base font-semibold text-zinc-950 truncate">
+                                    <h4 className="text-base font-semibold text-zinc-950 dark:text-zinc-50 truncate">
                                       {product.title}
                                     </h4>
                                     <div className="text-right shrink-0">
-                                      <div className="text-xs font-mono-code font-semibold text-zinc-950 tabular-nums">
+                                      <div className="text-xs font-mono-code font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums">
                                         {formatRupiah(lowestDiscount.finalPrice || product.price)}
                                       </div>
                                       {lowestDiscount.hasDiscount && (
-                                        <div className="text-[10px] font-mono-code text-zinc-400 line-through tabular-nums">
+                                        <div className="text-[10px] font-mono-code text-zinc-400 dark:text-zinc-500 line-through tabular-nums">
                                           {formatRupiah(lowestDiscount.originalPrice)}
                                         </div>
                                       )}
                                     </div>
                                   </div>
-                                  <p className="text-xs text-zinc-500 line-clamp-2 mt-1 leading-relaxed">
+                                  <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-1 leading-relaxed">
                                     {product.description}
                                   </p>
                                 </div>
                               </div>
 
                               {/* Variations & Sold / Benefit Count */}
-                              <div className="pt-2.5 border-t border-zinc-100 space-y-1.5">
-                                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-code text-zinc-400">
+                              <div className="pt-2.5 border-t border-zinc-100 dark:border-zinc-800 space-y-1.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500">
                                   <span>{vars.length} variasi</span>
                                   <span>{formatSoldCount(getProductSoldCount(product))} terjual</span>
                                   <span>{prodBenefits.length} poin benefit</span>
@@ -6155,7 +6157,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     return (
                                       <span
                                         key={v.id}
-                                        className="px-2 py-0.5 rounded-md bg-zinc-50 border border-zinc-200 text-[11px] font-mono-code text-zinc-700 tabular-nums"
+                                        className="px-2 py-0.5 rounded-md bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-[11px] font-mono-code text-zinc-700 dark:text-zinc-300 tabular-nums"
                                       >
                                         {v.label} · {formatRupiah(v.price)}
                                         {vDisc.hasDiscount ? ` (-${vDisc.discountPercent}%)` : ''} [{vCount}]
@@ -6167,12 +6169,12 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             </div>
 
                             {/* Card CRUD Buttons */}
-                            <div className="pt-3 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-2">
+                            <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => handleStartEditProduct(product)}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap transition-colors"
                                 >
                                   <Pencil size={12} />
                                   <span>edit produk</span>
@@ -6180,7 +6182,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 <button
                                   type="button"
                                   onClick={() => handleJumpToAddStock(product)}
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 hover:border-emerald-700 text-emerald-800 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap"
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 hover:border-emerald-700 dark:hover:border-emerald-500 text-emerald-800 dark:text-emerald-300 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap transition-colors"
                                 >
                                   <Plus size={12} />
                                   <span>isi stok</span>
@@ -6188,7 +6190,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 <button
                                   type="button"
                                   onClick={() => handleSelectProductForCheckout(product)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-200 hover:border-zinc-950 text-zinc-700 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-zinc-700 dark:text-zinc-300 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap transition-colors"
                                 >
                                   <span>lihat</span>
                                   <ArrowUpRight size={12} />
@@ -6208,7 +6210,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteProductId(null)}
-                                    className="px-2.5 py-1.5 rounded-lg border border-zinc-300 text-zinc-600 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap"
+                                    className="px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap"
                                   >
                                     batal
                                   </button>
@@ -6217,7 +6219,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteProductId(product.id)}
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-red-200 hover:border-red-600 text-red-600 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap"
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-900/70 hover:border-red-600 dark:hover:border-red-500 text-red-600 dark:text-red-400 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap transition-colors"
                                 >
                                   <Trash2 size={12} />
                                   <span>hapus</span>
@@ -6236,19 +6238,19 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                 {/* ========================================================= */}
                 <div
                   ref={adminStockFormRef}
-                  className="bg-white border border-zinc-200/90 rounded-2xl p-6 sm:p-8 space-y-6"
+                  className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6 transition-colors"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-zinc-100">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-zinc-100 dark:border-zinc-800">
                     <div>
-                      <div className="text-xs font-mono-code text-zinc-400 lowercase">
+                      <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                         02 · tambah stok berdasarkan produk &amp; variasi
                       </div>
-                      <h3 className="text-lg font-medium text-zinc-950 mt-0.5">
+                      <h3 className="text-lg font-medium text-zinc-950 dark:text-zinc-50 mt-0.5">
                         Form Input Stok (Otomatis Menyesuaikan Tipe Produk)
                       </h3>
                     </div>
                     {selectedStockProductObj && (
-                      <span className="px-3 py-1 rounded-lg bg-zinc-50 border border-zinc-200 text-xs font-mono-code">
+                      <span className="px-3 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-mono-code">
                         tipe:{' '}
                         {selectedStockProductDeliveryType === 'link'
                           ? 'link invite (multi-stok per link)'
@@ -6260,20 +6262,20 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   </div>
 
                   {products.length === 0 ? (
-                    <div className="py-6 text-xs text-zinc-400 font-mono-code">
+                    <div className="py-6 text-xs text-zinc-400 dark:text-zinc-500 font-mono-code">
                       Buat produk terlebih dahulu di halaman /new/product.
                     </div>
                   ) : (
                     <form onSubmit={handleAdminSaveStandaloneStockRows} className="space-y-5 text-xs">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-zinc-600 mb-1.5 font-medium">
+                          <label className="block text-zinc-600 dark:text-zinc-400 mb-1.5 font-medium">
                             1. Pilih Produk Digital
                           </label>
                           <select
                             value={selectedStockProductId}
                             onChange={(e) => setSelectedStockProductId(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 bg-white focus:outline-none focus:border-zinc-950"
+                            className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                           >
                             {products.map((p) => {
                               const pDeliv = getProductDeliveryType(p);
@@ -6293,13 +6295,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         </div>
 
                         <div>
-                          <label className="block text-zinc-600 mb-1.5 font-medium">
+                          <label className="block text-zinc-600 dark:text-zinc-400 mb-1.5 font-medium">
                             2. Pilih Variasi Produk
                           </label>
                           <select
                             value={selectedStockVariantId}
                             onChange={(e) => setSelectedStockVariantId(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 bg-white focus:outline-none focus:border-zinc-950"
+                            className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                           >
                             {selectedStockProductVariants.map((v) => (
                               <option key={v.id} value={v.id}>
@@ -6326,7 +6328,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           <>
                             <div className="space-y-3">
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="font-mono-code text-zinc-700">
+                                <span className="font-mono-code text-zinc-700 dark:text-zinc-300">
                                   {selectedStockProductDeliveryType === 'link'
                                     ? `Daftar Baris Link Invite (${standaloneStockRows.length} Link · Total ${standaloneTotalUnits.toLocaleString('id-ID')} Stok)`
                                     : selectedStockProductDeliveryType === 'redeem'
@@ -6336,7 +6338,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 <button
                                   type="button"
                                   onClick={handleAddStandaloneStockRow}
-                                  className="px-3.5 py-1.5 rounded-lg bg-zinc-50 border border-zinc-300 hover:border-zinc-950 font-mono-code text-xs text-zinc-900 cursor-pointer lowercase whitespace-nowrap"
+                                  className="px-3.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 font-mono-code text-xs text-zinc-900 dark:text-zinc-100 cursor-pointer lowercase whitespace-nowrap transition-colors"
                                 >
                                   {selectedStockProductDeliveryType === 'link'
                                     ? '+ tambah link / stok'
@@ -6348,9 +6350,9 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 {standaloneStockRows.map((row, idx) => (
                                   <div
                                     key={row.rowId}
-                                    className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 p-3 rounded-xl bg-zinc-50 border border-zinc-200"
+                                    className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
                                   >
-                                    <span className="font-mono-code text-xs text-zinc-400 w-7 shrink-0">
+                                    <span className="font-mono-code text-xs text-zinc-400 dark:text-zinc-500 w-7 shrink-0">
                                       #{idx + 1}
                                     </span>
 
@@ -6368,7 +6370,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                             )
                                           }
                                           placeholder="Email / Username Akun *"
-                                          className="flex-1 px-3 py-2 rounded-lg bg-white border border-zinc-300 focus:outline-none focus:border-zinc-950"
+                                          className="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                         />
                                         <input
                                           type="text"
@@ -6382,7 +6384,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                             )
                                           }
                                           placeholder="Password Akun *"
-                                          className="flex-1 px-3 py-2 rounded-lg bg-white border border-zinc-300 focus:outline-none focus:border-zinc-950"
+                                          className="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                         />
                                       </>
                                     ) : selectedStockProductDeliveryType === 'link' ? (
@@ -6399,10 +6401,10 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                             )
                                           }
                                           placeholder="Link Invite / Tautan Akses (https://...) *"
-                                          className="flex-[2] px-3 py-2 rounded-lg bg-white border border-zinc-300 font-mono-code focus:outline-none focus:border-zinc-950"
+                                          className="flex-[2] px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 font-mono-code focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                         />
                                         <div className="flex items-center gap-1.5 shrink-0">
-                                          <span className="text-[11px] font-mono-code text-zinc-500">
+                                          <span className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400">
                                             Stok:
                                           </span>
                                           <input
@@ -6419,7 +6421,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                               )
                                             }
                                             placeholder="300"
-                                            className="w-24 px-3 py-2 rounded-lg bg-white border border-zinc-300 font-mono-code font-semibold focus:outline-none focus:border-zinc-950 tabular-nums"
+                                            className="w-24 px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 font-mono-code font-semibold focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300 tabular-nums"
                                           />
                                         </div>
                                       </>
@@ -6436,7 +6438,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                           )
                                         }
                                         placeholder="Kode Redeem / Voucher / License Key *"
-                                        className="flex-[2] px-3 py-2 rounded-lg bg-white border border-zinc-300 font-mono-code focus:outline-none focus:border-zinc-950"
+                                        className="flex-[2] px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 font-mono-code focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                       />
                                     )}
 
@@ -6451,14 +6453,14 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                         )
                                       }
                                       placeholder="Catatan / Profil / PIN (Opsional)"
-                                      className="flex-1 px-3 py-2 rounded-lg bg-white border border-zinc-300 focus:outline-none focus:border-zinc-950"
+                                      className="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                     />
 
                                     {standaloneStockRows.length > 1 && (
                                       <button
                                         type="button"
                                         onClick={() => handleRemoveStandaloneStockRow(row.rowId)}
-                                        className="px-2 py-1 text-red-600 hover:text-red-800 cursor-pointer self-end sm:self-center"
+                                        className="px-2 py-1 text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 cursor-pointer self-end sm:self-center"
                                         title="Hapus baris"
                                       >
                                         <Trash2 size={14} />
@@ -6473,7 +6475,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               <button
                                 type="submit"
                                 disabled={isSavingStock || !selectedStockProductId}
-                                className="px-6 py-2.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white font-mono-code text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                                className="px-6 py-2.5 rounded-lg bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-mono-code text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 whitespace-nowrap transition-colors"
                               >
                                 {isSavingStock
                                   ? 'Menyimpan Stok...'
@@ -6492,30 +6494,30 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                 {/* ========================================================= */}
                 {/* ADMIN SECTION 03: DAFTAR TIKET REFUND & CHAT */}
                 {/* ========================================================= */}
-                <div className="bg-white border border-zinc-200/90 rounded-2xl p-6 sm:p-8 space-y-4">
-                  <div className="text-xs font-mono-code text-zinc-400 lowercase">
+                <div className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-4 transition-colors">
+                  <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                     03 · manajemen tiket refund &amp; sesi chat ({refundTickets.length})
                   </div>
 
                   {refundTickets.length === 0 ? (
-                    <div className="py-6 text-xs text-zinc-400 font-mono-code">
+                    <div className="py-6 text-xs text-zinc-400 dark:text-zinc-500 font-mono-code">
                       Belum ada tiket klaim refund.
                     </div>
                   ) : (
-                    <div className="divide-y divide-zinc-200 border border-zinc-200 rounded-xl overflow-hidden">
+                    <div className="divide-y divide-zinc-200 dark:divide-zinc-800 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden">
                       {refundTickets.map((tkt) => (
                         <div
                           key={tkt.id}
-                          className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs bg-white"
+                          className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs bg-white dark:bg-[#18181c]"
                         >
                           <div className="space-y-1">
-                            <div className="font-mono-code text-[11px] text-zinc-400">
+                            <div className="font-mono-code text-[11px] text-zinc-400 dark:text-zinc-500">
                               {tkt.id} · Invoice: {tkt.invoiceCode} · Pembeli: {tkt.buyerEmail}
                             </div>
-                            <div className="font-medium text-zinc-950">
+                            <div className="font-medium text-zinc-950 dark:text-zinc-100">
                               {tkt.productTitle} — {formatRupiah(tkt.price)}
                             </div>
-                            <div className="text-zinc-600">
+                            <div className="text-zinc-600 dark:text-zinc-400">
                               Solusi diminta:{' '}
                               <span className="font-medium">
                                 {tkt.solutionType === 'replace_item'
@@ -6530,8 +6532,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             <span
                               className={`px-2.5 py-1 rounded-md border text-[11px] ${
                                 tkt.status === 'open'
-                                  ? 'bg-amber-50 border-amber-300 text-amber-900'
-                                  : 'bg-zinc-100 border-zinc-300 text-zinc-700'
+                                  ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800/70 text-amber-900 dark:text-amber-300'
+                                  : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300'
                               }`}
                             >
                               {tkt.status}
@@ -6539,7 +6541,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             <button
                               type="button"
                               onClick={() => navigateStorePath(`/store/ticket/${tkt.id}`)}
-                              className="px-4 py-2 rounded-lg bg-zinc-950 text-white cursor-pointer lowercase whitespace-nowrap"
+                              className="px-4 py-2 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 cursor-pointer lowercase whitespace-nowrap transition-colors"
                             >
                               buka chat →
                             </button>
@@ -6553,9 +6555,9 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                 {/* ========================================================= */}
                 {/* ADMIN SECTION 04: TABEL STOK VAULT */}
                 {/* ========================================================= */}
-                <div className="bg-white border border-zinc-200/90 rounded-2xl p-6 sm:p-8 space-y-6">
+                <div className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6 transition-colors">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="text-xs font-mono-code text-zinc-400 lowercase">
+                    <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                       04 · daftar stok per variasi ({adminStock.length})
                     </div>
                     <div className="flex items-center gap-2 text-xs font-mono-code">
@@ -6564,10 +6566,10 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           key={st}
                           type="button"
                           onClick={() => setStockFilter(st)}
-                          className={`px-3 py-1 rounded-lg border cursor-pointer lowercase whitespace-nowrap ${
+                          className={`px-3 py-1 rounded-lg border cursor-pointer lowercase whitespace-nowrap transition-colors ${
                             stockFilter === st
-                              ? 'bg-zinc-950 text-white border-zinc-950'
-                              : 'bg-white text-zinc-500 border-zinc-200 hover:border-zinc-400'
+                              ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 border-zinc-950 dark:border-white'
+                              : 'bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500'
                           }`}
                         >
                           {st}
@@ -6577,14 +6579,14 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   </div>
 
                   {filteredAdminStock.length === 0 ? (
-                    <div className="py-6 text-xs text-zinc-400 font-mono-code">
+                    <div className="py-6 text-xs text-zinc-400 dark:text-zinc-500 font-mono-code">
                       Belum ada data stok.
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
-                          <tr className="border-b border-zinc-200 text-zinc-400 font-mono-code">
+                          <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-400 dark:text-zinc-500 font-mono-code">
                             <th className="py-2.5 pr-4 font-normal">produk</th>
                             <th className="py-2.5 px-4 font-normal">variasi</th>
                             <th className="py-2.5 px-4 font-normal">email / kode / link</th>
@@ -6593,7 +6595,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             <th className="py-2.5 pl-4 text-right font-normal">hapus</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-zinc-100">
+                        <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
                           {filteredAdminStock.map((stk) => {
                             const stkProd = products.find((p) => p.id === stk.productId);
                             const isStkLink =
@@ -6607,37 +6609,37 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 : 0;
                             return (
                               <tr key={stk.id}>
-                                <td className="py-3 pr-4 text-zinc-900 font-medium">
+                                <td className="py-3 pr-4 text-zinc-900 dark:text-zinc-100 font-medium">
                                   {stk.productTitle}
                                 </td>
-                                <td className="py-3 px-4 font-mono-code text-zinc-600">
+                                <td className="py-3 px-4 font-mono-code text-zinc-600 dark:text-zinc-400">
                                   {stk.variantLabel}
                                 </td>
-                                <td className="py-3 px-4 font-mono-code text-zinc-800 max-w-[260px] truncate">
+                                <td className="py-3 px-4 font-mono-code text-zinc-800 dark:text-zinc-200 max-w-[260px] truncate">
                                   {stk.accountEmail}
                                 </td>
-                                <td className="py-3 px-4 font-mono-code text-zinc-700">
+                                <td className="py-3 px-4 font-mono-code text-zinc-700 dark:text-zinc-300">
                                   {stk.accountPassword ? (
                                     stk.accountPassword
                                   ) : isStkLink ? (
                                     <span className="inline-flex items-center gap-1.5">
-                                      <span className="text-zinc-600">link invite</span>
-                                      <span className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px]">
+                                      <span className="text-zinc-600 dark:text-zinc-400">link invite</span>
+                                      <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-[10px]">
                                         stok: {remUnits}
                                       </span>
                                     </span>
                                   ) : (
-                                    <span className="text-zinc-400">kode redeem</span>
+                                    <span className="text-zinc-400 dark:text-zinc-500">kode redeem</span>
                                   )}
                                 </td>
-                                <td className="py-3 px-4 font-mono-code text-zinc-500">
+                                <td className="py-3 px-4 font-mono-code text-zinc-500 dark:text-zinc-400">
                                   {stk.status}
                                 </td>
                                 <td className="py-3 pl-4 text-right">
                                   <button
                                     type="button"
                                     onClick={() => deleteAdminStockAccount(stk)}
-                                    className="text-zinc-400 hover:text-red-600 cursor-pointer"
+                                    className="text-zinc-400 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
                                   >
                                     <Trash2 size={14} />
                                   </button>
@@ -6661,11 +6663,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
         {storeLocation.routePage === 'new-product' && (
           <div className="space-y-6">
             {!currentUser || !adminMode ? (
-              <div className="bg-white border border-zinc-200/90 rounded-2xl p-10 text-center space-y-4">
-                <div className="text-base font-medium text-zinc-950">
+              <div className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-10 text-center space-y-4 transition-colors">
+                <div className="text-base font-medium text-zinc-950 dark:text-zinc-50">
                   Akses Terbatas — Khusus Administrator (/new/product)
                 </div>
-                <p className="text-xs text-zinc-500 max-w-md mx-auto">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
                   Silakan masuk menggunakan akun Google Administrator untuk membuat atau mengedit produk toko.
                 </p>
                 <div className="flex items-center justify-center gap-3">
@@ -6673,7 +6675,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     <button
                       type="button"
                       onClick={handleLogin}
-                      className="px-5 py-2.5 rounded-lg bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                      className="px-5 py-2.5 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-mono-code cursor-pointer lowercase transition-colors"
                     >
                       masuk dengan google
                     </button>
@@ -6681,7 +6683,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   <button
                     type="button"
                     onClick={() => navigateStorePath('/store')}
-                    className="px-5 py-2.5 rounded-lg border border-zinc-300 text-zinc-700 text-xs font-mono-code cursor-pointer lowercase"
+                    className="px-5 py-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-zinc-700 dark:text-zinc-300 text-xs font-mono-code cursor-pointer lowercase transition-colors"
                   >
                     kembali ke katalog
                   </button>
@@ -6690,25 +6692,25 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
             ) : (
               <div
                 ref={adminProductFormRef}
-                className="bg-white border border-zinc-200/90 rounded-2xl p-6 sm:p-8 space-y-8"
+                className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-8 transition-colors"
               >
                 {/* Header */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-zinc-100">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-zinc-100 dark:border-zinc-800">
                   <div className="space-y-1.5">
                     <button
                       type="button"
                       onClick={() => navigateStorePath('/store/dashboard')}
-                      className="inline-flex items-center gap-1.5 text-xs font-mono-code text-zinc-500 hover:text-zinc-950 cursor-pointer lowercase"
+                      className="inline-flex items-center gap-1.5 text-xs font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer lowercase transition-colors"
                     >
                       <ArrowLeft size={13} />
                       <span>kembali ke dashboard admin</span>
                     </button>
-                    <h2 className="text-2xl font-medium tracking-tight text-zinc-950">
+                    <h2 className="text-2xl font-medium tracking-tight text-zinc-950 dark:text-zinc-50">
                       {editingProductId
                         ? `Edit Produk — ${newProdTitle || 'Tanpa Nama'}`
                         : 'Buat Produk Baru (/new/product)'}
                     </h2>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
                       Template sudah terisi otomatis. Atur logo thesvg.org, maksimal 10 poin benefit terpisah, deskripsi, serta harga normal &amp; harga diskon per variasi.
                     </p>
                   </div>
@@ -6717,7 +6719,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     <button
                       type="button"
                       onClick={() => handleApplyTemplateToProductForm()}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-50 border border-zinc-300 hover:border-zinc-950 text-xs font-mono-code text-zinc-800 cursor-pointer lowercase whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-xs font-mono-code text-zinc-800 dark:text-zinc-200 cursor-pointer lowercase whitespace-nowrap transition-colors"
                     >
                       <RefreshCw size={12} />
                       <span>
@@ -6730,7 +6732,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       <button
                         type="button"
                         onClick={handleCancelEditProduct}
-                        className="px-3.5 py-2 rounded-lg border border-zinc-300 text-xs font-mono-code text-zinc-700 hover:border-zinc-950 cursor-pointer lowercase whitespace-nowrap"
+                        className="px-3.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs font-mono-code text-zinc-700 dark:text-zinc-300 hover:border-zinc-950 dark:hover:border-zinc-300 cursor-pointer lowercase whitespace-nowrap transition-colors"
                       >
                         reset jadi produk baru
                       </button>
@@ -6741,7 +6743,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                 <form onSubmit={handleAdminSaveProduct} className="space-y-8 text-xs">
                   {/* 1. Product Delivery Type Selector */}
                   <div className="space-y-2.5">
-                    <label className="block font-mono-code text-zinc-900 uppercase tracking-wider">
+                    <label className="block font-mono-code text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
                       1 · Tipe Pengiriman Otomatis *
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -6750,8 +6752,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         onClick={() => handleSelectDeliveryType('account')}
                         className={`p-4 rounded-xl border text-left cursor-pointer transition-colors ${
                           newProdDeliveryType === 'account'
-                            ? 'bg-zinc-950 text-white border-zinc-950'
-                            : 'bg-zinc-50 text-zinc-800 border-zinc-200 hover:border-zinc-400'
+                            ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 border-zinc-950 dark:border-white'
+                            : 'bg-zinc-50 dark:bg-[#18181c] text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
                         }`}
                       >
                         <div className="font-mono-code text-xs font-medium">
@@ -6759,7 +6761,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         </div>
                         <p
                           className={`text-[11px] mt-1 ${
-                            newProdDeliveryType === 'account' ? 'text-zinc-300' : 'text-zinc-500'
+                            newProdDeliveryType === 'account' ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'
                           }`}
                         >
                           Stok produk menggunakan kolom terpisah Email/Username dan Password per baris.
@@ -6771,8 +6773,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         onClick={() => handleSelectDeliveryType('redeem')}
                         className={`p-4 rounded-xl border text-left cursor-pointer transition-colors ${
                           newProdDeliveryType === 'redeem'
-                            ? 'bg-zinc-950 text-white border-zinc-950'
-                            : 'bg-zinc-50 text-zinc-800 border-zinc-200 hover:border-zinc-400'
+                            ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 border-zinc-950 dark:border-white'
+                            : 'bg-zinc-50 dark:bg-[#18181c] text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
                         }`}
                       >
                         <div className="font-mono-code text-xs font-medium">
@@ -6780,7 +6782,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         </div>
                         <p
                           className={`text-[11px] mt-1 ${
-                            newProdDeliveryType === 'redeem' ? 'text-zinc-300' : 'text-zinc-500'
+                            newProdDeliveryType === 'redeem' ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'
                           }`}
                         >
                           Stok produk khusus menggunakan kolom Kode Redeem tanpa password.
@@ -6792,8 +6794,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         onClick={() => handleSelectDeliveryType('link')}
                         className={`p-4 rounded-xl border text-left cursor-pointer transition-colors ${
                           newProdDeliveryType === 'link'
-                            ? 'bg-zinc-950 text-white border-zinc-950'
-                            : 'bg-zinc-50 text-zinc-800 border-zinc-200 hover:border-zinc-400'
+                            ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 border-zinc-950 dark:border-white'
+                            : 'bg-zinc-50 dark:bg-[#18181c] text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
                         }`}
                       >
                         <div className="font-mono-code text-xs font-medium">
@@ -6801,7 +6803,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         </div>
                         <p
                           className={`text-[11px] mt-1 ${
-                            newProdDeliveryType === 'link' ? 'text-zinc-300' : 'text-zinc-500'
+                            newProdDeliveryType === 'link' ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'
                           }`}
                         >
                           1 link bisa dipakai untuk 1 hingga ribuan stok pembeli (mis. invite Canva Pro) dan dapat ditambah link baru lagi.
@@ -6813,7 +6815,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   {/* 2. Basic Info */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-zinc-900 mb-1.5 font-semibold">
+                      <label className="block text-zinc-900 dark:text-zinc-100 mb-1.5 font-semibold">
                         Nama Produk *
                       </label>
                       <input
@@ -6829,16 +6831,16 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           }
                         }}
                         placeholder="Google Gemini / Netflix / Canva Pro"
-                        className="w-full px-3.5 py-2.5 rounded-lg border-2 border-zinc-300 focus:outline-none focus:border-zinc-950 font-medium"
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border-2 border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300 font-medium"
                       />
                       {!editingProductId && isTemplateAutoSync && (
-                        <p className="text-[11px] text-emerald-700 mt-1">
+                        <p className="text-[11px] text-emerald-700 dark:text-emerald-400 mt-1">
                           Deskripsi, Benefit &amp; Cara Pakai otomatis menyesuaikan Nama Produk.
                         </p>
                       )}
                     </div>
                     <div>
-                      <label className="block text-zinc-700 mb-1.5 font-medium">
+                      <label className="block text-zinc-700 dark:text-zinc-300 mb-1.5 font-medium">
                         Kategori *
                       </label>
                       <input
@@ -6847,11 +6849,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         value={newProdCategory}
                         onChange={(e) => setNewProdCategory(e.target.value)}
                         placeholder="Premium Apps / Streaming / AI"
-                        className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 focus:outline-none focus:border-zinc-950"
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                       />
                     </div>
                     <div>
-                      <label className="block text-zinc-700 mb-1.5 font-medium">
+                      <label className="block text-zinc-700 dark:text-zinc-300 mb-1.5 font-medium">
                         Label Badge (Opsional)
                       </label>
                       <input
@@ -6859,16 +6861,16 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         value={newProdBadge}
                         onChange={(e) => setNewProdBadge(e.target.value)}
                         placeholder="Best Seller / Bergaransi"
-                        className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 focus:outline-none focus:border-zinc-950"
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                       />
                     </div>
                   </div>
 
                   {/* 3. thesvg.org Icon Picker */}
-                  <div className="border border-zinc-200 rounded-2xl bg-zinc-50/70 p-5 sm:p-6 space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-200">
+                  <div className="border border-zinc-200 dark:border-zinc-800 rounded-2xl bg-zinc-50/70 dark:bg-zinc-900/60 p-5 sm:p-6 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-200 dark:border-zinc-800">
                       <div className="flex items-center gap-3.5">
-                        <div className="w-12 h-12 rounded-xl bg-white border border-zinc-300 flex items-center justify-center shrink-0">
+                        <div className="w-12 h-12 rounded-xl bg-white dark:bg-zinc-100 border border-zinc-300 dark:border-zinc-700 flex items-center justify-center shrink-0">
                           <ProductBrandIcon
                             iconUrl={newProdIconUrl}
                             title={newProdTitle}
@@ -6876,10 +6878,10 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           />
                         </div>
                         <div>
-                          <div className="font-mono-code text-xs font-semibold text-zinc-950 uppercase tracking-wider">
+                          <div className="font-mono-code text-xs font-semibold text-zinc-950 dark:text-zinc-100 uppercase tracking-wider">
                             2 · Pilih Icon Produk (thesvg.org)
                           </div>
-                          <p className="text-[11px] text-zinc-500 mt-0.5">
+                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                             {theSvgCatalogLoaded
                               ? `Terhubung ke thesvg.org (${theSvgCatalog.length.toLocaleString('id-ID')} logo siap dipilih).`
                               : isLoadingTheSvgCatalog
@@ -6893,7 +6895,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         <button
                           type="button"
                           onClick={() => setNewProdIconUrl('')}
-                          className="px-3 py-1.5 rounded-lg bg-white border border-zinc-300 hover:border-zinc-950 text-[11px] font-mono-code text-zinc-700 cursor-pointer lowercase self-start sm:self-auto"
+                          className="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-[11px] font-mono-code text-zinc-700 dark:text-zinc-300 cursor-pointer lowercase self-start sm:self-auto transition-colors"
                         >
                           reset icon
                         </button>
@@ -6902,7 +6904,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[11px] font-mono-code text-zinc-600 mb-1 lowercase">
+                        <label className="block text-[11px] font-mono-code text-zinc-600 dark:text-zinc-400 mb-1 lowercase">
                           cari nama aplikasi di thesvg.org:
                         </label>
                         <input
@@ -6910,11 +6912,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           value={iconSearchQuery}
                           onChange={(e) => setIconSearchQuery(e.target.value)}
                           placeholder="netflix, spotify, gemini, chatgpt, canva, capcut..."
-                          className="w-full px-3.5 py-2 rounded-lg bg-white border border-zinc-300 text-xs focus:outline-none focus:border-zinc-950"
+                          className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 text-xs focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-mono-code text-zinc-600 mb-1 lowercase">
+                        <label className="block text-[11px] font-mono-code text-zinc-600 dark:text-zinc-400 mb-1 lowercase">
                           slug / url icon terpilih:
                         </label>
                         <input
@@ -6922,7 +6924,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           value={newProdIconUrl}
                           onChange={(e) => setNewProdIconUrl(e.target.value)}
                           placeholder="netflix atau https://thesvg.org/icons/netflix/default.svg"
-                          className="w-full px-3.5 py-2 rounded-lg bg-white border border-zinc-300 text-xs font-mono-code focus:outline-none focus:border-zinc-950"
+                          className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 text-xs font-mono-code focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                         />
                       </div>
                     </div>
@@ -6930,7 +6932,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     {activeSelectedTheSvgEntry?.variants &&
                       Object.keys(activeSelectedTheSvgEntry.variants).length > 1 && (
                         <div className="flex flex-wrap items-center gap-2 pt-1">
-                          <span className="text-[11px] font-mono-code text-zinc-500 lowercase">
+                          <span className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 lowercase">
                             varian {activeSelectedTheSvgEntry.title}:
                           </span>
                           {Object.entries(activeSelectedTheSvgEntry.variants).map(
@@ -6944,10 +6946,10 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   key={varKey}
                                   type="button"
                                   onClick={() => setNewProdIconUrl(fullVarUrl)}
-                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-mono-code cursor-pointer lowercase ${
+                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-mono-code cursor-pointer lowercase transition-colors ${
                                     isVarActive
-                                      ? 'bg-zinc-950 text-white border-zinc-950'
-                                      : 'bg-white text-zinc-700 border-zinc-300 hover:border-zinc-950'
+                                      ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 border-zinc-950 dark:border-white'
+                                      : 'bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300'
                                   }`}
                                 >
                                   <img
@@ -6984,11 +6986,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             title={`${item.title} (${item.slug})`}
                             className={`p-2 border rounded-xl flex flex-col items-center justify-center gap-1.5 text-center transition-all cursor-pointer ${
                               isSelected
-                                ? 'border-zinc-950 bg-zinc-950 text-white'
-                                : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-950'
+                                ? 'border-zinc-950 dark:border-white bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
+                                : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 hover:border-zinc-950 dark:hover:border-zinc-400'
                             }`}
                           >
-                            <div className="w-7 h-7 rounded-md bg-white border border-zinc-100 flex items-center justify-center p-1">
+                            <div className="w-7 h-7 rounded-md bg-white dark:bg-zinc-100 border border-zinc-100 dark:border-zinc-700 flex items-center justify-center p-1">
                               <img
                                 src={itemUrl}
                                 alt={item.title}
@@ -7011,25 +7013,25 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   {/* 4. Multi-Row Benefit Form (1 Form = 1 Poin, Max 10) & Deskripsi */}
                   <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
                     {/* Left: Multi-Row Benefit Builder */}
-                    <div className="xl:col-span-7 border border-zinc-200 rounded-2xl p-5 sm:p-6 space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-100">
+                    <div className="xl:col-span-7 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-100 dark:border-zinc-800">
                         <div>
-                          <div className="font-mono-code text-xs font-semibold text-zinc-950 uppercase tracking-wider">
+                          <div className="font-mono-code text-xs font-semibold text-zinc-950 dark:text-zinc-100 uppercase tracking-wider">
                             3 · Benefit Produk (1 Form = 1 Poin, Maksimal 10 Poin)
                           </div>
-                          <p className="text-[11px] text-zinc-500 mt-0.5">
+                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                             Setiap baris di bawah langsung menjadi 1 poin centang hijau di tab Benefit halaman produk.
                           </p>
                         </div>
                         <div className="flex items-center gap-2.5">
-                          <span className="px-2.5 py-1 rounded-md bg-zinc-100 font-mono-code text-[11px] text-zinc-700 tabular-nums">
+                          <span className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 font-mono-code text-[11px] text-zinc-700 dark:text-zinc-300 tabular-nums">
                             {benefitDrafts.length}/10 poin
                           </span>
                           <button
                             type="button"
                             onClick={handleAddBenefitRow}
                             disabled={benefitDrafts.length >= 10}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white font-mono-code text-[11px] cursor-pointer lowercase disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-mono-code text-[11px] cursor-pointer lowercase disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
                           >
                             <Plus size={12} />
                             <span>
@@ -7043,17 +7045,17 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         {benefitDrafts.map((bRow, bIdx) => (
                           <div
                             key={bRow.id}
-                            className="p-3.5 rounded-xl border border-zinc-200 bg-zinc-50/70 space-y-2.5"
+                            className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 space-y-2.5"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono-code text-[11px] font-medium text-zinc-700">
+                              <span className="font-mono-code text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
                                 Poin Benefit #{bIdx + 1}
                               </span>
                               {benefitDrafts.length > 1 && (
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveBenefitRow(bRow.id)}
-                                  className="inline-flex items-center gap-1 text-[11px] font-mono-code text-red-600 hover:text-red-800 cursor-pointer lowercase"
+                                  className="inline-flex items-center gap-1 text-[11px] font-mono-code text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 cursor-pointer lowercase"
                                 >
                                   <Trash2 size={12} />
                                   <span>hapus poin</span>
@@ -7070,7 +7072,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     handleUpdateBenefitField(bRow.id, 'title', e.target.value)
                                   }
                                   placeholder="Judul Poin (cth: Pengiriman Instan)"
-                                  className="w-full px-3 py-2 rounded-lg bg-white border border-zinc-300 text-xs font-medium focus:outline-none focus:border-zinc-950"
+                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 text-xs font-medium focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                 />
                               </div>
                               <div className="sm:col-span-7">
@@ -7081,7 +7083,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     handleUpdateBenefitField(bRow.id, 'desc', e.target.value)
                                   }
                                   placeholder="Penjelasan singkat benefit ini..."
-                                  className="w-full px-3 py-2 rounded-lg bg-white border border-zinc-300 text-xs focus:outline-none focus:border-zinc-950"
+                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 text-xs focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                 />
                               </div>
                             </div>
@@ -7092,13 +7094,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                     {/* Right: Deskripsi, Usage Guide & Preview */}
                     <div className="xl:col-span-5 space-y-4">
-                      <div className="border border-zinc-200 rounded-2xl p-5 space-y-4">
+                      <div className="border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-1.5">
-                            <label className="text-zinc-800 font-semibold">
+                            <label className="text-zinc-800 dark:text-zinc-200 font-semibold">
                               Deskripsi Produk *
                             </label>
-                            <span className="text-[11px] font-mono-code text-zinc-400 tabular-nums">
+                            <span className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 tabular-nums">
                               {newProdDesc.length}/2000
                             </span>
                           </div>
@@ -7112,12 +7114,12 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               setNewProdDesc(e.target.value);
                             }}
                             placeholder="Rincian keunggulan produk dan ketentuan garansi..."
-                            className="w-full p-3 rounded-lg border border-zinc-300 focus:outline-none focus:border-zinc-950 leading-relaxed"
+                            className="w-full p-3 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300 leading-relaxed"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-zinc-800 mb-1.5 font-semibold">
+                          <label className="block text-zinc-800 dark:text-zinc-200 mb-1.5 font-semibold">
                             Cara Menggunakan Produk * (Di Halaman Receipt)
                           </label>
                           <textarea
@@ -7136,23 +7138,23 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 ? '1. Salin kode redeem...\n2. Buka menu Redeem...'
                                 : '1. Buka aplikasi resmi...\n2. Login dengan Email & Password...'
                             }
-                            className="w-full p-3 rounded-lg border border-zinc-300 focus:outline-none focus:border-zinc-950 leading-relaxed"
+                            className="w-full p-3 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300 leading-relaxed"
                           />
                         </div>
                       </div>
 
-                      <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-5 space-y-3">
-                        <div className="text-[11px] font-mono-code text-zinc-500 lowercase">
+                      <div className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-3">
+                        <div className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 lowercase">
                           preview tab benefit di /produk/{toProductSlug(newProdTitle || 'produk')}:
                         </div>
                         <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
                           {previewBenefitsList.map((bItem, bIdx) => (
                             <div key={bIdx} className="flex items-start gap-2.5 text-xs">
-                              <Check size={14} className="text-emerald-600 shrink-0 mt-0.5" />
+                              <Check size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                               <div>
-                                <div className="font-semibold text-zinc-900">{bItem.title}</div>
+                                <div className="font-semibold text-zinc-900 dark:text-zinc-100">{bItem.title}</div>
                                 {bItem.desc && (
-                                  <p className="text-[11px] text-zinc-500 leading-relaxed">
+                                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
                                     {bItem.desc}
                                   </p>
                                 )}
@@ -7165,26 +7167,26 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   </div>
 
                   {/* 4. FAQ Produk Per-Poin (Opsional — Tampil Sebelum Ulasan di Halaman Produk) */}
-                  <div className="border border-zinc-200 rounded-2xl p-5 sm:p-6 space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-100">
+                  <div className="border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-100 dark:border-zinc-800">
                       <div>
-                        <div className="font-mono-code text-xs font-semibold text-zinc-950 uppercase tracking-wider">
+                        <div className="font-mono-code text-xs font-semibold text-zinc-950 dark:text-zinc-100 uppercase tracking-wider">
                           4 · FAQ Produk (Per Poin, Maksimal 12 Poin)
                         </div>
-                        <p className="text-[11px] text-zinc-500 mt-0.5">
+                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                           Opsional — Setiap poin FAQ muncul tepat sebelum card Ulasan di halaman{' '}
-                          <span className="font-mono-code text-zinc-700">/produk/nama-produk</span>.
+                          <span className="font-mono-code text-zinc-700 dark:text-zinc-300">/produk/nama-produk</span>.
                         </p>
                       </div>
                       <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-md bg-zinc-100 font-mono-code text-[11px] text-zinc-700 tabular-nums">
+                        <span className="px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 font-mono-code text-[11px] text-zinc-700 dark:text-zinc-300 tabular-nums">
                           {faqDrafts.length}/12 poin
                         </span>
                         <button
                           type="button"
                           onClick={handleAddFaqRow}
                           disabled={faqDrafts.length >= 12}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white font-mono-code text-[11px] cursor-pointer lowercase disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-mono-code text-[11px] cursor-pointer lowercase disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
                         >
                           <Plus size={12} />
                           <span>
@@ -7195,14 +7197,14 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     </div>
 
                     {faqDrafts.length === 0 ? (
-                      <div className="p-4 rounded-xl border border-dashed border-zinc-300 bg-zinc-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-500">
+                      <div className="p-4 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50/70 dark:bg-zinc-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
                         <span>
                           Belum ada poin FAQ untuk produk ini. Tambahkan pertanyaan &amp; jawaban yang sering ditanyakan pembeli.
                         </span>
                         <button
                           type="button"
                           onClick={handleAddFaqRow}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 hover:border-zinc-950 text-zinc-800 font-mono-code text-[11px] cursor-pointer lowercase whitespace-nowrap self-start sm:self-center"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-zinc-800 dark:text-zinc-200 font-mono-code text-[11px] cursor-pointer lowercase whitespace-nowrap self-start sm:self-center transition-colors"
                         >
                           <Plus size={12} />
                           <span>+ buat poin faq pertama</span>
@@ -7213,16 +7215,16 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         {faqDrafts.map((faqRow, faqIdx) => (
                           <div
                             key={faqRow.id}
-                            className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/70 space-y-2.5"
+                            className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 space-y-2.5"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono-code text-[11px] font-medium text-zinc-700">
+                              <span className="font-mono-code text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
                                 Poin FAQ #{faqIdx + 1}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleRemoveFaqRow(faqRow.id)}
-                                className="inline-flex items-center gap-1 text-[11px] font-mono-code text-red-600 hover:text-red-800 cursor-pointer lowercase"
+                                className="inline-flex items-center gap-1 text-[11px] font-mono-code text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 cursor-pointer lowercase"
                               >
                                 <Trash2 size={12} />
                                 <span>hapus poin</span>
@@ -7237,7 +7239,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   handleUpdateFaqField(faqRow.id, 'question', e.target.value)
                                 }
                                 placeholder="Pertanyaan (cth: Apakah ini akun privat atau sharing?)"
-                                className="w-full px-3 py-2 rounded-lg bg-white border border-zinc-300 text-xs font-medium focus:outline-none focus:border-zinc-950"
+                                className="w-full px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 text-xs font-medium focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                               />
                               <textarea
                                 rows={2}
@@ -7247,7 +7249,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   handleUpdateFaqField(faqRow.id, 'answer', e.target.value)
                                 }
                                 placeholder="Jawaban lengkap atas pertanyaan di atas..."
-                                className="w-full px-3 py-2 rounded-lg bg-white border border-zinc-300 text-xs focus:outline-none focus:border-zinc-950 leading-relaxed"
+                                className="w-full px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 text-xs focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300 leading-relaxed"
                               />
                             </div>
                           </div>
@@ -7257,20 +7259,20 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   </div>
 
                   {/* 5. Variasi, Harga Normal (Coret) & Harga Jual/Diskon + Stok Awal */}
-                  <div className="space-y-4 pt-4 border-t border-zinc-200">
+                  <div className="space-y-4 pt-4 border-t border-zinc-200 dark:border-zinc-800">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <div className="font-mono-code text-zinc-900 uppercase tracking-wider">
+                        <div className="font-mono-code text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
                           5 · Daftar Variasi, Harga Diskon &amp; Stok Awal ({variantDrafts.length} Variasi)
                         </div>
-                        <p className="text-[11px] text-zinc-500 mt-0.5">
+                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                           Isi &ldquo;Harga Normal / Coret&rdquo; lebih tinggi dari Harga Jual untuk menampilkan label diskon persentase otomatis di katalog &amp; checkout.
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={handleAddVariantRow}
-                        className="px-4 py-2 rounded-lg bg-zinc-950 text-white font-mono-code text-xs cursor-pointer lowercase whitespace-nowrap"
+                        className="px-4 py-2 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 font-mono-code text-xs cursor-pointer lowercase whitespace-nowrap transition-colors"
                       >
                         + tambah variasi
                       </button>
@@ -7285,15 +7287,15 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         return (
                           <div
                             key={vRow.id}
-                            className="border border-zinc-200 rounded-2xl p-5 bg-zinc-50/70 space-y-4"
+                            className="border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 bg-zinc-50/70 dark:bg-zinc-900/60 space-y-4"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex items-center gap-2.5">
-                                <span className="font-mono-code text-xs font-semibold text-zinc-950">
+                                <span className="font-mono-code text-xs font-semibold text-zinc-950 dark:text-zinc-100">
                                   Variasi #{idx + 1}
                                 </span>
                                 {liveDisc.hasDiscount && (
-                                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-mono-code font-medium">
+                                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono-code font-medium">
                                     Diskon {liveDisc.discountPercent}% · Hemat{' '}
                                     {formatRupiah(liveDisc.savingsAmount)}
                                   </span>
@@ -7303,7 +7305,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveVariantRow(vRow.id)}
-                                  className="font-mono-code text-xs text-red-600 hover:text-red-800 underline cursor-pointer lowercase"
+                                  className="font-mono-code text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 underline cursor-pointer lowercase"
                                 >
                                   hapus variasi
                                 </button>
@@ -7312,7 +7314,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                               <div>
-                                <label className="block text-zinc-600 mb-1">Nama Variasi *</label>
+                                <label className="block text-zinc-600 dark:text-zinc-400 mb-1">Nama Variasi *</label>
                                 <input
                                   type="text"
                                   required
@@ -7321,11 +7323,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     handleUpdateVariantField(vRow.id, 'label', e.target.value)
                                   }
                                   placeholder="Sharing 1 Bulan / Private"
-                                  className="w-full px-3 py-2 rounded-lg bg-white border border-zinc-300 focus:outline-none focus:border-zinc-950"
+                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                 />
                               </div>
                               <div>
-                                <label className="block text-zinc-600 mb-1">Durasi *</label>
+                                <label className="block text-zinc-600 dark:text-zinc-400 mb-1">Durasi *</label>
                                 <input
                                   type="text"
                                   required
@@ -7338,11 +7340,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     )
                                   }
                                   placeholder="30 Hari / 1 Tahun"
-                                  className="w-full px-3 py-2 rounded-lg bg-white border border-zinc-300 focus:outline-none focus:border-zinc-950"
+                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                 />
                               </div>
                               <div>
-                                <label className="block text-zinc-600 mb-1">
+                                <label className="block text-zinc-600 dark:text-zinc-400 mb-1">
                                   Harga Normal / Coret (Opsional)
                                 </label>
                                 <input
@@ -7357,11 +7359,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     )
                                   }
                                   placeholder="Kosongkan jika tanpa diskon"
-                                  className="w-full px-3 py-2 rounded-lg bg-white border border-zinc-300 focus:outline-none focus:border-zinc-950"
+                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                 />
                               </div>
                               <div>
-                                <label className="block text-zinc-900 font-semibold mb-1">
+                                <label className="block text-zinc-900 dark:text-zinc-100 font-semibold mb-1">
                                   Harga Jual / Diskon (IDR) *
                                 </label>
                                 <input
@@ -7373,7 +7375,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     handleUpdateVariantField(vRow.id, 'price', e.target.value)
                                   }
                                   placeholder="35000"
-                                  className="w-full px-3 py-2 rounded-lg bg-white border-2 border-zinc-300 focus:outline-none focus:border-zinc-950 font-semibold"
+                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border-2 border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300 font-semibold"
                                 />
                               </div>
                             </div>
@@ -7391,9 +7393,9 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   : vRow.stockRows.length;
 
                               return (
-                                <div className="pt-3 border-t border-zinc-200 space-y-3">
+                                <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
                                   <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <span className="text-[11px] font-mono-code text-zinc-600">
+                                    <span className="text-[11px] font-mono-code text-zinc-600 dark:text-zinc-400">
                                       {newProdDeliveryType === 'link'
                                         ? `Stok link langsung untuk variasi "${vRow.label || `#${idx + 1}`}" (${vRow.stockRows.length} link · Total ${varTotalLinkUnits.toLocaleString('id-ID')} stok):`
                                         : `Stok langsung untuk variasi "${vRow.label || `#${idx + 1}`}" (${vRow.stockRows.length} baris):`}
@@ -7401,7 +7403,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     <button
                                       type="button"
                                       onClick={() => handleAddVariantStockRow(vRow.id)}
-                                      className="px-3 py-1 rounded-lg bg-white border border-zinc-300 hover:border-zinc-950 font-mono-code text-[11px] text-zinc-900 cursor-pointer lowercase whitespace-nowrap"
+                                      className="px-3 py-1 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 font-mono-code text-[11px] text-zinc-900 dark:text-zinc-100 cursor-pointer lowercase whitespace-nowrap transition-colors"
                                     >
                                       + tambah{' '}
                                       {newProdDeliveryType === 'link'
@@ -7417,9 +7419,9 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                       {vRow.stockRows.map((sRow, sIdx) => (
                                         <div
                                           key={sRow.rowId}
-                                          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white p-2.5 rounded-xl border border-zinc-200"
+                                          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white dark:bg-zinc-950 p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800"
                                         >
-                                          <span className="font-mono-code text-[11px] text-zinc-400 w-7 shrink-0">
+                                          <span className="font-mono-code text-[11px] text-zinc-400 dark:text-zinc-500 w-7 shrink-0">
                                             #{sIdx + 1}
                                           </span>
                                           {newProdDeliveryType === 'account' ? (
@@ -7436,7 +7438,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                                   )
                                                 }
                                                 placeholder="Email / Username Akun"
-                                                className="flex-1 px-3 py-1.5 rounded-lg border border-zinc-300 text-xs focus:outline-none focus:border-zinc-950"
+                                                className="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 text-xs focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                               />
                                               <input
                                                 type="text"
@@ -7450,7 +7452,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                                   )
                                                 }
                                                 placeholder="Password Akun"
-                                                className="flex-1 px-3 py-1.5 rounded-lg border border-zinc-300 text-xs focus:outline-none focus:border-zinc-950"
+                                                className="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 text-xs focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                               />
                                             </>
                                           ) : newProdDeliveryType === 'link' ? (
@@ -7467,10 +7469,10 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                                   )
                                                 }
                                                 placeholder="Link Invite / Tautan Akses (https://...)"
-                                                className="flex-[2] px-3 py-1.5 rounded-lg border border-zinc-300 font-mono-code text-xs focus:outline-none focus:border-zinc-950"
+                                                className="flex-[2] px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 font-mono-code text-xs focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                               />
                                               <div className="flex items-center gap-1.5 shrink-0">
-                                                <span className="text-[11px] font-mono-code text-zinc-500">
+                                                <span className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400">
                                                   Stok:
                                                 </span>
                                                 <input
@@ -7487,7 +7489,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                                     )
                                                   }
                                                   placeholder="300"
-                                                  className="w-24 px-2.5 py-1.5 rounded-lg border border-zinc-300 font-mono-code font-semibold text-xs focus:outline-none focus:border-zinc-950 tabular-nums"
+                                                  className="w-24 px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 font-mono-code font-semibold text-xs focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300 tabular-nums"
                                                 />
                                               </div>
                                             </>
@@ -7504,7 +7506,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                                 )
                                               }
                                               placeholder="Kode Redeem / Voucher / License Key"
-                                              className="flex-[2] px-3 py-1.5 rounded-lg border border-zinc-300 font-mono-code text-xs focus:outline-none focus:border-zinc-950"
+                                              className="flex-[2] px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 font-mono-code text-xs focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                             />
                                           )}
                                           <input
@@ -7519,14 +7521,14 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                               )
                                             }
                                             placeholder="Catatan / PIN (Opsional)"
-                                            className="flex-1 px-3 py-1.5 rounded-lg border border-zinc-300 text-xs focus:outline-none focus:border-zinc-950"
+                                            className="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 text-xs focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                           />
                                           <button
                                             type="button"
                                             onClick={() =>
                                               handleRemoveVariantStockRow(vRow.id, sRow.rowId)
                                             }
-                                            className="px-2 py-1 text-red-600 hover:text-red-800 cursor-pointer self-end sm:self-center"
+                                            className="px-2 py-1 text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 cursor-pointer self-end sm:self-center"
                                             title="Hapus baris"
                                           >
                                             <Trash2 size={14} />
@@ -7548,8 +7550,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     <div
                       className={`p-3.5 rounded-xl border text-xs font-medium ${
                         adminFormFeedback.type === 'success'
-                          ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                          : 'bg-red-50 border-red-300 text-red-900'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800/70 text-emerald-900 dark:text-emerald-300'
+                          : 'bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800/70 text-red-900 dark:text-red-300'
                       }`}
                     >
                       {adminFormFeedback.text}
@@ -7560,7 +7562,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     <button
                       type="submit"
                       disabled={isSavingProduct}
-                      className="px-6 py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-mono-code text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                      className="px-6 py-3 rounded-xl bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-mono-code text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-colors"
                     >
                       {isSavingProduct
                         ? 'Menyimpan Produk & Stok...'
@@ -7574,7 +7576,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         handleCancelEditProduct();
                         navigateStorePath('/store/dashboard');
                       }}
-                      className="px-5 py-3 rounded-xl border border-zinc-300 hover:border-zinc-950 text-zinc-700 font-mono-code text-xs uppercase tracking-wider cursor-pointer"
+                      className="px-5 py-3 rounded-xl border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-zinc-700 dark:text-zinc-300 font-mono-code text-xs uppercase tracking-wider cursor-pointer transition-colors"
                     >
                       Batal &amp; Kembali
                     </button>
@@ -7591,11 +7593,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
         {storeLocation.routePage === 'promo' && (
           <div className="space-y-6">
             {!currentUser || !adminMode ? (
-              <div className="bg-white border border-zinc-200/90 rounded-2xl p-10 text-center space-y-4">
-                <div className="text-base font-medium text-zinc-950">
+              <div className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-10 text-center space-y-4 transition-colors">
+                <div className="text-base font-medium text-zinc-950 dark:text-zinc-50">
                   Akses Terbatas — Khusus Administrator (/promo)
                 </div>
-                <p className="text-xs text-zinc-500 max-w-md mx-auto">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
                   Silakan masuk menggunakan akun Google Administrator untuk menambah, mengubah, atau menghapus kode promo toko.
                 </p>
                 <div className="flex items-center justify-center gap-3">
@@ -7603,7 +7605,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     <button
                       type="button"
                       onClick={handleLogin}
-                      className="px-5 py-2.5 rounded-lg bg-zinc-950 text-white text-xs font-mono-code cursor-pointer lowercase"
+                      className="px-5 py-2.5 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-mono-code cursor-pointer lowercase transition-colors"
                     >
                       masuk dengan google
                     </button>
@@ -7611,7 +7613,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   <button
                     type="button"
                     onClick={() => navigateStorePath('/store')}
-                    className="px-5 py-2.5 rounded-lg border border-zinc-300 text-zinc-700 text-xs font-mono-code cursor-pointer lowercase"
+                    className="px-5 py-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-zinc-700 dark:text-zinc-300 text-xs font-mono-code cursor-pointer lowercase transition-colors"
                   >
                     kembali ke katalog
                   </button>
@@ -7620,21 +7622,21 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
             ) : (
               <div className="space-y-6">
                 {/* Header */}
-                <div className="bg-white border border-zinc-200/90 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
                   <div className="space-y-1.5">
                     <button
                       type="button"
                       onClick={() => navigateStorePath('/store/dashboard')}
-                      className="inline-flex items-center gap-1.5 text-xs font-mono-code text-zinc-500 hover:text-zinc-950 cursor-pointer lowercase"
+                      className="inline-flex items-center gap-1.5 text-xs font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer lowercase transition-colors"
                     >
                       <ArrowLeft size={13} />
                       <span>kembali ke dashboard admin</span>
                     </button>
-                    <h2 className="text-2xl font-medium tracking-tight text-zinc-950">
+                    <h2 className="text-2xl font-medium tracking-tight text-zinc-950 dark:text-zinc-50">
                       Kelola Kode Promo &amp; Voucher (/promo)
                     </h2>
-                    <p className="text-xs text-zinc-500">
-                      Semua kode promo aktif di sini otomatis bisa dipakai pembeli di halaman <span className="font-mono-code text-zinc-800">/cart</span>.
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                      Semua kode promo aktif di sini otomatis bisa dipakai pembeli di halaman <span className="font-mono-code text-zinc-800 dark:text-zinc-200">/cart</span>.
                     </p>
                   </div>
                   {storePromos.length === 0 && (
@@ -7642,7 +7644,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       type="button"
                       onClick={handleSeedStarterPromos}
                       disabled={isSavingPromo}
-                      className="px-4 py-2.5 rounded-lg border border-zinc-300 hover:border-zinc-950 text-xs font-mono-code text-zinc-800 cursor-pointer lowercase whitespace-nowrap disabled:opacity-50"
+                      className="px-4 py-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-xs font-mono-code text-zinc-800 dark:text-zinc-200 cursor-pointer lowercase whitespace-nowrap disabled:opacity-50 transition-colors"
                     >
                       + muat 2 promo starter (HEMAT10 &amp; POTONGAN5K)
                     </button>
@@ -7652,9 +7654,9 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                 {/* Main Split: Form + Promo Cards List */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                   {/* Left: Create / Update Form */}
-                  <div className="lg:col-span-5 bg-white border border-zinc-200/90 rounded-2xl p-6 space-y-5">
-                    <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
-                      <h3 className="text-base font-semibold text-zinc-950">
+                  <div className="lg:col-span-5 bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 space-y-5 transition-colors">
+                    <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
+                      <h3 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
                         {editingPromoId
                           ? `Edit Kode Promo (${promoCodeForm})`
                           : 'Buat Kode Promo Baru'}
@@ -7663,7 +7665,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         <button
                           type="button"
                           onClick={handleResetPromoForm}
-                          className="text-xs font-mono-code text-zinc-500 hover:text-zinc-950 underline cursor-pointer lowercase"
+                          className="text-xs font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 underline cursor-pointer lowercase"
                         >
                           batal edit
                         </button>
@@ -7672,7 +7674,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                     <form onSubmit={handleSavePromo} className="space-y-4 text-xs">
                       <div>
-                        <label className="block text-zinc-700 font-medium mb-1">
+                        <label className="block text-zinc-700 dark:text-zinc-300 font-medium mb-1">
                           Kode Promo * (Huruf Kapital / Angka)
                         </label>
                         <input
@@ -7682,12 +7684,12 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           value={promoCodeForm}
                           onChange={(e) => setPromoCodeForm(e.target.value.toUpperCase())}
                           placeholder="HEMAT20 / WEEKEND5K"
-                          className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 font-mono-code uppercase focus:outline-none focus:border-zinc-950"
+                          className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 font-mono-code uppercase focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-zinc-700 font-medium mb-1">
+                        <label className="block text-zinc-700 dark:text-zinc-300 font-medium mb-1">
                           Judul Singkat Promo
                         </label>
                         <input
@@ -7696,13 +7698,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           value={promoTitleForm}
                           onChange={(e) => setPromoTitleForm(e.target.value)}
                           placeholder="Diskon Akhir Pekan 20%"
-                          className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 focus:outline-none focus:border-zinc-950"
+                          className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                         />
                       </div>
 
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-zinc-700 font-medium mb-1">
+                          <label className="block text-zinc-700 dark:text-zinc-300 font-medium mb-1">
                             Tipe Potongan *
                           </label>
                           <select
@@ -7712,7 +7714,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 e.target.value === 'fixed' ? 'fixed' : 'percent'
                               )
                             }
-                            className="w-full px-3 py-2.5 rounded-lg border border-zinc-300 bg-white focus:outline-none focus:border-zinc-950"
+                            className="w-full px-3 py-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                           >
                             <option value="percent">Persentase (%)</option>
                             <option value="fixed">Nominal Tetap (IDR)</option>
@@ -7720,7 +7722,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         </div>
 
                         <div>
-                          <label className="block text-zinc-700 font-medium mb-1">
+                          <label className="block text-zinc-700 dark:text-zinc-300 font-medium mb-1">
                             {promoDiscountTypeForm === 'percent'
                               ? 'Nilai Diskon (%) *'
                               : 'Nominal Potongan (Rp) *'}
@@ -7732,13 +7734,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             max={promoDiscountTypeForm === 'percent' ? 95 : 10000000}
                             value={promoDiscountValueForm}
                             onChange={(e) => setPromoDiscountValueForm(e.target.value)}
-                            className="w-full px-3 py-2.5 rounded-lg border border-zinc-300 focus:outline-none focus:border-zinc-950"
+                            className="w-full px-3 py-2.5 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-zinc-700 font-medium mb-1">
+                        <label className="block text-zinc-700 dark:text-zinc-300 font-medium mb-1">
                           Minimal Pembelian (IDR, 0 = Tanpa Minimum)
                         </label>
                         <input
@@ -7747,13 +7749,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           value={promoMinPurchaseForm}
                           onChange={(e) => setPromoMinPurchaseForm(e.target.value)}
                           placeholder="0"
-                          className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 focus:outline-none focus:border-zinc-950"
+                          className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                         />
                       </div>
 
                       {/* Syarat & Ketentuan Promo */}
-                      <div className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/60 space-y-4">
-                        <div className="text-xs font-semibold text-zinc-950">
+                      <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/60 space-y-4">
+                        <div className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
                           Syarat &amp; Batasan Promo (Opsional)
                         </div>
 
@@ -7763,13 +7765,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                             type="checkbox"
                             checked={promoWeekendOnlyForm}
                             onChange={(e) => setPromoWeekendOnlyForm(e.target.checked)}
-                            className="w-4 h-4 mt-0.5 accent-zinc-950"
+                            className="w-4 h-4 mt-0.5 accent-zinc-950 dark:accent-white"
                           />
                           <div>
-                            <span className="text-zinc-800 font-medium block">
+                            <span className="text-zinc-800 dark:text-zinc-200 font-medium block">
                               Khusus Weekend (Sabtu &amp; Minggu)
                             </span>
-                            <span className="text-[11px] text-zinc-500">
+                            <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                               Promo hanya bisa digunakan saat akhir pekan.
                             </span>
                           </div>
@@ -7782,13 +7784,13 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               type="checkbox"
                               checked={promoNewUserOnlyForm}
                               onChange={(e) => setPromoNewUserOnlyForm(e.target.checked)}
-                              className="w-4 h-4 mt-0.5 accent-zinc-950"
+                              className="w-4 h-4 mt-0.5 accent-zinc-950 dark:accent-white"
                             />
                             <div>
-                              <span className="text-zinc-800 font-medium block">
+                              <span className="text-zinc-800 dark:text-zinc-200 font-medium block">
                                 Khusus Pengguna Baru
                               </span>
-                              <span className="text-[11px] text-zinc-500">
+                              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                                 Hanya berlaku bagi akun yang belum pernah bertransaksi.
                               </span>
                             </div>
@@ -7796,7 +7798,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
 
                           {promoNewUserOnlyForm && (
                             <div className="pl-6">
-                              <label className="block text-[11px] text-zinc-700 font-medium mb-1">
+                              <label className="block text-[11px] text-zinc-700 dark:text-zinc-300 font-medium mb-1">
                                 Berlaku selama berapa jam sejak akun terdaftar (0 = tanpa batas jam)
                               </label>
                               <div className="flex items-center gap-2">
@@ -7807,9 +7809,9 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   value={promoNewUserWindowHoursForm}
                                   onChange={(e) => setPromoNewUserWindowHoursForm(e.target.value)}
                                   placeholder="24"
-                                  className="w-28 px-3 py-2 rounded-lg border border-zinc-300 bg-white focus:outline-none focus:border-zinc-950"
+                                  className="w-28 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300"
                                 />
-                                <span className="text-[11px] text-zinc-500 font-mono-code">
+                                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono-code">
                                   jam (contoh: 24, 48, 72)
                                 </span>
                               </div>
@@ -7820,14 +7822,14 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         {/* 3. Metode Pembayaran Tertentu */}
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-medium text-zinc-800">
+                            <span className="text-[11px] font-medium text-zinc-800 dark:text-zinc-200">
                               Metode Pembayaran Tertentu
                             </span>
                             {promoAllowedPaymentMethodsForm.length > 0 && (
                               <button
                                 type="button"
                                 onClick={() => setPromoAllowedPaymentMethodsForm([])}
-                                className="text-[11px] font-mono-code text-zinc-500 hover:text-zinc-950 underline cursor-pointer lowercase"
+                                className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 underline cursor-pointer lowercase"
                               >
                                 semua metode
                               </button>
@@ -7843,8 +7845,8 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   onClick={() => handleTogglePromoPaymentMethod(pm.id)}
                                   className={`px-3 py-1.5 rounded-lg text-[11px] font-mono-code border transition-colors cursor-pointer ${
                                     picked
-                                      ? 'bg-zinc-950 text-white border-zinc-950'
-                                      : 'bg-white text-zinc-700 border-zinc-300 hover:border-zinc-500'
+                                      ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 border-zinc-950 dark:border-white'
+                                      : 'bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700 hover:border-zinc-500 dark:hover:border-zinc-400'
                                   }`}
                                 >
                                   {picked ? `✓ ${pm.shortLabel}` : pm.shortLabel}
@@ -7852,7 +7854,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               );
                             })}
                           </div>
-                          <div className="text-[11px] text-zinc-500">
+                          <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                             {promoAllowedPaymentMethodsForm.length === 0
                               ? 'Kosong = berlaku untuk semua metode pembayaran.'
                               : `Hanya berlaku untuk: ${promoAllowedPaymentMethodsForm.join(', ')}`}
@@ -7862,42 +7864,42 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                         {/* 4. Produk Tertentu */}
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-medium text-zinc-800">
+                            <span className="text-[11px] font-medium text-zinc-800 dark:text-zinc-200">
                               Berlaku Pada Produk Tertentu ({promoAllowedProductIdsForm.length} dipilih)
                             </span>
                             {promoAllowedProductIdsForm.length > 0 && (
                               <button
                                 type="button"
                                 onClick={() => setPromoAllowedProductIdsForm([])}
-                                className="text-[11px] font-mono-code text-zinc-500 hover:text-zinc-950 underline cursor-pointer lowercase"
+                                className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 underline cursor-pointer lowercase"
                               >
                                 semua produk
                               </button>
                             )}
                           </div>
                           {products.length === 0 ? (
-                            <div className="text-[11px] text-zinc-400">
+                            <div className="text-[11px] text-zinc-400 dark:text-zinc-500">
                               Belum ada produk di katalog.
                             </div>
                           ) : (
-                            <div className="max-h-36 overflow-y-auto border border-zinc-200 rounded-lg bg-white divide-y divide-zinc-100">
+                            <div className="max-h-36 overflow-y-auto border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-zinc-950 divide-y divide-zinc-100 dark:divide-zinc-800">
                               {products.map((prod) => {
                                 const picked = promoAllowedProductIdsForm.includes(prod.id);
                                 return (
                                   <label
                                     key={prod.id}
-                                    className="flex items-center gap-2.5 px-3 py-2 cursor-pointer hover:bg-zinc-50 select-none"
+                                    className="flex items-center gap-2.5 px-3 py-2 cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900 select-none"
                                   >
                                     <input
                                       type="checkbox"
                                       checked={picked}
                                       onChange={() => handleTogglePromoProduct(prod.id)}
-                                      className="w-3.5 h-3.5 accent-zinc-950"
+                                      className="w-3.5 h-3.5 accent-zinc-950 dark:accent-white"
                                     />
-                                    <span className="text-[11px] text-zinc-800 font-medium truncate flex-1">
+                                    <span className="text-[11px] text-zinc-800 dark:text-zinc-200 font-medium truncate flex-1">
                                       {prod.title}
                                     </span>
-                                    <span className="text-[10px] font-mono-code text-zinc-400 shrink-0">
+                                    <span className="text-[10px] font-mono-code text-zinc-400 dark:text-zinc-500 shrink-0">
                                       {prod.category}
                                     </span>
                                   </label>
@@ -7905,7 +7907,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               })}
                             </div>
                           )}
-                          <div className="text-[11px] text-zinc-500">
+                          <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                             {promoAllowedProductIdsForm.length === 0
                               ? 'Kosong = berlaku untuk semua produk.'
                               : `Dibatasi untuk ${promoAllowedProductIdsForm.length} produk terpilih.`}
@@ -7914,7 +7916,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       </div>
 
                       <div>
-                        <label className="block text-zinc-700 font-medium mb-1">
+                        <label className="block text-zinc-700 dark:text-zinc-300 font-medium mb-1">
                           Deskripsi Ketentuan Promo
                         </label>
                         <textarea
@@ -7923,7 +7925,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           value={promoDescForm}
                           onChange={(e) => setPromoDescForm(e.target.value)}
                           placeholder="Berlaku untuk seluruh produk digital di Digital Store..."
-                          className="w-full p-3 rounded-lg border border-zinc-300 focus:outline-none focus:border-zinc-950 leading-relaxed"
+                          className="w-full p-3 rounded-lg bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-300 leading-relaxed"
                         />
                       </div>
 
@@ -7932,9 +7934,9 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                           type="checkbox"
                           checked={promoIsActiveForm}
                           onChange={(e) => setPromoIsActiveForm(e.target.checked)}
-                          className="w-4 h-4 accent-zinc-950"
+                          className="w-4 h-4 accent-zinc-950 dark:accent-white"
                         />
-                        <span className="text-zinc-800 font-medium">
+                        <span className="text-zinc-800 dark:text-zinc-200 font-medium">
                           Aktifkan promo langsung untuk halaman checkout
                         </span>
                       </label>
@@ -7942,7 +7944,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       <button
                         type="submit"
                         disabled={isSavingPromo}
-                        className="w-full py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-mono-code text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                        className="w-full py-3 rounded-xl bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-mono-code text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-colors"
                       >
                         {isSavingPromo
                           ? 'Menyimpan Promo...'
@@ -7954,22 +7956,22 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   </div>
 
                   {/* Right: Promo Codes List */}
-                  <div className="lg:col-span-7 bg-white border border-zinc-200/90 rounded-2xl p-6 space-y-5">
-                    <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
-                      <h3 className="text-base font-semibold text-zinc-950">
+                  <div className="lg:col-span-7 bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 space-y-5 transition-colors">
+                    <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
+                      <h3 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
                         Daftar Kode Promo Tersimpan ({storePromos.length})
                       </h3>
-                      <span className="text-xs font-mono-code text-zinc-400">
+                      <span className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500">
                         {activeStorePromos.length} aktif
                       </span>
                     </div>
 
                     {storePromos.length === 0 ? (
-                      <div className="py-12 border border-dashed border-zinc-300 rounded-xl p-6 text-center space-y-3">
-                        <div className="text-sm font-medium text-zinc-900">
+                      <div className="py-12 border border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl p-6 text-center space-y-3">
+                        <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                           Belum ada kode promo di toko.
                         </div>
-                        <p className="text-xs text-zinc-500 max-w-md mx-auto">
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
                           Buat kode promo melalui form di samping agar pembeli bisa mengklaim potongan harga di halaman /cart.
                         </p>
                       </div>
@@ -7982,32 +7984,32 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                               key={promo.id}
                               className={`p-5 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                                 editingPromoId === promo.id
-                                  ? 'border-zinc-950 bg-zinc-50'
-                                  : 'border-zinc-200 bg-white'
+                                  ? 'border-zinc-950 dark:border-white bg-zinc-50 dark:bg-zinc-900'
+                                  : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181c]'
                               }`}
                             >
                               <div className="space-y-2 min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="px-2.5 py-1 rounded-md bg-zinc-950 text-white font-mono-code text-xs font-semibold">
+                                  <span className="px-2.5 py-1 rounded-md bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-mono-code text-xs font-semibold">
                                     {promo.code}
                                   </span>
-                                  <span className="px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono-code text-[11px] font-medium">
+                                  <span className="px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 font-mono-code text-[11px] font-medium">
                                     {promo.discountType === 'percent'
                                       ? `Diskon ${promo.discountValue}%`
                                       : `Potongan ${formatRupiah(promo.discountValue)}`}
                                   </span>
                                   <span
                                     className={`text-[11px] font-mono-code ${
-                                      promo.isActive ? 'text-emerald-700' : 'text-zinc-400'
+                                      promo.isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400 dark:text-zinc-500'
                                     }`}
                                   >
                                     {promo.isActive ? '● aktif' : '○ nonaktif'}
                                   </span>
                                 </div>
-                                <div className="text-sm font-medium text-zinc-950">
+                                <div className="text-sm font-medium text-zinc-950 dark:text-zinc-100">
                                   {promo.title}
                                 </div>
-                                <p className="text-xs text-zinc-500 leading-relaxed">
+                                <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
                                   {promo.description}
                                 </p>
                                 {conditionTags.length > 0 && (
@@ -8015,7 +8017,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                     {conditionTags.map((tag) => (
                                       <span
                                         key={tag}
-                                        className="px-2.5 py-0.5 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] text-zinc-700"
+                                        className="px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-[11px] text-zinc-700 dark:text-zinc-300"
                                       >
                                         {tag}
                                       </span>
@@ -8028,14 +8030,14 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 <button
                                   type="button"
                                   onClick={() => handleTogglePromoActive(promo)}
-                                  className="px-3 py-1.5 rounded-lg border border-zinc-200 hover:border-zinc-950 text-xs font-mono-code text-zinc-700 cursor-pointer lowercase whitespace-nowrap"
+                                  className="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-xs font-mono-code text-zinc-700 dark:text-zinc-300 cursor-pointer lowercase whitespace-nowrap transition-colors"
                                 >
                                   {promo.isActive ? 'nonaktifkan' : 'aktifkan'}
                                 </button>
                               <button
                                 type="button"
                                 onClick={() => handleStartEditPromo(promo)}
-                                className="px-3 py-1.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap"
+                                className="px-3 py-1.5 rounded-lg bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap transition-colors"
                               >
                                 edit
                               </button>
@@ -8052,7 +8054,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeletePromoId(null)}
-                                    className="px-2.5 py-1.5 rounded-lg border border-zinc-300 text-zinc-600 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap"
+                                    className="px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap"
                                   >
                                     batal
                                   </button>
@@ -8061,7 +8063,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeletePromoId(promo.id)}
-                                  className="px-3 py-1.5 rounded-lg border border-red-200 hover:border-red-600 text-red-600 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap"
+                                  className="px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-900/70 hover:border-red-600 dark:hover:border-red-500 text-red-600 dark:text-red-400 text-xs font-mono-code cursor-pointer lowercase whitespace-nowrap transition-colors"
                                 >
                                   hapus
                                 </button>
@@ -8083,7 +8085,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
       {/* Mandatory Login Overlay Modal when guest tries to buy / checkout */}
       {loginPromptAction && (
         <div
-          className="fixed inset-0 z-50 bg-zinc-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-zinc-950/60 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => {
             if (!isSigningInFromModal) {
               setLoginPromptAction(null);
@@ -8092,11 +8094,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
           }}
         >
           <div
-            className="bg-white border border-zinc-200 rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-xl space-y-5"
+            className="bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-xl space-y-5 transition-colors"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
-              <div className="w-11 h-11 rounded-xl bg-zinc-950 text-white flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center shrink-0">
                 <Lock size={20} />
               </div>
               <button
@@ -8107,17 +8109,17 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   setPendingRestockProduct(null);
                 }}
                 aria-label="Tutup modal login"
-                className="w-8 h-8 rounded-lg border border-zinc-200 text-zinc-500 hover:text-zinc-950 hover:border-zinc-950 flex items-center justify-center cursor-pointer disabled:opacity-40"
+                className="w-8 h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:border-zinc-950 dark:hover:border-zinc-300 flex items-center justify-center cursor-pointer disabled:opacity-40 transition-colors"
               >
                 <X size={16} />
               </button>
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-zinc-950">
+              <h3 className="text-lg font-semibold text-zinc-950 dark:text-zinc-50">
                 Masuk Diperlukan untuk Melanjutkan Pembelian
               </h3>
-              <p className="text-xs sm:text-sm text-zinc-600 font-light leading-relaxed">
+              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 font-light leading-relaxed">
                 {loginPromptAction === 'restock_alert'
                   ? 'Silakan masuk dengan akun Google Anda agar kami dapat menyimpan langganan notifikasi restock produk ini.'
                   : 'Anda wajib masuk dengan akun Google terlebih dahulu sebelum membeli, agar invoice, kredensial produk otomatis, dan klaim garansi tersimpan aman ke akun Anda.'}
@@ -8125,19 +8127,19 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
             </div>
 
             {(selectedProduct || activeProduct) && loginPromptAction !== 'restock_alert' && (
-              <div className="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-between gap-3 text-xs">
+              <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 text-xs">
                 <div className="min-w-0">
-                  <div className="font-semibold text-zinc-950 truncate">
+                  <div className="font-semibold text-zinc-950 dark:text-zinc-100 truncate">
                     {(selectedProduct || activeProduct)?.title}
                   </div>
                   {selectedVariant && (
-                    <div className="text-[11px] text-zinc-500 truncate mt-0.5">
+                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                       {selectedVariant.label} · {selectedVariant.durationLabel}
                     </div>
                   )}
                 </div>
                 {selectedVariant && (
-                  <span className="font-mono-code font-semibold text-zinc-950 shrink-0 tabular-nums">
+                  <span className="font-mono-code font-semibold text-zinc-950 dark:text-zinc-100 shrink-0 tabular-nums">
                     {formatRupiah(selectedVariant.price)}
                   </span>
                 )}
@@ -8149,7 +8151,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                 type="button"
                 onClick={handleConfirmLoginFromOverlay}
                 disabled={isSigningInFromModal}
-                className="flex-1 py-3 px-4 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-mono-code uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+                className="flex-1 py-3 px-4 rounded-xl bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-mono-code uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
               >
                 {isSigningInFromModal ? 'Membuka Login Google...' : 'Masuk dengan Google'}
               </button>
@@ -8160,7 +8162,7 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                   setLoginPromptAction(null);
                   setPendingRestockProduct(null);
                 }}
-                className="py-3 px-4 rounded-xl border border-zinc-200 hover:border-zinc-950 text-zinc-700 text-xs font-mono-code lowercase transition-colors cursor-pointer disabled:opacity-40"
+                className="py-3 px-4 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-zinc-300 text-zinc-700 dark:text-zinc-300 text-xs font-mono-code lowercase transition-colors cursor-pointer disabled:opacity-40"
               >
                 nanti saja
               </button>
