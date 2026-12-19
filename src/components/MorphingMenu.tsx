@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sun, Moon, Monitor } from 'lucide-react';
+import { Sun, Moon, Monitor, Award } from 'lucide-react';
 import { Language } from '../types';
 import { uiSfx } from '../utils/audio';
 import { ThemeMode } from '../utils/theme';
@@ -23,6 +23,9 @@ interface Props {
   isStoreActive?: boolean;
   onScrollTo: (id: string) => void;
   menuLabel: string;
+  unlockedBadgeCount?: number;
+  totalBadgeCount?: number;
+  onOpenSecretBadges?: () => void;
 }
 
 const EXTREME_FAST_TO_SLOW = [0.0, 0.98, 0.02, 1.0] as const;
@@ -174,6 +177,9 @@ export const MorphingMenu: React.FC<Props> = ({
   isStoreActive = false,
   onScrollTo,
   menuLabel,
+  unlockedBadgeCount = 0,
+  totalBadgeCount = 3,
+  onOpenSecretBadges,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
@@ -460,6 +466,29 @@ export const MorphingMenu: React.FC<Props> = ({
                     );
                   })}
                 </div>
+              )}
+
+              {/* Secret Badges Trigger (appears after discovering at least one easter egg) */}
+              {unlockedBadgeCount > 0 && onOpenSecretBadges && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    uiSfx.playClick();
+                    setIsOpen(false);
+                    onOpenSecretBadges();
+                  }}
+                  onMouseEnter={() => uiSfx.playHover()}
+                  className="mb-3 w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[8px] border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-[11px] font-mono-code text-emerald-300 transition-colors cursor-pointer lowercase"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <Award size={12} aria-hidden="true" />
+                    <span>{lang === 'id' ? 'secret badge' : lang === 'de' ? 'geheime abzeichen' : lang === 'ja' ? 'シークレットバッジ' : 'secret badges'}</span>
+                  </span>
+                  <span className="tabular-nums">
+                    {unlockedBadgeCount}/{totalBadgeCount}
+                  </span>
+                </button>
               )}
 
               {/* Bottom Row: [jason]  |  instagram  github */}

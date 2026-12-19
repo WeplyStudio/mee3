@@ -31,6 +31,7 @@ import {
 import QRCode from 'qrcode';
 import { Language } from '../types';
 import { uiSfx } from '../utils/audio';
+import { SecretBadgesPanel } from './SecretBadgesPanel';
 import {
   auth,
   User,
@@ -400,7 +401,7 @@ const ProductBrandIcon: React.FC<{
   );
 };
 
-export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
+export const StorePage: React.FC<StorePageProps> = ({ lang = 'id', onNavigateHome }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(() => auth.currentUser);
   const [authReady, setAuthReady] = useState<boolean>(false);
 
@@ -5965,6 +5966,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                     </div>
                   )}
                 </div>
+
+                {/* Secret Badges Collection */}
+                <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800">
+                  <SecretBadgesPanel lang={lang} />
+                </div>
               </div>
             ) : (
               /* ADMIN DASHBOARD (/store/dashboard for Admin) */
@@ -6009,6 +6015,11 @@ export const StorePage: React.FC<StorePageProps> = ({ onNavigateHome }) => {
                       <span>buat produk baru</span>
                     </button>
                   </div>
+                </div>
+
+                {/* Secret Badges Collection (Admin View) */}
+                <div className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 transition-colors">
+                  <SecretBadgesPanel lang={lang} />
                 </div>
 
                 {/* ========================================================= */}

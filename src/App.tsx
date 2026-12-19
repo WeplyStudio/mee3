@@ -28,7 +28,18 @@ import { AskTheCloud } from './components/AskTheCloud';
 import { GsapGlobalAnimator } from './components/GsapGlobalAnimator';
 import { NusantaraGlobeSection } from './components/NusantaraGlobeSection';
 import { ambientSound, setupGlobalUISFX, uiSfx } from './utils/audio';
-import { useThemeMode } from './utils/theme';
+import { applyThemeToDocument, resolveThemeMode, ThemeMode, useThemeMode } from './utils/theme';
+import {
+  printConsoleEasterEgg,
+  SECRET_BADGE_UNLOCKED_EVENT,
+  SecretBadgeId,
+  SPIN_SEQUENCE,
+  THEME_GLITCH_DURATION_MS,
+  THEME_GLITCH_THRESHOLD,
+  THEME_GLITCH_WINDOW_MS,
+  useSecretBadges,
+} from './utils/easterEggs';
+import { EasterEggOverlay, EasterEggPopupState } from './components/EasterEggOverlay';
 import { Language, Project } from './types';
 
 import { AboutMePage } from './components/AboutMePage';
@@ -239,10 +250,193 @@ export default function App() {
     };
   }, []);
 
-  // Initialize uisfx global audio handlers
+  // Initialize uisfx global audio handlers & print console ASCII art easter egg
   useEffect(() => {
     setupGlobalUISFX();
+    printConsoleEasterEgg();
   }, []);
+
+  // Secret Badges & Easter Eggs state
+  const { unlockedBadges, unlockedCount, totalCount, unlockBadge } = useSecretBadges();
+  const [isThemeGlitching, setIsThemeGlitching] = useState<boolean>(false);
+  const [isSpinMode, setIsSpinMode] = useState<boolean>(false);
+  const [easterEggPopup, setEasterEggPopup] = useState<EasterEggPopupState>(null);
+  const [isSecretBadgesOpen, setIsSecretBadgesOpen] = useState<boolean>(false);
+
+  const themeSwitchTimestampsRef = useRef<number[]>([]);
+  const themeGlitchIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const themeGlitchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const themeModeRef = useRef<ThemeMode>(themeMode);
+  const isThemeGlitchingRef = useRef<boolean>(false);
+  const isSpinModeRef = useRef<boolean>(false);
+  const arrowBufferRef = useRef<string[]>([]);
+  const stopBufferRef = useRef<string>('');
+
+  useEffect(() => {
+    themeModeRef.current = themeMode;
+  }, [themeMode]);
+
+  useEffect(() => {
+    isThemeGlitchingRef.current = isThemeGlitching;
+  }, [isThemeGlitching]);
+
+  useEffect(() => {
+    isSpinModeRef.current = isSpinMode;
+    if (typeof document === 'undefined') return;
+    const prevHtmlOverflowX = document.documentElement.style.overflowX;
+    const prevBodyOverflowX = document.body.style.overflowX;
+    if (isSpinMode) {
+      document.documentElement.style.overflowX = 'hidden';
+      document.body.style.overflowX = 'hidden';
+    } else {
+      document.documentElement.style.overflowX = '';
+      document.body.style.overflowX = '';
+    }
+    return () => {
+      document.documentElement.style.overflowX = prevHtmlOverflowX;
+      document.body.style.overflowX = prevBodyOverflowX;
+    };
+  }, [isSpinMode]);
+
+  useEffect(() => {
+    return () => {
+      if (themeGlitchIntervalRef.current) clearInterval(themeGlitchIntervalRef.current);
+      if (themeGlitchTimeoutRef.current) clearTimeout(themeGlitchTimeoutRef.current);
+    };
+  }, []);
+
+  // Listen for console badge claim event (triggered by typing jayss.claim() in DevTools)
+  useEffect(() => {
+    const handleBadgeUnlocked = (e: Event) => {
+      const detail = (e as CustomEvent<{ id?: SecretBadgeId }>).detail;
+      if (detail?.id === 'console_snooper') {
+        try {
+          uiSfx.playSwitch();
+        } catch {}
+        setEasterEggPopup({ type: 'console-unlocked', newlyUnlocked: true });
+      }
+    };
+    window.addEventListener(SECRET_BADGE_UNLOCKED_EVENT, handleBadgeUnlocked);
+    return () => window.removeEventListener(SECRET_BADGE_UNLOCKED_EVENT, handleBadgeUnlocked);
+  }, []);
+
+  const triggerThemeGlitch = useCallback(() => {
+    if (isThemeGlitchingRef.current) return;
+    setIsThemeGlitching(true);
+    isThemeGlitchingRef.current = true;
+    const newlyUnlocked = unlockBadge('theme_breaker');
+    setEasterEggPopup({ type: 'theme-glitch', newlyUnlocked });
+
+    try {
+      uiSfx.playSwitch();
+    } catch {}
+
+    let flipDark = resolveThemeMode(themeModeRef.current) !== 'dark';
+    applyThemeToDocument(flipDark ? 'dark' : 'light');
+
+    if (themeGlitchIntervalRef.current) clearInterval(themeGlitchIntervalRef.current);
+    if (themeGlitchTimeoutRef.current) clearTimeout(themeGlitchTimeoutRef.current);
+
+    themeGlitchIntervalRef.current = setInterval(() => {
+      flipDark = !flipDark;
+      applyThemeToDocument(flipDark ? 'dark' : 'light');
+    }, 95);
+
+    themeGlitchTimeoutRef.current = setTimeout(() => {
+      if (themeGlitchIntervalRef.current) {
+        clearInterval(themeGlitchIntervalRef.current);
+        themeGlitchIntervalRef.current = null;
+      }
+      themeGlitchTimeoutRef.current = null;
+      applyThemeToDocument(resolveThemeMode(themeModeRef.current));
+      setIsThemeGlitching(false);
+      isThemeGlitchingRef.current = false;
+      try {
+        uiSfx.playPop();
+      } catch {}
+    }, THEME_GLITCH_DURATION_MS);
+  }, [unlockBadge]);
+
+  const handleThemeChangeWithEgg = useCallback(
+    (nextMode: ThemeMode) => {
+      const prevMode = themeModeRef.current;
+      setThemeMode(nextMode);
+      if (nextMode === prevMode || isThemeGlitchingRef.current) return;
+
+      const now = Date.now();
+      const recent = themeSwitchTimestampsRef.current.filter(
+        (ts) => now - ts <= THEME_GLITCH_WINDOW_MS
+      );
+      recent.push(now);
+      themeSwitchTimestampsRef.current = recent;
+
+      if (recent.length >= THEME_GLITCH_THRESHOLD) {
+        themeSwitchTimestampsRef.current = [];
+        triggerThemeGlitch();
+      }
+    },
+    [setThemeMode, triggerThemeGlitch]
+  );
+
+  // Global keyboard easter egg: ↑ ↑ ↓ → ← spins the page; type "stop" to stop
+  useEffect(() => {
+    const isEditableTarget = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLElement)) return false;
+      const tag = target.tagName.toLowerCase();
+      return (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        target.isContentEditable
+      );
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isSpinModeRef.current) {
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          stopBufferRef.current = (stopBufferRef.current + e.key.toLowerCase()).slice(-4);
+          if (stopBufferRef.current === 'stop') {
+            stopBufferRef.current = '';
+            setIsSpinMode(false);
+            try {
+              uiSfx.playPop();
+            } catch {}
+          }
+        }
+        return;
+      }
+
+      if (isEditableTarget(e.target)) return;
+
+      if (
+        e.key === 'ArrowUp' ||
+        e.key === 'ArrowDown' ||
+        e.key === 'ArrowLeft' ||
+        e.key === 'ArrowRight'
+      ) {
+        const nextBuffer = [...arrowBufferRef.current, e.key].slice(-SPIN_SEQUENCE.length);
+        arrowBufferRef.current = nextBuffer;
+        const matched =
+          nextBuffer.length === SPIN_SEQUENCE.length &&
+          SPIN_SEQUENCE.every((key, idx) => nextBuffer[idx] === key);
+        if (matched) {
+          arrowBufferRef.current = [];
+          stopBufferRef.current = '';
+          setIsSpinMode(true);
+          const newlyUnlocked = unlockBadge('spin_master');
+          setEasterEggPopup({ type: 'spin-unlocked', newlyUnlocked });
+          try {
+            uiSfx.playSwitch();
+          } catch {}
+        }
+      } else {
+        arrowBufferRef.current = [];
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [unlockBadge]);
 
   const lenisRef = useRef<Lenis | null>(null);
 
@@ -639,7 +833,13 @@ export default function App() {
   const localizedActiveProject = activeProject ? (currentProjects.find((p) => p.id === activeProject.id) || activeProject) : null;
 
   return (
-    <div id="page-transition-viewport" className="min-h-screen bg-white dark:bg-[#09090b] text-[#121212] dark:text-zinc-100 font-sans selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-zinc-950 transition-colors duration-200 relative">
+    <>
+    <div
+      id="page-transition-viewport"
+      className={`min-h-screen bg-white dark:bg-[#09090b] text-[#121212] dark:text-zinc-100 font-sans selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-zinc-950 transition-colors duration-200 relative ${
+        isSpinMode ? 'easter-egg-spinning' : ''
+      }`}
+    >
       <GsapGlobalAnimator pageKey={`${currentPage}-${activeProject?.id || ''}-${currentPage === 'notes-detail' ? activeNoteSlug : ''}`} lang={lang} />
       {/* ------------------------------------------------------------- */}
       {/* TOP FLOATING / STICKY HEADER (UNIFIED CENTERED PILL) */}
@@ -652,7 +852,10 @@ export default function App() {
             lang={lang}
             onSelectLang={setLang}
             themeMode={themeMode}
-            onChangeTheme={setThemeMode}
+            onChangeTheme={handleThemeChangeWithEgg}
+            unlockedBadgeCount={unlockedCount}
+            totalBadgeCount={totalCount}
+            onOpenSecretBadges={() => setIsSecretBadgesOpen(true)}
             isAudioPlaying={isAudioPlaying}
             onToggleAudio={toggleSound}
             onOpenContact={() => {
@@ -1450,5 +1653,23 @@ export default function App() {
         onOpened={handleBlindsOpened}
       />
     </div>
+
+    {/* Easter Egg Overlay (kept outside spinning viewport so popups & stop hint remain upright) */}
+    <EasterEggOverlay
+      lang={lang}
+      isThemeGlitching={isThemeGlitching}
+      isSpinMode={isSpinMode}
+      onStopSpin={() => {
+        stopBufferRef.current = '';
+        setIsSpinMode(false);
+      }}
+      popup={easterEggPopup}
+      onClosePopup={() => setEasterEggPopup(null)}
+      isBadgesOpen={isSecretBadgesOpen}
+      onOpenBadges={() => setIsSecretBadgesOpen(true)}
+      onCloseBadges={() => setIsSecretBadgesOpen(false)}
+      unlockedBadges={unlockedBadges}
+    />
+    </>
   );
 }

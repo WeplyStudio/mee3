@@ -109,3 +109,41 @@ strong {
   width: max-content;
   animation: marqueeInfinite 18s linear infinite;
 }
+
+@keyframes easterEggSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.easter-egg-spinning {
+  animation: easterEggSpin 3.2s linear infinite;
+  transform-origin: center 45vh;
+  will-change: transform;
+}
+
+@keyframes easterEggGlitchShake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-4px, 2px, 0) skewX(-1.5deg);
+  }
+  40% {
+    transform: translate3d(4px, -2px, 0) skewX(1.5deg);
+  }
+  60% {
+    transform: translate3d(-3px, -1px, 0) skewX(-1deg);
+  }
+  80% {
+    transform: translate3d(3px, 2px, 0) skewX(1deg);
+  }
+}
+
+.easter-egg-glitch-shake {
+  animation: easterEggGlitchShake 0.22s steps(2, end) infinite;
+}
+
