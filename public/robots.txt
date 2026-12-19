@@ -4,6 +4,26 @@ Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
 Disallow: /api/
+Disallow: /dashboard
+Disallow: /store/dashboard
+Disallow: /admin
+Disallow: /store/admin
+Disallow: /new/
+Disallow: /store/new/
+Disallow: /promo
+Disallow: /store/promo
+Disallow: /cart
+Disallow: /store/cart
+Disallow: /pay/
+Disallow: /store/pay/
+Disallow: /receipt/
+Disallow: /store/receipt/
+Disallow: /transaksi
+Disallow: /store/transaksi
+Disallow: /refund
+Disallow: /store/refund
+Disallow: /ticket/
+Disallow: /store/ticket/
 
-# Canonical Sitemap
 Sitemap: https://jayss.id/sitemap.xml
+

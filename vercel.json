@@ -5,8 +5,31 @@
       "destination": "https://hello-world-sparkling-meadow-630c.matchboxdevelopment.workers.dev/api/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|llms-full\\.txt$|ads\\.txt$|site\\.webmanifest$|assets/|.*\\.(?:js|css|map|png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf|eot|mp3|mp4|json|xml|txt)$).*)",
       "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/robots.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    },
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/(dashboard|store/dashboard|admin|store/admin|new/.*|store/new/.*|promo|store/promo|cart|store/cart|pay/.*|store/pay/.*|receipt/.*|store/receipt/.*|transaksi|store/transaksi|refund|store/refund|ticket/.*|store/ticket/.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
     }
   ]
 }

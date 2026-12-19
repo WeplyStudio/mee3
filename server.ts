@@ -963,16 +963,36 @@ app.delete('/api/notes/comments/:id', (req: Request, res: Response) => {
 
 // Dynamic robots.txt
 app.get('/robots.txt', (_req: Request, res: Response) => {
+  res.status(200);
   res.type('text/plain; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
   res.send(`# Robots.txt for Jason Portfolio (jayss.id)
 User-agent: *
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
 Disallow: /api/
+Disallow: /dashboard
+Disallow: /store/dashboard
+Disallow: /admin
+Disallow: /store/admin
+Disallow: /new/
+Disallow: /store/new/
+Disallow: /promo
+Disallow: /store/promo
+Disallow: /cart
+Disallow: /store/cart
+Disallow: /pay/
+Disallow: /store/pay/
+Disallow: /receipt/
+Disallow: /store/receipt/
+Disallow: /transaksi
+Disallow: /store/transaksi
+Disallow: /refund
+Disallow: /store/refund
+Disallow: /ticket/
+Disallow: /store/ticket/
 
-# Canonical Sitemap
 Sitemap: ${SITE_URL}/sitemap.xml
 `);
 });
@@ -1321,9 +1341,10 @@ async function startServer() {
       try {
         const rawTemplate = fs.readFileSync(rootIndexPath, 'utf-8');
         const transformed = await vite.transformIndexHtml(req.originalUrl, rawTemplate);
-        const { html, statusCode } = injectSeoIntoHtml(transformed, req.path);
+        const { html, statusCode, robotsHeader } = injectSeoIntoHtml(transformed, req.path);
         res.status(statusCode);
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('X-Robots-Tag', robotsHeader);
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
         res.send(html);
       } catch (err) {
@@ -1372,7 +1393,8 @@ async function startServer() {
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       const template = cachedIndexHtml ?? (fs.existsSync(indexPath) ? fs.readFileSync(indexPath, 'utf-8') : '');
       if (template) {
-        const { html, statusCode } = injectSeoIntoHtml(template, req.path);
+        const { html, statusCode, robotsHeader } = injectSeoIntoHtml(template, req.path);
+        res.setHeader('X-Robots-Tag', robotsHeader);
         res.status(statusCode).send(html);
       } else {
         res.sendFile(indexPath);

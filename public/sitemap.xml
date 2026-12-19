@@ -62,9 +62,15 @@
   </url>
   <url>
     <loc>https://jayss.id/store</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jayss.id/store/ulasan</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://jayss.id/bio</loc>

@@ -205,6 +205,9 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState<PageType>(() => parseLocationFromUrl(getInitialLang()).page);
   const [activeProject, setActiveProject] = useState<Project | null>(() => parseLocationFromUrl(getInitialLang()).project);
   const [activeNoteSlug, setActiveNoteSlug] = useState<string>(() => parseLocationFromUrl(getInitialLang()).noteSlug);
+  const [storePathname, setStorePathname] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/store'
+  );
   const [isContactOpen, setIsContactOpen] = useState<boolean>(false);
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
 
@@ -547,6 +550,9 @@ export default function App() {
       if (pending.noteSlug) {
         setActiveNoteSlug(pending.noteSlug);
       }
+      if (pending.page === 'store') {
+        setStorePathname(pending.targetPath || '/store');
+      }
       if (pending.callback) {
         pending.callback();
       }
@@ -605,6 +611,20 @@ export default function App() {
     setBlindsStage('idle');
     isTransitioningRef.current = false;
     pendingNavRef.current = null;
+  }, []);
+
+  // Keep storePathname synced with browser back/forward and StorePage internal navigation
+  useEffect(() => {
+    const syncStorePath = (e?: Event) => {
+      const customPath = (e as CustomEvent<{ path?: string }>)?.detail?.path;
+      setStorePathname(customPath || window.location.pathname);
+    };
+    window.addEventListener('jayss:store-route-change', syncStorePath);
+    window.addEventListener('popstate', syncStorePath);
+    return () => {
+      window.removeEventListener('jayss:store-route-change', syncStorePath);
+      window.removeEventListener('popstate', syncStorePath);
+    };
   }, []);
 
   // Hash, Path, and Popstate route listener (Handles back/forward browser navigation & hash links)
@@ -737,7 +757,10 @@ export default function App() {
     } else if (currentPage === 'bio') {
       routePath = '/bio';
     } else if (currentPage === 'store') {
-      routePath = '/store';
+      routePath =
+        storePathname ||
+        (typeof window !== 'undefined' ? window.location.pathname : '/store') ||
+        '/store';
     } else if (currentPage === 'notes') {
       routePath = '/notes';
     } else if (currentPage === 'notes-detail') {
@@ -794,7 +817,7 @@ export default function App() {
     setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', meta.description);
     setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', meta.ogImage);
     setMetaTag('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', meta.ogImageAlt);
-  }, [lang, currentPage, activeProject, activeNoteSlug]);
+  }, [lang, currentPage, activeProject, activeNoteSlug, storePathname]);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);

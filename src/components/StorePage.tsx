@@ -421,6 +421,7 @@ export const StorePage: React.FC<StorePageProps> = ({ lang = 'id', onNavigateHom
         window.history.pushState({ page: 'store' }, '', targetPath);
       }
       setStoreLocation(parseStorePathname(targetPath));
+      window.dispatchEvent(new CustomEvent('jayss:store-route-change', { detail: { path: targetPath } }));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };

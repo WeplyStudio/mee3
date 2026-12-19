@@ -15,10 +15,29 @@ export interface RouteSeoMeta {
   ogImage: string;
   ogImageAlt: string;
   isNotFound: boolean;
+  isPrivate?: boolean;
 }
 
 const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 const NOINDEX_ROBOTS = 'noindex, nofollow';
+
+export const PRIVATE_ROUTE_PATTERNS: RegExp[] = [
+  /^(?:\/store)?\/dashboard(?:\/|$)/i,
+  /^(?:\/store)?\/admin(?:\/|$)/i,
+  /^(?:\/store)?\/new(?:\/|$)/i,
+  /^(?:\/store)?\/promo(?:\/|$)/i,
+  /^(?:\/store)?\/cart(?:\/|$)/i,
+  /^(?:\/store)?\/pay(?:\/|$)/i,
+  /^(?:\/store)?\/receipt(?:\/|$)/i,
+  /^(?:\/store)?\/transaksi(?:\/|$)/i,
+  /^(?:\/store)?\/refund(?:\/|$)/i,
+  /^(?:\/store)?\/ticket(?:\/|$)/i,
+];
+
+export function isPrivateOrAdminPath(pathname: string): boolean {
+  const normalized = normalizeSeoPathname(pathname).toLowerCase();
+  return PRIVATE_ROUTE_PATTERNS.some((rx) => rx.test(normalized));
+}
 
 interface ProjectSeoSeed {
   title: string;
@@ -99,7 +118,26 @@ export function getRouteSeoMeta(
   const normalized = normalizeSeoPathname(pathname);
   const isId = lang === 'id';
 
-  if (normalized === '/') {
+  const lowerNormalized = normalized.toLowerCase();
+
+  // Explicitly block admin, dashboard, checkout, payment, receipt, refund & ticket pages from search indexing
+  if (isPrivateOrAdminPath(lowerNormalized)) {
+    return {
+      title: isId ? 'Area Privat — Jason Store' : 'Private Area — Jason Store',
+      description: isId
+        ? 'Halaman dashboard, transaksi, atau administrasi privat jayss.id.'
+        : 'Private dashboard, checkout, or administration area on jayss.id.',
+      canonicalPath: lowerNormalized,
+      ogType: 'website',
+      robots: NOINDEX_ROBOTS,
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: DEFAULT_OG_IMAGE_ALT,
+      isNotFound: false,
+      isPrivate: true,
+    };
+  }
+
+  if (lowerNormalized === '/' || lowerNormalized === '/home') {
     return {
       title: 'Jason — Designer & Software Engineer',
       description: isId
@@ -114,7 +152,7 @@ export function getRouteSeoMeta(
     };
   }
 
-  if (normalized === '/aboutme') {
+  if (lowerNormalized === '/aboutme' || lowerNormalized === '/about') {
     return {
       title: isId ? 'Tentang Jason — Design Engineer & Cerita' : 'About Jason — Design Engineer & Story',
       description: isId
@@ -129,7 +167,7 @@ export function getRouteSeoMeta(
     };
   }
 
-  if (normalized === '/projects') {
+  if (lowerNormalized === '/projects' || lowerNormalized === '/works') {
     return {
       title: isId ? 'Karya & Proyek Pilihan — Jason' : 'Selected Works & Projects — Jason',
       description: isId
@@ -144,7 +182,7 @@ export function getRouteSeoMeta(
     };
   }
 
-  if (normalized === '/contact') {
+  if (lowerNormalized === '/contact' || lowerNormalized === '/get-in-touch') {
     return {
       title: isId ? 'Hubungi Jason — Mulai Kolaborasi' : 'Contact Jason — Start a Collaboration',
       description: isId
@@ -159,7 +197,7 @@ export function getRouteSeoMeta(
     };
   }
 
-  if (normalized === '/store') {
+  if (lowerNormalized === '/store' || lowerNormalized === '/shop') {
     return {
       title: isId ? 'Toko Digital & Produk — Jason' : 'Digital Store & Resources — Jason',
       description: isId
@@ -174,7 +212,42 @@ export function getRouteSeoMeta(
     };
   }
 
-  if (normalized === '/bio') {
+  if (lowerNormalized === '/store/ulasan' || lowerNormalized === '/ulasan') {
+    return {
+      title: isId ? 'Ulasan Pembeli — Jason Store' : 'Customer Reviews — Jason Store',
+      description: isId
+        ? 'Baca ulasan asli dan testimoni pembeli produk digital di Toko Digital jayss.id.'
+        : 'Read verified customer reviews and feedback for digital products on the jayss.id Store.',
+      canonicalPath: '/store/ulasan',
+      ogType: 'website',
+      robots: DEFAULT_ROBOTS,
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: 'Customer Reviews — Jason Store (jayss.id)',
+      isNotFound: false,
+    };
+  }
+
+  const productMatch = lowerNormalized.match(/^(?:\/store)?\/produk\/([^/]+)$/);
+  if (productMatch) {
+    const rawSlug = decodeURIComponent(productMatch[1]);
+    const prettyName = rawSlug
+      .replace(/[-_]+/g, ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+    return {
+      title: `${prettyName} — Jason Store`,
+      description: isId
+        ? `Lihat detail, varian, harga, FAQ, dan ulasan untuk ${prettyName} di Toko Digital jayss.id.`
+        : `Explore details, variants, pricing, FAQ, and customer reviews for ${prettyName} on the jayss.id Digital Store.`,
+      canonicalPath: `/produk/${encodeURIComponent(rawSlug)}`,
+      ogType: 'website',
+      robots: DEFAULT_ROBOTS,
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: `${prettyName} — Jason Store (jayss.id)`,
+      isNotFound: false,
+    };
+  }
+
+  if (lowerNormalized === '/bio' || lowerNormalized === '/links') {
     return {
       title: isId ? 'Bio & Tautan Resmi — Jason' : 'Bio & Official Links — Jason',
       description: isId
@@ -189,7 +262,7 @@ export function getRouteSeoMeta(
     };
   }
 
-  if (normalized === '/notes') {
+  if (lowerNormalized === '/notes' || lowerNormalized === '/blog') {
     return {
       title: isId ? 'Catatan & Esai — Jason' : 'Notes & Essays — Jason',
       description: isId
@@ -204,8 +277,8 @@ export function getRouteSeoMeta(
     };
   }
 
-  if (normalized.startsWith('/notes/')) {
-    const slug = normalized.slice('/notes/'.length).toLowerCase();
+  if (lowerNormalized.startsWith('/notes/')) {
+    const slug = lowerNormalized.slice('/notes/'.length);
     const knownNotes: Record<string, { titleEn: string; titleId: string; descEn: string; descId: string }> = {
       'constraints-are-a-filter': {
         titleEn: 'Constraints are a filter — Notes by Jason',
@@ -240,8 +313,16 @@ export function getRouteSeoMeta(
     }
   }
 
-  if (normalized.startsWith('/project/')) {
-    const slug = normalized.slice('/project/'.length).toLowerCase();
+  const projectSlugMatch = lowerNormalized.match(/^\/(?:project|projects)\/([a-z0-9_-]+)$/);
+  const directProjectSlug = lowerNormalized.match(/^\/([a-z0-9_-]+)$/);
+  const projectSlugCandidate = projectSlugMatch
+    ? projectSlugMatch[1]
+    : directProjectSlug && KNOWN_PROJECTS[directProjectSlug[1]]
+    ? directProjectSlug[1]
+    : null;
+
+  if (projectSlugCandidate) {
+    const slug = projectSlugCandidate;
     const known = KNOWN_PROJECTS[slug];
     if (known) {
       return {
@@ -316,7 +397,7 @@ export function injectSeoIntoHtml(
   html: string,
   pathname: string,
   lang: SeoLanguage = 'id'
-): { html: string; statusCode: number } {
+): { html: string; statusCode: number; robotsHeader: string; isPrivate: boolean } {
   const meta = getRouteSeoMeta(pathname, lang);
   const canonicalUrl = `${SITE_URL}${meta.canonicalPath}`;
   const escapedTitle = escapeHtmlAttr(meta.title);
@@ -352,5 +433,7 @@ export function injectSeoIntoHtml(
   return {
     html: updated,
     statusCode: meta.isNotFound ? 404 : 200,
+    robotsHeader: meta.robots,
+    isPrivate: Boolean(meta.isPrivate),
   };
 }
