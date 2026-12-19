@@ -392,6 +392,25 @@ export default function App() {
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Intercept View Source (Ctrl+U / Cmd+U / Cmd+Option+U) & Save Page (Ctrl+S / Cmd+S)
+      // while intentionally keeping Inspect Element (F12, Ctrl+Shift+I/J/C, right-click) completely unlocked!
+      const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+      const lowerKey = (e.key || '').toLowerCase();
+      if (isCtrlOrCmd && (lowerKey === 'u' || lowerKey === 's')) {
+        e.preventDefault();
+        e.stopPropagation();
+        const newlyUnlocked = unlockBadge('source_hunter');
+        setEasterEggPopup({ type: 'source-unlocked', newlyUnlocked });
+        console.log(
+          '%c[JAYSS.ID] Mau nyontek kode lewat Ctrl+U ya mwehehe! Inspect Element & F12 tetap bebas kok, ketik jayss.claim() juga bisa!',
+          'color: #a78bfa; font-family: monospace; font-weight: bold; font-size: 11px;'
+        );
+        try {
+          uiSfx.playSwitch();
+        } catch {}
+        return;
+      }
+
       if (isSpinModeRef.current) {
         if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
           stopBufferRef.current = (stopBufferRef.current + e.key.toLowerCase()).slice(-4);

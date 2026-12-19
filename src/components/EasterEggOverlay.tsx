@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Award, Lock, RotateCw, Terminal, X, Zap, Check } from 'lucide-react';
+import { Award, Code2, Lock, RotateCw, Terminal, X, Zap, Check } from 'lucide-react';
 import { Language } from '../types';
 import {
   SECRET_BADGES,
@@ -13,6 +13,7 @@ export type EasterEggPopupState =
   | { type: 'theme-glitch'; newlyUnlocked: boolean }
   | { type: 'spin-unlocked'; newlyUnlocked: boolean }
   | { type: 'console-unlocked'; newlyUnlocked: boolean }
+  | { type: 'source-unlocked'; newlyUnlocked: boolean }
   | null;
 
 interface Props {
@@ -31,6 +32,7 @@ interface Props {
 function getBadgeIcon(id: SecretBadgeId, size = 16) {
   if (id === 'theme_breaker') return <Zap size={size} aria-hidden="true" />;
   if (id === 'spin_master') return <RotateCw size={size} aria-hidden="true" />;
+  if (id === 'source_hunter') return <Code2 size={size} aria-hidden="true" />;
   return <Terminal size={size} aria-hidden="true" />;
 }
 
@@ -112,6 +114,35 @@ export const EasterEggOverlay: React.FC<Props> = ({
             ? '秘密のキー ↑ ↑ ↓ → ← を発見しました。「stop」と入力すると止まります。'
             : 'You found the secret ↑ ↑ ↓ → ← combo. Just type "stop" anywhere on the page to make it stop!',
         badgeId: 'spin_master' as SecretBadgeId,
+      };
+    }
+    if (state.type === 'source-unlocked') {
+      return {
+        eyebrow:
+          lang === 'id'
+            ? '[easter egg ditemukan • ctrl+u / view source]'
+            : lang === 'de'
+            ? '[easter egg entdeckt • strg+u / quellcode]'
+            : lang === 'ja'
+            ? '[イースターエッグ発見 • ctrl+u / ソース表示]'
+            : '[easter egg unlocked • ctrl+u / view source]',
+        title:
+          lang === 'id'
+            ? 'Mau nyontek kode ya mwehehe!'
+            : lang === 'de'
+            ? 'Wolltest du in den Quellcode spicken?'
+            : lang === 'ja'
+            ? 'ソースコードを覗こうとしましたね？'
+            : 'Trying to peek at the source code huh?',
+        body:
+          lang === 'id'
+            ? 'Sayang banget yang muncul malah easter egg ini. Tapi tenang, Inspect Element & right-click tetap dibuka bebas kok!'
+            : lang === 'de'
+            ? 'Statt Quellcode gibt es hier nur dieses Easter Egg. Inspect Element & Rechtsklick bleiben aber komplett offen!'
+            : lang === 'ja'
+            ? '代わりにこのイースターエッグが出てしまいました。検証ツールや右クリックは自由に使えます！'
+            : 'You got this easter egg instead of the source dump. Don’t worry, right-click & Inspect Element are totally unlocked!',
+        badgeId: 'source_hunter' as SecretBadgeId,
       };
     }
     return {
@@ -228,6 +259,21 @@ export const EasterEggOverlay: React.FC<Props> = ({
                     {copy.body}
                   </p>
                 </div>
+
+                {popup.type === 'source-unlocked' && (
+                  <pre className="p-3 rounded-xl bg-zinc-950 text-emerald-400 border border-zinc-800 text-[10.5px] leading-relaxed font-mono overflow-x-auto select-text">
+{`<!doctype html>
+<!-- nice try bro mwehehe -->
+<html>
+  <head><title>easter-egg.jayss.id</title></head>
+  <body>
+    <h1>mau cari kode apa hayo?</h1>
+    <p>tidak ada kode rahasia di sini :)</p>
+    <!-- coba buka Inspect Element aja -->
+  </body>
+</html>`}
+                  </pre>
+                )}
 
                 {/* Unlocked Badge Preview */}
                 <div className="flex items-center gap-3 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70">

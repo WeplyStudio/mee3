@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Language } from '../types';
 
-export type SecretBadgeId = 'theme_breaker' | 'spin_master' | 'console_snooper';
+export type SecretBadgeId = 'theme_breaker' | 'spin_master' | 'console_snooper' | 'source_hunter';
 
 export interface SecretBadgeDefinition {
   id: SecretBadgeId;
@@ -97,6 +97,29 @@ export const SECRET_BADGES: SecretBadgeDefinition[] = [
       ja: '開発者ならブラウザのどのパネルを開くか分かりますよね…',
     },
     accent: 'text-emerald-500 border-emerald-500/40 bg-emerald-500/10',
+  },
+  {
+    id: 'source_hunter',
+    code: 'EGG-04',
+    title: {
+      id: 'Pemburu Source Code',
+      en: 'Source Code Hunter',
+      de: 'Quellcode-Jäger',
+      ja: 'ソースコード探索者',
+    },
+    description: {
+      id: 'Niat hati mau ngintip kode lewat Ctrl+U / Ctrl+S, eh malah dapet easter egg mwehehe.',
+      en: 'Tried to peek at the page source with Ctrl+U / Ctrl+S and triggered the decoy easter egg instead.',
+      de: 'Versucht, den Seitenquelltext per Strg+U / Strg+S zu öffnen und das Easter Egg ausgelöst.',
+      ja: 'Ctrl+U / Ctrl+S でソースを覗こうとして、おとりイースターエッグを発見しました。',
+    },
+    hint: {
+      id: 'Shortcut klasik buat lihat kode halaman web...',
+      en: 'A classic shortcut people press to view a webpage source...',
+      de: 'Ein klassisches Kürzel, um den Seitenquelltext anzusehen...',
+      ja: 'ウェブページのソースを見る定番ショートカット…',
+    },
+    accent: 'text-violet-500 border-violet-500/40 bg-violet-500/10',
   },
 ];
 
@@ -226,7 +249,8 @@ export function printConsoleEasterEgg(): void {
       '%c\nHint Easter Egg di web ini:\n' +
       '  01. Klik pindah-pindah theme 10x dalam 10 detik...\n' +
       '  02. Tekan ↑ ↑ ↓ → ← di keyboard (ketik "stop" buat berhenti)\n' +
-      '  03. Ketik %cjayss.claim()%c di console ini buat klaim Secret Badge!\n',
+      '  03. Ketik %cjayss.claim()%c di console ini buat klaim Secret Badge!\n' +
+      '  04. Coba tekan Ctrl+U / Cmd+U (tenang, inspect & F12 tetap bebas!)\n',
     'color: #a1a1aa; font-family: monospace; font-size: 11px; line-height: 1.55;',
     'color: #e4e4e7; font-family: monospace; font-size: 11px; line-height: 1.7;',
     'color: #10b981; background: rgba(16,185,129,0.12); padding: 1px 5px; border-radius: 3px; font-weight: bold;',

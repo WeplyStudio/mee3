@@ -1,11 +1,12 @@
 import React from 'react';
-import { Award, Lock, RotateCw, Terminal, Zap } from 'lucide-react';
+import { Award, Code2, Lock, RotateCw, Terminal, Zap } from 'lucide-react';
 import { Language } from '../types';
 import { SECRET_BADGES, SecretBadgeId, useSecretBadges } from '../utils/easterEggs';
 
 function renderBadgeIcon(id: SecretBadgeId) {
   if (id === 'theme_breaker') return <Zap size={14} aria-hidden="true" />;
   if (id === 'spin_master') return <RotateCw size={14} aria-hidden="true" />;
+  if (id === 'source_hunter') return <Code2 size={14} aria-hidden="true" />;
   return <Terminal size={14} aria-hidden="true" />;
 }
 
@@ -32,7 +33,7 @@ export const SecretBadgesPanel: React.FC<{ lang: Language }> = ({ lang }) => {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {SECRET_BADGES.map((badge) => {
           const found = unlockedBadges.find((u) => u.id === badge.id);
           return (

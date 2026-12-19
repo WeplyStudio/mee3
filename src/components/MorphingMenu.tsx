@@ -178,7 +178,7 @@ export const MorphingMenu: React.FC<Props> = ({
   onScrollTo,
   menuLabel,
   unlockedBadgeCount = 0,
-  totalBadgeCount = 3,
+  totalBadgeCount = 4,
   onOpenSecretBadges,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);

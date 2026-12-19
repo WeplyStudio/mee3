@@ -232,51 +232,8 @@
       ]
     }
     </script>
-    <!-- Immediate early protection against Ctrl+U, Right-click on images, and Copying -->
-    <script>
-      (function() {
-        // Intercept right click on images and context menu
-        document.addEventListener('contextmenu', function(e) {
-          var t = e.target;
-          if (t && (t.tagName === 'IMG' || t.tagName === 'PICTURE' || t.tagName === 'SVG' || t.tagName === 'CANVAS' || t.closest('img, picture, svg, figure, canvas, [role="img"]'))) {
-            e.preventDefault();
-            return false;
-          }
-          if (t && (t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA' && !t.isContentEditable)) {
-            e.preventDefault();
-            return false;
-          }
-        }, true);
-
-        // Intercept Ctrl+U, Cmd+U, F12, DevTools shortcuts
-        window.addEventListener('keydown', function(e) {
-          var isCtrl = e.ctrlKey || e.metaKey;
-          var key = (e.key || '').toLowerCase();
-          var code = e.keyCode || e.which;
-          if (isCtrl && (key === 'u' || code === 85)) {
-            e.preventDefault();
-            e.stopPropagation();
-            return false;
-          }
-          if (code === 123 || (isCtrl && e.shiftKey && (key === 'i' || key === 'j' || key === 'c'))) {
-            e.preventDefault();
-            e.stopPropagation();
-            return false;
-          }
-        }, true);
-
-        // Intercept text dragging and copying
-        document.addEventListener('copy', function(e) {
-          var t = e.target;
-          if (!t || (t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA' && !t.isContentEditable)) {
-            e.preventDefault();
-            return false;
-          }
-        }, true);
-      })();
-    </script>
   </head>
-  <body class="bg-white dark:bg-[#09090b] text-[#111111] dark:text-zinc-100 antialiased select-none overflow-x-clip transition-colors duration-200" oncontextmenu="return false;">
+  <body class="bg-white dark:bg-[#09090b] text-[#111111] dark:text-zinc-100 antialiased overflow-x-clip transition-colors duration-200">
     <!-- Google Tag Manager (noscript) -->
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PQGXQDW5"
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
