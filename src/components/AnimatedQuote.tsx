@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger, SplitText } from 'gsap/all';
 
@@ -25,7 +25,7 @@ export const AnimatedQuote: React.FC<Props> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const quoteRef = useRef<HTMLParagraphElement | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const quoteEl = quoteRef.current;
     const containerEl = containerRef.current;
     if (!quoteEl || !containerEl) return;

@@ -225,6 +225,7 @@ export default function App() {
   const [flipDimSlug, setFlipDimSlug] = useState<string | null>(null);
   const [noteTransitionSnapshot, setNoteTransitionSnapshot] = useState<NoteTransitionSnapshot | null>(null);
   const [noteTargetScrollY, setNoteTargetScrollY] = useState<number>(0);
+  const noteTargetScrollYRef = useRef<number>(0);
   const flipReturnRef = useRef<{
     slug: string;
     returnPage: PageType;
@@ -566,25 +567,31 @@ export default function App() {
       };
 
       if (prefersReducedMotion) {
+        noteTargetScrollYRef.current = 0;
         setNoteTargetScrollY(0);
         commitRoute();
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        lenisRef.current?.scrollTo(0, { immediate: true });
-        lenisRef.current?.start();
-        isFlipBusyRef.current = false;
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          lenisRef.current?.scrollTo(0, { immediate: true });
+          lenisRef.current?.start();
+          isFlipBusyRef.current = false;
+        });
         return;
       }
 
       const snapshot = captureNoteSnapshot(slug, 'open');
+      noteTargetScrollYRef.current = 0;
       setNoteTargetScrollY(0);
       setNoteTransitionSnapshot(snapshot);
       commitRoute();
-      lenisRef.current?.scrollTo(0, { immediate: true });
 
       if (!snapshot) {
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        lenisRef.current?.start();
-        isFlipBusyRef.current = false;
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          lenisRef.current?.scrollTo(0, { immediate: true });
+          lenisRef.current?.start();
+          isFlipBusyRef.current = false;
+        });
       }
     },
     [captureNoteSnapshot]
@@ -618,20 +625,23 @@ export default function App() {
 
       const snapshot = prefersReducedMotion ? null : captureNoteSnapshot(ret.slug, 'close');
       flipReturnRef.current = null;
+      noteTargetScrollYRef.current = ret.returnScrollY;
       setNoteTargetScrollY(ret.returnScrollY);
       setFlipDimSlug(prefersReducedMotion ? null : ret.slug);
       setNoteTransitionSnapshot(snapshot);
       setCurrentPage(ret.returnPage);
       currentPageRef.current = ret.returnPage;
       restoreUrl();
-      lenisRef.current?.scrollTo(ret.returnScrollY, { immediate: true });
 
       if (!snapshot) {
-        window.scrollTo({ top: ret.returnScrollY, behavior: 'instant' });
-        setFlipDimSlug(null);
-        lenisRef.current?.start();
-        isFlipBusyRef.current = false;
-        isFlipReturningRef.current = false;
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: ret.returnScrollY, behavior: 'instant' });
+          lenisRef.current?.scrollTo(ret.returnScrollY, { immediate: true });
+          setFlipDimSlug(null);
+          lenisRef.current?.start();
+          isFlipBusyRef.current = false;
+          isFlipReturningRef.current = false;
+        });
       } else {
         // Release sibling subtle blur smoothly in parallel with card landing
         window.setTimeout(() => setFlipDimSlug(null), 110);
@@ -643,8 +653,11 @@ export default function App() {
   );
 
   const handleNoteTransitionComplete = useCallback(() => {
+    const finalY = noteTargetScrollYRef.current;
     setNoteTransitionSnapshot(null);
     setFlipDimSlug(null);
+    window.scrollTo({ top: finalY, behavior: 'instant' });
+    lenisRef.current?.scrollTo(finalY, { immediate: true });
     lenisRef.current?.start();
     isFlipBusyRef.current = false;
     isFlipReturningRef.current = false;
@@ -895,7 +908,7 @@ export default function App() {
 
   // Hero Awwwards entrance (per-character SplitText with blur 12px -> 0, stagger 0.03s)
   // and scroll-scrubbed scale & fade on the Hero visual container
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (currentPage !== 'home') return;
 
     const prefersReducedMotion =

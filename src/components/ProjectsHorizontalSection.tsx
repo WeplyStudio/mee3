@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/all';
 import { ArrowUpRight } from 'lucide-react';
@@ -22,14 +22,15 @@ export const ProjectsHorizontalSection: React.FC<ProjectsHorizontalSectionProps>
   onSelectProject,
 }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const pinRef = useRef<HTMLDivElement | null>(null);
   const trackWrapperRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    const section = sectionRef.current;
+  useLayoutEffect(() => {
+    const pinEl = pinRef.current;
     const track = trackRef.current;
     const wrapper = trackWrapperRef.current;
-    if (!section || !track || !wrapper || projects.length === 0) return;
+    if (!pinEl || !track || !wrapper || projects.length === 0) return;
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
@@ -40,6 +41,8 @@ export const ProjectsHorizontalSection: React.FC<ProjectsHorizontalSectionProps>
     const mm = gsap.matchMedia();
 
     // DESKTOP (>= 1024px): Pinned horizontal scroll + inner parallax + clip-path reveal + scale 1.3 -> 1
+    // IMPORTANT: Pin inner `pinEl` (never the React-owned outer <section>) and revert in useLayoutEffect
+    // so GSAP cleanly unwraps `.pin-spacer` BEFORE React unmounts this route.
     mm.add('(min-width: 1024px)', () => {
       const getScrollAmount = () => {
         const overflow = track.scrollWidth - wrapper.clientWidth;
@@ -50,10 +53,11 @@ export const ProjectsHorizontalSection: React.FC<ProjectsHorizontalSectionProps>
         x: () => -getScrollAmount(),
         ease: 'none',
         scrollTrigger: {
-          trigger: section,
+          trigger: pinEl,
           start: 'top top',
           end: () => `+=${Math.max(getScrollAmount() + 240, window.innerHeight * 0.9)}`,
           pin: true,
+          pinSpacing: true,
           scrub: 0.75,
           anticipatePin: 1,
           invalidateOnRefresh: true,
@@ -78,7 +82,7 @@ export const ProjectsHorizontalSection: React.FC<ProjectsHorizontalSectionProps>
                 delay: index * 0.12,
                 ease: 'expo.out',
                 scrollTrigger: {
-                  trigger: section,
+                  trigger: pinEl,
                   start: 'top 78%',
                   once: true,
                 },
@@ -93,7 +97,7 @@ export const ProjectsHorizontalSection: React.FC<ProjectsHorizontalSectionProps>
                 delay: index * 0.12,
                 ease: 'expo.out',
                 scrollTrigger: {
-                  trigger: section,
+                  trigger: pinEl,
                   start: 'top 78%',
                   once: true,
                 },
@@ -206,8 +210,12 @@ export const ProjectsHorizontalSection: React.FC<ProjectsHorizontalSectionProps>
     <section
       ref={sectionRef}
       id="projects"
-      className="relative py-12 lg:py-0 lg:min-h-screen lg:flex lg:flex-col lg:justify-center mt-16 sm:mt-24 md:mt-32 mb-12 overflow-hidden bg-white dark:bg-[#09090b] transition-colors duration-200"
+      className="relative mt-16 sm:mt-24 md:mt-32 mb-12 bg-white dark:bg-[#09090b] transition-colors duration-200"
     >
+      <div
+        ref={pinRef}
+        className="relative py-12 lg:py-0 lg:min-h-screen lg:flex lg:flex-col lg:justify-center overflow-hidden bg-white dark:bg-[#09090b] transition-colors duration-200"
+      >
       <div className="flex items-end justify-between gap-4 px-6 sm:px-12 max-w-7xl w-full mx-auto mb-8 sm:mb-10">
         <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 text-left lowercase tracking-wider">
           {label}
@@ -274,6 +282,7 @@ export const ProjectsHorizontalSection: React.FC<ProjectsHorizontalSectionProps>
             </article>
           ))}
         </div>
+      </div>
       </div>
     </section>
   );
