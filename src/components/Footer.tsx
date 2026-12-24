@@ -368,10 +368,6 @@ export const Footer: React.FC<FooterProps> = ({
         <ScrollReveal delay={150} distance={-15}>
           <div className="pt-2 sm:pt-3 flex items-end justify-between gap-4 text-xs text-zinc-400 dark:text-zinc-500 font-mono-code lowercase">
             <div className="flex flex-col items-start gap-2 pb-2">
-              <div className="inline-flex items-center gap-1.5 bg-[#1d1c1b] dark:bg-zinc-900 dark:border dark:border-zinc-800 text-white text-[10px] font-mono-code uppercase tracking-wider px-2 py-1 rounded-[4px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#a3ff47]" />
-                <span>INDONESIA // JAYSS.ID</span>
-              </div>
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <span>{t.designedBy}</span>
                 <span className="bg-[#0073db] text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-[4px] uppercase tracking-wider leading-none">
