@@ -146,7 +146,6 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                   {/* Caption & Metadata below */}
                   <div className="p-4 sm:p-5 space-y-1.5">
                     <div
-                      data-scroll-blur="true"
                       className="text-xs sm:text-[13px] font-bold text-zinc-950 dark:text-zinc-100 group-hover:text-blue-700 dark:group-hover:text-sky-400 transition-colors lowercase leading-tight"
                     >
                       {project.title}

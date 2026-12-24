@@ -5968,10 +5968,8 @@ export const StorePage: React.FC<StorePageProps> = ({ lang = 'id', onNavigateHom
                   )}
                 </div>
 
-                {/* Secret Badges Collection */}
-                <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800">
-                  <SecretBadgesPanel lang={lang} />
-                </div>
+                {/* Secret Badges Collection (hidden until user unlocks at least one easter egg) */}
+                <SecretBadgesPanel lang={lang} variant="inline" />
               </div>
             ) : (
               /* ADMIN DASHBOARD (/store/dashboard for Admin) */
@@ -6018,10 +6016,8 @@ export const StorePage: React.FC<StorePageProps> = ({ lang = 'id', onNavigateHom
                   </div>
                 </div>
 
-                {/* Secret Badges Collection (Admin View) */}
-                <div className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 transition-colors">
-                  <SecretBadgesPanel lang={lang} />
-                </div>
+                {/* Secret Badges Collection (Admin View, hidden until unlocked) */}
+                <SecretBadgesPanel lang={lang} variant="card" />
 
                 {/* ========================================================= */}
                 {/* ADMIN SECTION 01: CARD PRODUK TOKO (EDIT -> /new/product) */}

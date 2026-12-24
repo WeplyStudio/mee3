@@ -6,6 +6,7 @@ import { uiSfx } from '../utils/audio';
 interface NotesIndexPageProps {
   lang: Language;
   onSelectNote: (slug: string) => void;
+  activeFlipSlug?: string | null;
 }
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -159,7 +160,7 @@ function sampleSceneDensity(artworkId: StampArtworkId, nx: number, ny: number): 
 /**
  * Crisp 56x56 ordered-dithered monochrome pixel-art stamp canvas
  */
-const DitheredStampArtwork: React.FC<{
+export const DitheredStampArtwork: React.FC<{
   artworkId: StampArtworkId;
   inkColor: string;
   midColor: string;
@@ -259,22 +260,33 @@ const StampCard: React.FC<{
   note: BlogNote;
   lang: Language;
   onSelect: (slug: string) => void;
-}> = ({ note, lang, onSelect }) => {
+  activeFlipSlug?: string | null;
+}> = ({ note, lang, onSelect, activeFlipSlug }) => {
   const loc = getLocalizedNote(note, lang);
+  const isOtherActive = Boolean(activeFlipSlug && activeFlipSlug !== note.slug);
 
   return (
     <button
       type="button"
+      data-flip-id={`note-card-${note.slug}`}
+      data-note-card-slug={note.slug}
       onClick={() => {
         uiSfx.playClick();
         onSelect(note.slug);
       }}
       onMouseEnter={() => uiSfx.playHover()}
-      className="group relative flex flex-col justify-between text-left bg-[#F7F7F7] dark:bg-[#141417] hover:bg-[#F3F3F3] dark:hover:bg-[#1b1b20] transition-colors duration-200 p-2.5 sm:p-5 md:p-6 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 h-full"
+      className={`group relative flex flex-col justify-between text-left bg-[#F7F7F7] dark:bg-[#141417] hover:bg-[#F3F3F3] dark:hover:bg-[#1b1b20] transition-[opacity,filter,background-color] duration-500 ease-out p-2.5 sm:p-5 md:p-6 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 h-full ${
+        isOtherActive
+          ? 'opacity-20 blur-[4px] motion-reduce:blur-none pointer-events-none'
+          : 'opacity-100'
+      }`}
       aria-label={`${loc.title} — ${note.stampDate}`}
     >
       {/* Top Square Monochrome Dithered Pixel Artwork */}
-      <div className="w-full overflow-hidden bg-white dark:bg-zinc-900">
+      <div
+        data-flip-id={`note-cover-${note.slug}`}
+        className="w-full overflow-hidden bg-white dark:bg-zinc-900"
+      >
         <DitheredStampArtwork
           artworkId={note.artworkId}
           inkColor={note.inkColor}
@@ -291,10 +303,16 @@ const StampCard: React.FC<{
       {/* Lower Stamp Footer: Date + 2-Line Italic Serif Title (Left) & Stamp Index (Right) */}
       <div className="flex items-end justify-between gap-2 sm:gap-3 pt-0.5 sm:pt-1 pb-0.5 sm:pb-1" style={{ color: note.inkColor }}>
         <div className="min-w-0">
-          <div className="text-[9.5px] sm:text-[11px] font-medium tracking-wide tabular-nums leading-none mb-1.5 sm:mb-2 opacity-90">
+          <div
+            data-flip-id={`note-date-${note.slug}`}
+            className="text-[9.5px] sm:text-[11px] font-medium tracking-wide tabular-nums leading-none mb-1.5 sm:mb-2 opacity-90"
+          >
             {note.stampDate}
           </div>
-          <h2 className="font-editorial-serif italic font-normal text-[17px] sm:text-[24px] md:text-[26px] leading-[1.06] sm:leading-[1.03] tracking-[-0.01em]">
+          <h2
+            data-flip-id={`note-title-${note.slug}`}
+            className="font-editorial-serif italic font-normal text-[17px] sm:text-[24px] md:text-[26px] leading-[1.06] sm:leading-[1.03] tracking-[-0.01em]"
+          >
             <span className="block truncate">{loc.stampTitle[0]}</span>
             <span className="block truncate">{loc.stampTitle[1]}</span>
           </h2>
@@ -313,7 +331,8 @@ export const NotesStampSheet: React.FC<{
   lang: Language;
   onSelectNote: (slug: string) => void;
   maxCols?: 2 | 4;
-}> = ({ notes, lang, onSelectNote, maxCols = 4 }) => {
+  activeFlipSlug?: string | null;
+}> = ({ notes, lang, onSelectNote, maxCols = 4, activeFlipSlug = null }) => {
   const rows: BlogNote[][] = [];
   for (let i = 0; i < notes.length; i += maxCols) {
     rows.push(notes.slice(i, i + maxCols));
@@ -377,6 +396,7 @@ export const NotesStampSheet: React.FC<{
                   note={note}
                   lang={lang}
                   onSelect={onSelectNote}
+                  activeFlipSlug={activeFlipSlug}
                 />
               </div>
             ))}
@@ -392,7 +412,11 @@ export const NotesStampSheet: React.FC<{
   );
 };
 
-export const NotesIndexPage: React.FC<NotesIndexPageProps> = ({ lang, onSelectNote }) => {
+export const NotesIndexPage: React.FC<NotesIndexPageProps> = ({
+  lang,
+  onSelectNote,
+  activeFlipSlug = null,
+}) => {
   return (
     <main className="min-h-screen bg-white dark:bg-[#09090b] text-[#121212] dark:text-zinc-100 pt-24 sm:pt-28 pb-20 sm:pb-28 px-2.5 sm:px-6 lg:px-10">
       <div className="max-w-[1380px] mx-auto">
@@ -400,7 +424,13 @@ export const NotesIndexPage: React.FC<NotesIndexPageProps> = ({ lang, onSelectNo
           {lang === 'id' ? 'Catatan & Esai — Jason' : 'Notes & Essays — Jason'}
         </h1>
 
-        <NotesStampSheet notes={BLOG_NOTES} lang={lang} onSelectNote={onSelectNote} maxCols={4} />
+        <NotesStampSheet
+          notes={BLOG_NOTES}
+          lang={lang}
+          onSelectNote={onSelectNote}
+          maxCols={4}
+          activeFlipSlug={activeFlipSlug}
+        />
       </div>
     </main>
   );

@@ -141,16 +141,13 @@ export const Footer: React.FC<FooterProps> = ({
 
   const safeProgress = typeof footerProgress === 'number' && !Number.isNaN(footerProgress) ? footerProgress : 0;
 
-  // Dynamic downward reveal animation:
-  // When hidden/about to reveal (safeProgress = 0), footer starts tucked higher up (-70px)
-  // and glides gracefully DOWNWARDS into place (0px) as the curtain lifts up.
-  const translateY = Math.round((safeProgress - 1) * 70);
-  const scale = 0.96 + 0.04 * safeProgress;
-  const opacity = 0.55 + 0.45 * safeProgress;
-  // Optical blur while peeking out, resolving crisp at 4/5 reveal (0.80)
-  const rawFocus = Math.max(0, Math.min(1, safeProgress / 0.8));
-  const smoothFocus = rawFocus * rawFocus * (3 - 2 * rawFocus);
-  const footerBlurPx = smoothFocus >= 0.99 ? 0 : (1 - smoothFocus) * 14;
+  // Crisp GPU-composited footer reveal (NO optical blur)
+  const translateY = Math.round((safeProgress - 1) * 56);
+  const scale = 0.97 + 0.03 * safeProgress;
+  const opacity = Math.min(1, 0.35 + 0.65 * safeProgress);
+  const headlineProgress = Math.max(0, Math.min(1, (safeProgress - 0.12) / 0.72));
+  const easedHeadline = 1 - Math.pow(1 - headlineProgress, 4); // power4.out curve
+  const headlineTranslatePercent = (1 - easedHeadline) * 105;
 
   return (
     <footer
@@ -162,7 +159,6 @@ export const Footer: React.FC<FooterProps> = ({
         style={{
           transform: `translate3d(0, ${translateY}px, 0) scale3d(${scale}, ${scale}, 1)`,
           opacity: opacity,
-          filter: footerBlurPx > 0.05 ? `blur(${footerBlurPx.toFixed(2)}px)` : undefined,
           transformOrigin: 'top center',
           backfaceVisibility: 'hidden',
           WebkitBackfaceVisibility: 'hidden',
@@ -180,11 +176,14 @@ export const Footer: React.FC<FooterProps> = ({
               </div>
             </ScrollReveal>
             
-            <ScrollReveal delay={180} distance={-25}>
+            <div className="overflow-hidden">
               <button
                 type="button"
                 onClick={onOpenContact}
-                className="group inline-flex items-center gap-3 text-2xl sm:text-3xl font-normal tracking-tight text-zinc-900 dark:text-zinc-100 hover:text-blue-700 dark:hover:text-sky-400 transition-all duration-300 text-left cursor-pointer lowercase leading-none"
+                className="group inline-flex items-center gap-3 text-2xl sm:text-3xl font-normal tracking-tight text-zinc-900 dark:text-zinc-100 hover:text-blue-700 dark:hover:text-sky-400 transition-colors duration-300 text-left cursor-pointer lowercase leading-none will-change-transform"
+                style={{
+                  transform: `translate3d(0, ${headlineTranslatePercent.toFixed(2)}%, 0)`,
+                }}
               >
                 <span>{t.getInTouch}</span>
                 <ArrowRight
@@ -192,7 +191,7 @@ export const Footer: React.FC<FooterProps> = ({
                   className="opacity-0 -translate-x-3 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-blue-700 dark:text-sky-400"
                 />
               </button>
-            </ScrollReveal>
+            </div>
           </div>
 
           {/* Right Geometric Columns: [links] & [connect] (Flush Right) */}
@@ -330,24 +329,29 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Giant HELLO@JAYSS.ID Click-to-Copy Interactive Banner */}
         <ScrollReveal delay={100} distance={-30}>
           <div className="pt-7 sm:pt-8 pb-2 sm:pb-3 group relative">
-            <button
-              ref={bannerContainerRef}
-              type="button"
-              onClick={handleCopyEmail}
-              onMouseEnter={() => setIsEmailHovered(true)}
-              onMouseLeave={() => setIsEmailHovered(false)}
-              title={currentCopyLabel.hover}
-              className="w-full block text-left font-geist font-light uppercase tracking-[-0.03em] text-zinc-950 dark:text-white leading-none whitespace-nowrap select-none cursor-pointer"
-              style={{ fontWeight: 300 }}
-            >
-              <span
-                ref={bannerTextRef}
-                className="inline-block whitespace-nowrap leading-none font-light"
-                style={{ fontSize: '14vw', fontWeight: 300 }}
+            <div className="overflow-hidden">
+              <button
+                ref={bannerContainerRef}
+                type="button"
+                onClick={handleCopyEmail}
+                onMouseEnter={() => setIsEmailHovered(true)}
+                onMouseLeave={() => setIsEmailHovered(false)}
+                title={currentCopyLabel.hover}
+                className="w-full block text-left font-geist font-light uppercase tracking-[-0.03em] text-zinc-950 dark:text-white leading-none whitespace-nowrap select-none cursor-pointer will-change-transform"
+                style={{
+                  fontWeight: 300,
+                  transform: `translate3d(0, ${headlineTranslatePercent.toFixed(2)}%, 0)`,
+                }}
               >
-                {emailDisplayText}
-              </span>
-            </button>
+                <span
+                  ref={bannerTextRef}
+                  className="inline-block whitespace-nowrap leading-none font-light"
+                  style={{ fontSize: '14vw', fontWeight: 300 }}
+                >
+                  {emailDisplayText}
+                </span>
+              </button>
+            </div>
             <div
               className={`mt-1.5 text-center text-xs font-mono-code tracking-wider transition-all duration-300 ${
                 copiedEmail || isEmailHovered

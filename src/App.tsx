@@ -3,10 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState, useRef, useMemo, useCallback, Suspense, lazy } from 'react';
+import React, { useEffect, useLayoutEffect, useState, useRef, useMemo, useCallback, Suspense, lazy } from 'react';
 import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger, SplitText, Flip } from 'gsap/all';
 import { AnimatePresence } from 'motion/react';
 import { Volume2, VolumeX, ArrowUpRight } from 'lucide-react';
+
+gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
 import { AnimatedSoundWave } from './components/AnimatedIcons';
 import { getProjectsData, getPrinciplesList, getPhilosophyData, getServicesData, getStatsData, getFaqData, TRANSLATIONS } from './data/portfolioData';
 import { getOgLocale, getRouteSeoMeta, SITE_URL } from './data/seoConfig';
@@ -27,6 +31,12 @@ import { AnimatedStatCard } from './components/AnimatedStatCard';
 import { AskTheCloud } from './components/AskTheCloud';
 import { GsapGlobalAnimator } from './components/GsapGlobalAnimator';
 import { NusantaraGlobeSection } from './components/NusantaraGlobeSection';
+import { ProjectsHorizontalSection } from './components/ProjectsHorizontalSection';
+import { SkillsVelocityMarquee } from './components/SkillsVelocityMarquee';
+import {
+  NotesSharedTransitionLayer,
+  NoteTransitionSnapshot,
+} from './components/NotesSharedTransitionLayer';
 import { ambientSound, setupGlobalUISFX, uiSfx } from './utils/audio';
 import { applyThemeToDocument, resolveThemeMode, ThemeMode, useThemeMode } from './utils/theme';
 import {
@@ -210,6 +220,21 @@ export default function App() {
   );
   const [isContactOpen, setIsContactOpen] = useState<boolean>(false);
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+
+  // Pure GPU-composited Notes shared-element transition state
+  const [flipDimSlug, setFlipDimSlug] = useState<string | null>(null);
+  const [noteTransitionSnapshot, setNoteTransitionSnapshot] = useState<NoteTransitionSnapshot | null>(null);
+  const [noteTargetScrollY, setNoteTargetScrollY] = useState<number>(0);
+  const flipReturnRef = useRef<{
+    slug: string;
+    returnPage: PageType;
+    returnPath: string;
+    returnScrollY: number;
+  } | null>(null);
+  const isFlipBusyRef = useRef<boolean>(false);
+  const isFlipReturningRef = useRef<boolean>(false);
+  const heroVisualRef = useRef<HTMLDivElement | null>(null);
+  const heroNameRef = useRef<HTMLDivElement | null>(null);
 
   // Firestore persistent site settings and portfolio projects
   const [siteSettings, setSiteSettings] = useState<SiteImageSettings | null>(null);
@@ -462,6 +487,170 @@ export default function App() {
 
   const lenisRef = useRef<Lenis | null>(null);
 
+  // Snapshot helper: captures exact viewport rects & crisp canvas dataURL with zero layout thrash
+  const captureNoteSnapshot = useCallback(
+    (slug: string, mode: 'open' | 'close'): NoteTransitionSnapshot | null => {
+      const note = BLOG_NOTES.find((n) => n.slug === slug);
+      if (!note) return null;
+      const loc = getLocalizedNote(note, lang);
+
+      const cardEl = document.querySelector<HTMLElement>(`[data-flip-id="note-card-${slug}"]`);
+      const coverEl = document.querySelector<HTMLElement>(`[data-flip-id="note-cover-${slug}"]`);
+      const titleEl = document.querySelector<HTMLElement>(`[data-flip-id="note-title-${slug}"]`);
+      const dateEl = document.querySelector<HTMLElement>(`[data-flip-id="note-date-${slug}"]`);
+
+      if (!cardEl || !coverEl || !titleEl || !dateEl) return null;
+
+      const cRect = cardEl.getBoundingClientRect();
+      const cvRect = coverEl.getBoundingClientRect();
+      const tRect = titleEl.getBoundingClientRect();
+      const dRect = dateEl.getBoundingClientRect();
+
+      let coverDataUrl = '';
+      const canvas = coverEl.querySelector('canvas');
+      if (canvas) {
+        try {
+          coverDataUrl = canvas.toDataURL('image/png');
+        } catch {}
+      }
+
+      const dark = document.documentElement.classList.contains('dark');
+      const cardBg = mode === 'open' ? (dark ? '#141417' : '#F7F7F7') : dark ? '#09090b' : '#ffffff';
+
+      return {
+        mode,
+        slug,
+        title: loc.title,
+        shortTitleLines: loc.stampTitle,
+        dateLabel: loc.dateLabel,
+        stampDate: note.stampDate,
+        inkColor: note.inkColor,
+        coverDataUrl,
+        cardBg,
+        isDark: dark,
+        cardRect: { left: cRect.left, top: cRect.top, width: cRect.width, height: cRect.height },
+        coverRect: { left: cvRect.left, top: cvRect.top, width: cvRect.width, height: cvRect.height },
+        titleRect: { left: tRect.left, top: tRect.top, width: tRect.width, height: tRect.height },
+        dateRect: { left: dRect.left, top: dRect.top, width: dRect.width, height: dRect.height },
+      };
+    },
+    [lang]
+  );
+
+  // Instant 0ms shared-element opener -> redirects directly into real /notes/:slug page
+  const openNoteWithFlip = useCallback(
+    (slug: string, returnPage: PageType, returnPath: string) => {
+      if (isFlipBusyRef.current) return;
+      isFlipBusyRef.current = true;
+
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+      const returnScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+      flipReturnRef.current = { slug, returnPage, returnPath, returnScrollY };
+
+      lenisRef.current?.stop();
+
+      const commitRoute = () => {
+        setActiveNoteSlug(slug);
+        setCurrentPage('notes-detail');
+        currentPageRef.current = 'notes-detail';
+        try {
+          window.history.pushState(
+            { page: 'notes-detail', noteSlug: slug, fromFlip: true, returnPage, returnPath },
+            '',
+            `/notes/${slug}`
+          );
+        } catch {}
+      };
+
+      if (prefersReducedMotion) {
+        setNoteTargetScrollY(0);
+        commitRoute();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        lenisRef.current?.scrollTo(0, { immediate: true });
+        lenisRef.current?.start();
+        isFlipBusyRef.current = false;
+        return;
+      }
+
+      const snapshot = captureNoteSnapshot(slug, 'open');
+      setNoteTargetScrollY(0);
+      setNoteTransitionSnapshot(snapshot);
+      commitRoute();
+      lenisRef.current?.scrollTo(0, { immediate: true });
+
+      if (!snapshot) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        lenisRef.current?.start();
+        isFlipBusyRef.current = false;
+      }
+    },
+    [captureNoteSnapshot]
+  );
+
+  // Instant 0ms reverse closer -> glides back smoothly from /notes/:slug to exact card & scrollY
+  const closeNoteWithFlip = useCallback(
+    (viaPopState = false) => {
+      const ret = flipReturnRef.current;
+      if (!ret || isFlipBusyRef.current) return false;
+      isFlipBusyRef.current = true;
+      isFlipReturningRef.current = true;
+
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+      lenisRef.current?.stop();
+
+      const restoreUrl = () => {
+        try {
+          if (!viaPopState) {
+            if (window.history.state?.fromFlip) {
+              window.history.back();
+            } else {
+              window.history.replaceState({ page: ret.returnPage }, '', ret.returnPath);
+            }
+          }
+        } catch {}
+      };
+
+      const snapshot = prefersReducedMotion ? null : captureNoteSnapshot(ret.slug, 'close');
+      flipReturnRef.current = null;
+      setNoteTargetScrollY(ret.returnScrollY);
+      setFlipDimSlug(prefersReducedMotion ? null : ret.slug);
+      setNoteTransitionSnapshot(snapshot);
+      setCurrentPage(ret.returnPage);
+      currentPageRef.current = ret.returnPage;
+      restoreUrl();
+      lenisRef.current?.scrollTo(ret.returnScrollY, { immediate: true });
+
+      if (!snapshot) {
+        window.scrollTo({ top: ret.returnScrollY, behavior: 'instant' });
+        setFlipDimSlug(null);
+        lenisRef.current?.start();
+        isFlipBusyRef.current = false;
+        isFlipReturningRef.current = false;
+      } else {
+        // Release sibling subtle blur smoothly in parallel with card landing
+        window.setTimeout(() => setFlipDimSlug(null), 110);
+      }
+
+      return true;
+    },
+    [captureNoteSnapshot]
+  );
+
+  const handleNoteTransitionComplete = useCallback(() => {
+    setNoteTransitionSnapshot(null);
+    setFlipDimSlug(null);
+    lenisRef.current?.start();
+    isFlipBusyRef.current = false;
+    isFlipReturningRef.current = false;
+    window.dispatchEvent(new Event('page-transition-complete'));
+  }, []);
+
   // Motion Curtain Blinds safe navigation helper
   const navigateTo = (
     page: PageType,
@@ -472,6 +661,14 @@ export default function App() {
     if (isTransitioningRef.current || blindsStage !== 'idle') {
       return;
     }
+
+    // Clear any pending Notes transition state when navigating elsewhere via blinds
+    flipReturnRef.current = null;
+    setNoteTransitionSnapshot(null);
+    isFlipBusyRef.current = false;
+    isFlipReturningRef.current = false;
+    setFlipDimSlug(null);
+    lenisRef.current?.start();
 
     // If already on the requested page with no project/note change or special callback
     if (
@@ -630,6 +827,15 @@ export default function App() {
   // Hash, Path, and Popstate route listener (Handles back/forward browser navigation & hash links)
   useEffect(() => {
     const handlePopState = () => {
+      // Ignore synthetic popstate fired by closeNoteWithFlip itself
+      if (isFlipReturningRef.current) return;
+
+      // If returning from a Flip-opened note page via browser Back, reverse Flip back to saved card & scrollY
+      if (currentPageRef.current === 'notes-detail' && flipReturnRef.current) {
+        closeNoteWithFlip(true);
+        return;
+      }
+
       const { page, project, noteSlug } = parseLocationFromUrl(lang);
 
       if (
@@ -656,9 +862,9 @@ export default function App() {
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('hashchange', handlePopState);
     };
-  }, [lang, activeProject, activeNoteSlug]);
+  }, [lang, activeProject, activeNoteSlug, closeNoteWithFlip]);
 
-  // Initialize Ultra-Smooth Inertia Scrolling (Lenis) with 60fps/120fps fluid physics
+  // Initialize Ultra-Smooth Inertia Scrolling (Lenis) synced tightly to GSAP ScrollTrigger ticker
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.25,
@@ -672,18 +878,87 @@ export default function App() {
     });
     lenisRef.current = lenis;
 
-    let reqId: number;
-    function raf(time: number) {
-      lenis.raf(time);
-      reqId = requestAnimationFrame(raf);
-    }
-    reqId = requestAnimationFrame(raf);
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const onGsapTick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(onGsapTick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      cancelAnimationFrame(reqId);
+      gsap.ticker.remove(onGsapTick);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
+
+  // Hero Awwwards entrance (per-character SplitText with blur 12px -> 0, stagger 0.03s)
+  // and scroll-scrubbed scale & fade on the Hero visual container
+  useEffect(() => {
+    if (currentPage !== 'home') return;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) return;
+
+    const heroSection = document.getElementById('hero');
+    const nameEl = heroNameRef.current;
+    const visualEl = heroVisualRef.current;
+    if (!heroSection) return;
+
+    let splitInstance: SplitText | null = null;
+
+    const ctx = gsap.context(() => {
+      if (nameEl) {
+        splitInstance = SplitText.create(nameEl, {
+          type: 'chars',
+          charsClass: 'inline-block will-change-transform',
+        });
+
+        gsap.fromTo(
+          splitInstance.chars,
+          { yPercent: 100, opacity: 0, filter: 'blur(12px)' },
+          {
+            yPercent: 0,
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.9,
+            stagger: 0.03,
+            ease: 'expo.out',
+            clearProps: 'filter,transform',
+          }
+        );
+      }
+
+      if (visualEl) {
+        gsap.fromTo(
+          visualEl,
+          { scale: 1, opacity: 1, yPercent: 0 },
+          {
+            scale: 0.88,
+            opacity: 0.12,
+            yPercent: 8,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroSection,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+    }, heroSection);
+
+    return () => {
+      splitInstance?.revert();
+      ctx.revert();
+    };
+  }, [currentPage, lang]);
 
   const [footerProgress, setFooterProgress] = useState(0);
 
@@ -973,7 +1248,10 @@ export default function App() {
                 </div>
 
                 {/* Hero Portrait & Infinite Slide Text Container */}
-                <div className="relative w-full bg-white dark:bg-[#09090b] flex flex-col items-center justify-center py-6 sm:py-10 transition-colors duration-200">
+                <div
+                  ref={heroVisualRef}
+                  className="relative w-full bg-white dark:bg-[#09090b] flex flex-col items-center justify-center py-6 sm:py-10 transition-colors duration-200 will-change-transform origin-center"
+                >
                   
                   {/* Center Avatar Photo matching the reference */}
                   <div className="relative z-10 flex flex-col items-center">
@@ -994,9 +1272,14 @@ export default function App() {
                       </ImageTooltip>
                     </div>
 
-                    {/* [steward jason liuwindra] caption */}
-                    <div className="mt-4 text-[11px] sm:text-xs font-mono-code text-zinc-500 dark:text-zinc-400 tracking-wide">
-                      {t.nameBracket}
+                    {/* [steward jason liuwindra] caption — per-character SplitText reveal */}
+                    <div className="mt-4 overflow-hidden">
+                      <div
+                        ref={heroNameRef}
+                        className="text-[11px] sm:text-xs font-mono-code text-zinc-500 dark:text-zinc-400 tracking-wide"
+                      >
+                        {t.nameBracket}
+                      </div>
                     </div>
                   </div>
 
@@ -1071,46 +1354,16 @@ export default function App() {
       <NusantaraGlobeSection lang={lang} isDark={isDark} onAction={() => navigateTo('projects')} />
 
       {/* ------------------------------------------------------------- */}
-      {/* PROJECTS SHOWCASE SECTION (SELECTED WORKS) */}
+      {/* PROJECTS SHOWCASE SECTION (PINNED HORIZONTAL ON DESKTOP) */}
       {/* ------------------------------------------------------------- */}
-      <section id="projects" className="py-12 mt-16 sm:mt-24 md:mt-32 mb-12">
-        <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 text-left px-6 sm:px-12 max-w-7xl mx-auto mb-8 sm:mb-12 lowercase tracking-wider">
-            {t.selectedWorksLabel || '[selected works]'}
-          </div>
-          <div className="w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              {currentProjects.map((project) => (
-                <div
-                  key={project.id}
-                  onClick={() => {
-                    navigateTo('project-detail', undefined, { project });
-                  }}
-                  className="group cursor-pointer flex flex-col justify-between h-full hover:bg-zinc-100/50 dark:hover:bg-zinc-900/70 transition-colors"
-                >
-                  <div className="w-full aspect-[4/3] relative overflow-hidden bg-[#090a0f]">
-                    <ImageTooltip tooltip={getProjectTooltipText(project.id, lang)} lang={lang} className="w-full h-full">
-                      <ProjectMockup type={project.imageType} imageUrl={project.imageUrl} />
-                    </ImageTooltip>
-                  </div>
-                  <div className="p-4 sm:p-5 space-y-0.5">
-                    <div
-                      data-scroll-blur="true"
-                      className="text-xs sm:text-[13px] font-medium text-zinc-900 dark:text-zinc-100 group-hover:underline lowercase flex items-center justify-between"
-                    >
-                      <span>{project.title}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-zinc-500 dark:text-zinc-400" />
-                    </div>
-                    <div className="text-[11px] text-zinc-400 dark:text-zinc-500 font-normal lowercase">
-                      {project.client}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </ScrollReveal>
-      </section>
+      <ProjectsHorizontalSection
+        projects={currentProjects}
+        lang={lang}
+        label={t.selectedWorksLabel || '[selected works]'}
+        onSelectProject={(project) => {
+          navigateTo('project-detail', undefined, { project });
+        }}
+      />
 
       {/* ------------------------------------------------------------- */}
       {/* PRINCIPLES SECTION */}
@@ -1201,6 +1454,11 @@ export default function App() {
       <ScrollReveal distance={28}>
         <VisualCurationMarquee lang={lang} />
       </ScrollReveal>
+
+      {/* ------------------------------------------------------------- */}
+      {/* SKILLS VELOCITY MARQUEE (SCROLL-VELOCITY DRIVEN) */}
+      {/* ------------------------------------------------------------- */}
+      <SkillsVelocityMarquee lang={lang} />
 
       {/* ------------------------------------------------------------- */}
       {/* SERVICES SECTION */}
@@ -1365,8 +1623,9 @@ export default function App() {
               notes={BLOG_NOTES.slice(0, 4)}
               lang={lang}
               maxCols={2}
+              activeFlipSlug={flipDimSlug}
               onSelectNote={(slug) => {
-                navigateTo('notes-detail', `/notes/${slug}`, { noteSlug: slug });
+                openNoteWithFlip(slug, 'home', '/');
               }}
             />
           </div>
@@ -1560,8 +1819,9 @@ export default function App() {
   ) : currentPage === 'notes' ? (
     <NotesIndexPage
       lang={lang}
+      activeFlipSlug={flipDimSlug}
       onSelectNote={(slug) => {
-        navigateTo('notes-detail', `/notes/${slug}`, { noteSlug: slug });
+        openNoteWithFlip(slug, 'notes', '/notes');
       }}
     />
   ) : currentPage === 'notes-detail' ? (
@@ -1569,12 +1829,21 @@ export default function App() {
       lang={lang}
       activeSlug={activeNoteSlug}
       onSelectNote={(slug) => {
+        flipReturnRef.current = null;
         navigateTo('notes-detail', `/notes/${slug}`, { noteSlug: slug });
       }}
       onBackToNotes={() => {
-        navigateTo('notes', '/notes');
+        if (!closeNoteWithFlip(false)) {
+          navigateTo('notes', '/notes');
+        }
+      }}
+      onEscapeBack={() => {
+        if (!closeNoteWithFlip(false)) {
+          navigateTo('notes', '/notes');
+        }
       }}
       onNavigatePath={(path) => {
+        flipReturnRef.current = null;
         if (path === '/aboutme') {
           navigateTo('aboutme');
         } else if (path === '/projects') {
@@ -1695,6 +1964,14 @@ export default function App() {
         onOpened={handleBlindsOpened}
       />
     </div>
+
+    {/* Pure GPU-composited shared-element transition stage (60/120fps straight into /notes/:slug) */}
+    <NotesSharedTransitionLayer
+      snapshot={noteTransitionSnapshot}
+      targetSlug={noteTransitionSnapshot?.slug || activeNoteSlug}
+      targetScrollY={noteTargetScrollY}
+      onComplete={handleNoteTransitionComplete}
+    />
 
     {/* Easter Egg Overlay (kept outside spinning viewport so popups & stop hint remain upright) */}
     <EasterEggOverlay

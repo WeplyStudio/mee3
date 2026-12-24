@@ -21,6 +21,7 @@ import { Language } from '../types';
 import { BLOG_NOTES, BlogNote, NoteSection, getLocalizedNote, getNoteBySlug } from '../data/notesData';
 import { uiSfx } from '../utils/audio';
 import { moderateCommentFields } from '../utils/commentModeration';
+import { DitheredStampArtwork } from './NotesIndexPage';
 import {
   ADMIN_EMAILS,
   auth,
@@ -48,6 +49,7 @@ interface NotesPageProps {
   onSelectNote: (slug: string) => void;
   onBackToNotes: () => void;
   onNavigatePath: (path: string) => void;
+  onEscapeBack?: () => void;
 }
 
 const LIKED_STORAGE_KEY = 'jayss_note_comment_likes_v2';
@@ -636,6 +638,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
   onSelectNote,
   onBackToNotes,
   onNavigatePath,
+  onEscapeBack,
 }) => {
   const isId = lang === 'id';
   const currentNote = useMemo(() => getNoteBySlug(activeSlug), [activeSlug]);
@@ -802,6 +805,30 @@ export const NotesPage: React.FC<NotesPageProps> = ({
     setCommentsLoading(true);
     setCommentsError(null);
   }, [currentNote.slug]);
+
+  // Allow pressing Escape to close/return cleanly when not typing in an input
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+        return;
+      }
+      if (isArchiveOpen) {
+        setIsArchiveOpen(false);
+        return;
+      }
+      e.preventDefault();
+      if (onEscapeBack) {
+        onEscapeBack();
+      } else {
+        onBackToNotes();
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isArchiveOpen, onEscapeBack, onBackToNotes]);
 
   // Record visit (+1 per browser session) & subscribe to real-time Firestore view count for this note
   useEffect(() => {
@@ -1153,9 +1180,15 @@ export const NotesPage: React.FC<NotesPageProps> = ({
       </aside>
 
       {/* Main Narrow Editorial Reading Column */}
-      <article className="max-w-[650px] mx-auto px-5 sm:px-6 pt-28 sm:pt-36 pb-20 sm:pb-28">
+      <article
+        data-flip-id={`note-card-${currentNote.slug}`}
+        className="max-w-[650px] mx-auto px-5 sm:px-6 pt-28 sm:pt-36 pb-20 sm:pb-28 bg-white dark:bg-[#09090b]"
+      >
         {/* Top Quiet Navigation Row */}
-        <div className="flex items-center justify-between gap-4 mb-10 text-[13px] text-zinc-400 dark:text-zinc-500">
+        <div
+          data-note-page-item="true"
+          className="flex items-center justify-between gap-4 mb-10 text-[13px] text-zinc-400 dark:text-zinc-500"
+        >
           <button
             type="button"
             onClick={() => {
@@ -1218,32 +1251,53 @@ export const NotesPage: React.FC<NotesPageProps> = ({
           </div>
         )}
 
-        {/* Editorial Hero Header (matches reference screenshot top composition) */}
+        {/* Editorial Hero Header (matches reference screenshot top composition + shared Flip elements) */}
         <header className="mb-11">
-          <div className="mb-5">
-            <PixelCloudTile size="md" />
+          <div
+            data-flip-id={`note-cover-${currentNote.slug}`}
+            className="w-20 h-20 sm:w-24 sm:h-24 mb-6 overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shrink-0"
+          >
+            <DitheredStampArtwork
+              artworkId={currentNote.artworkId}
+              inkColor={currentNote.inkColor}
+              midColor={currentNote.midColor}
+              tintColor={currentNote.tintColor}
+            />
           </div>
 
           <h1
+            data-flip-id={`note-title-${currentNote.slug}`}
             className="font-editorial-serif italic font-normal text-[40px] sm:text-[54px] leading-[1.06] tracking-[-0.02em] text-[#111111] dark:text-white mb-4"
             style={{ textWrap: 'balance' }}
           >
             {noteContent.title}
           </h1>
 
-          <p className="text-[16px] sm:text-[17.5px] leading-[1.6] text-zinc-600 dark:text-zinc-400 font-normal mb-5">
+          <p
+            data-note-page-item="true"
+            className="text-[16px] sm:text-[17.5px] leading-[1.6] text-zinc-600 dark:text-zinc-400 font-normal mb-5"
+          >
             {noteContent.subtitle}
           </p>
 
           {/* Clean unboxed editorial metadata line (zero pills) */}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] text-zinc-400 dark:text-zinc-500">
-            <time dateTime={currentNote.publishedAt}>{noteContent.dateLabel}</time>
-            <span aria-hidden="true">·</span>
-            <span>{noteContent.readTime}</span>
+            <time
+              data-flip-id={`note-date-${currentNote.slug}`}
+              dateTime={currentNote.publishedAt}
+              className="inline-block"
+            >
+              {noteContent.dateLabel}
+            </time>
+            <span data-note-page-item="true" aria-hidden="true">·</span>
+            <span data-note-page-item="true">{noteContent.readTime}</span>
             {viewCount !== null && (
               <>
-                <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1 tabular-nums text-zinc-500 dark:text-zinc-400">
+                <span data-note-page-item="true" aria-hidden="true">·</span>
+                <span
+                  data-note-page-item="true"
+                  className="inline-flex items-center gap-1 tabular-nums text-zinc-500 dark:text-zinc-400"
+                >
                   <Eye size={12} aria-hidden="true" />
                   <span>
                     {viewCount.toLocaleString(isId ? 'id-ID' : 'en-US')}{' '}
@@ -1254,15 +1308,23 @@ export const NotesPage: React.FC<NotesPageProps> = ({
             )}
             {noteContent.tags.map((tag) => (
               <React.Fragment key={tag}>
-                <span aria-hidden="true">·</span>
-                <span className="underline underline-offset-4 decoration-zinc-300 dark:decoration-zinc-700 text-zinc-500 dark:text-zinc-400">{tag}</span>
+                <span data-note-page-item="true" aria-hidden="true">·</span>
+                <span
+                  data-note-page-item="true"
+                  className="underline underline-offset-4 decoration-zinc-300 dark:decoration-zinc-700 text-zinc-500 dark:text-zinc-400"
+                >
+                  {tag}
+                </span>
               </React.Fragment>
             ))}
           </div>
         </header>
 
         {/* "In short" Summary & 2-Column Editorial Key-Value Table */}
-        <section className="mb-12 pt-7 border-t border-zinc-100 dark:border-zinc-800">
+        <section
+          data-note-page-item="true"
+          className="mb-12 pt-7 border-t border-zinc-100 dark:border-zinc-800"
+        >
           <h2 className="text-[15px] font-medium text-[#111111] dark:text-white tracking-tight mb-2.5">
             {noteContent.inShortHeading}
           </h2>
@@ -1281,7 +1343,7 @@ export const NotesPage: React.FC<NotesPageProps> = ({
         {/* Structured Long-Form Body Sections + Interactive Visual Diagrams */}
         <div className="space-y-10">
           {noteContent.sections.map((sec) => (
-            <section key={sec.id} id={sec.id}>
+            <section key={sec.id} id={sec.id} data-note-page-item="true">
               <h2 className="text-[19px] sm:text-[21px] font-medium tracking-[-0.015em] text-[#111111] dark:text-white mb-3.5">
                 {sec.heading}
               </h2>

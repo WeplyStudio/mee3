@@ -10,10 +10,23 @@ function renderBadgeIcon(id: SecretBadgeId) {
   return <Terminal size={14} aria-hidden="true" />;
 }
 
-export const SecretBadgesPanel: React.FC<{ lang: Language }> = ({ lang }) => {
+interface SecretBadgesPanelProps {
+  lang: Language;
+  variant?: 'inline' | 'card';
+}
+
+export const SecretBadgesPanel: React.FC<SecretBadgesPanelProps> = ({
+  lang,
+  variant = 'inline',
+}) => {
   const { unlockedBadges, unlockedCount, totalCount } = useSecretBadges();
 
-  return (
+  // Hide the entire secret badge section until the user discovers at least one easter egg
+  if (unlockedCount === 0) {
+    return null;
+  }
+
+  const content = (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2 text-xs font-mono-code text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
@@ -71,6 +84,20 @@ export const SecretBadgesPanel: React.FC<{ lang: Language }> = ({ lang }) => {
           );
         })}
       </div>
+    </div>
+  );
+
+  if (variant === 'card') {
+    return (
+      <div className="bg-white dark:bg-[#141417] border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 transition-colors">
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800">
+      {content}
     </div>
   );
 };
