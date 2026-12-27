@@ -142,8 +142,20 @@
     <link rel="dns-prefetch" href="https://cdn.cosmos.so">
     <link rel="preconnect" href="https://cdn.cosmos.so" crossorigin>
 
-    <!-- Performance Preload Critical LCP Resource with Responsive Source Sets -->
-    <link rel="preload" as="image" href="/profile-3.webp" imagesrcset="/profile-3-400.webp 360w, /profile-3-600.webp 540w, /profile-3.webp 720w" imagesizes="(max-width: 640px) 256px, (max-width: 768px) 320px, 384px" type="image/webp" fetchpriority="high" />
+    <!-- Performance Preload Critical LCP Resource on Home Route Only -->
+    <script>
+      if (window.location.pathname === '/') {
+        var p = document.createElement('link');
+        p.rel = 'preload';
+        p.as = 'image';
+        p.href = '/profile-3.webp';
+        p.setAttribute('imagesrcset', '/profile-3-400.webp 360w, /profile-3-600.webp 540w, /profile-3.webp 720w');
+        p.setAttribute('imagesizes', '(max-width: 640px) 256px, (max-width: 768px) 320px, 384px');
+        p.type = 'image/webp';
+        p.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(p);
+      }
+    </script>
 
     <!-- Highly Optimized Google Fonts (Outfit across the site + Cormorant Garamond for editorial blog headlines + Caveat for Osmo script annotations) -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Outfit:wght@100;200;300;400;500;600;700;800;900&display=swap" />
