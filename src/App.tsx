@@ -6,12 +6,11 @@
 import React, { useEffect, useLayoutEffect, useState, useRef, useMemo, useCallback, Suspense, lazy } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
-import { ScrollTrigger, SplitText, Flip } from 'gsap/all';
+import { ScrollTrigger, Flip } from 'gsap/all';
 import { AnimatePresence } from 'motion/react';
-import { Volume2, VolumeX, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
-gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
-import { AnimatedSoundWave } from './components/AnimatedIcons';
+gsap.registerPlugin(ScrollTrigger, Flip);
 import { getProjectsData, getPrinciplesList, getPhilosophyData, getServicesData, getStatsData, getFaqData, TRANSLATIONS } from './data/portfolioData';
 import { getOgLocale, getRouteSeoMeta, SITE_URL } from './data/seoConfig';
 import { ProjectMockup } from './components/ProjectMockup';
@@ -25,7 +24,7 @@ import { CurtainBlindsTransition, BlindsTransitionStage } from './components/Cur
 import { BottomScrollProgress } from './components/BottomScrollProgress';
 import { InteractiveBrandName } from './components/InteractiveBrandName';
 import { EncryptedPrinciple } from './components/EncryptedPrinciple';
-import { LiveClock } from './components/LiveClock';
+import { Intro } from './components/Intro';
 import { ImageTooltip, getProjectTooltipText } from './components/ImageTooltip';
 import { AnimatedStatCard } from './components/AnimatedStatCard';
 import { AskTheCloud } from './components/AskTheCloud';
@@ -262,7 +261,6 @@ export default function App() {
   const isFlipBusyRef = useRef<boolean>(false);
   const isFlipReturningRef = useRef<boolean>(false);
   const heroVisualRef = useRef<HTMLDivElement | null>(null);
-  const heroNameRef = useRef<HTMLDivElement | null>(null);
 
   // Firestore persistent site settings and portfolio projects
   const [siteSettings, setSiteSettings] = useState<SiteImageSettings | null>(null);
@@ -954,8 +952,7 @@ export default function App() {
     };
   }, []);
 
-  // Hero Awwwards entrance (per-character SplitText with blur 12px -> 0, stagger 0.03s)
-  // and scroll-scrubbed scale & fade on the Hero visual container
+  // Scroll-scrubbed scale & fade on the Hero visual container
   useLayoutEffect(() => {
     if (currentPage !== 'home') return;
 
@@ -966,57 +963,30 @@ export default function App() {
     if (prefersReducedMotion) return;
 
     const heroSection = document.getElementById('hero');
-    const nameEl = heroNameRef.current;
     const visualEl = heroVisualRef.current;
-    if (!heroSection) return;
-
-    let splitInstance: SplitText | null = null;
+    if (!heroSection || !visualEl) return;
 
     const ctx = gsap.context(() => {
-      if (nameEl) {
-        splitInstance = SplitText.create(nameEl, {
-          type: 'chars',
-          charsClass: 'inline-block will-change-transform',
-        });
-
-        gsap.fromTo(
-          splitInstance.chars,
-          { yPercent: 100, opacity: 0, filter: 'blur(12px)' },
-          {
-            yPercent: 0,
-            opacity: 1,
-            filter: 'blur(0px)',
-            duration: 0.9,
-            stagger: 0.03,
-            ease: 'expo.out',
-            clearProps: 'filter,transform',
-          }
-        );
-      }
-
-      if (visualEl) {
-        gsap.fromTo(
-          visualEl,
-          { scale: 1, opacity: 1, yPercent: 0 },
-          {
-            scale: 0.88,
-            opacity: 0.12,
-            yPercent: 8,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: heroSection,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          }
-        );
-      }
+      gsap.fromTo(
+        visualEl,
+        { scale: 1, opacity: 1, yPercent: 0 },
+        {
+          scale: 0.88,
+          opacity: 0.12,
+          yPercent: 8,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroSection,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
     }, heroSection);
 
     return () => {
-      splitInstance?.revert();
       ctx.revert();
     };
   }, [currentPage, lang]);
@@ -1291,75 +1261,17 @@ export default function App() {
           {currentPage === 'home' ? (
             <>
               {/* ------------------------------------------------------------- */}
-              {/* HERO SECTION */}
+              {/* HERO SECTION (2D CANVAS INTRO -> HERO AKHIR) */}
               {/* ------------------------------------------------------------- */}
-            <section id="hero" className="relative pt-24 sm:pt-28 pb-8 overflow-hidden mb-12 bg-white dark:bg-[#09090b] transition-colors duration-200">
-              <ScrollReveal distance={28} className="bg-white dark:bg-[#09090b]">
-                {/* Hero Top Metadata Row (Aligned with center photo width) */}
-                <div className="w-64 sm:w-80 md:w-96 mx-auto px-0 flex justify-between items-center text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-mono-code mb-8 sm:mb-12">
-                  {/* Left: Real-time Clock */}
-                  <div className="flex items-center gap-2">
-                    <LiveClock />
-                  </div>
-
-                  {/* Right: lend an ear (Ambient sound toggle) */}
-                  <button
-                    onClick={toggleSound}
-                    className="group flex items-center gap-2 text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
-                  >
-                    <AnimatedSoundWave isPlaying={isAudioPlaying} size={13} />
-                    <span>{t.lendAnEar}</span>
-                  </button>
-                </div>
-
-                {/* Hero Portrait & Infinite Slide Text Container */}
-                <div
-                  ref={heroVisualRef}
-                  className="relative w-full bg-white dark:bg-[#09090b] flex flex-col items-center justify-center py-6 sm:py-10 transition-colors duration-200 will-change-transform origin-center"
-                >
-                  
-                  {/* Center Avatar Photo matching the reference */}
-                  <div className="relative z-10 flex flex-col items-center">
-                    <div className="w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-none bg-[#201d1c] overflow-hidden shadow-2xl relative group border border-zinc-900/10 dark:border-white/15">
-                      {/* Photo Image with scroll-triggered shutter reveal & interactive tooltip */}
-                      <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
-                        <ShutterRevealImage
-                          src={siteSettings?.heroImage || "/profile-3.webp"}
-                          srcSet={siteSettings?.heroImage ? undefined : "/profile-3-400.webp 360w, /profile-3-600.webp 540w, /profile-3.webp 720w"}
-                          sizes="(max-width: 640px) 256px, (max-width: 768px) 320px, 384px"
-                          width={384}
-                          height={384}
-                          alt="Steward Jason Liuwindra"
-                          fetchPriority="high"
-                          loading="eager"
-                          decoding="sync"
-                          className="w-full h-full"
-                          imgClassName="w-full h-full object-cover object-center grayscale contrast-115 group-hover:scale-105 transition-transform duration-700 ease-out"
-                        />
-                      </ImageTooltip>
-                    </div>
-
-                    {/* [steward jason liuwindra] caption — per-character SplitText reveal */}
-                    <div className="mt-4 overflow-hidden">
-                      <div
-                        ref={heroNameRef}
-                        className="text-[11px] sm:text-xs font-mono-code text-zinc-500 dark:text-zinc-400 tracking-wide"
-                      >
-                        {t.nameBracket}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* GIANT INFINITE SLIDE MARQUEE TEXT (Overlays on top of photo with automatic color inversion) */}
-                  <div className="absolute w-full top-[42%] sm:top-[44%] -translate-y-1/2 pointer-events-none select-none z-20 overflow-hidden mix-blend-difference">
-                    <div className="animate-marquee-infinite flex whitespace-nowrap text-[13vw] sm:text-[14vw] font-bold tracking-tighter text-white leading-none uppercase">
-                      <span>{t.marqueeWord}</span>
-                      <span>{t.marqueeWord}</span>
-                    </div>
-                  </div>
-                </div>
-              </ScrollReveal>
-            </section>
+              <Intro
+                lang={lang}
+                photoSrc={siteSettings?.heroImage || '/profile-3.webp'}
+                isAudioPlaying={isAudioPlaying}
+                onToggleAudio={toggleSound}
+                onOpenContact={() => navigateTo('contact')}
+                onExploreProjects={() => scrollToSection('projects')}
+                heroVisualRef={heroVisualRef}
+              />
 
       {/* ------------------------------------------------------------- */}
       {/* ABOUT / INTRO SECTION */}
