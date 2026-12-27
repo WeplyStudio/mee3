@@ -17,8 +17,32 @@
       "destination": "/api/bookings-handler?__route=/api/admin/bookings/:path*"
     },
     {
-      "source": "/api/(health|projects|team|settings|wijayapay)(.*)",
-      "destination": "https://hello-world-sparkling-meadow-630c.matchboxdevelopment.workers.dev/api/$1$2"
+      "source": "/api/health",
+      "destination": "https://hello-world-sparkling-meadow-630c.matchboxdevelopment.workers.dev/api/health"
+    },
+    {
+      "source": "/api/projects",
+      "destination": "https://hello-world-sparkling-meadow-630c.matchboxdevelopment.workers.dev/api/projects"
+    },
+    {
+      "source": "/api/projects/:path*",
+      "destination": "https://hello-world-sparkling-meadow-630c.matchboxdevelopment.workers.dev/api/projects/:path*"
+    },
+    {
+      "source": "/api/team",
+      "destination": "https://hello-world-sparkling-meadow-630c.matchboxdevelopment.workers.dev/api/team"
+    },
+    {
+      "source": "/api/team/:path*",
+      "destination": "https://hello-world-sparkling-meadow-630c.matchboxdevelopment.workers.dev/api/team/:path*"
+    },
+    {
+      "source": "/api/settings",
+      "destination": "https://hello-world-sparkling-meadow-630c.matchboxdevelopment.workers.dev/api/settings"
+    },
+    {
+      "source": "/api/wijayapay/:path*",
+      "destination": "https://hello-world-sparkling-meadow-630c.matchboxdevelopment.workers.dev/api/wijayapay/:path*"
     },
     {
       "source": "/((?!api/|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|llms-full\\.txt$|ads\\.txt$|site\\.webmanifest$|assets/|.*\\.(?:js|css|map|png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf|eot|mp3|mp4|json|xml|txt)$).*)",
