@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Language } from '../types';
 import { TRANSLATIONS } from '../data/portfolioData';
 import { AnimatedSoundWave } from './AnimatedIcons';
@@ -45,7 +45,6 @@ const GRID_DIM = 20;
 const GRID_TOTAL = GRID_DIM * GRID_DIM;
 const SAMPLE_STEP = 6;
 const INTRO_END_SEC = 5.5;
-const PHOTO_SWAP_MS = 350;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -62,7 +61,7 @@ function formatClock(): string {
 
 export const Intro: React.FC<IntroProps> = ({
   lang = 'en',
-  photoSrc = '/profile-3.webp',
+  photoSrc = '/profile.webp',
   isAudioPlaying,
   onToggleAudio,
   heroVisualRef,
@@ -80,16 +79,9 @@ export const Intro: React.FC<IntroProps> = ({
 
   const [isFinalHero, setIsFinalHero] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [photoIndex, setPhotoIndex] = useState(0);
   const [clockText, setClockText] = useState('');
 
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
-
-  const photoSequence = useMemo(() => {
-    const primary = photoSrc || '/profile-3.webp';
-    const candidates = [primary, '/profile-2.webp', '/profile.webp'];
-    return Array.from(new Set(candidates));
-  }, [photoSrc]);
 
   // Populate clock strictly after mount to avoid hydration mismatch
   useEffect(() => {
@@ -99,15 +91,6 @@ export const Intro: React.FC<IntroProps> = ({
     }, 1000);
     return () => window.clearInterval(id);
   }, []);
-
-  // Preload portrait sequence for instantaneous 0.35s cuts with zero flash
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    photoSequence.forEach((src) => {
-      const preload = new Image();
-      preload.src = src;
-    });
-  }, [photoSequence]);
 
   // Respect prefers-reduced-motion: jump directly to Hero Akhir
   useEffect(() => {
@@ -124,15 +107,6 @@ export const Intro: React.FC<IntroProps> = ({
     mq.addEventListener?.('change', sync);
     return () => mq.removeEventListener?.('change', sync);
   }, []);
-
-  // Swap portrait photo every 0.35s (350ms) with zero CSS transition in Hero Akhir
-  useEffect(() => {
-    if (!isFinalHero || reducedMotion || photoSequence.length <= 1) return;
-    const id = window.setInterval(() => {
-      setPhotoIndex((prev) => (prev + 1) % photoSequence.length);
-    }, PHOTO_SWAP_MS);
-    return () => window.clearInterval(id);
-  }, [isFinalHero, reducedMotion, photoSequence.length]);
 
   // Sample 20x20 halftone pixel RGB values from primary portrait photo
   useEffect(() => {
@@ -159,11 +133,11 @@ export const Intro: React.FC<IntroProps> = ({
         const sampled: Array<[number, number, number]> = [];
         for (let i = 0; i < GRID_TOTAL; i++) {
           const idx = i * 4;
-          // Preserve subtle monochrome tonal contrast matching portrait aesthetic
           const lum = Math.round(
             0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]
           );
-          const tone = Math.max(12, Math.min(242, Math.round((lum - 128) * 1.15 + 128)));
+          // Match final frame contrast + subtle dark scrim so halftone blends seamlessly into profile.webp
+          const tone = Math.max(10, Math.min(148, Math.round(lum * 0.56)));
           sampled.push([tone, tone, tone]);
         }
         photoPixelsRef.current = sampled;
@@ -182,11 +156,11 @@ export const Intro: React.FC<IntroProps> = ({
         // Fallback shading already populated per particle if pixel read is blocked
       }
     };
-    img.src = photoSequence[0];
+    img.src = photoSrc;
     return () => {
       cancelled = true;
     };
-  }, [photoSequence]);
+  }, [photoSrc]);
 
   const handleSkip = useCallback(() => {
     if (skippedRef.current || isFinalHero) return;
@@ -351,7 +325,7 @@ export const Intro: React.FC<IntroProps> = ({
       const frameEl = photoFrameRef.current;
       let targetCx = stageW / 2;
       let targetCy = stageH / 2;
-      let measuredPhotoSize = stageW < 640 ? 240 : 340;
+      let measuredPhotoSize = stageW < 640 ? 300 : stageW < 768 ? 390 : stageW < 1024 ? 440 : 480;
       if (frameEl) {
         const frameRect = frameEl.getBoundingClientRect();
         if (frameRect.width > 0 && frameRect.height > 0) {
@@ -538,9 +512,6 @@ export const Intro: React.FC<IntroProps> = ({
     if (photoFrameRef.current) photoFrameRef.current.style.opacity = '1';
   }, [isFinalHero]);
 
-  const activePhotoSrc = photoSequence[photoIndex % photoSequence.length] || photoSrc;
-  const isIllustratedFrame = activePhotoSrc.includes('profile.webp');
-
   return (
     <section
       ref={sectionRef}
@@ -566,7 +537,7 @@ export const Intro: React.FC<IntroProps> = ({
       >
         {/* Top Metadata Row Above Photo (Clock left + Ambient sound toggle right, matches existing hero) */}
         <div
-          className={`w-[240px] sm:w-[340px] flex justify-between items-center text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 font-mono-code mb-3 transition-opacity duration-300 ${
+          className={`w-[300px] sm:w-[390px] md:w-[440px] lg:w-[480px] flex justify-between items-center text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 font-mono-code mb-3 transition-opacity duration-300 ${
             isFinalHero ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
@@ -609,27 +580,23 @@ export const Intro: React.FC<IntroProps> = ({
             </div>
           )}
 
-          {/* Square Photo Frame (±340px desktop / ±240px mobile), photo swaps every 0.35s without transition */}
+          {/* Square Photo Frame (480px desktop / 440px md / 390px sm / 300px mobile) */}
           <div
             ref={photoFrameRef}
             style={{ opacity: isFinalHero ? 1 : 0 }}
-            className="relative z-20 w-[240px] h-[240px] sm:w-[340px] sm:h-[340px] rounded-none bg-[#201d1c] overflow-hidden shadow-2xl border border-zinc-900/10 dark:border-white/15"
+            className="relative z-20 w-[300px] h-[300px] sm:w-[390px] sm:h-[390px] md:w-[440px] md:h-[440px] lg:w-[480px] lg:h-[480px] rounded-none bg-[#201d1c] overflow-hidden shadow-2xl border border-zinc-900/10 dark:border-white/15"
           >
             <img
-              src={activePhotoSrc}
+              src={photoSrc}
               alt="Steward Jason Liuwindra"
-              width={340}
-              height={340}
+              width={480}
+              height={480}
               loading="eager"
               decoding="sync"
               referrerPolicy="no-referrer"
-              className={`w-full h-full object-cover object-center grayscale select-none ${
-                isIllustratedFrame
-                  ? 'brightness-[0.58] contrast-125'
-                  : 'contrast-115'
-              }`}
+              className="w-full h-full object-cover object-center grayscale brightness-[0.65] contrast-125 select-none"
             />
-            {/* Measured dark scrim so white clipped marquee layer remains crisp across every 0.35s photo frame */}
+            {/* Measured dark scrim so white clipped marquee layer remains crisp across profile.webp */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-black/20"

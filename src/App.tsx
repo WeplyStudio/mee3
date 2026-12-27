@@ -1265,7 +1265,7 @@ export default function App() {
               {/* ------------------------------------------------------------- */}
               <Intro
                 lang={lang}
-                photoSrc={siteSettings?.heroImage || '/profile-3.webp'}
+                photoSrc="/profile.webp"
                 isAudioPlaying={isAudioPlaying}
                 onToggleAudio={toggleSound}
                 heroVisualRef={heroVisualRef}
