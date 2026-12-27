@@ -29,11 +29,12 @@ interface Particle {
   // Shatter wave offsets (3.3s -> 4.0s)
   burstX: number;
   burstY: number;
-  // 20x20 grid target (3.3s -> 5.5s)
+  // 20x20 grid target (3.3s -> 5.6s)
   gx: number;
   gy: number;
   gCol: number;
   gRow: number;
+  gridDelay: number;
   isGridPrimary: boolean;
   // Halftone pixel RGB sampled from portrait
   r: number;
@@ -44,12 +45,18 @@ interface Particle {
 const GRID_DIM = 20;
 const GRID_TOTAL = GRID_DIM * GRID_DIM;
 const SAMPLE_STEP = 6;
-const INTRO_END_SEC = 5.5;
+const INTRO_END_SEC = 5.6;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const easeInOutCubic = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const smootherstep = (t: number) => {
+  const c = clamp01(t);
+  return c * c * c * (c * (c * 6 - 15) + 10);
+};
+const easeInOutQuart = (t: number) => {
+  const c = clamp01(t);
+  return c < 0.5 ? 8 * c * c * c * c : 1 - Math.pow(-2 * c + 2, 4) / 2;
+};
 
 function formatClock(): string {
   const now = new Date();
@@ -61,7 +68,7 @@ function formatClock(): string {
 
 export const Intro: React.FC<IntroProps> = ({
   lang = 'en',
-  photoSrc = '/profile.webp',
+  photoSrc = '/profile-3.webp',
   isAudioPlaying,
   onToggleAudio,
   heroVisualRef,
@@ -70,14 +77,17 @@ export const Intro: React.FC<IntroProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particlesRef = useRef<Particle[]>([]);
   const photoPixelsRef = useRef<Array<[number, number, number]> | null>(null);
+  const decodedPhotoCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const startTimeRef = useRef<number | null>(null);
   const skippedRef = useRef(false);
 
   // Direct DOM refs updated during timeline to avoid per-frame React re-renders
   const taglineRef = useRef<HTMLDivElement>(null);
   const photoFrameRef = useRef<HTMLDivElement>(null);
+  const photoBoundsRef = useRef({ left: 0, top: 0, size: 480 });
 
   const [isFinalHero, setIsFinalHero] = useState(false);
+  const [marqueeVisible, setMarqueeVisible] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [clockText, setClockText] = useState('');
 
@@ -101,6 +111,7 @@ export const Intro: React.FC<IntroProps> = ({
       if (mq.matches) {
         skippedRef.current = true;
         setIsFinalHero(true);
+        setMarqueeVisible(true);
       }
     };
     sync();
@@ -108,37 +119,62 @@ export const Intro: React.FC<IntroProps> = ({
     return () => mq.removeEventListener?.('change', sync);
   }, []);
 
-  // Sample 20x20 halftone pixel RGB values from primary portrait photo
+  // Pre-decode & pre-bake grayscale/contrast square portrait + 20x20 halftone pixel palette
   useEffect(() => {
     let cancelled = false;
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.onload = () => {
+    img.onload = async () => {
       if (cancelled) return;
       try {
-        const off = document.createElement('canvas');
-        off.width = GRID_DIM;
-        off.height = GRID_DIM;
-        const ctx = off.getContext('2d');
-        if (!ctx) return;
+        if (typeof img.decode === 'function') {
+          await img.decode().catch(() => {});
+        }
+        if (cancelled) return;
 
         const w = img.naturalWidth || img.width;
         const h = img.naturalHeight || img.height;
         const side = Math.min(w, h);
         const sx = (w - side) / 2;
         const sy = (h - side) / 2;
-        ctx.drawImage(img, sx, sy, side, side, 0, 0, GRID_DIM, GRID_DIM);
+
+        // 1) Pre-bake high-res square portrait matching exact CSS grayscale contrast(1.15) + scrim
+        const bakeSize = Math.min(720, Math.max(480, side));
+        const bakeCanvas = document.createElement('canvas');
+        bakeCanvas.width = bakeSize;
+        bakeCanvas.height = bakeSize;
+        const bCtx = bakeCanvas.getContext('2d');
+        if (bCtx) {
+          bCtx.drawImage(img, sx, sy, side, side, 0, 0, bakeSize, bakeSize);
+          const bData = bCtx.getImageData(0, 0, bakeSize, bakeSize);
+          const px = bData.data;
+          for (let i = 0; i < px.length; i += 4) {
+            const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+            // Apply contrast 1.15 + 15% dark scrim matching DOM photo frame
+            const contrasted = Math.max(0, Math.min(255, (lum - 128) * 1.15 + 128));
+            const scrimmed = Math.round(contrasted * 0.85);
+            px[i] = scrimmed;
+            px[i + 1] = scrimmed;
+            px[i + 2] = scrimmed;
+          }
+          bCtx.putImageData(bData, 0, 0);
+          decodedPhotoCanvasRef.current = bakeCanvas;
+        }
+
+        // 2) Sample exact 20x20 halftone pixel colors from the pre-baked portrait
+        const off = document.createElement('canvas');
+        off.width = GRID_DIM;
+        off.height = GRID_DIM;
+        const ctx = off.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(bakeCanvas, 0, 0, GRID_DIM, GRID_DIM);
 
         const data = ctx.getImageData(0, 0, GRID_DIM, GRID_DIM).data;
         const sampled: Array<[number, number, number]> = [];
         for (let i = 0; i < GRID_TOTAL; i++) {
           const idx = i * 4;
-          const lum = Math.round(
-            0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]
-          );
-          // Match final frame contrast + subtle dark scrim so halftone blends seamlessly into profile.webp
-          const tone = Math.max(10, Math.min(148, Math.round(lum * 0.56)));
-          sampled.push([tone, tone, tone]);
+          const v = data[idx];
+          sampled.push([v, v, v]);
         }
         photoPixelsRef.current = sampled;
 
@@ -153,7 +189,7 @@ export const Intro: React.FC<IntroProps> = ({
           }
         }
       } catch {
-        // Fallback shading already populated per particle if pixel read is blocked
+        // Fallback tonal ramp already populated if canvas pixel read is blocked
       }
     };
     img.src = photoSrc;
@@ -166,9 +202,26 @@ export const Intro: React.FC<IntroProps> = ({
     if (skippedRef.current || isFinalHero) return;
     skippedRef.current = true;
     setIsFinalHero(true);
+    setMarqueeVisible(true);
   }, [isFinalHero]);
 
-  // Time-based 2D canvas particle timeline (Strict Mode safe, DPR aware)
+  // Smoothly trigger marquee CSS fade-in on next animation frame once Hero Akhir lands
+  useEffect(() => {
+    if (!isFinalHero) {
+      setMarqueeVisible(false);
+      return;
+    }
+    if (reducedMotion || skippedRef.current) {
+      setMarqueeVisible(true);
+      return;
+    }
+    const raf = window.requestAnimationFrame(() => {
+      setMarqueeVisible(true);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [isFinalHero, reducedMotion]);
+
+  // Time-based 2D canvas particle timeline (Strict Mode safe, DPR aware, C1 continuous)
   useEffect(() => {
     const canvas = canvasRef.current;
     const section = sectionRef.current;
@@ -180,7 +233,6 @@ export const Intro: React.FC<IntroProps> = ({
     let stageW = 0;
     let stageH = 0;
     let dpr = 1;
-    let currentPhotoSize = 340;
     let finalTriggered = skippedRef.current || reducedMotion;
 
     const buildParticles = (
@@ -192,11 +244,10 @@ export const Intro: React.FC<IntroProps> = ({
     ) => {
       const isMobile = w < 640;
       const count = isMobile ? 400 : 900;
-      const photoSize = measuredPhotoSize || (isMobile ? 240 : 340);
-      currentPhotoSize = photoSize;
-
-      const cx = targetCx;
-      const cy = targetCy;
+      const photoSize = measuredPhotoSize || (isMobile ? 300 : 480);
+      const gridLeft = targetCx - photoSize / 2;
+      const gridTop = targetCy - photoSize / 2;
+      photoBoundsRef.current = { left: gridLeft, top: gridTop, size: photoSize };
 
       // Offscreen canvas text sampling for "[jayss]" every 6px after document.fonts.ready
       const textCanvas = document.createElement('canvas');
@@ -219,8 +270,8 @@ export const Intro: React.FC<IntroProps> = ({
         tCtx.fillText('[jayss]', offW / 2, offH / 2);
 
         const imgData = tCtx.getImageData(0, 0, offW, offH).data;
-        const offsetX = cx - offW / 2;
-        const offsetY = cy - offH / 2;
+        const offsetX = targetCx - offW / 2;
+        const offsetY = targetCy - offH / 2;
         for (let py = 0; py < offH; py += SAMPLE_STEP) {
           for (let px = 0; px < offW; px += SAMPLE_STEP) {
             if (imgData[(py * offW + px) * 4 + 3] > 95) {
@@ -234,8 +285,8 @@ export const Intro: React.FC<IntroProps> = ({
         for (let i = 0; i < count; i++) {
           const angle = (i / count) * Math.PI * 2;
           textTargets.push({
-            x: cx + Math.cos(angle) * 60,
-            y: cy + Math.sin(angle) * 28,
+            x: targetCx + Math.cos(angle) * 60,
+            y: targetCy + Math.sin(angle) * 28,
           });
         }
       }
@@ -249,8 +300,6 @@ export const Intro: React.FC<IntroProps> = ({
       const spanTx = Math.max(1, maxTx - minTx);
 
       const cellSize = photoSize / GRID_DIM;
-      const gridLeft = cx - photoSize / 2;
-      const gridTop = cy - photoSize / 2;
       const prev = particlesRef.current;
       const sampledPixels = photoPixelsRef.current;
       const next: Particle[] = new Array(count);
@@ -261,27 +310,29 @@ export const Intro: React.FC<IntroProps> = ({
         const seedY = old ? old.seedY : Math.random();
 
         const target = textTargets[i % textTargets.length];
-        const jitterX = i >= textTargets.length ? (Math.random() - 0.5) * 1.6 : 0;
-        const jitterY = i >= textTargets.length ? (Math.random() - 0.5) * 1.6 : 0;
+        const jitterX = i >= textTargets.length ? (Math.random() - 0.5) * 1.4 : 0;
+        const jitterY = i >= textTargets.length ? (Math.random() - 0.5) * 1.4 : 0;
         const tx = target.x + jitterX;
         const ty = target.y + jitterY;
-        const textDelay = ((tx - minTx) / spanTx) * 0.42;
+        const textDelay = ((tx - minTx) / spanTx) * 0.4;
 
         const gridIndex = i % GRID_TOTAL;
         const gRow = Math.floor(gridIndex / GRID_DIM);
         const gCol = gridIndex % GRID_DIM;
         const gx = gridLeft + (gCol + 0.5) * cellSize;
         const gy = gridTop + (gRow + 0.5) * cellSize;
+        // Subtle diagonal sweep stagger for silky halftone inflation (0..0.14s)
+        const gridDelay = ((gCol + gRow) / ((GRID_DIM - 1) * 2)) * 0.14;
 
-        // Deterministic radial wave shatter for 3.3s -> 4.0s
-        const dx = tx - cx;
-        const dy = ty - cy;
+        // Smooth radial shatter arc for 3.3s -> 4.0s
+        const dx = tx - targetCx;
+        const dy = ty - targetCy;
         const dist = Math.hypot(dx, dy) || 1;
-        const burstMag = 55 + ((i * 37) % 110);
-        const burstX = (dx / dist) * burstMag + Math.sin(i * 1.7) * 38;
-        const burstY = (dy / dist) * burstMag - 18 + Math.cos(i * 2.1) * 38;
+        const burstMag = 52 + ((i * 37) % 105);
+        const burstX = (dx / dist) * burstMag + Math.sin(i * 1.7) * 34;
+        const burstY = (dy / dist) * burstMag - 14 + Math.cos(i * 2.1) * 34;
 
-        const pxFallback = Math.round(52 + ((gCol + gRow) / (GRID_DIM * 2)) * 135);
+        const pxFallback = Math.round(40 + ((gCol + gRow) / (GRID_DIM * 2)) * 120);
         const colRgb = sampledPixels?.[gridIndex];
 
         next[i] = {
@@ -302,6 +353,7 @@ export const Intro: React.FC<IntroProps> = ({
           gy,
           gCol,
           gRow,
+          gridDelay,
           isGridPrimary: i < GRID_TOTAL,
           r: colRgb ? colRgb[0] : pxFallback,
           g: colRgb ? colRgb[1] : pxFallback,
@@ -325,7 +377,8 @@ export const Intro: React.FC<IntroProps> = ({
       const frameEl = photoFrameRef.current;
       let targetCx = stageW / 2;
       let targetCy = stageH / 2;
-      let measuredPhotoSize = stageW < 640 ? 300 : stageW < 768 ? 390 : stageW < 1024 ? 440 : 480;
+      let measuredPhotoSize =
+        stageW < 640 ? 300 : stageW < 768 ? 390 : stageW < 1024 ? 440 : 480;
       if (frameEl) {
         const frameRect = frameEl.getBoundingClientRect();
         if (frameRect.width > 0 && frameRect.height > 0) {
@@ -350,17 +403,17 @@ export const Intro: React.FC<IntroProps> = ({
           ? INTRO_END_SEC + 0.1
           : Math.max(0, (now - startTimeRef.current) / 1000);
 
-      // Fade small muted tagline below "[jayss]" at 2.6s -> 3.3s
+      // Smoothly reveal muted tagline below "[jayss]" during 2.6s -> 3.3s
       if (taglineRef.current) {
         const tagAlpha =
-          skippedRef.current || reducedMotion ? 1 : clamp01((elapsedSec - 2.6) / 0.55);
+          skippedRef.current || reducedMotion ? 1 : smootherstep((elapsedSec - 2.6) / 0.6);
         taglineRef.current.style.opacity = tagAlpha.toFixed(3);
       }
 
-      // Crossfade crisp square portrait cleanly at tail of halftone expansion (5.26s -> 5.5s)
+      // Crossfade crisp DOM portrait smoothly near the end of halftone blend (5.38s -> 5.6s)
       if (photoFrameRef.current) {
         const photoAlpha =
-          skippedRef.current || reducedMotion ? 1 : clamp01((elapsedSec - 5.26) / 0.24);
+          skippedRef.current || reducedMotion ? 1 : smootherstep((elapsedSec - 5.38) / 0.22);
         photoFrameRef.current.style.opacity = photoAlpha.toFixed(3);
       }
 
@@ -372,88 +425,147 @@ export const Intro: React.FC<IntroProps> = ({
         const isDark = document.documentElement.classList.contains('dark');
         const dotRgb = isDark ? '244, 244, 245' : '17, 17, 17';
         const list = particlesRef.current;
+        const { left: gridLeft, top: gridTop, size: photoSize } = photoBoundsRef.current;
 
         if (elapsedSec >= 0.6 && elapsedSec < INTRO_END_SEC) {
-          const cellSize = currentPhotoSize / GRID_DIM;
-          const maxHalfRadius = cellSize * 0.76;
+          const cellSize = photoSize / GRID_DIM;
+          const maxHalfRadius = cellSize * 0.78;
 
-          for (let i = 0; i < list.length; i++) {
-            const p = list[i];
-            let renderX = p.x;
-            let renderY = p.y;
-            let renderR = p.radius;
-            let renderAlpha = p.baseAlpha;
-            let colorStr = '';
-
-            if (elapsedSec < 1.6) {
-              // 0.6 - 1.6: ~900 (desktop) / ~400 (mobile) dots fade in and drift gently
-              const fade = clamp01((elapsedSec - 0.6) / 0.85);
-              const dtDrift = elapsedSec - 0.6;
-              renderX = (((p.seedX * stageW + p.vx * dtDrift) % stageW) + stageW) % stageW;
-              renderY = (((p.seedY * stageH + p.vy * dtDrift) % stageH) + stageH) % stageH;
-              p.x = renderX;
-              p.y = renderY;
-              renderAlpha = fade * p.baseAlpha;
-              colorStr = `rgba(${dotRgb}, ${renderAlpha.toFixed(3)})`;
-            } else if (elapsedSec < 2.6) {
-              // 1.6 - 2.6: Staggered left-to-right ease-in-out flight to form "[jayss]"
-              const localP = clamp01((elapsedSec - (1.6 + p.textDelay)) / 0.58);
-              const eased = easeInOutCubic(localP);
+          if (elapsedSec < 1.6) {
+            // 0.6 - 1.6: ~900 (desktop) / ~400 (mobile) dots fade in & drift gently
+            const fade = smootherstep((elapsedSec - 0.6) / 0.85);
+            const dtDrift = elapsedSec - 0.6;
+            for (let i = 0; i < list.length; i++) {
+              const p = list[i];
+              const renderX = (((p.seedX * stageW + p.vx * dtDrift) % stageW) + stageW) % stageW;
+              const renderY = (((p.seedY * stageH + p.vy * dtDrift) % stageH) + stageH) % stageH;
+              const alpha = fade * p.baseAlpha;
+              if (alpha <= 0.01) continue;
+              ctx.beginPath();
+              ctx.arc(renderX, renderY, p.radius, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(${dotRgb}, ${alpha.toFixed(3)})`;
+              ctx.fill();
+            }
+          } else if (elapsedSec < 2.6) {
+            // 1.6 - 2.6: Staggered left-to-right silky ease-in-out flight to "[jayss]"
+            for (let i = 0; i < list.length; i++) {
+              const p = list[i];
+              const eased = easeInOutQuart((elapsedSec - (1.6 + p.textDelay)) / 0.6);
               const startX = (((p.seedX * stageW + p.vx * 1.0) % stageW) + stageW) % stageW;
               const startY = (((p.seedY * stageH + p.vy * 1.0) % stageH) + stageH) % stageH;
-              renderX = lerp(startX, p.tx, eased);
-              renderY = lerp(startY, p.ty, eased);
-              renderR = lerp(p.radius, 1.55, eased);
-              renderAlpha = lerp(p.baseAlpha, 0.96, eased);
-              colorStr = `rgba(${dotRgb}, ${renderAlpha.toFixed(3)})`;
-            } else if (elapsedSec < 3.3) {
-              // 2.6 - 3.3: Text holds steady while muted tagline fades in below
-              renderX = p.tx;
-              renderY = p.ty;
-              renderR = 1.55;
-              renderAlpha = 0.96;
-              colorStr = `rgba(${dotRgb}, 0.96)`;
-            } else if (elapsedSec < 4.0) {
-              // 3.3 - 4.0: Text shatters in a wave and forms 20x20 grid sized to portrait
-              const sp = clamp01((elapsedSec - 3.3) / 0.7);
-              const waveArc = Math.sin(sp * Math.PI);
-              const assemble = easeInOutCubic(clamp01((sp - 0.14) / 0.86));
+              const renderX = lerp(startX, p.tx, eased);
+              const renderY = lerp(startY, p.ty, eased);
+              const renderR = lerp(p.radius, 1.55, eased);
+              const alpha = lerp(p.baseAlpha, 0.96, eased);
+              ctx.beginPath();
+              ctx.arc(renderX, renderY, renderR, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(${dotRgb}, ${alpha.toFixed(3)})`;
+              ctx.fill();
+            }
+          } else if (elapsedSec < 3.3) {
+            // 2.6 - 3.3: "[jayss]" holds crisp (single batched path = ultra-fast 120fps)
+            ctx.beginPath();
+            for (let i = 0; i < list.length; i++) {
+              const p = list[i];
+              ctx.moveTo(p.tx + 1.55, p.ty);
+              ctx.arc(p.tx, p.ty, 1.55, 0, Math.PI * 2);
+            }
+            ctx.fillStyle = `rgba(${dotRgb}, 0.96)`;
+            ctx.fill();
+          } else if (elapsedSec < 4.0) {
+            // 3.3 - 4.0: Smooth radial wave shatter -> 20x20 grid sized exactly to portrait
+            const sp = clamp01((elapsedSec - 3.3) / 0.7);
+            const waveArc = Math.sin(sp * Math.PI);
+            const assemble = easeInOutQuart(clamp01((sp - 0.08) / 0.92));
+            for (let i = 0; i < list.length; i++) {
+              const p = list[i];
               const midX = p.tx + p.burstX * waveArc;
               const midY = p.ty + p.burstY * waveArc;
-              renderX = lerp(midX, p.gx, assemble);
-              renderY = lerp(midY, p.gy, assemble);
-              renderR = lerp(1.55, 2.0, assemble);
-              renderAlpha = p.isGridPrimary ? 0.95 : (1 - assemble) * 0.85;
-              colorStr = `rgba(${dotRgb}, ${renderAlpha.toFixed(3)})`;
-            } else if (elapsedSec < 5.0) {
-              // 4.0 - 5.0: 20x20 grid holds with smooth wave motion
-              if (!p.isGridPrimary) continue;
-              const wave = Math.sin((elapsedSec - 4.0) * 4.2 - (p.gCol * 0.32 + p.gRow * 0.32));
-              renderX = p.gx + wave * 1.4;
-              renderY = p.gy + Math.cos((elapsedSec - 4.0) * 3.8 + p.gCol * 0.28) * 1.8;
-              renderR = 2.0 + wave * 0.55;
-              colorStr = `rgba(${dotRgb}, 0.94)`;
-            } else {
-              // 5.0 - 5.5: Halftone circles grow with portrait pixel RGB colors until forming photo
-              if (!p.isGridPrimary) continue;
-              const hp = easeInOutCubic(clamp01((elapsedSec - 5.0) / 0.5));
-              const waveFade =
-                (1 - hp) * Math.sin(elapsedSec * 4.0 - (p.gCol + p.gRow) * 0.3);
-              renderX = p.gx;
-              renderY = p.gy + waveFade * 1.2;
-              renderR = lerp(2.0, maxHalfRadius, hp);
-              const baseVal = isDark ? 244 : 17;
-              const cr = Math.round(lerp(baseVal, p.r, hp));
-              const cg = Math.round(lerp(baseVal, p.g, hp));
-              const cb = Math.round(lerp(baseVal, p.b, hp));
-              colorStr = `rgb(${cr}, ${cg}, ${cb})`;
+              const renderX = lerp(midX, p.gx, assemble);
+              const renderY = lerp(midY, p.gy, assemble);
+              const renderR = lerp(1.55, 2.0, assemble);
+              // Continuous opacity from 0.96 -> 0.95 (primary) or 0.96 -> 0 (extra dots)
+              const alpha = p.isGridPrimary ? lerp(0.96, 0.95, assemble) : (1 - assemble) * 0.96;
+              if (alpha <= 0.01) continue;
+              ctx.beginPath();
+              ctx.arc(renderX, renderY, renderR, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(${dotRgb}, ${alpha.toFixed(3)})`;
+              ctx.fill();
+            }
+          } else if (elapsedSec < 5.0) {
+            // 4.0 - 5.0: Smooth C1 wave bell envelope (zero jolt entering at 4.0 and exiting at 5.0)
+            const localT = clamp01((elapsedSec - 4.0) / 1.0);
+            const envelope = Math.sin(localT * Math.PI);
+            ctx.fillStyle = `rgba(${dotRgb}, 0.95)`;
+            ctx.beginPath();
+            for (let i = 0; i < GRID_TOTAL && i < list.length; i++) {
+              const p = list[i];
+              const wave = Math.sin(localT * Math.PI * 2.2 - (p.gCol * 0.28 + p.gRow * 0.28));
+              const renderX = p.gx + wave * 1.6 * envelope;
+              const renderY =
+                p.gy +
+                Math.cos(localT * Math.PI * 2.0 + p.gCol * 0.24) * 1.8 * envelope;
+              const renderR = 2.0 + wave * 0.6 * envelope;
+              ctx.moveTo(renderX + renderR, renderY);
+              ctx.arc(renderX, renderY, Math.max(0.5, renderR), 0, Math.PI * 2);
+            }
+            ctx.fill();
+          } else {
+            // 5.0 - 5.6: Clipped square halftone inflation seamlessly morphing into decoded profile-3.webp
+            const phaseP = clamp01((elapsedSec - 5.0) / 0.6);
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(gridLeft, gridTop, photoSize, photoSize);
+            ctx.clip();
+
+            // 1) Deep studio backdrop softly fills square gaps behind growing halftone dots
+            const backdropAlpha = smootherstep((elapsedSec - 5.02) / 0.26);
+            if (backdropAlpha > 0.005) {
+              ctx.fillStyle = `rgba(32, 29, 28, ${backdropAlpha.toFixed(3)})`;
+              ctx.fillRect(gridLeft, gridTop, photoSize, photoSize);
             }
 
-            if (renderAlpha <= 0.01) continue;
-            ctx.beginPath();
-            ctx.arc(renderX, renderY, Math.max(0.5, renderR), 0, Math.PI * 2);
-            ctx.fillStyle = colorStr;
-            ctx.fill();
+            // 2) Pre-baked portrait smoothly resolves underneath halftone circles (5.18s -> 5.52s)
+            const photoAlpha = smootherstep((elapsedSec - 5.18) / 0.34);
+            const bakedPhoto = decodedPhotoCanvasRef.current;
+            if (photoAlpha > 0.005 && bakedPhoto) {
+              ctx.save();
+              ctx.globalAlpha = photoAlpha;
+              ctx.drawImage(bakedPhoto, gridLeft, gridTop, photoSize, photoSize);
+              ctx.restore();
+            }
+
+            // 3) Halftone circles grow with staggered diagonal ripple & melt into crisp photo
+            const dotFadeOut = 1 - smootherstep((elapsedSec - 5.3) / 0.24);
+            if (dotFadeOut > 0.005) {
+              const baseVal = isDark ? 244 : 17;
+              ctx.save();
+              ctx.globalAlpha = dotFadeOut;
+              for (let i = 0; i < GRID_TOTAL && i < list.length; i++) {
+                const p = list[i];
+                const hp = smootherstep((elapsedSec - (5.0 + p.gridDelay)) / 0.4);
+                const renderR = lerp(2.0, maxHalfRadius, hp);
+                const cr = Math.round(lerp(baseVal, p.r, hp));
+                const cg = Math.round(lerp(baseVal, p.g, hp));
+                const cb = Math.round(lerp(baseVal, p.b, hp));
+                ctx.beginPath();
+                ctx.arc(p.gx, p.gy, renderR, 0, Math.PI * 2);
+                ctx.fillStyle = `rgb(${cr}, ${cg}, ${cb})`;
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+
+            // Subtle hairline border fading in around square frame to match DOM border seamlessly
+            const borderAlpha = smootherstep(phaseP * 1.4) * 0.1;
+            ctx.strokeStyle = isDark
+              ? `rgba(255, 255, 255, ${(borderAlpha * 1.5).toFixed(3)})`
+              : `rgba(24, 24, 27, ${borderAlpha.toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(gridLeft + 0.5, gridTop + 0.5, photoSize - 1, photoSize - 1);
+
+            ctx.restore();
           }
         }
       }
@@ -521,11 +633,11 @@ export const Intro: React.FC<IntroProps> = ({
         !isFinalHero ? 'cursor-pointer' : ''
       }`}
     >
-      {/* Full-stage 2D Particle Canvas (0.6s -> 5.5s) */}
+      {/* Full-stage 2D Particle Canvas (0.6s -> 5.6s) */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 w-full h-full z-20 ${
+        className={`pointer-events-none absolute inset-0 w-full h-full z-10 transition-opacity duration-300 ${
           isFinalHero ? 'opacity-0' : 'opacity-100'
         }`}
       />
@@ -533,12 +645,12 @@ export const Intro: React.FC<IntroProps> = ({
       {/* Hero Center Stage */}
       <div
         ref={heroVisualRef}
-        className="relative w-full flex flex-col items-center justify-center pt-16 sm:pt-14 pb-10 will-change-transform origin-center"
+        className="relative z-20 w-full flex flex-col items-center justify-center pt-16 sm:pt-14 pb-10 will-change-transform origin-center"
       >
         {/* Top Metadata Row Above Photo (Clock left + Ambient sound toggle right, matches existing hero) */}
         <div
-          className={`w-[300px] sm:w-[390px] md:w-[440px] lg:w-[480px] flex justify-between items-center text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 font-mono-code mb-3 transition-opacity duration-300 ${
-            isFinalHero ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          className={`w-[300px] sm:w-[390px] md:w-[440px] lg:w-[480px] flex justify-between items-center text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 font-mono-code mb-3 transition-opacity duration-500 ease-out ${
+            marqueeVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
           <span className="tabular-nums min-h-[18px] select-none" suppressHydrationWarning>
@@ -565,7 +677,9 @@ export const Intro: React.FC<IntroProps> = ({
           {isFinalHero && (
             <div
               aria-hidden="true"
-              className="pointer-events-none select-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden z-10"
+              className={`pointer-events-none select-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden z-10 transition-opacity duration-500 ease-out ${
+                marqueeVisible ? 'opacity-100' : 'opacity-0'
+              }`}
             >
               <div className="relative left-1/2 -translate-x-1/2 w-screen">
                 <div
@@ -594,19 +708,21 @@ export const Intro: React.FC<IntroProps> = ({
               loading="eager"
               decoding="sync"
               referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-center grayscale brightness-[0.65] contrast-125 select-none"
+              className="w-full h-full object-cover object-center grayscale contrast-115 select-none"
             />
-            {/* Measured dark scrim so white clipped marquee layer remains crisp across profile.webp */}
+            {/* Measured subtle scrim so white clipped marquee layer reads crisply across highlight beam */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-black/20"
+              className="pointer-events-none absolute inset-0 bg-black/15"
             />
 
             {/* Layer 2: Pure white marquee text clipped strictly inside exact photo bounds */}
             {isFinalHero && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none select-none absolute inset-0 overflow-hidden z-30"
+                className={`pointer-events-none select-none absolute inset-0 overflow-hidden z-30 transition-opacity duration-500 ease-out ${
+                  marqueeVisible ? 'opacity-100' : 'opacity-0'
+                }`}
               >
                 <div className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-screen">
                   <div
