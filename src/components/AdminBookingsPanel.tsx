@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { onAuthStateChanged, User } from 'firebase/auth';
 import {
   CheckCircle2,
   ExternalLink,
@@ -8,34 +9,37 @@ import {
   Pencil,
   RefreshCw,
   Send,
+  Unlock,
   XCircle,
 } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
+import {
+  auth,
+  isUserAdmin,
+  signInWithGooglePopup,
+  signOutStoreUser,
+} from '../lib/firestoreStore';
+import {
+  AdminMeetingBooking,
+  BookingEmailAction,
+  cancelMeetingBookingByAdmin,
+  confirmMeetingBooking,
+  listAdminMeetingBookings,
+  MeetingRequestStatus,
+  recordMeetingEmailStatus,
+  rejectMeetingBooking,
+  releaseMeetingSlot,
+  triggerBookingEmail,
+  updateMeetingBookingLink,
+} from '../lib/firestoreMeetings';
 
-type BookingStatus = 'pending' | 'confirmed' | 'rejected' | 'cancelled';
-
-interface AdminBookingItem {
-  id: string;
-  token: string;
-  name: string;
-  email: string;
-  topic: string;
-  slotUtc: string;
-  durationMinutes: number;
-  timezone: string;
-  status: BookingStatus;
-  meetingLink: string;
-  rejectReason: string;
-  lastEmailStatus: string;
-  lastEmailError: string;
-  lastEmailAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-const STATUS_BADGES: Record<BookingStatus, { label: string; className: string }> = {
+const STATUS_BADGES: Record<MeetingRequestStatus, { label: string; className: string }> = {
+  confirm: {
+    label: 'Menunggu User',
+    className: 'bg-sky-100/80 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300',
+  },
   pending: {
-    label: 'Pending',
+    label: 'Siap Review',
     className: 'bg-amber-100/80 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
   },
   confirmed: {
@@ -73,13 +77,13 @@ function formatAdminSchedule(slotUtc: string, durationMinutes: number, timezone:
 }
 
 export const AdminBookingsPanel: React.FC = () => {
-  const [authenticated, setAuthenticated] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [pinInput, setPinInput] = useState('');
-  const [pinError, setPinError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
-  const [bookings, setBookings] = useState<AdminBookingItem[]>([]);
-  const [filter, setFilter] = useState<'all' | BookingStatus>('all');
+
+  const [bookings, setBookings] = useState<AdminMeetingBooking[]>([]);
+  const [filter, setFilter] = useState<'all' | MeetingRequestStatus>('all');
   const [isLoading, setIsLoading] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -91,66 +95,28 @@ export const AdminBookingsPanel: React.FC = () => {
   const [meetingLinkInput, setMeetingLinkInput] = useState('');
   const [rejectReasonInput, setRejectReasonInput] = useState('');
 
+  const isAdmin = isUserAdmin(user);
+
   useEffect(() => {
-    let active = true;
-    fetch('/api/admin/bookings/session', {
-      credentials: 'same-origin',
-      cache: 'no-store',
-    })
-      .then((res) => res.json())
-      .then((data: { ok?: boolean; authenticated?: boolean }) => {
-        if (!active) return;
-        setAuthenticated(Boolean(data.ok && data.authenticated));
-      })
-      .catch(() => {
-        if (!active) return;
-        setAuthenticated(false);
-      })
-      .finally(() => {
-        if (active) setAuthReady(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const authedFetch = useCallback(async (url: string, init?: RequestInit) => {
-    return fetch(url, {
-      ...init,
-      credentials: 'same-origin',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(init?.headers || {}),
-      },
+    const unsub = onAuthStateChanged(auth, (nextUser) => {
+      setUser(nextUser);
+      setAuthReady(true);
     });
+    return () => unsub();
   }, []);
 
-  const handlePinLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setPinError(null);
-    const cleaned = pinInput.trim();
-    if (!/^[0-9]{4,12}$/.test(cleaned)) {
-      setPinError('Masukkan PIN berupa angka.');
-      return;
-    }
-
+  const handleGoogleLogin = async () => {
+    setAuthError(null);
     setIsLoggingIn(true);
     try {
-      const res = await fetch('/api/admin/bookings/login', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: cleaned }),
-      });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) {
-        setPinError(data.error || 'PIN salah.');
-        return;
+      const signedIn = await signInWithGooglePopup();
+      if (!isUserAdmin(signedIn)) {
+        setAuthError(
+          `Akun ${signedIn.email || 'ini'} bukan admin yang diizinkan di Firestore Rules.`
+        );
       }
-      setPinInput('');
-      setAuthenticated(true);
-    } catch {
-      setPinError('Gagal terhubung ke server.');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Gagal masuk dengan Google.');
     } finally {
       setIsLoggingIn(false);
     }
@@ -158,89 +124,200 @@ export const AdminBookingsPanel: React.FC = () => {
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/admin/bookings/logout', {
-        method: 'POST',
-        credentials: 'same-origin',
-      });
+      await signOutStoreUser();
     } catch {}
-    setAuthenticated(false);
     setBookings([]);
     setNotice(null);
+    setAuthError(null);
   };
 
   const loadBookings = useCallback(async () => {
-    if (!authenticated) return;
+    if (!isAdmin) return;
     setIsLoading(true);
     setNotice(null);
     try {
-      const query = filter === 'all' ? '' : `?status=${encodeURIComponent(filter)}`;
-      const res = await authedFetch(`/api/admin/bookings${query}`, { cache: 'no-store' });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        bookings?: AdminBookingItem[];
-        error?: string;
-      };
-      if (res.status === 401) {
-        setAuthenticated(false);
-        return;
-      }
-      if (!res.ok || !data.ok) {
-        setNotice({ type: 'err', text: data.error || 'Gagal memuat daftar booking.' });
-        return;
-      }
-      setBookings(Array.isArray(data.bookings) ? data.bookings : []);
-    } catch {
-      setNotice({ type: 'err', text: 'Gagal terhubung ke server.' });
+      const items = await listAdminMeetingBookings(filter);
+      setBookings(items);
+    } catch (err) {
+      setNotice({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Gagal memuat daftar booking dari Firestore.',
+      });
     } finally {
       setIsLoading(false);
     }
-  }, [authenticated, filter, authedFetch]);
+  }, [isAdmin, filter]);
 
   useEffect(() => {
-    loadBookings();
-  }, [loadBookings]);
+    if (isAdmin) {
+      loadBookings();
+    }
+  }, [isAdmin, loadBookings]);
 
-  const runAction = async (
-    id: string,
-    endpoint: string,
-    body?: Record<string, unknown>,
-    successMsg?: string
-  ) => {
-    setBusyId(id);
+  const sendAdminEmailAndRecord = async (
+    booking: AdminMeetingBooking,
+    action: BookingEmailAction,
+    overrides?: { meetingLink?: string; rejectReason?: string }
+  ): Promise<{ sent: boolean; error?: string }> => {
+    if (!user || !booking.email) {
+      const msg = 'Email user tidak ditemukan di subdokumen privat.';
+      await recordMeetingEmailStatus(booking.token, false, msg).catch(() => {});
+      return { sent: false, error: msg };
+    }
+    const idToken = await user.getIdToken();
+    const res = await triggerBookingEmail(
+      {
+        action,
+        token: booking.token,
+        name: booking.name,
+        email: booking.email,
+        topic: booking.topic,
+        slotUtc: booking.slotUtc,
+        durationMinutes: booking.durationMinutes,
+        timezone: booking.timezone,
+        meetingLink: overrides?.meetingLink ?? booking.meetingLink,
+        rejectReason: overrides?.rejectReason ?? booking.rejectReason,
+      },
+      idToken
+    );
+    const sent = Boolean(res.ok && res.emailSent);
+    await recordMeetingEmailStatus(booking.token, sent, res.emailError || '').catch(() => {});
+    return { sent, error: res.emailError };
+  };
+
+  const handleConfirm = async (b: AdminMeetingBooking) => {
+    setBusyId(b.id);
     setNotice(null);
     try {
-      const res = await authedFetch(endpoint, {
-        method: 'POST',
-        body: JSON.stringify(body || {}),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        booking?: AdminBookingItem;
-        emailSent?: boolean;
-        emailError?: string;
-        error?: string;
-      };
-      if (!res.ok || !data.ok) {
-        setNotice({ type: 'err', text: data.error || 'Aksi gagal diproses.' });
-        return;
-      }
-      if (data.booking) {
-        setBookings((prev) => prev.map((b) => (b.id === id ? data.booking! : b)));
-      }
+      const link = meetingLinkInput.trim();
+      await confirmMeetingBooking(b.token, link);
+      const emailRes = await sendAdminEmailAndRecord(b, 'confirmed', { meetingLink: link });
       setActiveAction(null);
       setMeetingLinkInput('');
-      setRejectReasonInput('');
+      await loadBookings();
+      setNotice(
+        emailRes.sent
+          ? { type: 'ok', text: 'Meeting dikonfirmasi & email .ics terkirim.' }
+          : {
+              type: 'err',
+              text: `Meeting dikonfirmasi di Firestore, tapi email gagal terkirim: ${emailRes.error || 'cek SMTP_USER/SMTP_PASS'}.`,
+            }
+      );
+    } catch (err) {
+      setNotice({ type: 'err', text: err instanceof Error ? err.message : 'Gagal mengonfirmasi.' });
+    } finally {
+      setBusyId(null);
+    }
+  };
 
-      if (data.emailSent === false) {
-        setNotice({
-          type: 'err',
-          text: `${successMsg || 'Status diperbarui'}, tapi email gagal terkirim: ${data.emailError || 'cek konfigurasi SMTP'}.`,
-        });
-      } else {
-        setNotice({ type: 'ok', text: successMsg || 'Berhasil diperbarui dan email terkirim.' });
-      }
-    } catch {
-      setNotice({ type: 'err', text: 'Terjadi gangguan koneksi ke server.' });
+  const handleEditLink = async (b: AdminMeetingBooking) => {
+    setBusyId(b.id);
+    setNotice(null);
+    try {
+      const link = meetingLinkInput.trim();
+      await updateMeetingBookingLink(b.token, link);
+      const emailRes = await sendAdminEmailAndRecord(b, 'link-updated', { meetingLink: link });
+      setActiveAction(null);
+      setMeetingLinkInput('');
+      await loadBookings();
+      setNotice(
+        emailRes.sent
+          ? { type: 'ok', text: 'Link meeting diperbarui & email update terkirim.' }
+          : {
+              type: 'err',
+              text: `Link diperbarui di Firestore, tapi email gagal terkirim: ${emailRes.error || 'cek SMTP'}.`,
+            }
+      );
+    } catch (err) {
+      setNotice({ type: 'err', text: err instanceof Error ? err.message : 'Gagal memperbarui link.' });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleReject = async (b: AdminMeetingBooking) => {
+    setBusyId(b.id);
+    setNotice(null);
+    try {
+      const reason = rejectReasonInput.trim();
+      await rejectMeetingBooking(b.token, b.slotId, reason);
+      const emailRes = await sendAdminEmailAndRecord(b, 'rejected', { rejectReason: reason });
+      setActiveAction(null);
+      setRejectReasonInput('');
+      await loadBookings();
+      setNotice(
+        emailRes.sent
+          ? { type: 'ok', text: 'Booking ditolak, slot dilepas & email terkirim.' }
+          : {
+              type: 'err',
+              text: `Booking ditolak & slot dilepas, tapi email gagal terkirim: ${emailRes.error || 'cek SMTP'}.`,
+            }
+      );
+    } catch (err) {
+      setNotice({ type: 'err', text: err instanceof Error ? err.message : 'Gagal menolak booking.' });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleCancel = async (b: AdminMeetingBooking) => {
+    setBusyId(b.id);
+    setNotice(null);
+    try {
+      await cancelMeetingBookingByAdmin(b.token, b.slotId);
+      const emailRes = await sendAdminEmailAndRecord(b, 'cancelled-by-admin');
+      setActiveAction(null);
+      await loadBookings();
+      setNotice(
+        emailRes.sent
+          ? { type: 'ok', text: 'Booking dibatalkan, slot dilepas & email pembatalan terkirim.' }
+          : {
+              type: 'err',
+              text: `Booking dibatalkan & slot dilepas, tapi email gagal terkirim: ${emailRes.error || 'cek SMTP'}.`,
+            }
+      );
+    } catch (err) {
+      setNotice({ type: 'err', text: err instanceof Error ? err.message : 'Gagal membatalkan booking.' });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleReleaseSlot = async (b: AdminMeetingBooking) => {
+    setBusyId(b.id);
+    setNotice(null);
+    try {
+      await releaseMeetingSlot(b.slotId);
+      await loadBookings();
+      setNotice({ type: 'ok', text: `Slot ${b.dateKey} ${b.timeSlot} sudah dilepas kembali.` });
+    } catch (err) {
+      setNotice({ type: 'err', text: err instanceof Error ? err.message : 'Gagal melepas slot.' });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleResendEmail = async (b: AdminMeetingBooking) => {
+    setBusyId(b.id);
+    setNotice(null);
+    try {
+      const action: BookingEmailAction =
+        b.status === 'confirmed'
+          ? 'confirmed'
+          : b.status === 'rejected'
+          ? 'rejected'
+          : b.status === 'cancelled'
+          ? 'cancelled-by-admin'
+          : 'created';
+      const emailRes = await sendAdminEmailAndRecord(b, action);
+      await loadBookings();
+      setNotice(
+        emailRes.sent
+          ? { type: 'ok', text: 'Email berhasil dikirim ulang.' }
+          : { type: 'err', text: `Email masih gagal terkirim: ${emailRes.error || 'cek konfigurasi SMTP'}.` }
+      );
+    } catch (err) {
+      setNotice({ type: 'err', text: err instanceof Error ? err.message : 'Gagal mengirim ulang email.' });
     } finally {
       setBusyId(null);
     }
@@ -254,64 +331,54 @@ export const AdminBookingsPanel: React.FC = () => {
     );
   }
 
-  if (!authenticated) {
+  if (!isAdmin) {
     return (
       <div className="min-h-screen bg-white dark:bg-[#09090b] text-zinc-800 dark:text-zinc-200 pt-28 pb-16 px-6 max-w-md mx-auto">
-        <form
-          onSubmit={handlePinLogin}
-          className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-8 space-y-5"
-        >
+        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-8 space-y-5">
           <div className="text-xs font-mono-code text-zinc-400 lowercase">[/admin/bookings]</div>
           <h1 className="text-xl font-medium text-zinc-900 dark:text-zinc-100">
             Dashboard Admin Booking
           </h1>
           <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            Masukkan PIN admin untuk melihat dan mengelola permintaan booking meeting.
+            Masuk dengan akun Google admin untuk mengelola permintaan booking meeting yang tersimpan di Firestore.
           </p>
 
-          <div className="space-y-2">
-            <label htmlFor="admin-pin-input" className="block text-xs font-mono-code text-zinc-500 lowercase">
-              pin admin
-            </label>
-            <input
-              id="admin-pin-input"
-              type="password"
-              inputMode="numeric"
-              autoComplete="current-password"
-              value={pinInput}
-              onChange={(e) => {
-                setPinInput(e.target.value.replace(/\D/g, '').slice(0, 12));
-                setPinError(null);
-              }}
-              placeholder="••••••"
-              required
-              autoFocus
-              className="w-full px-3.5 py-2.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-mono-code tracking-[0.35em] text-center text-base focus:outline-hidden focus:border-zinc-900 dark:focus:border-zinc-300"
-            />
-          </div>
-
-          {pinError && (
+          {(authError || (user && !isAdmin)) && (
             <div className="text-xs text-rose-600 dark:text-rose-400 font-mono-code">
-              {pinError}
+              {authError || `Akun ${user?.email} tidak punya akses admin.`}
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={isLoggingIn || !pinInput.trim()}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-zinc-900 hover:bg-black text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-medium cursor-pointer disabled:opacity-50"
-          >
-            {isLoggingIn && <Loader2 size={14} className="animate-spin" />}
-            Masuk Dashboard
-          </button>
-        </form>
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              disabled={isLoggingIn}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-zinc-900 hover:bg-black text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-medium cursor-pointer disabled:opacity-50"
+            >
+              {isLoggingIn && <Loader2 size={14} className="animate-spin" />}
+              Masuk dengan Google Admin
+            </button>
+
+            {user && !isAdmin && (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full px-4 py-2 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+              >
+                Keluar dari {user.email}
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     );
   }
 
-  const filterOptions: Array<{ value: 'all' | BookingStatus; label: string }> = [
+  const filterOptions: Array<{ value: 'all' | MeetingRequestStatus; label: string }> = [
     { value: 'all', label: 'Semua' },
-    { value: 'pending', label: 'Pending' },
+    { value: 'confirm', label: 'Menunggu User' },
+    { value: 'pending', label: 'Siap Review' },
     { value: 'confirmed', label: 'Confirmed' },
     { value: 'rejected', label: 'Rejected' },
     { value: 'cancelled', label: 'Cancelled' },
@@ -324,11 +391,16 @@ export const AdminBookingsPanel: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-5">
             <div className="space-y-1">
               <div className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
-                [/admin/bookings]
+                [/admin/bookings · firestore]
               </div>
               <h1 className="text-2xl font-medium text-zinc-900 dark:text-zinc-100 tracking-tight">
                 Manajemen Booking Meeting
               </h1>
+              {user?.email && (
+                <div className="text-xs font-mono-code text-zinc-500 dark:text-zinc-400">
+                  {user.email}
+                </div>
+              )}
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -420,7 +492,7 @@ export const AdminBookingsPanel: React.FC = () => {
                           )}
                         </div>
                         <div className="text-xs font-mono-code text-zinc-500 dark:text-zinc-400">
-                          {b.email}
+                          {b.email || '(email privat)'}
                         </div>
                       </div>
                       <div className="text-xs font-mono-code text-zinc-700 dark:text-zinc-300 sm:text-right">
@@ -460,9 +532,8 @@ export const AdminBookingsPanel: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Action buttons */}
                     <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-200/70 dark:border-zinc-800">
-                      {b.status === 'pending' && (
+                      {(b.status === 'confirm' || b.status === 'pending') && (
                         <>
                           <button
                             type="button"
@@ -513,17 +584,21 @@ export const AdminBookingsPanel: React.FC = () => {
                         </>
                       )}
 
+                      {b.status === 'cancelled' && b.slotLocked && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleReleaseSlot(b)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-amber-300 dark:border-amber-600/50 text-amber-800 dark:text-amber-300 text-xs font-medium cursor-pointer hover:bg-amber-50 dark:hover:bg-amber-500/10"
+                        >
+                          <Unlock size={12} /> Lepas Slot
+                        </button>
+                      )}
+
                       <button
                         type="button"
                         disabled={isBusy}
-                        onClick={() =>
-                          runAction(
-                            b.id,
-                            `/api/admin/bookings/${encodeURIComponent(b.id)}/resend-email`,
-                            {},
-                            'Email berhasil dikirim ulang'
-                          )
-                        }
+                        onClick={() => handleResendEmail(b)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                       >
                         {isBusy ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />}
@@ -540,21 +615,15 @@ export const AdminBookingsPanel: React.FC = () => {
                       </a>
                     </div>
 
-                    {/* Inline Action Forms */}
                     {(actionHere === 'confirm' || actionHere === 'edit-link') && (
                       <form
                         onSubmit={(e) => {
                           e.preventDefault();
-                          runAction(
-                            b.id,
-                            actionHere === 'confirm'
-                              ? `/api/admin/bookings/${encodeURIComponent(b.id)}/confirm`
-                              : `/api/admin/bookings/${encodeURIComponent(b.id)}/update-link`,
-                            { meetingLink: meetingLinkInput },
-                            actionHere === 'confirm'
-                              ? 'Meeting dikonfirmasi & email .ics dikirim'
-                              : 'Link meeting diperbarui & email dikirim'
-                          );
+                          if (actionHere === 'confirm') {
+                            void handleConfirm(b);
+                          } else {
+                            void handleEditLink(b);
+                          }
                         }}
                         className="flex flex-col sm:flex-row gap-2 pt-2"
                       >
@@ -587,12 +656,7 @@ export const AdminBookingsPanel: React.FC = () => {
                       <form
                         onSubmit={(e) => {
                           e.preventDefault();
-                          runAction(
-                            b.id,
-                            `/api/admin/bookings/${encodeURIComponent(b.id)}/reject`,
-                            { reason: rejectReasonInput },
-                            'Booking ditolak & email dikirim'
-                          );
+                          void handleReject(b);
                         }}
                         className="flex flex-col sm:flex-row gap-2 pt-2"
                       >
@@ -623,18 +687,11 @@ export const AdminBookingsPanel: React.FC = () => {
 
                     {actionHere === 'cancel' && (
                       <div className="flex flex-wrap items-center gap-2 pt-2 text-xs">
-                        <span>Batalkan meeting ini dan kirim email pembatalan?</span>
+                        <span>Batalkan meeting ini, lepas slot, dan kirim email pembatalan?</span>
                         <button
                           type="button"
                           disabled={isBusy}
-                          onClick={() =>
-                            runAction(
-                              b.id,
-                              `/api/admin/bookings/${encodeURIComponent(b.id)}/cancel`,
-                              {},
-                              'Booking dibatalkan & email dikirim'
-                            )
-                          }
+                          onClick={() => void handleCancel(b)}
                           className="px-3 py-1.5 rounded-md bg-rose-600 text-white font-medium cursor-pointer"
                         >
                           Ya, batalkan

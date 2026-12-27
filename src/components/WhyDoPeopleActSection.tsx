@@ -27,8 +27,6 @@ const COPY: Record<Language, { left: string; right: string }> = {
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const seg = (p: number, start: number, end: number) =>
   clamp01((p - start) / Math.max(0.0001, end - start));
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-const easeInCubic = (t: number) => t * t * t;
 const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
@@ -106,6 +104,7 @@ export const WhyDoPeopleActSection: React.FC<WhyDoPeopleActSectionProps> = ({
 
     let rafId = 0;
     let smoothedP = -1;
+    let lastTime = performance.now();
 
     const applyMask = (
       visibleRect: SVGRectElement | null,
@@ -124,7 +123,10 @@ export const WhyDoPeopleActSection: React.FC<WhyDoPeopleActSectionProps> = ({
       }
     };
 
-    const tick = () => {
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
       const section = sectionRef.current;
       const el1 = item1Ref.current;
       const el2 = item2Ref.current;
@@ -137,44 +139,28 @@ export const WhyDoPeopleActSection: React.FC<WhyDoPeopleActSectionProps> = ({
         if (smoothedP < 0) {
           smoothedP = targetP;
         } else {
-          // Slight smoothing keeps wheel ticks silky while staying tightly responsive & reversible
-          smoothedP += (targetP - smoothedP) * 0.22;
-          if (Math.abs(targetP - smoothedP) < 0.0005) {
+          // Frame-rate-independent smoothing keeps scroll ticks silky while staying strictly reversible
+          const alpha = 1 - Math.exp(-11 * dt);
+          smoothedP += (targetP - smoothedP) * alpha;
+          if (Math.abs(targetP - smoothedP) < 0.0004) {
             smoothedP = targetP;
           }
         }
 
         const p = smoothedP;
-        const enterDist = Math.round(window.innerHeight * 0.56);
-        const exitDist = Math.round(window.innerHeight * 0.56);
 
-        // p 0.00-0.20: Both texts rise from below to center; text 2 slightly delayed
-        // p 0.80-1.00: Both texts rise up off screen; text 1 faster
-        let y1 = 0;
-        let y2 = 0;
+        // Keep texts cleanly centered at all times so there is no blank screen gap entering or leaving
+        el1.style.transform = 'translate3d(0, 0px, 0)';
+        el2.style.transform = 'translate3d(0, 0px, 0)';
 
-        if (p < 0.2) {
-          const e1 = easeOutCubic(seg(p, 0.0, 0.16));
-          const e2 = easeOutCubic(seg(p, 0.04, 0.2));
-          y1 = (1 - e1) * enterDist;
-          y2 = (1 - e2) * enterDist;
-        } else if (p > 0.8) {
-          const x1 = easeInCubic(seg(p, 0.8, 0.94));
-          const x2 = easeInCubic(seg(p, 0.83, 1.0));
-          y1 = -x1 * exitDist;
-          y2 = -x2 * exitDist;
-        }
+        // Extended pinned choreography (p 0.03 -> 0.96 across 380vh pinned scroll)
+        // Box 1: draw p 0.03-0.29 clockwise, erase p 0.29-0.57 clockwise
+        const h1 = easeInOutCubic(seg(p, 0.03, 0.29));
+        const t1 = easeInOutCubic(seg(p, 0.29, 0.57));
 
-        el1.style.transform = `translate3d(0, ${y1.toFixed(2)}px, 0)`;
-        el2.style.transform = `translate3d(0, ${y2.toFixed(2)}px, 0)`;
-
-        // Box 1: draw p 0.20-0.40 clockwise from top-left, erase p 0.40-0.60 clockwise
-        const h1 = easeInOutCubic(seg(p, 0.2, 0.4));
-        const t1 = easeInOutCubic(seg(p, 0.4, 0.6));
-
-        // Box 2: draw p 0.40-0.60 clockwise from top-left, erase p 0.60-0.80 clockwise
-        const h2 = easeInOutCubic(seg(p, 0.4, 0.6));
-        const t2 = easeInOutCubic(seg(p, 0.6, 0.8));
+        // Box 2: draw p 0.29-0.57 clockwise, hold p 0.57-0.67, erase p 0.67-0.96 clockwise
+        const h2 = easeInOutCubic(seg(p, 0.29, 0.57));
+        const t2 = easeInOutCubic(seg(p, 0.67, 0.96));
 
         applyMask(visibleRect1Ref.current, maskRect1Ref.current, h1, t1);
         applyMask(visibleRect2Ref.current, maskRect2Ref.current, h2, t2);
@@ -192,7 +178,7 @@ export const WhyDoPeopleActSection: React.FC<WhyDoPeopleActSectionProps> = ({
       <section
         data-gsap-custom="true"
         aria-label={copy.left}
-        className="relative w-full py-28 sm:py-36 px-6 bg-white dark:bg-[#09090b] transition-colors duration-200"
+        className="relative w-full py-16 sm:py-24 px-6 bg-white dark:bg-[#09090b] transition-colors duration-200"
       >
         <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-[48px] text-[15px] lowercase font-normal tracking-[-0.01em]">
           <div className="px-4 py-[10px] text-zinc-900 dark:text-zinc-100">
@@ -211,9 +197,9 @@ export const WhyDoPeopleActSection: React.FC<WhyDoPeopleActSectionProps> = ({
       ref={sectionRef}
       data-gsap-custom="true"
       aria-label={copy.left}
-      className="relative h-[300vh] w-full bg-white dark:bg-[#09090b] transition-colors duration-200"
+      className="relative h-[480vh] w-full bg-white dark:bg-[#09090b] transition-colors duration-200"
     >
-      <div className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden px-6">
+      <div className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden px-6 bg-white dark:bg-[#09090b]">
         <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-[48px]">
           {/* Text 1: Brighter ink */}
           <div

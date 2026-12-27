@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Language } from '../types';
-import { uiSfx } from '../utils/audio';
 
 interface CursorTrailCtaSectionProps {
-  lang: Language;
-  onGetInTouch: () => void;
+  children: React.ReactNode;
+  id?: string;
+  className?: string;
 }
 
 type CardKind = 'banner' | 'login' | 'chart' | 'photo' | 'pricing' | 'widget';
@@ -26,32 +25,41 @@ const CARD_TEMPLATES: CardTemplate[] = [
 
 const MAX_ITEMS = 20;
 const SPAWN_DISTANCE_PX = 120;
+const OVERLAP_PADDING_PX = 16;
+const MIN_SPAWN_COOLDOWN_MS = 180;
 const MOBILE_SPAWN_INTERVAL_MS = 700;
 const ITEM_TTL_MS = 2000;
 const EXIT_ANIM_MS = 260;
 
-const COPY: Record<Language, { title: string; subtitle: string; cta: string }> = {
-  en: {
-    title: "let's build something meaningful.",
-    subtitle: "my door is open. if you have a good idea or a problem to solve, let's talk.",
-    cta: 'get in touch',
-  },
-  id: {
-    title: 'ayo bangun sesuatu yang bermakna.',
-    subtitle: 'pintu selalu terbuka. kalau ada ide seru atau masalah yang mau dipecahkan, yuk ngobrol.',
-    cta: 'get in touch',
-  },
-  de: {
-    title: 'lass uns etwas sinnvolles bauen.',
-    subtitle: 'meine tür steht offen. wenn du eine gute idee oder ein problem hast, lass uns reden.',
-    cta: 'get in touch',
-  },
-  ja: {
-    title: '意味のあるものを、一緒につくろう。',
-    subtitle: 'いつでも歓迎します。良いアイデアや解決したい課題があれば、気軽に話しましょう。',
-    cta: 'get in touch',
-  },
+const collidesWithExisting = (
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  existing: TrailItem[]
+): boolean => {
+  const halfW = width / 2 + OVERLAP_PADDING_PX;
+  const halfH = height / 2 + OVERLAP_PADDING_PX;
+  return existing.some((item) => {
+    const otherHalfW = item.width / 2;
+    const otherHalfH = item.height / 2;
+    return (
+      Math.abs(x - item.x) < halfW + otherHalfW &&
+      Math.abs(y - item.y) < halfH + otherHalfH
+    );
+  });
 };
+
+const isPointInsideExisting = (
+  x: number,
+  y: number,
+  existing: TrailItem[]
+): boolean =>
+  existing.some((item) => {
+    const halfW = item.width / 2 + OVERLAP_PADDING_PX * 0.5;
+    const halfH = item.height / 2 + OVERLAP_PADDING_PX * 0.5;
+    return Math.abs(x - item.x) <= halfW && Math.abs(y - item.y) <= halfH;
+  });
 
 interface TrailItem {
   id: number;
@@ -194,8 +202,9 @@ const MiniMockup: React.FC<{ kind: CardKind }> = ({ kind }) => {
 };
 
 export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
-  lang,
-  onGetInTouch,
+  children,
+  id = 'not-the-end',
+  className = '',
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const centerSafeRef = useRef<HTMLDivElement>(null);
@@ -207,6 +216,7 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
 
   const idCounterRef = useRef(0);
   const lastSpawnRef = useRef<{ x: number; y: number } | null>(null);
+  const lastSpawnTimeRef = useRef(0);
   const templateIndexRef = useRef(0);
   const isVisibleRef = useRef(false);
   const [isVisible, setIsVisible] = useState(false);
@@ -219,8 +229,6 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
   const cursorPosRef = useRef({ x: 0, y: 0, initialized: false });
   const targetIdRef = useRef<number | null>(null);
   const dwellUntilRef = useRef<number>(0);
-
-  const copy = COPY[lang] || COPY.en;
 
   const clearItemTimers = useCallback((id: number) => {
     const arr = timersRef.current.get(id);
@@ -249,19 +257,30 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
   );
 
   const spawnItemAt = useCallback(
-    (x: number, y: number) => {
+    (x: number, y: number): boolean => {
       const section = sectionRef.current;
-      if (!section) return;
+      if (!section) return false;
       const rect = section.getBoundingClientRect();
 
+      const existing = itemsRef.current;
+
+      // Reject if cursor is already inside an existing card's area
+      if (isPointInsideExisting(x, y, existing)) return false;
+
       const tplIdx = templateIndexRef.current % CARD_TEMPLATES.length;
-      templateIndexRef.current += 1;
       const tpl = CARD_TEMPLATES[tplIdx];
 
       const halfW = tpl.width / 2;
       const halfH = tpl.height / 2;
       const clampedX = Math.max(halfW + 16, Math.min(rect.width - halfW - 16, x));
       const clampedY = Math.max(halfH + 16, Math.min(rect.height - halfH - 16, y));
+
+      // Reject if the new card bounding box would overlap any existing card
+      if (collidesWithExisting(clampedX, clampedY, tpl.width, tpl.height, existing)) {
+        return false;
+      }
+
+      templateIndexRef.current += 1;
       const rotation = (Math.random() - 0.5) * 8; // subtle -4° to +4° drift
 
       const id = ++idCounterRef.current;
@@ -277,6 +296,11 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
         designed: false,
         exiting: false,
       };
+
+      // Update ref synchronously so back-to-back events in the same frame cannot overlap
+      const nextList = [...existing, nextItem];
+      itemsRef.current =
+        nextList.length > MAX_ITEMS ? nextList.slice(nextList.length - MAX_ITEMS) : nextList;
 
       setItems((prev) => {
         const next = [...prev, nextItem];
@@ -308,6 +332,8 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
         };
         setShowJasonCursor(true);
       }
+
+      return true;
     },
     [clearItemTimers, scheduleExit]
   );
@@ -441,22 +467,16 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
       const safeTop = safeRect ? safeRect.top - sRect.top - 64 : sRect.height * 0.3;
       const safeBottom = safeRect ? safeRect.bottom - sRect.top + 64 : sRect.height * 0.7;
 
-      // Try up to 12 times to pick a spot outside the center text/button area
-      let rx = sRect.width * 0.5;
-      let ry = sRect.height * 0.18;
-      for (let i = 0; i < 12; i++) {
+      // Try up to 20 times to pick a free, non-overlapping spot outside the center content
+      for (let i = 0; i < 20; i++) {
         const cx = 64 + Math.random() * Math.max(40, sRect.width - 128);
         const cy = 72 + Math.random() * Math.max(40, sRect.height - 144);
         const inSafeX = cx > padX && cx < safeRight;
         const inSafeY = cy > safeTop && cy < safeBottom;
-        if (!(inSafeX && inSafeY)) {
-          rx = cx;
-          ry = cy;
+        if (!(inSafeX && inSafeY) && spawnItemAt(cx, cy)) {
           break;
         }
       }
-
-      spawnItemAt(rx, ry);
     }, MOBILE_SPAWN_INTERVAL_MS);
 
     return () => window.clearInterval(timer);
@@ -469,20 +489,21 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
       const section = sectionRef.current;
       if (!section) return;
 
+      const now = performance.now();
+      if (now - lastSpawnTimeRef.current < MIN_SPAWN_COOLDOWN_MS) return;
+
       const rect = section.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
 
-      if (!lastSpawnRef.current) {
-        lastSpawnRef.current = { x, y };
-        spawnItemAt(x, y);
-        return;
+      if (lastSpawnRef.current) {
+        const dist = Math.hypot(x - lastSpawnRef.current.x, y - lastSpawnRef.current.y);
+        if (dist < SPAWN_DISTANCE_PX) return;
       }
 
-      const dist = Math.hypot(x - lastSpawnRef.current.x, y - lastSpawnRef.current.y);
-      if (dist >= SPAWN_DISTANCE_PX) {
+      if (spawnItemAt(x, y)) {
         lastSpawnRef.current = { x, y };
-        spawnItemAt(x, y);
+        lastSpawnTimeRef.current = now;
       }
     },
     [reducedMotion, isTouchDevice, spawnItemAt]
@@ -495,11 +516,11 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
   return (
     <section
       ref={sectionRef}
-      id="cta-trail"
+      id={id}
       data-gsap-custom="true"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative h-screen min-h-[600px] w-full overflow-hidden bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 flex items-center justify-center select-none transition-colors duration-200"
+      className={`relative h-screen min-h-[600px] w-full overflow-hidden bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 flex items-center justify-center select-none transition-colors duration-200 ${className}`}
     >
       {/* Subtle top hairline separating from light/dark canvas above */}
       <div
@@ -594,32 +615,12 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
         </div>
       )}
 
-      {/* Center CTA Content — Always Above Effect Layer & Always Clickable */}
+      {/* Center Content — Always Above Effect Layer & Interactive */}
       <div
         ref={centerSafeRef}
-        className="pointer-events-none relative z-20 mx-auto max-w-md px-6 text-center space-y-5"
+        className="relative z-20 mx-auto w-full max-w-2xl px-6 text-center"
       >
-        <div className="space-y-3">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white leading-tight [text-wrap:balance]">
-            {copy.title}
-          </h2>
-          <p className="text-sm sm:text-[15px] text-zinc-500 dark:text-zinc-400 leading-relaxed font-normal max-w-sm mx-auto">
-            {copy.subtitle}
-          </p>
-        </div>
-
-        <div className="pt-2 flex justify-center">
-          <button
-            type="button"
-            onClick={() => {
-              uiSfx.playClick();
-              onGetInTouch();
-            }}
-            className="pointer-events-auto inline-flex items-center gap-2.5 px-6 py-3 rounded-lg bg-zinc-100 hover:bg-zinc-900 dark:bg-zinc-900 dark:hover:bg-zinc-100 text-zinc-900 hover:text-white dark:text-zinc-100 dark:hover:text-zinc-950 border border-zinc-300 hover:border-zinc-900 dark:border-zinc-700 dark:hover:border-zinc-100 text-sm font-medium tracking-tight transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#09090b]"
-          >
-            <span>{copy.cta}</span>
-          </button>
-        </div>
+        {children}
       </div>
     </section>
   );

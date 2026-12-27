@@ -494,6 +494,73 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidMeetingToken(token) {
+      return token is string && token.size() == 48 && token.matches('^[a-f0-9]{48}$');
+    }
+
+    function isValidMeetingRequest(data) {
+      return data.keys().hasAll([
+          'slotId',
+          'dateKey',
+          'timeSlot',
+          'slotUtc',
+          'durationMinutes',
+          'timezone',
+          'name',
+          'topic',
+          'status',
+          'meetingLink',
+          'rejectReason',
+          'lastEmailStatus',
+          'lastEmailError',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'slotId',
+          'dateKey',
+          'timeSlot',
+          'slotUtc',
+          'durationMinutes',
+          'timezone',
+          'name',
+          'topic',
+          'status',
+          'meetingLink',
+          'rejectReason',
+          'lastEmailStatus',
+          'lastEmailError',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.slotId is string && data.slotId.size() == 16 &&
+        data.slotId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_((0[6-9]|1[0-9]|20)-(00|30)|21-00)$') &&
+        isValidMeetingDateKey(data.dateKey) &&
+        isValidMeetingTimeSlot(data.timeSlot) &&
+        data.slotId == data.dateKey + '_' + data.timeSlot.replace(':', '-') &&
+        data.slotUtc is string && data.slotUtc.size() >= 20 && data.slotUtc.size() <= 32 &&
+        data.durationMinutes is number && data.durationMinutes >= 15 && data.durationMinutes <= 240 &&
+        data.timezone is string && data.timezone.size() >= 2 && data.timezone.size() <= 64 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.topic is string && data.topic.size() >= 3 && data.topic.size() <= 1000 &&
+        data.status is string && data.status.size() <= 16 && data.status in ['confirm', 'pending', 'confirmed', 'rejected', 'cancelled'] &&
+        data.meetingLink is string && data.meetingLink.size() >= 0 && data.meetingLink.size() <= 500 &&
+        (data.meetingLink == '' || data.meetingLink.matches('^https?://.+')) &&
+        data.rejectReason is string && data.rejectReason.size() >= 0 && data.rejectReason.size() <= 500 &&
+        data.lastEmailStatus is string && data.lastEmailStatus.size() <= 16 && data.lastEmailStatus in ['pending', 'sent', 'failed'] &&
+        data.lastEmailError is string && data.lastEmailError.size() >= 0 && data.lastEmailError.size() <= 400 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMeetingContact(data) {
+      return data.keys().hasAll(['email', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 180 &&
+        data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+        data.createdAt is timestamp;
+    }
+
     // Boot connection test path
     match /test/{docId} {
       allow get: if isValidId(docId);
@@ -835,6 +902,61 @@ service cloud.firestore {
         incoming().timeSlot == existing().timeSlot &&
         incoming().createdAt == existing().createdAt;
       allow delete: if isAdmin() && isValidId(slotId);
+    }
+
+    // Meeting booking requests keyed by 48-hex-char crypto token (no email PII stored here)
+    match /meetingRequests/{token} {
+      allow get: if isValidMeetingToken(token);
+      allow list: if isAdmin();
+      allow create: if isValidMeetingToken(token) && isValidMeetingRequest(incoming()) &&
+        incoming().status in ['confirm', 'pending'] &&
+        incoming().meetingLink == '' &&
+        incoming().rejectReason == '' &&
+        incoming().lastEmailStatus == 'pending' &&
+        incoming().lastEmailError == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/meetingBookings/$(incoming().slotId));
+      allow update: if isValidMeetingToken(token) && isValidMeetingRequest(incoming()) && (
+        (
+          isAdmin() &&
+          incoming().slotId == existing().slotId &&
+          incoming().dateKey == existing().dateKey &&
+          incoming().timeSlot == existing().timeSlot &&
+          incoming().slotUtc == existing().slotUtc &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time
+        ) ||
+        (
+          existing().status == 'confirm' &&
+          incoming().status == 'pending' &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        ) ||
+        (
+          existing().status in ['confirm', 'pending', 'confirmed'] &&
+          incoming().status == 'cancelled' &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        )
+      );
+      allow delete: if isAdmin() && isValidMeetingToken(token);
+
+      // Strictly isolated PII subdocument storing the requester email (admin-only read)
+      match /private/{docId} {
+        allow get: if isAdmin() && isValidMeetingToken(token) && docId == 'contact';
+        allow list: if isAdmin() && isValidMeetingToken(token);
+        allow create: if isValidMeetingToken(token) && docId == 'contact' &&
+          isValidMeetingContact(incoming()) &&
+          incoming().createdAt == request.time &&
+          existsAfter(/databases/$(database)/documents/meetingRequests/$(token));
+        allow update: if isAdmin() && isValidMeetingToken(token) && docId == 'contact' &&
+          isValidMeetingContact(incoming()) &&
+          incoming().createdAt == existing().createdAt;
+        allow delete: if isAdmin() && isValidMeetingToken(token) && docId == 'contact';
+      }
     }
   }
 }

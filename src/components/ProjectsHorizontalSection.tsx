@@ -210,11 +210,11 @@ export const ProjectsHorizontalSection: React.FC<ProjectsHorizontalSectionProps>
     <section
       ref={sectionRef}
       id="projects"
-      className="relative mt-16 sm:mt-24 md:mt-32 mb-12 bg-white dark:bg-[#09090b] transition-colors duration-200"
+      className="relative mt-16 sm:mt-24 md:mt-32 mb-0 bg-white dark:bg-[#09090b] transition-colors duration-200"
     >
       <div
         ref={pinRef}
-        className="relative py-12 lg:py-0 lg:min-h-screen lg:flex lg:flex-col lg:justify-center overflow-hidden bg-white dark:bg-[#09090b] transition-colors duration-200"
+        className="relative pt-12 pb-6 lg:py-0 lg:min-h-screen lg:flex lg:flex-col lg:justify-center overflow-hidden bg-white dark:bg-[#09090b] transition-colors duration-200"
       >
       <div className="flex items-end justify-between gap-4 px-6 sm:px-12 max-w-7xl w-full mx-auto mb-8 sm:mb-10">
         <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 text-left lowercase tracking-wider">

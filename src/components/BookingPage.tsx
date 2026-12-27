@@ -1,40 +1,24 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  CalendarCheck,
-  CalendarX,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Copy,
-  ExternalLink,
-  Loader2,
-  RefreshCw,
-} from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import {
+  cancelMeetingBookingByToken,
+  confirmMeetingRequestByToken,
+  createMeetingBooking,
+  DEFAULT_BOOKING_TIMEZONE,
+  DEFAULT_MEETING_DURATION_MINUTES,
   formatDateKey,
   getNowInGmt7,
   isSlotInPastGmt7,
   MEETING_TIME_SLOTS,
+  MeetingRequestStatus,
+  MeetingSlotTakenError,
+  PublicMeetingBooking,
   slotToUtcIso,
+  subscribeBookedSlotsForDate,
+  subscribeMeetingBookingByToken,
+  triggerBookingEmail,
 } from '../lib/firestoreMeetings';
-
-type BookingStatus = 'pending' | 'confirmed' | 'rejected' | 'cancelled';
-
-interface PublicBooking {
-  id: string;
-  name: string;
-  topic: string;
-  slotUtc: string;
-  durationMinutes: number;
-  timezone: string;
-  status: BookingStatus;
-  meetingLink: string;
-  rejectReason: string;
-  updatedAt: string;
-  createdAt: string;
-}
 
 interface BookingPageProps {
   token?: string;
@@ -47,6 +31,54 @@ const MONTH_NAMES = [
 ];
 
 const WEEKDAY_LABELS = ['sen', 'sel', 'rab', 'kam', 'jum', 'sab', 'min'];
+
+const STEPS = ['confirm', 'review', 'meet'] as const;
+
+const STATUS_VIEW: Record<
+  MeetingRequestStatus,
+  { step: number; title: string; sub: string; icon: React.ReactNode }
+> = {
+  confirm: {
+    step: 0,
+    title: 'still up for it?',
+    sub: 'confirm your request so i can review it.',
+    icon: (
+      <>
+        <path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.700" />
+        <path d="M12 18h.01" />
+      </>
+    ),
+  },
+  pending: {
+    step: 1,
+    title: 'in review.',
+    sub: "got it. i'll email you once i decide.",
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </>
+    ),
+  },
+  confirmed: {
+    step: 2,
+    title: "you're booked.",
+    sub: 'here is everything you need. see you there.',
+    icon: <path d="M5 13l4 4 10-10" />,
+  },
+  rejected: {
+    step: 1,
+    title: "can't make it.",
+    sub: "i'm not available at that time.",
+    icon: <path d="M7 7l10 10M17 7L7 17" />,
+  },
+  cancelled: {
+    step: 0,
+    title: 'booking cancelled.',
+    sub: 'you can pick another time anytime.',
+    icon: <path d="M5 12h14" />,
+  },
+};
 
 function isSameDay(a: Date | null, b: Date): boolean {
   if (!a) return false;
@@ -62,19 +94,36 @@ function isWeekday(date: Date): boolean {
   return day >= 1 && day <= 5;
 }
 
-function isSafeHttpUrl(raw: string): boolean {
+function getSafeMeetingUrl(raw: string): string | null {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return null;
   try {
-    const parsed = new URL(raw);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    return null;
   } catch {
-    return false;
+    return null;
   }
 }
 
-function formatSchedule(slotUtc: string, durationMinutes: number, timezone: string): string {
+function formatIcsStamp(date: Date): string {
+  return date.toISOString().replace(/[-:]|\.\d{3}/g, '');
+}
+
+function escapeIcsValue(raw: string): string {
+  return String(raw || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\r\n|\r|\n/g, '\\n')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,');
+}
+
+function formatFormSchedule(slotUtc: string, durationMinutes: number, timezone: string): string {
   const start = new Date(slotUtc);
   const end = new Date(start.getTime() + durationMinutes * 60_000);
-  const tz = timezone || 'Asia/Jakarta';
+  const tz = timezone || DEFAULT_BOOKING_TIMEZONE;
   const dateStr = start.toLocaleDateString('id-ID', {
     timeZone: tz,
     weekday: 'long',
@@ -117,253 +166,424 @@ const BookingStatusView: React.FC<{ token: string; onGo: (path: string) => void 
   token,
   onGo,
 }) => {
-  const [booking, setBooking] = useState<PublicBooking | null>(null);
+  const [booking, setBooking] = useState<PublicMeetingBooking | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isCancelling, setIsCancelling] = useState(false);
-  const [confirmCancel, setConfirmCancel] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  const loadBooking = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/bookings/${encodeURIComponent(token)}`, {
-        cache: 'no-store',
-      });
-      const data = (await res.json()) as { ok?: boolean; booking?: PublicBooking; error?: string };
-      if (!res.ok || !data.ok || !data.booking) {
-        setBooking(null);
-        setError(data.error || 'Booking tidak ditemukan.');
-        return;
-      }
-      setBooking(data.booking);
-    } catch {
-      setError('Gagal memuat detail booking. Periksa koneksi dan coba lagi.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [token]);
+  const [actionBusy, setActionBusy] = useState<'confirm' | 'cancel' | null>(null);
+  const [cancelArmed, setCancelArmed] = useState(false);
+  const [copyLabel, setCopyLabel] = useState('copy link');
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
-    loadBooking();
-  }, [loadBooking]);
+    setIsLoading(true);
+    setError(null);
+    setCancelArmed(false);
 
-  const handleCancel = async () => {
-    setIsCancelling(true);
+    const unsubscribe = subscribeMeetingBookingByToken(
+      token,
+      (docData) => {
+        setBooking(docData);
+        setIsLoading(false);
+        if (!docData) {
+          setError('booking not found or link expired.');
+        } else {
+          setError(null);
+        }
+      },
+      () => {
+        setIsLoading(false);
+        setError('unable to load booking details.');
+      }
+    );
+
+    return () => {
+      unsubscribe();
+    };
+  }, [token]);
+
+  // Countdown ticker every 1s when confirmed
+  useEffect(() => {
+    if (!booking || booking.status !== 'confirmed') return;
+    setNowMs(Date.now());
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [booking?.status, booking?.slotUtc]);
+
+  const handleConfirmRequest = async () => {
+    if (!booking) return;
+    setActionBusy('confirm');
     setError(null);
     try {
-      const res = await fetch(`/api/bookings/${encodeURIComponent(token)}/cancel`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const updated = await confirmMeetingRequestByToken(booking.token);
+      setBooking(updated);
+      void triggerBookingEmail({
+        action: 'user-confirmed-request',
+        token: updated.token,
+        name: updated.name,
+        topic: updated.topic,
+        slotUtc: updated.slotUtc,
+        durationMinutes: updated.durationMinutes,
+        timezone: updated.timezone,
       });
-      const data = (await res.json()) as { ok?: boolean; booking?: PublicBooking; error?: string };
-      if (!res.ok || !data.ok) {
-        setError(data.error || 'Gagal membatalkan booking.');
-        return;
-      }
-      if (data.booking) setBooking(data.booking);
-      setConfirmCancel(false);
-    } catch {
-      setError('Gagal menghubungi server. Silakan coba lagi.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'failed to update booking status.');
     } finally {
-      setIsCancelling(false);
+      setActionBusy(null);
     }
   };
 
-  const handleCopyUrl = async () => {
+  const handleCancelBooking = async () => {
+    if (!booking) return;
+    setActionBusy('cancel');
+    setError(null);
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/book/${token}`);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {}
+      const updated = await cancelMeetingBookingByToken(booking.token);
+      setBooking(updated);
+      setCancelArmed(false);
+      void triggerBookingEmail({
+        action: 'cancelled-by-user',
+        token: updated.token,
+        name: updated.name,
+        topic: updated.topic,
+        slotUtc: updated.slotUtc,
+        durationMinutes: updated.durationMinutes,
+        timezone: updated.timezone,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'failed to cancel booking.');
+    } finally {
+      setActionBusy(null);
+    }
   };
 
-  const statusMeta = booking
-    ? {
-        pending: {
-          label: 'Menunggu konfirmasi',
-          icon: <Clock size={16} className="text-amber-600 dark:text-amber-400" />,
-          badgeClass: 'bg-amber-100/80 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
-          desc: 'Permintaan meeting kamu sudah masuk. Kamu akan menerima email begitu Jason mengonfirmasi jadwal beserta link meeting.',
-        },
-        confirmed: {
-          label: 'Terkonfirmasi',
-          icon: <CalendarCheck size={16} className="text-emerald-600 dark:text-emerald-400" />,
-          badgeClass: 'bg-emerald-100/80 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
-          desc: 'Meeting kamu sudah dikonfirmasi. File undangan kalender (.ics) juga sudah dikirim ke emailmu.',
-        },
-        rejected: {
-          label: 'Tidak dapat diterima',
-          icon: <CalendarX size={16} className="text-rose-600 dark:text-rose-400" />,
-          badgeClass: 'bg-rose-100/80 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300',
-          desc: 'Maaf, jadwal ini belum bisa diterima saat ini. Kamu bisa memilih jadwal lain yang tersedia.',
-        },
-        cancelled: {
-          label: 'Dibatalkan',
-          icon: <CalendarX size={16} className="text-zinc-500 dark:text-zinc-400" />,
-          badgeClass: 'bg-zinc-200/80 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
-          desc: 'Booking meeting ini telah dibatalkan. Slot waktu sudah dilepas kembali.',
-        },
-      }[booking.status]
-    : null;
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopyLabel('copied ✓');
+      window.setTimeout(() => setCopyLabel('copy link'), 2200);
+    } catch {
+      setCopyLabel("couldn't copy");
+    }
+  };
+
+  const startDate = useMemo(
+    () => (booking ? new Date(booking.slotUtc) : null),
+    [booking?.slotUtc]
+  );
+  const endDate = useMemo(() => {
+    if (!startDate || !booking) return null;
+    const mins = booking.durationMinutes || DEFAULT_MEETING_DURATION_MINUTES;
+    return new Date(startDate.getTime() + mins * 60_000);
+  }, [startDate, booking?.durationMinutes]);
+
+  const dateParts = useMemo(() => {
+    if (!startDate || !booking || Number.isNaN(startDate.getTime())) {
+      return { day: '--', month: '---', weekday: '---', time: '--:--', tzLabel: 'gmt+7' };
+    }
+    const tz = booking.timezone || DEFAULT_BOOKING_TIMEZONE;
+    const fmt = (opts: Intl.DateTimeFormatOptions) =>
+      startDate.toLocaleString('en-GB', { timeZone: tz, ...opts }).toLowerCase();
+    return {
+      day: fmt({ day: 'numeric' }),
+      month: fmt({ month: 'short' }),
+      weekday: fmt({ weekday: 'long' }),
+      time: fmt({ hour: '2-digit', minute: '2-digit', hour12: false }),
+      tzLabel: tz === 'Asia/Jakarta' ? 'gmt+7' : tz.toLowerCase(),
+    };
+  }, [startDate, booking]);
+
+  const countdown = useMemo(() => {
+    if (!startDate || Number.isNaN(startDate.getTime())) {
+      return [
+        { label: 'days', value: '00' },
+        { label: 'hours', value: '00' },
+        { label: 'min', value: '00' },
+        { label: 'sec', value: '00' },
+      ];
+    }
+    const totalSec = Math.max(0, Math.floor((startDate.getTime() - nowMs) / 1000));
+    const parts = [
+      Math.floor(totalSec / 86400),
+      Math.floor(totalSec / 3600) % 24,
+      Math.floor(totalSec / 60) % 60,
+      totalSec % 60,
+    ];
+    return ['days', 'hours', 'min', 'sec'].map((label, idx) => ({
+      label,
+      value: String(parts[idx]).padStart(2, '0'),
+    }));
+  }, [startDate, nowMs]);
+
+  const safeMeetUrl = booking ? getSafeMeetingUrl(booking.meetingLink) : null;
+
+  const googleCalendarUrl = useMemo(() => {
+    if (!startDate || !endDate || !booking) return '#';
+    const details = safeMeetUrl
+      ? `${safeMeetUrl}\n\n${booking.topic}`
+      : booking.topic;
+    return (
+      'https://calendar.google.com/calendar/render?' +
+      new URLSearchParams({
+        action: 'TEMPLATE',
+        text: 'meeting with jason',
+        dates: `${formatIcsStamp(startDate)}/${formatIcsStamp(endDate)}`,
+        details,
+      }).toString()
+    );
+  }, [startDate, endDate, booking, safeMeetUrl]);
+
+  const handleDownloadIcs = () => {
+    if (!startDate || !endDate || !booking) return;
+    const desc = [safeMeetUrl, booking.topic ? `Topic: ${booking.topic}` : '']
+      .filter(Boolean)
+      .join('\n');
+    const icsLines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//jayss.id//booking//EN',
+      'BEGIN:VEVENT',
+      `UID:${booking.token}@jayss.id`,
+      `DTSTAMP:${formatIcsStamp(new Date())}`,
+      `DTSTART:${formatIcsStamp(startDate)}`,
+      `DTEND:${formatIcsStamp(endDate)}`,
+      'SUMMARY:meeting with jason',
+      `DESCRIPTION:${escapeIcsValue(desc)}`,
+      safeMeetUrl ? `LOCATION:${escapeIcsValue(safeMeetUrl)}` : '',
+      'BEGIN:VALARM',
+      'TRIGGER:-PT30M',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:meeting in 30 minutes',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].filter(Boolean);
+
+    const blob = new Blob([`${icsLines.join('\r\n')}\r\n`], {
+      type: 'text/calendar;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'meeting.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const viewMeta = booking ? STATUS_VIEW[booking.status] : STATUS_VIEW.confirm;
+  const subText =
+    booking?.status === 'rejected'
+      ? booking.rejectReason || STATUS_VIEW.rejected.sub
+      : viewMeta.sub;
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#09090b] text-zinc-800 dark:text-zinc-200 pt-24 sm:pt-28 pb-16 px-6 sm:px-10 max-w-2xl mx-auto transition-colors duration-200">
-      <ScrollReveal distance={18}>
-        <div className="space-y-8">
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 tracking-wider lowercase">
-              [status booking]
-            </span>
-            <button
-              type="button"
-              onClick={loadBooking}
-              disabled={isLoading}
-              className="inline-flex items-center gap-1.5 text-xs font-mono-code text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-50"
-            >
-              <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
-              <span>refresh</span>
-            </button>
+    <div className="bk-page" data-s={booking?.status || 'confirm'}>
+      <main className="bk-main">
+        <div className="bk-top">
+          <span>[your booking]</span>
+          <span>jayss.id</span>
+        </div>
+
+        <section className="bk-card">
+          <div className="bk-steps" aria-label="Booking progress">
+            {STEPS.map((label, idx) => {
+              const s = booking?.status || 'confirm';
+              const isDone = idx < viewMeta.step || s === 'confirmed';
+              const isNow = idx === viewMeta.step && s !== 'confirmed';
+              const cls = `bk-step${isDone ? ' done' : isNow ? ' now' : ''}`;
+              return (
+                <div key={label} className={cls}>
+                  {label}
+                </div>
+              );
+            })}
           </div>
 
           {isLoading ? (
-            <div className="p-8 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center gap-3 text-sm text-zinc-500">
+            <div className="bk-view flex items-center gap-3 text-sm text-zinc-500 py-10">
               <Loader2 size={16} className="animate-spin" />
-              <span>Memuat detail booking...</span>
+              <span>loading your booking…</span>
             </div>
-          ) : error && !booking ? (
-            <div className="p-8 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-4">
-              <h1 className="text-lg font-medium text-zinc-900 dark:text-zinc-100">
-                {error}
-              </h1>
-              <button
-                type="button"
-                onClick={() => onGo('/book')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 text-xs font-medium cursor-pointer hover:opacity-90 transition-opacity"
-              >
-                Pilih jadwal meeting
-              </button>
-            </div>
-          ) : booking && statusMeta ? (
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 p-6 sm:p-8 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-medium ${statusMeta.badgeClass}`}>
-                  {statusMeta.icon}
-                  <span>{statusMeta.label}</span>
-                </div>
+          ) : !booking ? (
+            <div className="bk-view">
+              <svg className="bk-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14" />
+              </svg>
+              <div>
+                <h1 className="bk-title">not found.</h1>
+                <p className="bk-sub">{error || 'booking not found or link expired.'}</p>
+              </div>
+              <div className="bk-acts">
                 <button
                   type="button"
-                  onClick={handleCopyUrl}
-                  className="inline-flex items-center gap-1.5 text-xs font-mono-code text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white cursor-pointer"
+                  onClick={() => onGo('/contact')}
+                  className="bk-btn main"
                 >
-                  {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
-                  <span>{copied ? 'link disalin' : 'salin link status'}</span>
+                  pick another time
                 </button>
               </div>
+            </div>
+          ) : (
+            <div key={booking.status} className="bk-view" aria-live="polite">
+              <svg className="bk-icon" viewBox="0 0 24 24" aria-hidden="true">
+                {viewMeta.icon}
+              </svg>
 
-              <div className="space-y-1.5">
-                <h1 className="text-xl sm:text-2xl font-medium text-zinc-900 dark:text-zinc-100 tracking-tight">
-                  Halo, {booking.name}
-                </h1>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                  {statusMeta.desc}
-                </p>
+              <div>
+                <h1 className="bk-title">{viewMeta.title}</h1>
+                <p className="bk-sub">{subText}</p>
               </div>
 
-              <div className="border-t border-b border-zinc-200/80 dark:border-zinc-800 py-4 space-y-2.5 text-sm">
-                <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                  <span className="text-zinc-400 dark:text-zinc-500">Jadwal</span>
-                  <span className="text-zinc-900 dark:text-zinc-100 font-medium sm:text-right">
-                    {formatSchedule(booking.slotUtc, booking.durationMinutes, booking.timezone)}
-                  </span>
+              <div className="bk-date">
+                <div className="bk-date-badge">
+                  <span>{dateParts.day}</span>
+                  <small>{dateParts.month}</small>
                 </div>
-                <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                  <span className="text-zinc-400 dark:text-zinc-500">Durasi</span>
-                  <span className="text-zinc-900 dark:text-zinc-100">{booking.durationMinutes} menit</span>
-                </div>
-                <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                  <span className="text-zinc-400 dark:text-zinc-500 shrink-0">Topik</span>
-                  <span className="text-zinc-800 dark:text-zinc-200 sm:text-right whitespace-pre-wrap">
-                    {booking.topic}
+                <div className="bk-date-meta">
+                  <div>{dateParts.weekday}</div>
+                  <span>
+                    {dateParts.time} ({dateParts.tzLabel})
                   </span>
                 </div>
               </div>
 
-              {booking.status === 'rejected' && booking.rejectReason && (
-                <div className="p-4 rounded-lg bg-rose-50/80 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/20 text-sm text-rose-800 dark:text-rose-300 space-y-1">
-                  <div className="font-medium text-xs uppercase tracking-wider opacity-80">Alasan</div>
-                  <p className="whitespace-pre-wrap">{booking.rejectReason}</p>
+              <dl className="bk-dl">
+                <dt>with</dt>
+                <dd>jason</dd>
+                <dt>name</dt>
+                <dd>{booking.name}</dd>
+                <dt>topic</dt>
+                <dd>{booking.topic}</dd>
+              </dl>
+
+              {booking.status === 'confirmed' && (
+                <div className="bk-count" aria-label="Time until meeting">
+                  {countdown.map((item) => (
+                    <div key={item.label}>
+                      {item.value}
+                      <small>{item.label}</small>
+                    </div>
+                  ))}
                 </div>
               )}
 
-              {error && (
-                <p className="text-xs font-mono-code text-rose-600 dark:text-rose-400">{error}</p>
-              )}
+              {error && <p className="bk-error">{error}</p>}
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                {booking.status === 'confirmed' && isSafeHttpUrl(booking.meetingLink) && (
-                  <a
-                    href={booking.meetingLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-zinc-900 hover:bg-black text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-medium transition-colors"
+              <div className="bk-acts">
+                {booking.status === 'confirm' && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={actionBusy !== null}
+                      onClick={handleConfirmRequest}
+                      className="bk-btn main"
+                    >
+                      {actionBusy === 'confirm' ? 'sending…' : "yes, i'll be there"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={actionBusy !== null}
+                      onClick={handleCancelBooking}
+                      className="bk-btn"
+                    >
+                      {actionBusy === 'cancel' ? 'sending…' : 'no, cancel it'}
+                    </button>
+                  </>
+                )}
+
+                {booking.status === 'pending' && (
+                  <button
+                    type="button"
+                    disabled={actionBusy !== null}
+                    onClick={() => {
+                      if (cancelArmed) {
+                        void handleCancelBooking();
+                      } else {
+                        setCancelArmed(true);
+                      }
+                    }}
+                    className="bk-btn quiet"
                   >
-                    <span>Join Meeting</span>
-                    <ExternalLink size={13} />
-                  </a>
+                    {actionBusy === 'cancel'
+                      ? 'sending…'
+                      : cancelArmed
+                      ? 'tap again to cancel'
+                      : 'cancel booking'}
+                  </button>
+                )}
+
+                {booking.status === 'confirmed' && (
+                  <>
+                    {safeMeetUrl ? (
+                      <a
+                        href={safeMeetUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bk-btn main"
+                      >
+                        join meeting
+                      </a>
+                    ) : (
+                      <button type="button" disabled className="bk-btn main">
+                        meeting link pending
+                      </button>
+                    )}
+                    <a
+                      href={googleCalendarUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bk-btn"
+                    >
+                      add to google calendar
+                    </a>
+                    <button type="button" onClick={handleDownloadIcs} className="bk-btn">
+                      apple / outlook (.ics)
+                    </button>
+                    <button
+                      type="button"
+                      disabled={actionBusy !== null}
+                      onClick={() => {
+                        if (cancelArmed) {
+                          void handleCancelBooking();
+                        } else {
+                          setCancelArmed(true);
+                        }
+                      }}
+                      className="bk-btn quiet"
+                    >
+                      {actionBusy === 'cancel'
+                        ? 'sending…'
+                        : cancelArmed
+                        ? 'tap again to cancel'
+                        : 'cancel booking'}
+                    </button>
+                  </>
                 )}
 
                 {(booking.status === 'rejected' || booking.status === 'cancelled') && (
                   <button
                     type="button"
-                    onClick={() => onGo('/book')}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-zinc-900 hover:bg-black text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-medium cursor-pointer transition-colors"
+                    onClick={() => onGo('/contact')}
+                    className="bk-btn main"
                   >
-                    Pilih jadwal lain
+                    pick another time
                   </button>
-                )}
-
-                {(booking.status === 'pending' || booking.status === 'confirmed') && !confirmCancel && (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmCancel(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium cursor-pointer transition-colors"
-                  >
-                    Batalkan meeting
-                  </button>
-                )}
-
-                {confirmCancel && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-zinc-600 dark:text-zinc-400">Yakin batalkan?</span>
-                    <button
-                      type="button"
-                      disabled={isCancelling}
-                      onClick={handleCancel}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium cursor-pointer disabled:opacity-60"
-                    >
-                      {isCancelling && <Loader2 size={12} className="animate-spin" />}
-                      Ya, batalkan
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmCancel(false)}
-                      className="px-3 py-1.5 rounded-md text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
-                    >
-                      Batal
-                    </button>
-                  </div>
                 )}
               </div>
-
-              <p className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 pt-2">
-                Halaman ini bersifat privat (noindex). Simpan URL ini untuk memantau pembaruan jadwal.
-              </p>
             </div>
-          ) : null}
+          )}
+        </section>
+
+        <div className="bk-foot">
+          <span>keep this link private.</span>
+          <button type="button" onClick={handleCopyLink}>
+            {copyLabel}
+          </button>
         </div>
-      </ScrollReveal>
+      </main>
     </div>
   );
 };
@@ -379,8 +599,6 @@ const BookingFormView: React.FC<{ onCreated: (token: string) => void }> = ({ onC
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [bookedTimes, setBookedTimes] = useState<Set<string>>(() => new Set());
-  const [durationMinutes, setDurationMinutes] = useState<number>(30);
-  const [timezone, setTimezone] = useState<string>('Asia/Jakarta');
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
 
   const [name, setName] = useState('');
@@ -390,35 +608,33 @@ const BookingFormView: React.FC<{ onCreated: (token: string) => void }> = ({ onC
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const durationMinutes = DEFAULT_MEETING_DURATION_MINUTES;
+  const timezone = DEFAULT_BOOKING_TIMEZONE;
   const selectedDateKey = selectedDate ? formatDateKey(selectedDate) : null;
 
   useEffect(() => {
-    let active = true;
-    const url = selectedDateKey
-      ? `/api/bookings/slots?date=${encodeURIComponent(selectedDateKey)}`
-      : '/api/bookings/slots';
+    if (!selectedDateKey) {
+      setBookedTimes(new Set());
+      setIsLoadingSlots(false);
+      return;
+    }
 
-    if (selectedDateKey) setIsLoadingSlots(true);
-
-    fetch(url, { cache: 'no-store' })
-      .then((res) => res.json())
-      .then((data: { ok?: boolean; durationMinutes?: number; timezone?: string; bookedTimes?: string[] }) => {
-        if (!active || !data.ok) return;
-        if (typeof data.durationMinutes === 'number') setDurationMinutes(data.durationMinutes);
-        if (typeof data.timezone === 'string') setTimezone(data.timezone);
-        if (selectedDateKey) {
-          const next = new Set(Array.isArray(data.bookedTimes) ? data.bookedTimes : []);
-          setBookedTimes(next);
-          setSelectedTime((cur) => (cur && next.has(cur) ? null : cur));
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setIsLoadingSlots(false);
-      });
+    setIsLoadingSlots(true);
+    const unsubscribe = subscribeBookedSlotsForDate(
+      selectedDateKey,
+      (next) => {
+        setBookedTimes(next);
+        setIsLoadingSlots(false);
+        setSelectedTime((cur) => (cur && next.has(cur) ? null : cur));
+      },
+      () => {
+        setIsLoadingSlots(false);
+        setErrorMessage('Gagal memuat ketersediaan jadwal. Coba pilih tanggal lagi.');
+      }
+    );
 
     return () => {
-      active = false;
+      unsubscribe();
     };
   }, [selectedDateKey]);
 
@@ -442,6 +658,10 @@ const BookingFormView: React.FC<{ onCreated: (token: string) => void }> = ({ onC
     e.preventDefault();
     setErrorMessage(null);
 
+    if (honeypot.trim()) {
+      return;
+    }
+
     if (!selectedDateKey || !selectedTime) {
       setErrorMessage('Pilih tanggal dan jam meeting terlebih dahulu.');
       return;
@@ -455,35 +675,37 @@ const BookingFormView: React.FC<{ onCreated: (token: string) => void }> = ({ onC
 
     setIsSubmitting(true);
     try {
-      const slotUtc = slotToUtcIso(selectedDateKey, selectedTime);
-      const res = await fetch('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, topic, slotUtc, honeypot }),
+      const created = await createMeetingBooking({
+        name,
+        email,
+        topic,
+        dateKey: selectedDateKey,
+        timeSlot: selectedTime,
+        durationMinutes,
+        timezone,
       });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        token?: string;
-        code?: string;
-        error?: string;
-      };
 
-      if (!res.ok || !data.ok) {
-        if (data.code === 'SLOT_TAKEN') {
-          setBookedTimes((prev) => new Set(prev).add(selectedTime));
-          setSelectedTime(null);
-        }
-        setErrorMessage(data.error || 'Gagal membuat booking.');
-        return;
-      }
+      void triggerBookingEmail({
+        action: 'created',
+        token: created.token,
+        name: created.name,
+        email: email.trim().toLowerCase(),
+        topic: created.topic,
+        slotUtc: created.slotUtc,
+        durationMinutes: created.durationMinutes,
+        timezone: created.timezone,
+        honeypot,
+      });
 
-      if (data.token) {
-        onCreated(data.token);
+      onCreated(created.token);
+    } catch (err) {
+      if (err instanceof MeetingSlotTakenError) {
+        setBookedTimes((prev) => new Set(prev).add(selectedTime));
+        setSelectedTime(null);
+        setErrorMessage('Maaf, jam ini baru saja dibooking orang lain. Silakan pilih jam lain.');
       } else {
-        setErrorMessage('Booking berhasil dikirim.');
+        setErrorMessage(err instanceof Error ? err.message : 'Gagal membuat booking. Silakan coba lagi.');
       }
-    } catch {
-      setErrorMessage('Terjadi gangguan koneksi. Silakan coba lagi.');
     } finally {
       setIsSubmitting(false);
     }
@@ -505,11 +727,10 @@ const BookingFormView: React.FC<{ onCreated: (token: string) => void }> = ({ onC
                 Jadwalkan meeting
               </h1>
               <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                Durasi {durationMinutes} menit · Senin–Jumat · zona waktu {tzLabel}. Setelah dikirim, kamu akan menerima link status via email.
+                Durasi {durationMinutes} menit · Senin–Jumat · zona waktu {tzLabel}. Setelah dikirim, kamu langsung mendapat halaman konfirmasi & status booking pribadi.
               </p>
             </div>
 
-            {/* Honeypot hidden field */}
             <div className="hidden" aria-hidden="true">
               <label htmlFor="booking-website">Website</label>
               <input
@@ -568,7 +789,10 @@ const BookingFormView: React.FC<{ onCreated: (token: string) => void }> = ({ onC
 
             {selectedDateKey && selectedTime && (
               <div className="text-xs font-mono-code text-zinc-600 dark:text-zinc-300 bg-zinc-100/80 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-md px-3.5 py-2.5">
-                Dipilih: <span className="text-zinc-900 dark:text-white font-medium">{formatSchedule(slotToUtcIso(selectedDateKey, selectedTime), durationMinutes, timezone)}</span>
+                Dipilih:{' '}
+                <span className="text-zinc-900 dark:text-white font-medium">
+                  {formatFormSchedule(slotToUtcIso(selectedDateKey, selectedTime), durationMinutes, timezone)}
+                </span>
               </div>
             )}
 
@@ -582,7 +806,7 @@ const BookingFormView: React.FC<{ onCreated: (token: string) => void }> = ({ onC
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-zinc-900 hover:bg-black text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isSubmitting && <Loader2 size={14} className="animate-spin" />}
-              <span>{isSubmitting ? 'Mengirim booking...' : 'Ajukan jadwal meeting'}</span>
+              <span>{isSubmitting ? 'Menyimpan booking...' : 'Ajukan jadwal meeting'}</span>
             </button>
           </form>
 
@@ -611,7 +835,9 @@ const BookingFormView: React.FC<{ onCreated: (token: string) => void }> = ({ onC
                   >
                     <ChevronLeft size={15} />
                   </button>
-                  <span className="font-medium">{MONTH_NAMES[viewMonth]} {viewYear}</span>
+                  <span className="font-medium">
+                    {MONTH_NAMES[viewMonth]} {viewYear}
+                  </span>
                   <button
                     type="button"
                     onClick={() => {
@@ -673,7 +899,7 @@ const BookingFormView: React.FC<{ onCreated: (token: string) => void }> = ({ onC
 
               <div className="w-full sm:w-[164px] flex flex-col gap-2 shrink-0">
                 <div className="flex items-center justify-between text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
-                  <span>{timezone === 'Asia/Jakarta' ? 'wib (gmt+7)' : timezone}</span>
+                  <span>wib (gmt+7)</span>
                   {isLoadingSlots && <Loader2 size={11} className="animate-spin" />}
                 </div>
                 <div

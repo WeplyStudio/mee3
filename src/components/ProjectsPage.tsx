@@ -5,6 +5,7 @@ import { ScrollReveal } from './ScrollReveal';
 import { InteractiveBrandName } from './InteractiveBrandName';
 import { ImageTooltip, getProjectTooltipText } from './ImageTooltip';
 import { AskTheCloud } from './AskTheCloud';
+import { CursorTrailCtaSection } from './CursorTrailCtaSection';
 import { Language, Project } from '../types';
 
 interface ProjectsPageProps {
@@ -66,7 +67,8 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
   });
 
   return (
-    <div className="pt-24 sm:pt-28 pb-20 max-w-7xl mx-auto px-6 sm:px-12">
+    <>
+    <div className="pt-24 sm:pt-28 pb-12 max-w-7xl mx-auto px-6 sm:px-12">
       
       {/* Section 1: Header Info Row & Filter Nav List */}
       <ScrollReveal distance={28}>
@@ -174,9 +176,12 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
         </div>
       </ScrollReveal>
 
-      {/* Section 4: Editorial Statement Section [not the end] */}
+    </div>
+
+    {/* Section 4: Editorial Statement Section [not the end] + Cursor Trail */}
+    <CursorTrailCtaSection id="projects-not-the-end">
       <ScrollReveal distance={28}>
-        <section className="py-28 sm:py-36 md:py-44 px-6 text-center max-w-2xl mx-auto space-y-7 sm:space-y-9">
+        <div className="space-y-7 sm:space-y-9">
           <div className="text-[12px] sm:text-xs text-zinc-400 dark:text-zinc-500 font-mono-code lowercase tracking-wider">
             {t.buildTag || '[not the end]'}
           </div>
@@ -194,9 +199,9 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
               {t.buildSub}
             </p>
           </div>
-        </section>
+        </div>
       </ScrollReveal>
-
-    </div>
+    </CursorTrailCtaSection>
+    </>
   );
 };

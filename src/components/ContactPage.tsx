@@ -6,14 +6,14 @@ import { sendTelegramNotification } from '../utils/telegram';
 import { AntiSpamCaptcha, CaptchaRef } from './AntiSpamCaptcha';
 import { validateEmail, getFormStatusText } from '../utils/emailValidation';
 import {
+  createMeetingBooking,
   formatDateKey,
   getNowInGmt7,
   isSlotInPastGmt7,
   MEETING_TIME_SLOTS,
   MeetingSlotTakenError,
-  reserveMeetingSlot,
-  slotToUtcIso,
   subscribeBookedSlotsForDate,
+  triggerBookingEmail,
 } from '../lib/firestoreMeetings';
 
 interface ContactPageProps {
@@ -64,18 +64,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [bookedTimes, setBookedTimes] = useState<Set<string>>(() => new Set());
-  const [serverBookedTimes, setServerBookedTimes] = useState<Set<string>>(() => new Set());
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [slotNotice, setSlotNotice] = useState<string | null>(null);
   const [clockTick, setClockTick] = useState(0);
   const [bookedStatusUrl, setBookedStatusUrl] = useState<string | null>(null);
 
   const selectedDateKey = selectedDate ? formatDateKey(selectedDate) : null;
-  const combinedBookedTimes = useMemo(() => {
-    const merged = new Set<string>(bookedTimes);
-    serverBookedTimes.forEach((t) => merged.add(t));
-    return merged;
-  }, [bookedTimes, serverBookedTimes]);
+  const combinedBookedTimes = bookedTimes;
 
   // Refresh "past slot" cutoff once per minute for today's date in GMT+7
   useEffect(() => {
@@ -242,11 +237,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
   const monthNames = MONTH_NAMES[lang] || MONTH_NAMES.en;
   const weekdayLabels = WEEKDAY_LABELS[lang] || WEEKDAY_LABELS.en;
 
-  // Real-time subscription to booked slots for the currently selected date (Firestore + SQLite API)
+  // Real-time subscription to booked slots for the currently selected date (Firestore)
   useEffect(() => {
     if (!selectedDateKey) {
       setBookedTimes(new Set());
-      setServerBookedTimes(new Set());
       setIsLoadingSlots(false);
       setSlotNotice(null);
       return;
@@ -254,23 +248,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
 
     setIsLoadingSlots(true);
     setSlotNotice(null);
-
-    let active = true;
-    fetch(`/api/bookings/slots?date=${encodeURIComponent(selectedDateKey)}`, { cache: 'no-store' })
-      .then((res) => res.json())
-      .then((data: { ok?: boolean; bookedTimes?: string[] }) => {
-        if (!active || !data.ok) return;
-        const nextServer = new Set(Array.isArray(data.bookedTimes) ? data.bookedTimes : []);
-        setServerBookedTimes(nextServer);
-        setSelectedTime((current) => {
-          if (current && nextServer.has(current)) {
-            setSlotNotice(c.slotTakenLive);
-            return null;
-          }
-          return current;
-        });
-      })
-      .catch(() => {});
 
     const unsubscribe = subscribeBookedSlotsForDate(
       selectedDateKey,
@@ -292,7 +269,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
     );
 
     return () => {
-      active = false;
       unsubscribe();
     };
   }, [selectedDateKey, c.slotTakenLive, c.slotsError]);
@@ -433,50 +409,38 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
           return;
         }
 
-        // 1) Create pending booking on server (SQLite UNIQUE slot constraint + crypto token + auto email /book/{token})
-        const slotUtc = slotToUtcIso(activeDateKey, activeTimeSlot);
-        const bookRes = await fetch('/api/bookings', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: formData.name,
-            email: formData.email,
-            topic: formData.message,
-            slotUtc,
-            honeypot: captchaRef.current?.getHoneypotValue() || '',
-          }),
+        // 1) Atomically create slot lock + booking request + private contact email in Firestore
+        const createdBooking = await createMeetingBooking({
+          name: formData.name,
+          email: formData.email,
+          topic: formData.message,
+          dateKey: activeDateKey,
+          timeSlot: activeTimeSlot,
         });
-        const bookData = (await bookRes.json()) as {
-          ok?: boolean;
-          bookingUrl?: string;
-          code?: string;
-          error?: string;
-        };
+        createdBookingUrl = `/book/${createdBooking.token}`;
 
-        if (!bookRes.ok || !bookData.ok) {
-          setSelectedTime(null);
-          if (bookData.code === 'SLOT_TAKEN') {
-            setServerBookedTimes((prev) => new Set(prev).add(activeTimeSlot));
-            setSlotNotice(c.slotTakenError);
-            setErrorMessage(c.slotTakenError);
-          } else {
-            setErrorMessage(bookData.error || c.slotsError);
-          }
-          setIsSubmitting(false);
-          return;
-        }
-
-        if (bookData.bookingUrl) {
-          createdBookingUrl = bookData.bookingUrl;
-        }
-
-        // 2) Best-effort sync to Firestore live lock so other /contact tabs disable immediately too
-        reserveMeetingSlot(activeDateKey, activeTimeSlot).catch((err) => {
-          if (err instanceof MeetingSlotTakenError) return;
+        // 2) Best-effort automated email via stateless Nodemailer endpoint
+        void triggerBookingEmail({
+          action: 'created',
+          token: createdBooking.token,
+          name: createdBooking.name,
+          email: formData.email.trim().toLowerCase(),
+          topic: createdBooking.topic,
+          slotUtc: createdBooking.slotUtc,
+          durationMinutes: createdBooking.durationMinutes,
+          timezone: createdBooking.timezone,
+          honeypot: captchaRef.current?.getHoneypotValue() || '',
         });
       }
-    } catch {
-      setErrorMessage(c.slotsError);
+    } catch (err) {
+      setSelectedTime(null);
+      if (err instanceof MeetingSlotTakenError) {
+        setBookedTimes((prev) => new Set(prev).add(activeTimeSlot!));
+        setSlotNotice(c.slotTakenError);
+        setErrorMessage(c.slotTakenError);
+      } else {
+        setErrorMessage(err instanceof Error ? err.message : c.slotsError);
+      }
       setIsSubmitting(false);
       return;
     }

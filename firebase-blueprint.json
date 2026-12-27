@@ -887,6 +887,136 @@
         }
       },
       "required": ["dateKey", "timeSlot", "status", "createdAt"]
+    },
+    "MeetingRequest": {
+      "title": "MeetingRequest",
+      "description": "Capability-token-addressed meeting booking request storing non-email scheduling details; private contact email is isolated in /meetingRequests/{token}/private/contact",
+      "type": "object",
+      "properties": {
+        "slotId": {
+          "type": "string",
+          "description": "Deterministic slot lock ID matching YYYY-MM-DD_HH-MM",
+          "minLength": 16,
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}_((0[6-9]|1[0-9]|20)-(00|30)|21-00)$"
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Meeting date in YYYY-MM-DD (GMT+7)",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "timeSlot": {
+          "type": "string",
+          "description": "Meeting start time in HH:MM (GMT+7, 06:00-21:00 every 30 min)",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^((0[6-9]|1[0-9]|20):(00|30)|21:00)$"
+        },
+        "slotUtc": {
+          "type": "string",
+          "description": "Meeting start time in UTC ISO-8601 format",
+          "minLength": 20,
+          "maxLength": 32
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "Meeting duration in minutes (15-240, default 30)"
+        },
+        "timezone": {
+          "type": "string",
+          "description": "Display timezone identifier (default Asia/Jakarta)",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "description": "Requester display name",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "topic": {
+          "type": "string",
+          "description": "Meeting agenda or topic description",
+          "minLength": 3,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status of the booking (confirm -> pending -> confirmed/rejected/cancelled)",
+          "enum": ["confirm", "pending", "confirmed", "rejected", "cancelled"]
+        },
+        "meetingLink": {
+          "type": "string",
+          "description": "HTTP/HTTPS meeting link provided by admin on confirmation",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "rejectReason": {
+          "type": "string",
+          "description": "Optional rejection reason entered by admin",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "lastEmailStatus": {
+          "type": "string",
+          "description": "Delivery state of the latest booking notification email",
+          "enum": ["pending", "sent", "failed"]
+        },
+        "lastEmailError": {
+          "type": "string",
+          "description": "Truncated SMTP error message if the last email failed",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp"
+        }
+      },
+      "required": [
+        "slotId",
+        "dateKey",
+        "timeSlot",
+        "slotUtc",
+        "durationMinutes",
+        "timezone",
+        "name",
+        "topic",
+        "status",
+        "meetingLink",
+        "rejectReason",
+        "lastEmailStatus",
+        "lastEmailError",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MeetingRequestContact": {
+      "title": "MeetingRequestContact",
+      "description": "Strictly isolated admin-only PII subdocument storing the requester email address for a meeting booking",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Requester email address (admin-only readable)",
+          "minLength": 5,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["email", "createdAt"]
     }
   },
   "firestore": {
@@ -933,6 +1063,14 @@
     "/meetingBookings/{slotId}": {
       "schema": { "$ref": "#/entities/MeetingBooking" },
       "description": "Non-PII atomic slot locks keyed by YYYY-MM-DD_HH-MM so booked meeting times immediately disable for all visitors"
+    },
+    "/meetingRequests/{token}": {
+      "schema": { "$ref": "#/entities/MeetingRequest" },
+      "description": "Meeting booking requests addressed by 48-hex-char crypto capability token (no email PII stored on this document)"
+    },
+    "/meetingRequests/{token}/private/contact": {
+      "schema": { "$ref": "#/entities/MeetingRequestContact" },
+      "description": "Admin-only isolated contact email document for each meeting booking request"
     }
   }
 }

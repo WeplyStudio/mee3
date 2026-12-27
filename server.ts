@@ -9,7 +9,7 @@ import initSqlJs, { Database } from 'sql.js';
 import { GoogleGenAI, Type } from '@google/genai';
 import { SITE_URL, injectSeoIntoHtml } from './src/data/seoConfig';
 import { moderateCommentFields } from './src/utils/commentModeration';
-import { createMeetingRouter, initMeetingBookingsSchema } from './src/lib/meetingRoutes';
+import sendBookingEmailHandler from './api/send-booking-email';
 
 const SYSTEM_RUNTIME_GEMINI_KEY = process.env.GEMINI_API_KEY;
 dotenv.config();
@@ -175,12 +175,6 @@ async function initSqliteDb() {
       CREATE INDEX IF NOT EXISTS idx_note_comments_slug ON note_comments(note_slug, created_at DESC);
     `);
 
-    initMeetingBookingsSchema((sql, params = []) => {
-      if (!db) throw new Error('Database is not initialized.');
-      db.run(sql, params as any[]);
-      saveSqliteDb();
-    });
-
     saveSqliteDb();
     console.log('[Cloudflare D1 SQLite] Database initialized successfully!');
   } catch (err) {
@@ -247,8 +241,10 @@ app.use(async (req, res, next) => {
   next();
 });
 
-// Mount Meeting Booking API routes (/api/bookings/* & /api/admin/bookings/*)
-app.use('/api', createMeetingRouter({ queryAll, queryOne, runSqlStrict }));
+// Mount stateless meeting booking email endpoint (bookings live in Firebase Firestore)
+app.post('/api/send-booking-email', (req: Request, res: Response) => {
+  void sendBookingEmailHandler(req, res);
+});
 
 
 

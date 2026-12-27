@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>your booking — jason</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0a0a0a;--mute:#8a8d93;--line:#ececee;--c:#0a0a0a}
+body{font-family:Outfit,system-ui,sans-serif;color:var(--ink);background:#fff;min-height:100vh;display:grid;place-items:center;padding:88px 28px 40px}
+body[data-s=pending]{--c:#d98a00}body[data-s=confirmed]{--c:#0b9b5a}body[data-s=rejected]{--c:#e0454b}
+main{width:100%;max-width:400px}
+.top,.foot{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mute)}
+.top{margin-bottom:40px}.foot{margin-top:40px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px;color:#b9bbc0}
+.step::before,.step::after{content:"";display:block;height:2px;background:var(--line)}
+.step::after{margin:-2px 0 10px;background:var(--c);transform:scaleX(0);transform-origin:left;transition:transform .8s cubic-bezier(.7,0,.2,1)}
+.step.done::after,.step.now::after{transform:none}
+.step.now{color:var(--ink)}
+.step.now::after{animation:breathe 2s ease-in-out infinite}
+#view{padding-top:48px}
+#view>*{animation:up .8s cubic-bezier(.2,1,.3,1) backwards}
+#view>:nth-child(2){animation-delay:.07s}#view>:nth-child(3){animation-delay:.14s}#view>:nth-child(4){animation-delay:.21s}#view>:nth-child(5){animation-delay:.28s}#view>:nth-child(6){animation-delay:.35s}#view>:nth-child(7){animation-delay:.42s}
+.icon{display:block;width:36px;height:36px;margin-bottom:20px;fill:none;stroke:var(--c);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.icon *{stroke-dasharray:90;animation:draw 1.2s .2s ease-out backwards}
+h1{font-size:clamp(34px,10vw,44px);font-weight:200;letter-spacing:-.035em;line-height:1.05}
+.sub{color:var(--mute);margin-top:12px;line-height:1.5}
+dl{margin-top:36px;display:grid;grid-template-columns:72px 1fr}
+dt,dd{padding:13px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+dt{color:var(--mute)}
+.count{display:flex;gap:24px;margin-top:28px;font-size:36px;font-weight:200;font-variant-numeric:tabular-nums}
+.count small{display:block;font-size:12px;font-weight:300;color:var(--mute)}
+.acts{display:grid;gap:4px;margin-top:32px}
+.btn{font:inherit;font-size:16px;text-align:center;text-decoration:none;color:var(--ink);background:none;border:0;border-radius:99px;padding:13px;cursor:pointer;transition:background .2s,scale .15s}
+.btn:hover{background:#f4f4f5}.btn:active{scale:.98}
+.btn.main{background:var(--ink);color:#fff;margin-bottom:4px}.btn.main:hover{background:#303033}
+.btn.quiet{color:var(--mute);font-size:14px}
+.btn:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.foot button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.pick{position:fixed;top:16px;left:50%;translate:-50%;display:flex}
+.pick button{font:12px Outfit,sans-serif;border:0;border-radius:99px;padding:6px 9px;background:none;color:var(--mute);cursor:pointer}
+.pick [aria-pressed=true]{background:#f1f1f2;color:var(--ink)}
+body{background:#f4f4f5}
+body::before{content:"";position:fixed;inset:-20% 0 auto;height:70%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 16%,transparent),transparent);animation:drift 9s ease-in-out infinite alternate;pointer-events:none}
+main{position:relative;max-width:440px}
+.top,.foot{padding:0 10px}.top{margin-bottom:14px}.foot{margin-top:18px}
+section{background:#ffffffd9;backdrop-filter:blur(20px);border:1px solid #fff;border-radius:32px;padding:26px;box-shadow:0 24px 60px -36px #0005;animation:up .9s cubic-bezier(.2,1,.3,1)}
+#view{padding-top:36px}
+.icon{width:56px;height:56px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--c) 10%,#fff)}
+h1{font-weight:300}
+.date{display:flex;align-items:center;gap:16px;margin-top:28px;padding:10px;background:#f6f6f7;border-radius:22px;text-align:left}
+.date b{display:grid;place-content:center;text-align:center;width:72px;height:72px;border-radius:16px;background:var(--ink);color:#fff;font-size:30px;font-weight:300;line-height:1}
+.date b small{font-size:12px;margin-top:4px;color:#b9bbc0}
+.date span{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+dl{margin-top:14px;padding:0 10px}dt:first-of-type,dt:first-of-type+dd{border-top:0}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px;text-align:center}
+.count div{border:1px solid var(--line);border-radius:16px;padding:10px 0;font-size:30px}
+.acts{margin-top:24px}
+.btn{border-radius:16px;padding:15px}
+@keyframes drift{from{translate:-12% 0}to{translate:12% 6%}}
+@media (max-width:420px){body{padding-inline:14px}section{padding:20px}}
+@keyframes up{from{opacity:0;translate:0 14px;filter:blur(6px)}}
+@keyframes draw{from{stroke-dashoffset:90}}
+@keyframes breathe{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- preview only: hapus div #pick di production -->
+<div class="pick" id="pick"></div>
+<main>
+  <div class="top"><span>[your booking]</span><span>jayss.id</span></div>
+  <section>
+    <div class="steps" id="steps"></div>
+    <div id="view" aria-live="polite"></div>
+  </section>
+  <div class="foot"><span>keep this link private.</span><button id="copy">copy link</button></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+// DEMO: ganti dengan data server untuk /booking/{id}
+const booking = { id:'demo', status:'confirm', name:'Budi', topic:'a portfolio project',
+  startAt:'2026-12-28T12:00:00Z', meetUrl:'https://meet.google.com/', reason:"i'm not available at that time." };
+
+const VIEW = {
+  confirm:  {step:0, title:'still up for it?', sub:'confirm your request so i can review it.', icon:'<path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.700M12 18h.01"/>'},
+  pending:  {step:1, title:'in review.', sub:"got it. i'll email you once i decide.", icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
+  confirmed:{step:2, title:"you're booked.", sub:'here is everything you need. see you there.', icon:'<path d="M5 13l4 4 10-10"/>'},
+  rejected: {step:1, title:"can't make it.", icon:'<path d="M7 7l10 10M17 7L7 17"/>'},
+  cancelled:{step:0, title:'booking cancelled.', sub:'you can pick another time anytime.', icon:'<path d="M5 12h14"/>'}
+};
+const make = (tag, props) => Object.assign(document.createElement(tag), props);
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const start = () => new Date(booking.startAt);
+const stamp = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+const end = () => new Date(+start() + 30 * 60000);
+
+async function setStatus(status, btn){
+  if (btn) { btn.disabled = true; btn.textContent = 'sending…'; }
+  // DEMO: ganti baris ini dengan POST ke server, render hanya kalau sukses
+  await new Promise(r => setTimeout(r, 800));
+  booking.status = status; render();
+}
+function googleUrl(){
+  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({action:'TEMPLATE',
+    text:'meeting with jason', dates:`${stamp(start())}/${stamp(end())}`, details:booking.meetUrl});
+}
+function downloadIcs(){
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//jayss.id//booking//EN','BEGIN:VEVENT',
+    `UID:${booking.id}@jayss.id`,`DTSTAMP:${stamp(new Date())}`,`DTSTART:${stamp(start())}`,`DTEND:${stamp(end())}`,
+    'SUMMARY:meeting with jason',`DESCRIPTION:${booking.meetUrl}`,
+    'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY','DESCRIPTION:meeting in 30 minutes','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = make('a', {href:URL.createObjectURL(new Blob([ics], {type:'text/calendar'})), download:'meeting.ics'});
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function tick(){
+  if (!$('count')) return;
+  let s = Math.max(0, Math.floor((start() - Date.now()) / 1000));
+  const parts = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
+  $('count').innerHTML = ['days','hours','min','sec'].map((l, i) => `<div>${String(parts[i]).padStart(2,'0')}<small>${l}</small></div>`).join('');
+}
+function actions(){
+  const b = (text, cls, onclick) => make('button', {className:'btn ' + cls, textContent:text, onclick});
+  const link = (text, cls, href) => make('a', {className:'btn ' + cls, textContent:text, href, target:'_blank', rel:'noopener noreferrer'});
+  const cancel = b('cancel booking', 'quiet', e => { // tekan dua kali untuk batal
+    if (e.target.dataset.sure) return setStatus('cancelled', e.target);
+    e.target.dataset.sure = 1; e.target.textContent = 'tap again to cancel';
+  });
+  const again = make('a', {className:'btn main', textContent:'pick another time', href:'/#contact'});
+  return {
+    confirm:[b("yes, i'll be there", 'main', e => setStatus('pending', e.target)), b("no, cancel it", '', e => setStatus('cancelled', e.target))],
+    pending:[cancel],
+    confirmed:[link('join meeting', 'main', /^https:\/\//.test(booking.meetUrl) ? booking.meetUrl : '#'),
+      link('add to google calendar', '', googleUrl()), b('apple / outlook (.ics)', '', downloadIcs), cancel],
+    rejected:[again], cancelled:[again]
+  }[booking.status];
+}
+const steps = ['confirm','review','meet'].map(t => make('div', {className:'step', textContent:t}));
+$('steps').append(...steps);
+
+function render(){
+  const s = booking.status, v = VIEW[s];
+  document.body.dataset.s = s;
+  steps.forEach((d, i) => d.className = 'step' + (i < v.step || s === 'confirmed' ? ' done' : i === v.step ? ' now' : ''));
+  const part = o => start().toLocaleString('en-GB', {timeZone:'Asia/Jakarta', ...o}).toLowerCase();
+  $('view').innerHTML = `<svg class="icon" viewBox="0 0 24 24">${v.icon}</svg>
+    <div><h1>${v.title}</h1><p class="sub">${esc(s === 'rejected' ? booking.reason : v.sub)}</p></div>
+    <div class="date"><b>${part({day:'numeric'})}<small>${part({month:'short'})}</small></b><div>${part({weekday:'long'})}<span>${part({hour:'2-digit', minute:'2-digit'})} (gmt+7)</span></div></div>
+    <dl><dt>with</dt><dd>jason</dd><dt>name</dt><dd>${esc(booking.name)}</dd><dt>topic</dt><dd>${esc(booking.topic)}</dd></dl>
+    ${s === 'confirmed' ? '<div class="count" id="count"></div>' : ''}<div class="acts" id="acts"></div>`;
+  $('acts').append(...actions());
+  tick();
+  [...$('pick').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === s));
+}
+$('pick').append(...Object.keys(VIEW).map(s => make('button', {textContent:s, onclick:() => { booking.status = s; render(); }})));
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(location.href); $('copy').textContent = 'copied ✓'; }
+  catch { $('copy').textContent = "couldn't copy"; }
+};
+setInterval(tick, 1000);
+render();
+</script>
+</body>
+</html>

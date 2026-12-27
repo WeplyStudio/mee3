@@ -163,6 +163,11 @@ function parseLocationFromUrl(currentLang: Language = 'en'): {
     return { page: 'book', project: null, noteSlug: defaultNoteSlug, bookingToken: token, path: `/book/${token}` };
   }
 
+  if (route.startsWith('/booking/')) {
+    const token = window.location.pathname.slice('/booking/'.length).replace(/\/+$/, '').trim();
+    return { page: 'book', project: null, noteSlug: defaultNoteSlug, bookingToken: token, path: `/book/${token}` };
+  }
+
   if (route === '/admin/bookings') {
     return { page: 'admin-bookings', project: null, noteSlug: defaultNoteSlug, bookingToken: '', path: '/admin/bookings' };
   }
@@ -1437,7 +1442,7 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       {/* PRINCIPLES SECTION */}
       {/* ------------------------------------------------------------- */}
-      <section id="principles" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
+      <section id="principles" className="pt-2 pb-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto mt-0 mb-12 text-left">
         <ScrollReveal distance={28}>
           <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
             {t.principlesLabel}
@@ -1795,37 +1800,31 @@ export default function App() {
       </section>
 
       {/* ------------------------------------------------------------- */}
-      {/* NOT THE END / EDITORIAL STATEMENT SECTION */}
+      {/* NOT THE END / EDITORIAL STATEMENT + CURSOR TRAIL SECTION */}
       {/* ------------------------------------------------------------- */}
-      <ScrollReveal distance={28}>
-        <section className="py-12 px-6 text-center max-w-2xl mx-auto space-y-7 sm:space-y-9 my-12">
-          <div className="text-[12px] sm:text-xs text-zinc-400 dark:text-zinc-500 font-mono-code lowercase tracking-wider">
-            {t.buildTag || '[not the end]'}
+      <CursorTrailCtaSection id="not-the-end">
+        <ScrollReveal distance={28}>
+          <div className="space-y-7 sm:space-y-9">
+            <div className="text-[12px] sm:text-xs text-zinc-400 dark:text-zinc-500 font-mono-code lowercase tracking-wider">
+              {t.buildTag || '[not the end]'}
+            </div>
+
+            <InteractiveBrandName
+              shortName={t.buildBrand || 'jason'}
+              fullName={t.buildFullName || 'steward jason liuwindra'}
+            />
+
+            <div className="space-y-3 pt-2 sm:pt-4">
+              <h3 className="text-xl sm:text-2xl md:text-3xl text-zinc-900 dark:text-zinc-100 font-light tracking-tight leading-snug max-w-md mx-auto lowercase">
+                {t.buildHeading}
+              </h3>
+              <p className="text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-light lowercase pt-1">
+                {t.buildSub}
+              </p>
+            </div>
           </div>
-
-          <InteractiveBrandName
-            shortName={t.buildBrand || 'jason'}
-            fullName={t.buildFullName || 'steward jason liuwindra'}
-          />
-
-          <div className="space-y-3 pt-2 sm:pt-4">
-            <h3 className="text-xl sm:text-2xl md:text-3xl text-zinc-900 dark:text-zinc-100 font-light tracking-tight leading-snug max-w-md mx-auto lowercase">
-              {t.buildHeading}
-            </h3>
-            <p className="text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-light lowercase pt-1">
-              {t.buildSub}
-            </p>
-          </div>
-        </section>
-      </ScrollReveal>
-
-      {/* ------------------------------------------------------------- */}
-      {/* INTERACTIVE CURSOR TRAIL -> DESIGN CTA SECTION */}
-      {/* ------------------------------------------------------------- */}
-      <CursorTrailCtaSection
-        lang={lang}
-        onGetInTouch={() => navigateTo('contact')}
-      />
+        </ScrollReveal>
+      </CursorTrailCtaSection>
     </>
   ) : currentPage === 'aboutme' ? (
     <AboutMePage
@@ -1946,6 +1945,8 @@ export default function App() {
           navigateTo('book', `/book/${tok}`, { bookingToken: tok });
         } else if (path === '/book') {
           navigateTo('book', '/book', { bookingToken: '' });
+        } else if (path === '/contact' || path === '/#contact') {
+          navigateTo('contact', '/contact');
         } else {
           navigateTo('home');
         }
