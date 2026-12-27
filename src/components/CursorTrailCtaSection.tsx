@@ -499,12 +499,12 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
       data-gsap-custom="true"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative h-screen min-h-[600px] w-full overflow-hidden bg-[#09090b] text-zinc-100 flex items-center justify-center select-none"
+      className="relative h-screen min-h-[600px] w-full overflow-hidden bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 flex items-center justify-center select-none transition-colors duration-200"
     >
       {/* Subtle top hairline separating from light/dark canvas above */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-zinc-800/80"
+        className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-zinc-200/80 dark:bg-zinc-800/80"
       />
 
       {/* Interactive Cursor-Trail Effect Layer (strictly pointer-events-none) */}
@@ -537,7 +537,7 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
                 }}
               >
                 {/* Gray Wireframe Placeholder */}
-                <div className="w-full h-full rounded-xl bg-zinc-800/90 border border-zinc-700/70 shadow-sm" />
+                <div className="w-full h-full rounded-xl bg-zinc-200/90 dark:bg-zinc-800/90 border border-zinc-300/80 dark:border-zinc-700/70 shadow-sm transition-colors duration-200" />
 
                 {/* Bright UI Card Revealed via Expanding Circle Clip-Path from Top-Left */}
                 <div
@@ -600,10 +600,10 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
         className="pointer-events-none relative z-20 mx-auto max-w-md px-6 text-center space-y-5"
       >
         <div className="space-y-3">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white leading-tight [text-wrap:balance]">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white leading-tight [text-wrap:balance]">
             {copy.title}
           </h2>
-          <p className="text-sm sm:text-[15px] text-zinc-400 leading-relaxed font-normal max-w-sm mx-auto">
+          <p className="text-sm sm:text-[15px] text-zinc-500 dark:text-zinc-400 leading-relaxed font-normal max-w-sm mx-auto">
             {copy.subtitle}
           </p>
         </div>
@@ -615,7 +615,7 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
               uiSfx.playClick();
               onGetInTouch();
             }}
-            className="pointer-events-auto inline-flex items-center gap-2.5 px-6 py-3 rounded-lg bg-zinc-900 hover:bg-zinc-100 text-zinc-100 hover:text-zinc-950 border border-zinc-700 hover:border-zinc-100 text-sm font-medium tracking-tight transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+            className="pointer-events-auto inline-flex items-center gap-2.5 px-6 py-3 rounded-lg bg-zinc-100 hover:bg-zinc-900 dark:bg-zinc-900 dark:hover:bg-zinc-100 text-zinc-900 hover:text-white dark:text-zinc-100 dark:hover:text-zinc-950 border border-zinc-300 hover:border-zinc-900 dark:border-zinc-700 dark:hover:border-zinc-100 text-sm font-medium tracking-tight transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#09090b]"
           >
             <span>{copy.cta}</span>
           </button>
