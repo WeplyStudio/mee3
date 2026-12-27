@@ -67,6 +67,11 @@ export async function sendTelegramNotification(
 
       clearTimeout(timeoutId);
 
+      // Skip missing route (e.g. legacy Worker without /api/contact) without overwriting a real error
+      if (response.status === 404 || response.status === 405) {
+        continue;
+      }
+
       const contentType = response.headers.get('content-type');
       if (contentType && contentType.includes('application/json')) {
         const data = await response.json();
@@ -74,9 +79,13 @@ export async function sendTelegramNotification(
           return { success: true };
         }
         if (data && typeof data.error === 'string' && data.error.trim()) {
-          lastServerError = data.error;
-          if (!data.error.toLowerCase().includes('server')) {
-            return { success: false, error: data.error };
+          const msg = data.error.trim();
+          if (msg.toLowerCase() !== 'endpoint not found') {
+            lastServerError = msg;
+            // For primary /api/contact 2xx/4xx validation or Telegram responses, return directly
+            if (response.status < 500 && url === '/api/contact') {
+              return { success: false, error: msg };
+            }
           }
         }
       }

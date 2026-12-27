@@ -356,6 +356,86 @@ export default {
       }, corsHeaders);
     }
 
+    // Contact Form Telegram Proxy API
+    if (path === '/api/contact' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        const honeypot = String(body?.honeypot || body?.website_url_hp || body?._gotcha || '').trim();
+        if (honeypot.length > 0) {
+          return jsonResponse({ ok: true, message: 'Message sent successfully.' }, corsHeaders);
+        }
+
+        const esc = (s) =>
+          String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+
+        const name = String(body?.name || '').trim().slice(0, 100);
+        const email = String(body?.email || '').trim().slice(0, 120);
+        const company = String(body?.company || '').trim().slice(0, 100);
+        const phone = String(body?.phone || '').trim().slice(0, 50);
+        const subject = String(body?.subject || '').trim().slice(0, 150);
+        const message = String(body?.message || '').trim().slice(0, 3000);
+        const source = String(body?.source || 'Portfolio Worker').trim().slice(0, 80);
+
+        if (!name) return jsonResponse({ ok: false, error: 'Nama wajib diisi.' }, corsHeaders);
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          return jsonResponse({ ok: false, error: 'Format email tidak valid.' }, corsHeaders);
+        }
+        if (!message || message.length < 2) {
+          return jsonResponse({ ok: false, error: 'Pesan terlalu pendek.' }, corsHeaders);
+        }
+
+        const botToken = String(env?.TELEGRAM_BOT_TOKEN || '').trim();
+        const chatId = String(env?.TELEGRAM_CHAT_ID || '').trim();
+        if (!botToken || !chatId) {
+          return jsonResponse({ ok: true, message: 'Message logged.' }, corsHeaders);
+        }
+
+        const timestamp = new Date().toLocaleString('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          dateStyle: 'full',
+          timeStyle: 'medium',
+        });
+
+        const formattedText = [
+          '✨ <b>PESAN BARU DARI PORTOFOLIO</b>',
+          '━━━━━━━━━━━━━━━━━━━━━',
+          `👤 <b>Nama:</b> ${esc(name)}`,
+          `📧 <b>Email:</b> ${esc(email)}`,
+          `🏢 <b>Perusahaan:</b> ${esc(company || '-')}`,
+          `📱 <b>Telepon:</b> ${esc(phone || '-')}`,
+          `📌 <b>Subjek:</b> ${esc(subject || 'Diskusi Proyek')}`,
+          `🌐 <b>Sumber Form:</b> ${esc(source)}`,
+          `⏰ <b>Waktu:</b> <code>${timestamp} WIB</code>`,
+          '━━━━━━━━━━━━━━━━━━━━━',
+          '💬 <b>Pesan:</b>',
+          esc(message),
+        ].join('\n');
+
+        const tgRes = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: formattedText,
+            parse_mode: 'HTML',
+            disable_web_page_preview: true,
+          }),
+        });
+        const tgData = await tgRes.json().catch(() => ({}));
+        if (!tgRes.ok || !tgData.ok) {
+          return jsonResponse({ ok: false, error: 'Gagal meneruskan pesan ke Telegram.' }, corsHeaders);
+        }
+        return jsonResponse({ ok: true, message: 'Pesan berhasil terkirim.' }, corsHeaders);
+      } catch {
+        return jsonResponse({ ok: false, error: 'Terjadi kesalahan saat memproses pesan.' }, corsHeaders, 500);
+      }
+    }
+
     return jsonResponse({ error: 'Endpoint Not Found' }, corsHeaders, 404);
   },
 };

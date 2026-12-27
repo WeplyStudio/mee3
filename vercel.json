@@ -1,8 +1,8 @@
 {
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": "https://hello-world-sparkling-meadow-630c.matchboxdevelopment.workers.dev/api/:path*"
+      "source": "/api/(health|projects|team|settings|wijayapay)(.*)",
+      "destination": "https://hello-world-sparkling-meadow-630c.matchboxdevelopment.workers.dev/api/$1$2"
     },
     {
       "source": "/((?!api/|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|llms-full\\.txt$|ads\\.txt$|site\\.webmanifest$|assets/|.*\\.(?:js|css|map|png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf|eot|mp3|mp4|json|xml|txt)$).*)",
@@ -26,7 +26,7 @@
       ]
     },
     {
-      "source": "/(dashboard|store/dashboard|admin|store/admin|new/.*|store/new/.*|promo|store/promo|cart|store/cart|pay/.*|store/pay/.*|receipt/.*|store/receipt/.*|transaksi|store/transaksi|refund|store/refund|ticket/.*|store/ticket/.*)",
+      "source": "/(dashboard|store/dashboard|admin|admin/bookings|store/admin|book/.*|new/.*|store/new/.*|promo|store/promo|cart|store/cart|pay/.*|store/pay/.*|receipt/.*|store/receipt/.*|transaksi|store/transaksi|refund|store/refund|ticket/.*|store/ticket/.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
