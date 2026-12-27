@@ -1287,14 +1287,14 @@ export default function App() {
 
             {/* Center Column: Geometrically Centered Portrait Photo */}
             <div className="justify-self-center flex justify-center">
-              <div className="w-24 h-32 sm:w-[108px] sm:h-[144px] rounded-none bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
+              <div className="w-32 h-44 sm:w-36 sm:h-48 rounded-none bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
                 <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
                   <ShutterRevealImage
-                    src={siteSettings?.aboutImage || "/profile-2.webp"}
-                    srcSet={siteSettings?.aboutImage ? undefined : "/profile-2-400.webp 400w, /profile-2.webp 600w"}
-                    sizes="(max-width: 640px) 96px, 108px"
-                    width={108}
-                    height={144}
+                    src={siteSettings?.aboutImage || "/profile.webp"}
+                    srcSet={undefined}
+                    sizes="(max-width: 640px) 128px, 144px"
+                    width={144}
+                    height={192}
                     alt="Steward Jason Liuwindra selfie"
                     loading="lazy"
                     decoding="async"

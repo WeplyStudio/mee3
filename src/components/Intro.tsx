@@ -45,7 +45,7 @@ interface Particle {
 const GRID_DIM = 20;
 const GRID_TOTAL = GRID_DIM * GRID_DIM;
 const SAMPLE_STEP = 6;
-const INTRO_END_SEC = 5.6;
+const INTRO_END_SEC = 6.2;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -378,7 +378,7 @@ export const Intro: React.FC<IntroProps> = ({
       let targetCx = stageW / 2;
       let targetCy = stageH / 2;
       let measuredPhotoSize =
-        stageW < 640 ? 300 : stageW < 768 ? 390 : stageW < 1024 ? 440 : 480;
+        stageW < 640 ? 340 : stageW < 768 ? 440 : stageW < 1024 ? 500 : 560;
       if (frameEl) {
         const frameRect = frameEl.getBoundingClientRect();
         if (frameRect.width > 0 && frameRect.height > 0) {
@@ -649,7 +649,7 @@ export const Intro: React.FC<IntroProps> = ({
       >
         {/* Top Metadata Row Above Photo (Clock left + Ambient sound toggle right, matches existing hero) */}
         <div
-          className={`w-[300px] sm:w-[390px] md:w-[440px] lg:w-[480px] flex justify-between items-center text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 font-mono-code mb-3 transition-opacity duration-500 ease-out ${
+          className={`w-[340px] sm:w-[440px] md:w-[500px] lg:w-[560px] flex justify-between items-center text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 font-mono-code mb-3 transition-opacity duration-500 ease-out ${
             marqueeVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
@@ -694,17 +694,17 @@ export const Intro: React.FC<IntroProps> = ({
             </div>
           )}
 
-          {/* Square Photo Frame (480px desktop / 440px md / 390px sm / 300px mobile) */}
+          {/* Square Photo Frame */}
           <div
             ref={photoFrameRef}
             style={{ opacity: isFinalHero ? 1 : 0 }}
-            className="relative z-20 w-[300px] h-[300px] sm:w-[390px] sm:h-[390px] md:w-[440px] md:h-[440px] lg:w-[480px] lg:h-[480px] rounded-none bg-[#201d1c] overflow-hidden shadow-2xl border border-zinc-900/10 dark:border-white/15"
+            className="relative z-20 w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] md:w-[500px] md:h-[500px] lg:w-[560px] lg:h-[560px] rounded-none bg-[#201d1c] overflow-hidden shadow-2xl border border-zinc-900/10 dark:border-white/15"
           >
             <img
               src={photoSrc}
               alt="Steward Jason Liuwindra"
-              width={480}
-              height={480}
+              width={560}
+              height={560}
               loading="eager"
               decoding="sync"
               referrerPolicy="no-referrer"
