@@ -1,6 +1,22 @@
 {
   "rewrites": [
     {
+      "source": "/api/bookings",
+      "destination": "/api/bookings-handler?__route=/api/bookings"
+    },
+    {
+      "source": "/api/bookings/:path*",
+      "destination": "/api/bookings-handler?__route=/api/bookings/:path*"
+    },
+    {
+      "source": "/api/admin/bookings",
+      "destination": "/api/bookings-handler?__route=/api/admin/bookings"
+    },
+    {
+      "source": "/api/admin/bookings/:path*",
+      "destination": "/api/bookings-handler?__route=/api/admin/bookings/:path*"
+    },
+    {
       "source": "/api/(health|projects|team|settings|wijayapay)(.*)",
       "destination": "https://hello-world-sparkling-meadow-630c.matchboxdevelopment.workers.dev/api/$1$2"
     },
