@@ -1290,7 +1290,7 @@ export default function App() {
               <div className="w-32 h-44 sm:w-36 sm:h-48 rounded-none bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
                 <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
                   <ShutterRevealImage
-                    src={siteSettings?.aboutImage || "/profile.webp"}
+                    src={siteSettings?.aboutImage || "/profile-2.webp"}
                     srcSet={undefined}
                     sizes="(max-width: 640px) 128px, 144px"
                     width={144}
