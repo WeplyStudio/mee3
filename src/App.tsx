@@ -1261,15 +1261,13 @@ export default function App() {
           {currentPage === 'home' ? (
             <>
               {/* ------------------------------------------------------------- */}
-              {/* HERO SECTION (2D CANVAS INTRO -> HERO AKHIR) */}
+              {/* HERO SECTION */}
               {/* ------------------------------------------------------------- */}
               <Intro
                 lang={lang}
                 photoSrc={siteSettings?.heroImage || '/profile-3.webp'}
                 isAudioPlaying={isAudioPlaying}
                 onToggleAudio={toggleSound}
-                onOpenContact={() => navigateTo('contact')}
-                onExploreProjects={() => scrollToSection('projects')}
                 heroVisualRef={heroVisualRef}
               />
 
