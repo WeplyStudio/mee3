@@ -855,6 +855,38 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "MeetingBooking": {
+      "title": "MeetingBooking",
+      "description": "Publicly readable non-PII lock document preventing double-booking of a meeting date and 30-minute time slot (06:00-21:00 GMT+7, Mon-Fri)",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "description": "Meeting date in YYYY-MM-DD (GMT+7)",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "timeSlot": {
+          "type": "string",
+          "description": "Meeting start time in HH:MM (GMT+7, every 30 minutes from 06:00 to 21:00)",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^((0[6-9]|1[0-9]|20):(00|30)|21:00)$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Booking lock state",
+          "enum": ["booked"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the slot was locked"
+        }
+      },
+      "required": ["dateKey", "timeSlot", "status", "createdAt"]
     }
   },
   "firestore": {
@@ -897,6 +929,10 @@
     "/notes/{noteSlug}/comments/{commentId}": {
       "schema": { "$ref": "#/entities/NoteComment" },
       "description": "Per-note strictly isolated blog comments subcollection stored under each note's document"
+    },
+    "/meetingBookings/{slotId}": {
+      "schema": { "$ref": "#/entities/MeetingBooking" },
+      "description": "Non-PII atomic slot locks keyed by YYYY-MM-DD_HH-MM so booked meeting times immediately disable for all visitors"
     }
   }
 }

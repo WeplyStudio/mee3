@@ -477,6 +477,23 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidMeetingDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidMeetingTimeSlot(timeSlot) {
+      return timeSlot is string && timeSlot.size() == 5 && timeSlot.matches('^((0[6-9]|1[0-9]|20):(00|30)|21:00)$');
+    }
+
+    function isValidMeetingBooking(data) {
+      return data.keys().hasAll(['dateKey', 'timeSlot', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['dateKey', 'timeSlot', 'status', 'createdAt']) &&
+        isValidMeetingDateKey(data.dateKey) &&
+        isValidMeetingTimeSlot(data.timeSlot) &&
+        data.status is string && data.status.size() == 6 && data.status == 'booked' &&
+        data.createdAt is timestamp;
+    }
+
     // Boot connection test path
     match /test/{docId} {
       allow get: if isValidId(docId);
@@ -803,6 +820,21 @@ service cloud.firestore {
           isAdmin()
         );
       }
+    }
+
+    // Public non-PII meeting slot locks (06:00-21:00 GMT+7, 30-minute intervals, Mon-Fri)
+    match /meetingBookings/{slotId} {
+      allow get: if isValidId(slotId);
+      allow list: if resource.data.status == 'booked';
+      allow create: if isValidId(slotId) && isValidMeetingBooking(incoming()) &&
+        slotId == incoming().dateKey + '_' + incoming().timeSlot.replace(':', '-') &&
+        incoming().status == 'booked' &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(slotId) && isValidMeetingBooking(incoming()) &&
+        incoming().dateKey == existing().dateKey &&
+        incoming().timeSlot == existing().timeSlot &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(slotId);
     }
   }
 }

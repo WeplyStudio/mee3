@@ -5,13 +5,20 @@ import { CheckCircle2, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { sendTelegramNotification } from '../utils/telegram';
 import { AntiSpamCaptcha, CaptchaRef } from './AntiSpamCaptcha';
 import { validateEmail, getFormStatusText } from '../utils/emailValidation';
+import {
+  formatDateKey,
+  getNowInGmt7,
+  isSlotInPastGmt7,
+  MEETING_TIME_SLOTS,
+  MeetingSlotTakenError,
+  reserveMeetingSlot,
+  subscribeBookedSlotsForDate,
+} from '../lib/firestoreMeetings';
 
 interface ContactPageProps {
   lang: Language;
   onNavigateHome?: () => void;
 }
-
-const TIME_SLOTS = ['18:00', '19:00', '20:00', '21:00', '22:00'];
 
 const MONTH_NAMES: Record<Language, string[]> = {
   en: ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'],
@@ -26,10 +33,6 @@ const WEEKDAY_LABELS: Record<Language, string[]> = {
   de: ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'],
   ja: ['月', '火', '水', '木', '金', '土', '日'],
 };
-
-function startOfDay(d: Date): Date {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-}
 
 function isSameDay(a: Date | null, b: Date): boolean {
   if (!a) return false;
@@ -51,11 +54,26 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
     window.scrollTo(0, 0);
   }, []);
 
-  const today = useMemo(() => startOfDay(new Date()), []);
+  const today = useMemo(() => {
+    const now = getNowInGmt7();
+    return new Date(now.year, now.month, now.day);
+  }, []);
   const [viewYear, setViewYear] = useState(today.getFullYear());
   const [viewMonth, setViewMonth] = useState(today.getMonth());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [selectedTime, setSelectedTime] = useState<string>('19:00');
+  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [bookedTimes, setBookedTimes] = useState<Set<string>>(() => new Set());
+  const [isLoadingSlots, setIsLoadingSlots] = useState(false);
+  const [slotNotice, setSlotNotice] = useState<string | null>(null);
+  const [clockTick, setClockTick] = useState(0);
+
+  const selectedDateKey = selectedDate ? formatDateKey(selectedDate) : null;
+
+  // Refresh "past slot" cutoff once per minute for today's date in GMT+7
+  useEffect(() => {
+    const interval = window.setInterval(() => setClockTick((t) => t + 1), 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -76,8 +94,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
   const hasEmail = formData.email.trim().length > 0;
   const emailValidation = validateEmail(formData.email, lang);
   const isEmailValid = emailValidation.isValid;
+  const needsMeetingTime = Boolean(selectedDate && !selectedTime);
 
-  const isFormValid = hasName && hasMessage && hasEmail && isEmailValid && isCaptchaValid;
+  const isFormValid =
+    hasName && hasMessage && hasEmail && isEmailValid && isCaptchaValid && !needsMeetingTime;
 
   const localizedContent = {
     id: {
@@ -103,6 +123,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
       sendAnother: 'tulis pesan lain',
       prevMonth: 'bulan sebelumnya',
       nextMonth: 'bulan berikutnya',
+      bookedLabel: 'sudah dibooking',
+      pickTimeHint: 'pilih jam meeting dulu',
+      slotTakenError: 'maaf, jam ini baru saja dibooking orang lain. silakan pilih jam lain.',
+      slotTakenLive: 'jam yang kamu pilih baru saja dibooking. silakan pilih jam lain.',
+      allBookedHint: 'semua jam di tanggal ini sudah penuh atau lewat.',
+      loadingSlots: 'memuat jadwal...',
+      slotsError: 'gagal memuat status jadwal. coba pilih tanggal lagi.',
+      hoursHint: 'sen – jum · 06:00 – 21:00 (30 mnt)',
     },
     en: {
       tag: '[write to me]',
@@ -127,6 +155,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
       sendAnother: 'write another message',
       prevMonth: 'previous month',
       nextMonth: 'next month',
+      bookedLabel: 'booked',
+      pickTimeHint: 'pick a meeting time first',
+      slotTakenError: 'sorry, that time was just booked. please choose another slot.',
+      slotTakenLive: 'your selected time was just booked. please pick another slot.',
+      allBookedHint: 'all slots on this date are booked or past.',
+      loadingSlots: 'loading slots...',
+      slotsError: 'could not load availability. try selecting the date again.',
+      hoursHint: 'mon – fri · 06:00 – 21:00 (30 min)',
     },
     de: {
       tag: '[schreib mir]',
@@ -151,6 +187,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
       sendAnother: 'weitere nachricht schreiben',
       prevMonth: 'vorheriger monat',
       nextMonth: 'nächster monat',
+      bookedLabel: 'belegt',
+      pickTimeHint: 'bitte zuerst eine uhrzeit wählen',
+      slotTakenError: 'dieser termin wurde gerade gebucht. bitte wähle eine andere zeit.',
+      slotTakenLive: 'deine gewählte zeit wurde gerade gebucht. bitte wähle eine andere.',
+      allBookedHint: 'alle zeiten an diesem tag sind belegt oder vorbei.',
+      loadingSlots: 'lade zeiten...',
+      slotsError: 'verfügbarkeit konnte nicht geladen werden.',
+      hoursHint: 'mo – fr · 06:00 – 21:00 (30 min)',
     },
     ja: {
       tag: '[メッセージを送信]',
@@ -175,12 +219,62 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
       sendAnother: '別のメッセージを書く',
       prevMonth: '前の月',
       nextMonth: '次の月',
+      bookedLabel: '予約済み',
+      pickTimeHint: '時間を選択してください',
+      slotTakenError: 'この時間はたった今予約されました。別の時間をお選びください。',
+      slotTakenLive: '選択中の時間が予約されました。別の時間をお選びください。',
+      allBookedHint: 'この日の空き枠はありません。',
+      loadingSlots: '空き状況を取得中...',
+      slotsError: '空き状況を取得できませんでした。',
+      hoursHint: '月〜金 · 06:00 – 21:00 (30分刻み)',
     },
   };
 
   const c = localizedContent[lang] || localizedContent.en;
   const monthNames = MONTH_NAMES[lang] || MONTH_NAMES.en;
   const weekdayLabels = WEEKDAY_LABELS[lang] || WEEKDAY_LABELS.en;
+
+  // Real-time subscription to booked slots for the currently selected date
+  useEffect(() => {
+    if (!selectedDateKey) {
+      setBookedTimes(new Set());
+      setIsLoadingSlots(false);
+      setSlotNotice(null);
+      return;
+    }
+
+    setIsLoadingSlots(true);
+    setSlotNotice(null);
+
+    const unsubscribe = subscribeBookedSlotsForDate(
+      selectedDateKey,
+      (nextBooked) => {
+        setBookedTimes(nextBooked);
+        setIsLoadingSlots(false);
+        setSelectedTime((current) => {
+          if (current && nextBooked.has(current)) {
+            setSlotNotice(c.slotTakenLive);
+            return null;
+          }
+          return current;
+        });
+      },
+      () => {
+        setIsLoadingSlots(false);
+        setSlotNotice(c.slotsError);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [selectedDateKey, c.slotTakenLive, c.slotsError]);
+
+  // Clear selectedTime if it slips into the past on today's date
+  useEffect(() => {
+    if (!selectedDateKey || !selectedTime) return;
+    if (isSlotInPastGmt7(selectedDateKey, selectedTime)) {
+      setSelectedTime(null);
+    }
+  }, [clockTick, selectedDateKey, selectedTime]);
 
   // Build Monday-first calendar cells for the current month view
   const calendarCells = useMemo(() => {
@@ -233,18 +327,36 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
     return `${dayStr} · ${time} GMT+7`;
   };
 
-  const formattedSelectedMeeting = selectedDate
-    ? formatMeetingDate(selectedDate, selectedTime)
-    : null;
+  const formattedSelectedMeeting =
+    selectedDate && selectedTime ? formatMeetingDate(selectedDate, selectedTime) : null;
+
+  const hasAvailableSlot = useMemo(() => {
+    if (!selectedDateKey) return true;
+    return MEETING_TIME_SLOTS.some(
+      (slot) => !bookedTimes.has(slot) && !isSlotInPastGmt7(selectedDateKey, slot)
+    );
+  }, [selectedDateKey, bookedTimes, clockTick]);
 
   const handleDateClick = (date: Date) => {
     const isPast = date.getTime() < today.getTime();
     if (isPast || !isWeekday(date)) return;
+    setSlotNotice(null);
+    setErrorMessage(null);
     if (isSameDay(selectedDate, date)) {
       setSelectedDate(null);
+      setSelectedTime(null);
     } else {
       setSelectedDate(date);
+      setSelectedTime(null);
     }
+  };
+
+  const handleTimeClick = (slot: string) => {
+    if (!selectedDateKey) return;
+    if (bookedTimes.has(slot) || isSlotInPastGmt7(selectedDateKey, slot)) return;
+    setSlotNotice(null);
+    setErrorMessage(null);
+    setSelectedTime((prev) => (prev === slot ? null : slot));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -271,7 +383,39 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
       return;
     }
 
+    if (selectedDate && !selectedTime) {
+      setErrorMessage(c.pickTimeHint);
+      return;
+    }
+
     setIsSubmitting(true);
+
+    const activeDateKey = selectedDate ? formatDateKey(selectedDate) : null;
+    const activeTimeSlot = selectedTime;
+
+    try {
+      // Lock the requested meeting slot atomically in Firestore BEFORE sending Telegram notification
+      if (activeDateKey && activeTimeSlot) {
+        if (isSlotInPastGmt7(activeDateKey, activeTimeSlot)) {
+          setSelectedTime(null);
+          setSlotNotice(c.slotTakenError);
+          setErrorMessage(c.slotTakenError);
+          setIsSubmitting(false);
+          return;
+        }
+        await reserveMeetingSlot(activeDateKey, activeTimeSlot);
+      }
+    } catch (err) {
+      setSelectedTime(null);
+      if (err instanceof MeetingSlotTakenError) {
+        setSlotNotice(c.slotTakenError);
+        setErrorMessage(c.slotTakenError);
+      } else {
+        setErrorMessage(c.slotsError);
+      }
+      setIsSubmitting(false);
+      return;
+    }
 
     const meetingLine = formattedSelectedMeeting
       ? `\n\n[Meeting Requested]: ${formattedSelectedMeeting}`
@@ -299,6 +443,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
           message: '',
         });
         setSelectedDate(null);
+        setSelectedTime(null);
+        setSlotNotice(null);
         captchaRef.current?.reset();
       } else {
         setErrorMessage(result.error || 'Gagal mengirim pesan. Silakan coba kembali.');
@@ -416,7 +562,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
                       </span>
                       <button
                         type="button"
-                        onClick={() => setSelectedDate(null)}
+                        onClick={() => {
+                          setSelectedDate(null);
+                          setSelectedTime(null);
+                          setSlotNotice(null);
+                        }}
                         className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white underline cursor-pointer ml-1"
                       >
                         {c.clearMeeting}
@@ -462,11 +612,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
 
                   {!isFormValid && !isSubmitting && (
                     <span className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 lowercase select-none">
-                      {getFormStatusText(hasName, hasMessage, hasEmail, isEmailValid, isCaptchaValid, formData.email, lang)}
+                      {hasName && hasMessage && hasEmail && isEmailValid && isCaptchaValid && needsMeetingTime
+                        ? c.pickTimeHint
+                        : getFormStatusText(hasName, hasMessage, hasEmail, isEmailValid, isCaptchaValid, formData.email, lang)}
                     </span>
                   )}
 
-                  {errorMessage && isFormValid && (
+                  {errorMessage && (isFormValid || needsMeetingTime) && (
                     <span className="text-xs font-mono-code text-rose-500 dark:text-rose-400 lowercase">
                       {errorMessage}
                     </span>
@@ -482,9 +634,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
               {c.meetingTag}
             </div>
 
-            <div className="flex flex-col sm:flex-row lg:flex-row items-start gap-6 sm:gap-7">
+            <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-start gap-6 sm:gap-6">
               {/* Calendar Cardless Minimal Grid */}
-              <div className="w-full max-w-[270px] space-y-5">
+              <div className="w-full max-w-[260px] space-y-5 shrink-0">
                 {/* Month Switcher Header */}
                 <div className="flex items-center justify-between text-xs sm:text-[13px] text-zinc-800 dark:text-zinc-200 font-normal lowercase">
                   <button
@@ -577,35 +729,60 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
                 </div>
 
                 <p className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase pt-1">
-                  {c.weekdayOnlyHint}
+                  {c.hoursHint}
                 </p>
               </div>
 
-              {/* Right-Side Time Slots Column */}
-              <div className="flex flex-col gap-2 shrink-0 sm:pt-11">
-                <span className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase mb-0.5">
-                  gmt+7
-                </span>
-                {TIME_SLOTS.map((slot) => {
-                  const isActiveSlot = selectedTime === slot;
-                  return (
-                    <button
-                      key={slot}
-                      type="button"
-                      onClick={() => setSelectedTime(slot)}
-                      aria-pressed={isActiveSlot}
-                      className={`px-3 py-1.5 rounded-[4px] text-xs font-mono-code tabular-nums transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-                        isActiveSlot && selectedDate
-                          ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-medium'
-                          : isActiveSlot
-                          ? 'bg-zinc-300/80 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 font-medium'
-                          : 'bg-zinc-200/75 dark:bg-zinc-800/80 hover:bg-zinc-300/80 dark:hover:bg-zinc-700/80 text-zinc-800 dark:text-zinc-200'
-                      }`}
-                    >
-                      {slot}
-                    </button>
-                  );
-                })}
+              {/* Right-Side Time Slots Grid (06:00 – 21:00, 30-min intervals) */}
+              <div className="w-full sm:w-[144px] lg:w-full xl:w-[144px] flex flex-col gap-2 shrink-0 xl:pt-9">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
+                  <span>gmt+7</span>
+                  {isLoadingSlots && <Loader2 size={11} className="animate-spin" aria-label={c.loadingSlots} />}
+                </div>
+
+                <div className="grid grid-cols-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 gap-1.5 max-h-[248px] overflow-y-auto pr-1">
+                  {MEETING_TIME_SLOTS.map((slot) => {
+                    const isBooked = Boolean(selectedDateKey && bookedTimes.has(slot));
+                    const isPastSlot = Boolean(selectedDateKey && isSlotInPastGmt7(selectedDateKey, slot));
+                    const slotDisabled = !selectedDateKey || isBooked || isPastSlot;
+                    const isActiveSlot = Boolean(selectedDateKey && selectedTime === slot && !slotDisabled);
+
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        disabled={slotDisabled}
+                        onClick={() => handleTimeClick(slot)}
+                        aria-pressed={isActiveSlot}
+                        aria-label={isBooked ? `${slot} (${c.bookedLabel})` : slot}
+                        title={isBooked ? c.bookedLabel : undefined}
+                        className={`px-2 py-1.5 rounded-[4px] text-[11px] font-mono-code tabular-nums transition-colors duration-150 whitespace-nowrap text-center ${
+                          isActiveSlot
+                            ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-medium cursor-pointer'
+                            : isBooked
+                            ? 'bg-zinc-100 dark:bg-zinc-900/70 text-zinc-300 dark:text-zinc-600 line-through cursor-not-allowed'
+                            : isPastSlot || !selectedDateKey
+                            ? 'bg-zinc-100/80 dark:bg-zinc-900/60 text-zinc-300 dark:text-zinc-600 cursor-not-allowed'
+                            : 'bg-zinc-200/75 dark:bg-zinc-800/80 hover:bg-zinc-300/80 dark:hover:bg-zinc-700/80 text-zinc-800 dark:text-zinc-200 cursor-pointer'
+                        }`}
+                      >
+                        {slot}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {slotNotice && (
+                  <p className="text-[11px] font-mono-code text-rose-500 dark:text-rose-400 lowercase leading-snug pt-0.5">
+                    {slotNotice}
+                  </p>
+                )}
+
+                {selectedDateKey && !isLoadingSlots && !hasAvailableSlot && !slotNotice && (
+                  <p className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase leading-snug pt-0.5">
+                    {c.allBookedHint}
+                  </p>
+                )}
               </div>
             </div>
           </div>
