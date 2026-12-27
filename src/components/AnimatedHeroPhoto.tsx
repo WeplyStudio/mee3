@@ -18,7 +18,7 @@ export const AnimatedHeroPhoto: React.FC<AnimatedHeroPhotoProps> = ({
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const photoSrc = heroImage || '/profile.webp';
+  const photoSrc = heroImage || '/profile-2.webp';
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!containerRef.current) return;
