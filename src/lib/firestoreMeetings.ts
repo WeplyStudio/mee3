@@ -71,6 +71,16 @@ export function formatSlotId(dateKey: string, timeSlot: string): string {
   return `${dateKey}_${timeSlot.replace(':', '-')}`;
 }
 
+/**
+ * Converts a YYYY-MM-DD date and HH:MM time in GMT+7 (Asia/Jakarta, no DST) into a UTC ISO string.
+ */
+export function slotToUtcIso(dateKey: string, timeSlot: string): string {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const [hh, mm] = timeSlot.split(':').map(Number);
+  const utcMs = Date.UTC(y, m - 1, d, hh, mm, 0, 0) - GMT7_OFFSET_MS;
+  return new Date(utcMs).toISOString();
+}
+
 export function timeSlotToMinutes(timeSlot: string): number {
   const [h, m] = timeSlot.split(':').map(Number);
   return h * 60 + m;

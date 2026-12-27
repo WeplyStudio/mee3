@@ -63,6 +63,8 @@ import { StorePage } from './components/StorePage';
 import { NotesIndexPage, NotesStampSheet } from './components/NotesIndexPage';
 import { NotesPage } from './components/NotesPage';
 import { NotFoundPage } from './components/NotFoundPage';
+import { BookingPage } from './components/BookingPage';
+import { AdminBookingsPanel } from './components/AdminBookingsPanel';
 import { BLOG_NOTES, getLocalizedNote } from './data/notesData';
 const ContactModal = lazy(() => import('./components/ContactModal').then(m => ({ default: m.ContactModal })));
 
@@ -82,6 +84,8 @@ type PageType =
   | 'store'
   | 'notes'
   | 'notes-detail'
+  | 'book'
+  | 'admin-bookings'
   | '404';
 
 interface NavigationTarget {
@@ -89,6 +93,7 @@ interface NavigationTarget {
   targetPath?: string;
   project?: Project | null;
   noteSlug?: string;
+  bookingToken?: string;
   callback?: () => void;
   skipHistory?: boolean;
 }
@@ -111,11 +116,12 @@ function parseLocationFromUrl(currentLang: Language = 'en'): {
   page: PageType;
   project: Project | null;
   noteSlug: string;
+  bookingToken: string;
   path: string;
 } {
   const defaultNoteSlug = BLOG_NOTES[0].slug;
   if (typeof window === 'undefined') {
-    return { page: 'home', project: null, noteSlug: defaultNoteSlug, path: '/' };
+    return { page: 'home', project: null, noteSlug: defaultNoteSlug, bookingToken: '', path: '/' };
   }
 
   const rawPath = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
@@ -133,36 +139,49 @@ function parseLocationFromUrl(currentLang: Language = 'en'): {
       : rawPath;
 
   if (route === '/' || route === '' || route === '/home') {
-    return { page: 'home', project: null, noteSlug: defaultNoteSlug, path: '/' };
+    return { page: 'home', project: null, noteSlug: defaultNoteSlug, bookingToken: '', path: '/' };
   }
 
   if (route === '/aboutme' || route === '/about') {
-    return { page: 'aboutme', project: null, noteSlug: defaultNoteSlug, path: '/aboutme' };
+    return { page: 'aboutme', project: null, noteSlug: defaultNoteSlug, bookingToken: '', path: '/aboutme' };
   }
 
   if (route === '/projects' || route === '/works') {
-    return { page: 'projects', project: null, noteSlug: defaultNoteSlug, path: '/projects' };
+    return { page: 'projects', project: null, noteSlug: defaultNoteSlug, bookingToken: '', path: '/projects' };
   }
 
   if (route === '/contact' || route === '/get-in-touch') {
-    return { page: 'contact', project: null, noteSlug: defaultNoteSlug, path: '/contact' };
+    return { page: 'contact', project: null, noteSlug: defaultNoteSlug, bookingToken: '', path: '/contact' };
+  }
+
+  if (route === '/book') {
+    return { page: 'book', project: null, noteSlug: defaultNoteSlug, bookingToken: '', path: '/book' };
+  }
+
+  if (route.startsWith('/book/')) {
+    const token = window.location.pathname.slice('/book/'.length).replace(/\/+$/, '').trim();
+    return { page: 'book', project: null, noteSlug: defaultNoteSlug, bookingToken: token, path: `/book/${token}` };
+  }
+
+  if (route === '/admin/bookings') {
+    return { page: 'admin-bookings', project: null, noteSlug: defaultNoteSlug, bookingToken: '', path: '/admin/bookings' };
   }
 
   if (route === '/bio' || route === '/links') {
-    return { page: 'bio', project: null, noteSlug: defaultNoteSlug, path: '/bio' };
+    return { page: 'bio', project: null, noteSlug: defaultNoteSlug, bookingToken: '', path: '/bio' };
   }
 
   if (route === '/notes' || route === '/blog') {
-    return { page: 'notes', project: null, noteSlug: defaultNoteSlug, path: '/notes' };
+    return { page: 'notes', project: null, noteSlug: defaultNoteSlug, bookingToken: '', path: '/notes' };
   }
 
   if (route.startsWith('/notes/')) {
     const slug = route.slice('/notes/'.length).trim();
     const matchedNote = BLOG_NOTES.find((n) => n.slug === slug);
     if (matchedNote) {
-      return { page: 'notes-detail', project: null, noteSlug: matchedNote.slug, path: `/notes/${matchedNote.slug}` };
+      return { page: 'notes-detail', project: null, noteSlug: matchedNote.slug, bookingToken: '', path: `/notes/${matchedNote.slug}` };
     }
-    return { page: '404', project: null, noteSlug: defaultNoteSlug, path: rawPath };
+    return { page: '404', project: null, noteSlug: defaultNoteSlug, bookingToken: '', path: rawPath };
   }
 
   if (
@@ -181,11 +200,11 @@ function parseLocationFromUrl(currentLang: Language = 'en'): {
     route === '/new/product' ||
     route === '/promo'
   ) {
-    return { page: 'store', project: null, noteSlug: defaultNoteSlug, path: route === '/shop' ? '/store' : rawPath };
+    return { page: 'store', project: null, noteSlug: defaultNoteSlug, bookingToken: '', path: route === '/shop' ? '/store' : rawPath };
   }
 
   if (route === '/404') {
-    return { page: '404', project: null, noteSlug: defaultNoteSlug, path: '/404' };
+    return { page: '404', project: null, noteSlug: defaultNoteSlug, bookingToken: '', path: '/404' };
   }
 
   // Check project detail routes: /project/:id or /projects/:id or direct slug /zylo
@@ -197,12 +216,12 @@ function parseLocationFromUrl(currentLang: Language = 'en'): {
     const allProjects = getProjectsData(currentLang);
     const matched = allProjects.find((p) => p.id.toLowerCase() === candidateId.toLowerCase());
     if (matched) {
-      return { page: 'project-detail', project: matched, noteSlug: defaultNoteSlug, path: `/project/${matched.id}` };
+      return { page: 'project-detail', project: matched, noteSlug: defaultNoteSlug, bookingToken: '', path: `/project/${matched.id}` };
     }
   }
 
   // If none matched, route directly to the 404 page
-  return { page: '404', project: null, noteSlug: defaultNoteSlug, path: rawPath };
+  return { page: '404', project: null, noteSlug: defaultNoteSlug, bookingToken: '', path: rawPath };
 }
 
 export default function App() {
@@ -217,6 +236,7 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState<PageType>(() => parseLocationFromUrl(getInitialLang()).page);
   const [activeProject, setActiveProject] = useState<Project | null>(() => parseLocationFromUrl(getInitialLang()).project);
   const [activeNoteSlug, setActiveNoteSlug] = useState<string>(() => parseLocationFromUrl(getInitialLang()).noteSlug);
+  const [activeBookingToken, setActiveBookingToken] = useState<string>(() => parseLocationFromUrl(getInitialLang()).bookingToken);
   const [storePathname, setStorePathname] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/store'
   );
@@ -670,7 +690,13 @@ export default function App() {
   const navigateTo = (
     page: PageType,
     targetPath?: string,
-    options?: { project?: Project | null; noteSlug?: string; callback?: () => void; skipHistory?: boolean }
+    options?: {
+      project?: Project | null;
+      noteSlug?: string;
+      bookingToken?: string;
+      callback?: () => void;
+      skipHistory?: boolean;
+    }
   ) => {
     // Prevent overlapping transitions if a transition is already in flight
     if (isTransitioningRef.current || blindsStage !== 'idle') {
@@ -685,11 +711,12 @@ export default function App() {
     setFlipDimSlug(null);
     lenisRef.current?.start();
 
-    // If already on the requested page with no project/note change or special callback
+    // If already on the requested page with no project/note/booking change or special callback
     if (
       page === currentPageRef.current &&
       !options?.project &&
       (!options?.noteSlug || options.noteSlug === activeNoteSlug) &&
+      (options?.bookingToken === undefined || options.bookingToken === activeBookingToken) &&
       !options?.callback
     ) {
       if (page === 'store' && targetPath && typeof window !== 'undefined') {
@@ -716,6 +743,10 @@ export default function App() {
       title = 'selected works';
     } else if (page === 'contact') {
       title = 'get in touch';
+    } else if (page === 'book') {
+      title = 'book meeting';
+    } else if (page === 'admin-bookings') {
+      title = 'admin bookings';
     } else if (page === 'bio') {
       title = 'bio';
     } else if (page === 'store') {
@@ -737,6 +768,7 @@ export default function App() {
       targetPath,
       project: options?.project,
       noteSlug: options?.noteSlug,
+      bookingToken: options?.bookingToken,
       callback: options?.callback,
       skipHistory: options?.skipHistory,
     };
@@ -761,6 +793,9 @@ export default function App() {
       }
       if (pending.noteSlug) {
         setActiveNoteSlug(pending.noteSlug);
+      }
+      if (pending.bookingToken !== undefined) {
+        setActiveBookingToken(pending.bookingToken);
       }
       if (pending.page === 'store') {
         setStorePathname(pending.targetPath || '/store');
@@ -789,6 +824,10 @@ export default function App() {
             else if (pending.page === 'notes') path = '/notes';
             else if (pending.page === 'notes-detail') {
               path = `/notes/${pending.noteSlug || BLOG_NOTES[0].slug}`;
+            } else if (pending.page === 'book') {
+              path = pending.bookingToken ? `/book/${pending.bookingToken}` : '/book';
+            } else if (pending.page === 'admin-bookings') {
+              path = '/admin/bookings';
             } else if (pending.page === '404') path = '/404';
             else if (pending.page === 'project-detail' && pending.project) path = `/project/${pending.project.id}`;
             else path = `/${pending.page}`;
@@ -851,17 +890,19 @@ export default function App() {
         return;
       }
 
-      const { page, project, noteSlug } = parseLocationFromUrl(lang);
+      const { page, project, noteSlug, bookingToken } = parseLocationFromUrl(lang);
 
       if (
         page !== currentPageRef.current ||
         (page === 'project-detail' && project?.id !== activeProject?.id) ||
-        (page === 'notes-detail' && noteSlug !== activeNoteSlug)
+        (page === 'notes-detail' && noteSlug !== activeNoteSlug) ||
+        (page === 'book' && bookingToken !== activeBookingToken)
       ) {
         setCurrentPage(page);
         currentPageRef.current = page;
         setActiveProject(project);
         setActiveNoteSlug(noteSlug);
+        setActiveBookingToken(bookingToken);
 
         if (lenisRef.current) {
           lenisRef.current.scrollTo(0, { immediate: true });
@@ -1055,6 +1096,10 @@ export default function App() {
       routePath = '/notes';
     } else if (currentPage === 'notes-detail') {
       routePath = `/notes/${activeNoteSlug || BLOG_NOTES[0].slug}`;
+    } else if (currentPage === 'book') {
+      routePath = activeBookingToken ? `/book/${activeBookingToken}` : '/book';
+    } else if (currentPage === 'admin-bookings') {
+      routePath = '/admin/bookings';
     } else if (currentPage === '404') {
       routePath = '/404';
     }
@@ -1107,7 +1152,7 @@ export default function App() {
     setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', meta.description);
     setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', meta.ogImage);
     setMetaTag('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', meta.ogImageAlt);
-  }, [lang, currentPage, activeProject, activeNoteSlug, storePathname]);
+  }, [lang, currentPage, activeProject, activeNoteSlug, activeBookingToken, storePathname]);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -1892,6 +1937,22 @@ export default function App() {
         }
       }}
     />
+  ) : currentPage === 'book' ? (
+    <BookingPage
+      token={activeBookingToken || undefined}
+      onNavigate={(path) => {
+        if (path.startsWith('/book/')) {
+          const tok = path.slice('/book/'.length).replace(/\/+$/, '').trim();
+          navigateTo('book', `/book/${tok}`, { bookingToken: tok });
+        } else if (path === '/book') {
+          navigateTo('book', '/book', { bookingToken: '' });
+        } else {
+          navigateTo('home');
+        }
+      }}
+    />
+  ) : currentPage === 'admin-bookings' ? (
+    <AdminBookingsPanel />
   ) : currentPage === '404' ? (
     <NotFoundPage
       lang={lang}

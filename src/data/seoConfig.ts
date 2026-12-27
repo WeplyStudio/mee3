@@ -32,6 +32,7 @@ export const PRIVATE_ROUTE_PATTERNS: RegExp[] = [
   /^(?:\/store)?\/transaksi(?:\/|$)/i,
   /^(?:\/store)?\/refund(?:\/|$)/i,
   /^(?:\/store)?\/ticket(?:\/|$)/i,
+  /^\/book\/.+/i,
 ];
 
 export function isPrivateOrAdminPath(pathname: string): boolean {
@@ -193,6 +194,21 @@ export function getRouteSeoMeta(
       robots: DEFAULT_ROBOTS,
       ogImage: OG_IMAGE_URL,
       ogImageAlt: 'Contact Jason (jayss.id)',
+      isNotFound: false,
+    };
+  }
+
+  if (lowerNormalized === '/book') {
+    return {
+      title: isId ? 'Booking Meeting — Jason' : 'Book a Meeting — Jason',
+      description: isId
+        ? 'Jadwalkan meeting 30 menit dengan Jason secara langsung (Senin – Jumat, 06:00 – 21:00 WIB).'
+        : 'Schedule a 30-minute meeting directly with Jason (Mon – Fri, 06:00 – 21:00 WIB).',
+      canonicalPath: '/book',
+      ogType: 'website',
+      robots: DEFAULT_ROBOTS,
+      ogImage: OG_IMAGE_URL,
+      ogImageAlt: 'Book a Meeting — Jason (jayss.id)',
       isNotFound: false,
     };
   }

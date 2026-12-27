@@ -1,5 +1,4 @@
-import React, { useState, useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
-import { ShieldCheck, RefreshCw, AlertCircle, Check, ShieldAlert } from 'lucide-react';
+import React, { useCallback, useEffect, useImperativeHandle, useRef, useState, forwardRef } from 'react';
 import { Language } from '../types';
 
 export interface CaptchaRef {
@@ -16,342 +15,443 @@ interface AntiSpamCaptchaProps {
   variant?: 'box' | 'conversational';
 }
 
-interface CaptchaQuestion {
-  num1: number;
-  num2: number;
-  operator: '+' | '-' | '×';
+interface Challenge {
+  a: number;
+  b: number;
+  plus: boolean;
   answer: number;
+  text: string;
 }
 
-const LOCALIZED_CAPTCHA_TEXT: Record<
+type CapMode = '' | 'load' | 'ok' | 'bad';
+
+const CAPTCHA_COPY: Record<
   Language,
   {
-    proveHumanPrefix: string;
-    mathPlaceholder: string;
-    refreshTooltip: string;
-    verified: string;
-    incorrect: string;
-    emptyWarning: string;
-    securityNote: string;
+    title: string;
+    clickToVerify: string;
+    checkingBrowser: string;
+    solveToContinue: string;
+    verifying: string;
+    wrongAnswer: string;
+    tooFast: string;
+    botDetected: string;
+    verifiedIn: (sec: string) => string;
+    newQuestion: string;
+    incompleteHint: string;
   }
 > = {
   id: {
-    proveHumanPrefix: 'dan untuk membuktikan saya manusia,',
-    mathPlaceholder: 'hasil',
-    refreshTooltip: 'Ganti soal hitungan',
-    verified: 'terverifikasi manusia',
-    incorrect: 'Jawaban salah, silakan coba lagi.',
-    emptyWarning: 'Silakan isi hasil hitungan untuk membuktikan Anda manusia.',
-    securityNote: 'Verifikasi bot otomatis',
+    title: "I'm human",
+    clickToVerify: 'Klik untuk verifikasi',
+    checkingBrowser: 'Memeriksa browser…',
+    solveToContinue: 'Hitung untuk lanjut',
+    verifying: 'Memverifikasi…',
+    wrongAnswer: 'Jawaban salah',
+    tooFast: 'Terlalu cepat, coba lagi',
+    botDetected: 'Bot terdeteksi',
+    verifiedIn: (sec) => `Terverifikasi dalam ${sec}d`,
+    newQuestion: 'soal baru',
+    incompleteHint: 'Klik kotak verifikasi terlebih dahulu',
   },
   en: {
-    proveHumanPrefix: "and to prove i'm human,",
-    mathPlaceholder: 'result',
-    refreshTooltip: 'Refresh math problem',
-    verified: 'verified human',
-    incorrect: 'Incorrect answer, please try again.',
-    emptyWarning: 'Please answer the math question to prove you are human.',
-    securityNote: 'Automated bot protection',
+    title: "I'm human",
+    clickToVerify: 'Click to verify',
+    checkingBrowser: 'Checking browser…',
+    solveToContinue: 'Solve to continue',
+    verifying: 'Verifying…',
+    wrongAnswer: 'Wrong answer',
+    tooFast: 'Too fast, try again',
+    botDetected: 'Bot detected',
+    verifiedIn: (sec) => `Verified in ${sec}s`,
+    newQuestion: 'new question',
+    incompleteHint: 'Click the box to verify first',
   },
   de: {
-    proveHumanPrefix: "und um zu beweisen, dass ich ein mensch bin,",
-    mathPlaceholder: 'ergebnis',
-    refreshTooltip: 'Aufgabe erneuern',
-    verified: 'als Mensch verifiziert',
-    incorrect: 'Falsche Antwort, bitte erneut versuchen.',
-    emptyWarning: 'Bitte löse die Aufgabenstellung.',
-    securityNote: 'Automatischer Bot-Schutz',
+    title: "I'm human",
+    clickToVerify: 'Zum Bestätigen klicken',
+    checkingBrowser: 'Browser wird geprüft…',
+    solveToContinue: 'Zum Fortfahren lösen',
+    verifying: 'Wird geprüft…',
+    wrongAnswer: 'Falsche Antwort',
+    tooFast: 'Zu schnell, erneut versuchen',
+    botDetected: 'Bot erkannt',
+    verifiedIn: (sec) => `Bestätigt in ${sec}s`,
+    newQuestion: 'neue Aufgabe',
+    incompleteHint: 'Bitte zuerst bestätigen',
   },
   ja: {
-    proveHumanPrefix: "人間であることを証明するため、",
-    mathPlaceholder: '答え',
-    refreshTooltip: '問題を再読み込み',
-    verified: '人間として認証済み',
-    incorrect: '答えが違います。再入力してください。',
-    emptyWarning: '計算を完了してください。',
-    securityNote: '自動ボット対策',
+    title: "I'm human",
+    clickToVerify: 'クリックして認証',
+    checkingBrowser: 'ブラウザを確認中…',
+    solveToContinue: '計算して続行',
+    verifying: '確認中…',
+    wrongAnswer: '答えが違います',
+    tooFast: '早すぎます。もう一度お試しください',
+    botDetected: 'ボットを検出しました',
+    verifiedIn: (sec) => `${sec}秒で認証完了`,
+    newQuestion: '別の問題',
+    incompleteHint: '先にチェックボックスを押してください',
   },
 };
 
-function generateQuestion(): CaptchaQuestion {
-  const ops: Array<'+' | '-' | '×'> = ['+', '-', '×'];
-  const operator = ops[Math.floor(Math.random() * ops.length)];
-  let num1 = 0;
-  let num2 = 0;
-  let answer = 0;
-
-  if (operator === '+') {
-    num1 = Math.floor(Math.random() * 20) + 3;
-    num2 = Math.floor(Math.random() * 15) + 2;
-    answer = num1 + num2;
-  } else if (operator === '-') {
-    num1 = Math.floor(Math.random() * 25) + 10;
-    num2 = Math.floor(Math.random() * (num1 - 2)) + 1;
-    answer = num1 - num2;
-  } else {
-    // Multiplication with small numbers
-    num1 = Math.floor(Math.random() * 9) + 2;
-    num2 = Math.floor(Math.random() * 6) + 2;
-    answer = num1 * num2;
-  }
-
-  return { num1, num2, operator, answer };
+function makeChallenge(): Challenge {
+  const a = 11 + Math.floor(Math.random() * 20);
+  const b = 1 + Math.floor(Math.random() * 9);
+  const plus = Math.random() < 0.5;
+  const answer = plus ? a + b : a - b;
+  const text = `${a} ${plus ? '+' : '−'} ${b}`;
+  return { a, b, plus, answer, text };
 }
 
 export const AntiSpamCaptcha = forwardRef<CaptchaRef, AntiSpamCaptchaProps>(
-  ({ lang, onValidationChange, className = '', variant = 'conversational' }, ref) => {
-    const [question, setQuestion] = useState<CaptchaQuestion>(generateQuestion);
-    const [userInput, setUserInput] = useState('');
-    const [status, setStatus] = useState<'idle' | 'valid' | 'invalid'>('idle');
-    const [errorMessage, setErrorMessage] = useState('');
-    const [isRefreshing, setIsRefreshing] = useState(false);
-    const [honeypot, setHoneypot] = useState('');
-    const mountTimeRef = useRef<number>(Date.now());
+  ({ lang, onValidationChange, className = '' }, ref) => {
+    const t = CAPTCHA_COPY[lang] || CAPTCHA_COPY.en;
+
+    const capRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    const qRef = useRef<HTMLDivElement>(null);
+    const timerRef = useRef<number | null>(null);
+    const turnRef = useRef(0);
+    const shownAtRef = useRef(0);
+    const keysRef = useRef(0);
+    const mountTimeRef = useRef(Date.now());
+    const challengeRef = useRef<Challenge>(makeChallenge());
+    const scrambleTimersRef = useRef<number[]>([]);
 
-    const t = LOCALIZED_CAPTCHA_TEXT[lang] || LOCALIZED_CAPTCHA_TEXT.en;
+    const [open, setOpen] = useState(false);
+    const [mode, setMode] = useState<CapMode>('');
+    const [statusText, setStatusText] = useState(t.clickToVerify);
+    const [statusTick, setStatusTick] = useState(0);
+    const [answerLen, setAnswerLen] = useState(2);
+    const [value, setValue] = useState('');
+    const [verified, setVerified] = useState(false);
+    const [honeypot, setHoneypot] = useState('');
+    const [refreshAngle, setRefreshAngle] = useState(0);
+    const [sparks, setSparks] = useState<number[]>([]);
+    const [challenge, setChallenge] = useState<Challenge>(() => challengeRef.current);
 
-    const refreshChallenge = () => {
-      setIsRefreshing(true);
-      const newQ = generateQuestion();
-      setQuestion(newQ);
-      setUserInput('');
-      setStatus('idle');
-      setErrorMessage('');
-      if (onValidationChange) onValidationChange(false);
-      setTimeout(() => setIsRefreshing(false), 300);
+    const clearAllTimers = useCallback(() => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      for (const id of scrambleTimersRef.current) {
+        window.clearTimeout(id);
+      }
+      scrambleTimersRef.current = [];
+    }, []);
+
+    const updateStatus = useCallback((nextMode: CapMode, text: string) => {
+      setMode(nextMode);
+      setStatusText(text);
+      setStatusTick((n) => n + 1);
+    }, []);
+
+    // Keep idle status text synced when language changes
+    useEffect(() => {
+      if (!verified && !open && mode === '') {
+        setStatusText(t.clickToVerify);
+      }
+    }, [lang, verified, open, mode, t.clickToVerify]);
+
+    useEffect(() => {
+      return () => {
+        clearAllTimers();
+      };
+    }, [clearAllTimers]);
+
+    const runScramble = useCallback((ch: Challenge) => {
+      const container = qRef.current;
+      if (!container) return;
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const nodes = Array.from(container.querySelectorAll('i')) as HTMLElement[];
+      nodes.forEach((node, idx) => {
+        const finalChar = ch.text[idx];
+        if (!finalChar || finalChar === ' ' || !/\d/.test(finalChar) || reduced) return;
+        const end = performance.now() + 250 + idx * 90;
+        const tick = () => {
+          if (!qRef.current) return;
+          if (performance.now() >= end) {
+            node.textContent = finalChar;
+            return;
+          }
+          node.textContent = String(Math.floor(Math.random() * 10));
+          const id = window.setTimeout(tick, 45);
+          scrambleTimersRef.current.push(id);
+        };
+        tick();
+      });
+    }, []);
+
+    const loadNewQuestion = useCallback(() => {
+      clearAllTimers();
+      const next = makeChallenge();
+      challengeRef.current = next;
+      setChallenge(next);
+      setAnswerLen(String(next.answer).length);
+      setValue('');
+      keysRef.current = 0;
+      shownAtRef.current = performance.now();
+      updateStatus('', t.solveToContinue);
+      window.requestAnimationFrame(() => runScramble(next));
+    }, [clearAllTimers, runScramble, t.solveToContinue, updateStatus]);
+
+    const failAndRetry = useCallback(
+      (message: string) => {
+        updateStatus('bad', message);
+        onValidationChange?.(false);
+        timerRef.current = window.setTimeout(() => {
+          loadNewQuestion();
+          inputRef.current?.focus();
+        }, 1200);
+      },
+      [loadNewQuestion, onValidationChange, updateStatus]
+    );
+
+    const checkAnswer = useCallback(
+      (rawVal: string) => {
+        const expectedLen = String(challengeRef.current.answer).length;
+        if (rawVal.length < expectedLen) return;
+        if (navigator.webdriver || honeypot.trim() !== '') {
+          failAndRetry(t.botDetected);
+          return;
+        }
+        if (keysRef.current === 0 || performance.now() - shownAtRef.current < 800) {
+          failAndRetry(t.tooFast);
+          return;
+        }
+        updateStatus('load', t.verifying);
+        timerRef.current = window.setTimeout(() => {
+          if (Number(rawVal) !== challengeRef.current.answer) {
+            failAndRetry(t.wrongAnswer);
+            return;
+          }
+          const elapsed = ((performance.now() - shownAtRef.current) / 1000).toFixed(1);
+          setVerified(true);
+          setOpen(false);
+          updateStatus('ok', t.verifiedIn(elapsed));
+          setSparks([0, 1, 2, 3, 4, 5, 6, 7]);
+          window.setTimeout(() => setSparks([]), 800);
+          onValidationChange?.(true);
+        }, 900);
+      },
+      [failAndRetry, honeypot, onValidationChange, t, updateStatus]
+    );
+
+    const handleBoxClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+      if (verified || open || !e.nativeEvent.isTrusted) return;
+      const mine = ++turnRef.current;
+      updateStatus('load', t.checkingBrowser);
+      timerRef.current = window.setTimeout(() => {
+        if (mine !== turnRef.current) return;
+        setOpen(true);
+        loadNewQuestion();
+        window.setTimeout(() => inputRef.current?.focus(), 450);
+      }, 700);
     };
 
-    const handleInputChange = (val: string) => {
-      setUserInput(val);
-      setErrorMessage('');
-      const trimmed = val.trim();
-      if (trimmed === '') {
-        setStatus('idle');
-        if (onValidationChange) onValidationChange(false);
-        return;
+    const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
       }
+      const digits = e.target.value.replace(/\D/g, '').slice(0, answerLen);
+      setValue(digits);
+      updateStatus('', t.solveToContinue);
+      timerRef.current = window.setTimeout(() => checkAnswer(digits), 450);
+    };
 
-      const numVal = parseInt(trimmed, 10);
-      if (!isNaN(numVal) && numVal === question.answer) {
-        setStatus('valid');
-        if (onValidationChange) onValidationChange(true);
-      } else {
-        setStatus('idle');
-        if (onValidationChange) onValidationChange(false);
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.nativeEvent.isTrusted) {
+        keysRef.current += 1;
       }
     };
 
-    // Expose validation methods to parent form
+    const handleRefresh = () => {
+      setRefreshAngle((prev) => prev + 360);
+      loadNewQuestion();
+      inputRef.current?.focus();
+    };
+
+    const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+      const el = capRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--x', `${e.clientX - r.left}px`);
+      el.style.setProperty('--y', `${e.clientY - r.top}px`);
+      if (
+        e.pointerType === 'mouse' &&
+        !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      ) {
+        el.style.setProperty('--rx', `${(0.5 - (e.clientY - r.top) / r.height) * 5}deg`);
+        el.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 5}deg`);
+      }
+    };
+
+    const handlePointerLeave = () => {
+      const el = capRef.current;
+      if (!el) return;
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
+    };
+
+    const reset = useCallback(() => {
+      clearAllTimers();
+      turnRef.current += 1;
+      setVerified(false);
+      setOpen(false);
+      setValue('');
+      setHoneypot('');
+      setSparks([]);
+      keysRef.current = 0;
+      mountTimeRef.current = Date.now();
+      updateStatus('', t.clickToVerify);
+      onValidationChange?.(false);
+    }, [clearAllTimers, onValidationChange, t.clickToVerify, updateStatus]);
+
     useImperativeHandle(ref, () => ({
       validate: () => {
-        // Check honeypot: if filled, definitely a bot
         if (honeypot.trim() !== '') {
+          updateStatus('bad', t.botDetected);
           return false;
         }
-
-        // Check time spent on form: if less than 800ms, likely automated bot
-        const elapsed = Date.now() - mountTimeRef.current;
-        if (elapsed < 800) {
-          setStatus('invalid');
-          setErrorMessage('Submission too fast (Bot detected).');
+        if (Date.now() - mountTimeRef.current < 800) {
+          updateStatus('bad', t.tooFast);
           return false;
         }
-
-        const trimmed = userInput.trim();
-        if (trimmed === '') {
-          setStatus('invalid');
-          setErrorMessage(t.emptyWarning);
-          inputRef.current?.focus();
+        if (!verified) {
+          updateStatus('bad', t.incompleteHint);
           return false;
         }
-
-        const numVal = parseInt(trimmed, 10);
-        if (isNaN(numVal) || numVal !== question.answer) {
-          setStatus('invalid');
-          setErrorMessage(t.incorrect);
-          inputRef.current?.focus();
-          return false;
-        }
-
-        setStatus('valid');
         return true;
       },
       getHoneypotValue: () => honeypot,
-      isBotSuspected: () => {
-        const elapsed = Date.now() - mountTimeRef.current;
-        return honeypot.trim() !== '' || elapsed < 800;
-      },
-      reset: () => {
-        refreshChallenge();
-        mountTimeRef.current = Date.now();
-        setHoneypot('');
-      },
+      isBotSuspected: () => honeypot.trim() !== '' || Date.now() - mountTimeRef.current < 800,
+      reset,
     }));
 
+    const doneSteps = mode === 'ok' ? 3 : statusText === t.verifying ? 2 : open ? 1 : 0;
+    const activeSlotIndex = Math.min(value.length, Math.max(0, answerLen - 1));
+
     return (
-      <div className={`space-y-1 ${className}`}>
-        {/* Hidden Honeypot Field (Invisible to users, traps automated spam scripts) */}
+      <div className={className}>
         <div
-          style={{
-            position: 'absolute',
-            opacity: 0,
-            pointerEvents: 'none',
-            left: '-9999px',
-            top: '-9999px',
-            height: 0,
-            width: 0,
-            overflow: 'hidden',
-          }}
-          aria-hidden="true"
+          ref={capRef}
+          className={`cap ${open ? 'open' : ''} ${mode}`.trim()}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
         >
-          <label htmlFor="website_url_hp">Leave this field empty</label>
+          <div className="cap-row">
+            <button
+              type="button"
+              className="cap-box"
+              role="checkbox"
+              aria-checked={verified}
+              aria-label={t.title}
+              onClick={handleBoxClick}
+            >
+              <svg viewBox="0 0 28 28">
+                <circle className="ring" cx="14" cy="14" r="11" />
+                <path className="tick" d="M8 14.5l4 4 8-9" />
+              </svg>
+            </button>
+
+            <div className="cap-label">
+              {t.title}
+              <small aria-live="polite">
+                <span key={statusTick}>{statusText}</span>
+              </small>
+            </div>
+
+            <svg className="cap-mark" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3l7.5 3v5.5c0 4.5-3 7.7-7.5 9.500-4.500-1.800-7.500-5-7.500-9.500V6zM9 12l2 2 4-4" />
+            </svg>
+          </div>
+
+          <div className="cap-panel">
+            <div className="cap-clip">
+              <div className="cap-in">
+                <div
+                  ref={qRef}
+                  className="cap-q"
+                  aria-label={`${challenge.a} ${challenge.plus ? 'plus' : 'minus'} ${challenge.b}`}
+                >
+                  {[...challenge.text].map((ch, idx) => (
+                    <i
+                      key={`${challenge.a}-${challenge.b}-${challenge.plus}-${idx}`}
+                      className={ch === ' ' ? 'gap' : undefined}
+                      style={{ animationDelay: `${idx * 50}ms` }}
+                    >
+                      {ch === ' ' ? '' : ch}
+                    </i>
+                  ))}
+                </div>
+
+                <div className="cap-slots">
+                  {Array.from({ length: answerLen }).map((_, idx) => (
+                    <b key={idx} className={idx === activeSlotIndex ? 'now' : undefined}>
+                      {value[idx] ? <span key={`${idx}-${value[idx]}`}>{value[idx]}</span> : null}
+                    </b>
+                  ))}
+                  <input
+                    ref={inputRef}
+                    className="cap-input"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={answerLen}
+                    value={value}
+                    onKeyDown={handleKeyDown}
+                    onChange={handleInput}
+                    autoComplete="off"
+                    aria-label={`${challenge.a} ${challenge.plus ? 'plus' : 'minus'} ${challenge.b}`}
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  className="cap-btn"
+                  onClick={handleRefresh}
+                  aria-label={t.newQuestion}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    style={{ transform: `rotate(${refreshAngle}deg)` }}
+                  >
+                    <path d="M20 11a8 8 0 0 0-14-4L4 9m0-5v5h5M4 13a8 8 0 0 0 14 4l2-2m0 5v-5h-5" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="cap-dots" aria-hidden="true" />
+          <div className="cap-steps" aria-hidden="true">
+            <u className={doneSteps >= 1 ? 'on' : undefined} />
+            <u className={doneSteps >= 2 ? 'on' : undefined} />
+            <u className={doneSteps >= 3 ? 'on' : undefined} />
+          </div>
+
+          {sparks.map((i) => (
+            <i
+              key={i}
+              className="cap-spark"
+              style={{ ['--r' as string]: `${i * 45}deg` }}
+              aria-hidden="true"
+            />
+          ))}
+
           <input
-            id="website_url_hp"
+            className="cap-hp"
             type="text"
-            name="website_url_hp"
+            name="website"
             value={honeypot}
             onChange={(e) => setHoneypot(e.target.value)}
             tabIndex={-1}
             autoComplete="off"
+            aria-hidden="true"
           />
         </div>
-
-        {variant === 'conversational' ? (
-          <div className="space-y-2">
-            {/* Conversational Sentence Anti-Spam Check */}
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-2 text-base sm:text-lg md:text-xl font-normal text-zinc-800 dark:text-zinc-200 leading-relaxed lowercase">
-              <span>{t.proveHumanPrefix}</span>
-              <span className="font-mono-code text-zinc-800 dark:text-zinc-100 bg-zinc-200/70 dark:bg-zinc-800 border border-zinc-300/80 dark:border-zinc-700 px-2 py-0.5 rounded text-sm sm:text-base font-semibold select-none">
-                {question.num1} {question.operator} {question.num2}
-              </span>
-              <button
-                type="button"
-                onClick={refreshChallenge}
-                title={t.refreshTooltip}
-                className="p-1 rounded text-zinc-400 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer inline-flex items-center align-middle"
-                aria-label="Refresh math challenge"
-              >
-                <RefreshCw
-                  size={13}
-                  className={`transition-transform duration-300 ${isRefreshing ? 'rotate-180 text-zinc-800 dark:text-zinc-200' : ''}`}
-                />
-              </button>
-              <span>=</span>
-              <div className="relative inline-block">
-                <input
-                  ref={inputRef}
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={4}
-                  value={userInput}
-                  onChange={(e) => handleInputChange(e.target.value)}
-                  placeholder={t.mathPlaceholder}
-                  className={`w-20 bg-transparent border-b text-center font-normal transition-colors px-1 py-0.5 text-base sm:text-lg md:text-xl focus:outline-hidden lowercase ${
-                    status === 'valid'
-                      ? 'border-emerald-500 text-emerald-950 dark:text-emerald-300 font-medium'
-                      : status === 'invalid'
-                      ? 'border-rose-400 text-rose-950 dark:text-rose-300 focus:border-rose-600'
-                      : 'border-zinc-300 dark:border-zinc-700 focus:border-zinc-800 dark:focus:border-zinc-200 text-zinc-900 dark:text-white placeholder:text-zinc-300 dark:placeholder:text-zinc-600'
-                  }`}
-                />
-                {status === 'valid' && (
-                  <span className="absolute -right-5 top-1/2 -translate-y-1/2 text-emerald-600 dark:text-emerald-400">
-                    <Check size={15} className="stroke-[2.5]" />
-                  </span>
-                )}
-              </div>
-              <span>.</span>
-            </div>
-
-            {/* Subtle Validation Feedback */}
-            {status === 'valid' && (
-              <div className="flex items-center gap-1.5 text-xs font-mono-code text-emerald-600 dark:text-emerald-400 lowercase pt-0.5">
-                <ShieldCheck size={13} />
-                <span>{t.verified}</span>
-              </div>
-            )}
-
-            {status === 'invalid' && errorMessage && (
-              <div className="flex items-center gap-1.5 text-xs font-mono-code text-rose-600 dark:text-rose-400 animate-in fade-in lowercase pt-0.5">
-                <ShieldAlert size={13} />
-                <span>{errorMessage}</span>
-              </div>
-            )}
-          </div>
-        ) : (
-          /* Classic Box Variant Fallback */
-          <div
-            className={`p-3 rounded-xl border transition-all duration-300 ${
-              status === 'valid'
-                ? 'bg-emerald-50/60 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800/70'
-                : status === 'invalid'
-                ? 'bg-rose-50/60 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800/70'
-                : 'bg-zinc-100/70 dark:bg-zinc-900 border-zinc-200/80 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
-            }`}
-          >
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <div className="flex items-center justify-between sm:justify-start gap-2 bg-white dark:bg-zinc-950 px-3 py-1.5 rounded-lg border border-zinc-200/90 dark:border-zinc-800 shadow-2xs select-none">
-                <span className="font-mono-code font-bold text-sm tracking-wider text-zinc-800 dark:text-zinc-100">
-                  {question.num1} {question.operator} {question.num2} = ?
-                </span>
-                <button
-                  type="button"
-                  onClick={refreshChallenge}
-                  title={t.refreshTooltip}
-                  className="p-1 rounded-md text-zinc-400 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all cursor-pointer"
-                  aria-label="Refresh Captcha"
-                >
-                  <RefreshCw
-                    size={12}
-                    className={`transition-transform duration-300 ${isRefreshing ? 'rotate-180 text-zinc-800 dark:text-zinc-200' : ''}`}
-                  />
-                </button>
-              </div>
-
-              <div className="relative flex-1">
-                <input
-                  ref={inputRef}
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={4}
-                  value={userInput}
-                  onChange={(e) => handleInputChange(e.target.value)}
-                  placeholder={t.mathPlaceholder}
-                  className={`w-full bg-white dark:bg-zinc-950 px-3 py-1.5 text-xs sm:text-sm font-mono-code rounded-lg border focus:outline-hidden transition-colors ${
-                    status === 'valid'
-                      ? 'border-emerald-500 text-emerald-950 dark:text-emerald-300 pr-8'
-                      : status === 'invalid'
-                      ? 'border-rose-400 text-rose-950 dark:text-rose-300 focus:border-rose-600'
-                      : 'border-zinc-300 dark:border-zinc-700 focus:border-zinc-800 dark:focus:border-zinc-200 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500'
-                  }`}
-                />
-
-                {status === 'valid' && (
-                  <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center text-emerald-600 dark:text-emerald-400">
-                    <Check size={14} className="stroke-[2.5]" />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {status === 'valid' && (
-              <div className="mt-2 flex items-center gap-1.5 text-[11px] font-mono-code text-emerald-700 dark:text-emerald-400">
-                <ShieldCheck size={12} />
-                <span>{t.verified}</span>
-              </div>
-            )}
-
-            {status === 'invalid' && errorMessage && (
-              <div className="mt-2 flex items-center gap-1.5 text-[11px] font-mono-code text-rose-600 dark:text-rose-400 animate-in fade-in">
-                <ShieldAlert size={12} />
-                <span>{errorMessage}</span>
-              </div>
-            )}
-          </div>
-        )}
       </div>
     );
   }

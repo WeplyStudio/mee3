@@ -9,6 +9,7 @@ import initSqlJs, { Database } from 'sql.js';
 import { GoogleGenAI, Type } from '@google/genai';
 import { SITE_URL, injectSeoIntoHtml } from './src/data/seoConfig';
 import { moderateCommentFields } from './src/utils/commentModeration';
+import { createMeetingRouter, initMeetingBookingsSchema } from './src/lib/meetingRoutes';
 
 const SYSTEM_RUNTIME_GEMINI_KEY = process.env.GEMINI_API_KEY;
 dotenv.config();
@@ -174,6 +175,12 @@ async function initSqliteDb() {
       CREATE INDEX IF NOT EXISTS idx_note_comments_slug ON note_comments(note_slug, created_at DESC);
     `);
 
+    initMeetingBookingsSchema((sql, params = []) => {
+      if (!db) throw new Error('Database is not initialized.');
+      db.run(sql, params as any[]);
+      saveSqliteDb();
+    });
+
     saveSqliteDb();
     console.log('[Cloudflare D1 SQLite] Database initialized successfully!');
   } catch (err) {
@@ -225,6 +232,12 @@ function runSql(sql: string, params: any[] = []): void {
   }
 }
 
+function runSqlStrict(sql: string, params: unknown[] = []): void {
+  if (!db) throw new Error('Database is not initialized.');
+  db.run(sql, params as any[]);
+  saveSqliteDb();
+}
+
 // Start async initialization of SQLite DB
 dbInitPromise = initSqliteDb();
 
@@ -233,6 +246,9 @@ app.use(async (req, res, next) => {
   if (dbInitPromise) await dbInitPromise;
   next();
 });
+
+// Mount Meeting Booking API routes (/api/bookings/* & /api/admin/bookings/*)
+app.use('/api', createMeetingRouter({ queryAll, queryOne, runSqlStrict }));
 
 
 
@@ -992,6 +1008,7 @@ Disallow: /refund
 Disallow: /store/refund
 Disallow: /ticket/
 Disallow: /store/ticket/
+Disallow: /book/
 
 Sitemap: ${SITE_URL}/sitemap.xml
 `);

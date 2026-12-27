@@ -12,6 +12,7 @@ import {
   MEETING_TIME_SLOTS,
   MeetingSlotTakenError,
   reserveMeetingSlot,
+  slotToUtcIso,
   subscribeBookedSlotsForDate,
 } from '../lib/firestoreMeetings';
 
@@ -63,11 +64,18 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [bookedTimes, setBookedTimes] = useState<Set<string>>(() => new Set());
+  const [serverBookedTimes, setServerBookedTimes] = useState<Set<string>>(() => new Set());
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [slotNotice, setSlotNotice] = useState<string | null>(null);
   const [clockTick, setClockTick] = useState(0);
+  const [bookedStatusUrl, setBookedStatusUrl] = useState<string | null>(null);
 
   const selectedDateKey = selectedDate ? formatDateKey(selectedDate) : null;
+  const combinedBookedTimes = useMemo(() => {
+    const merged = new Set<string>(bookedTimes);
+    serverBookedTimes.forEach((t) => merged.add(t));
+    return merged;
+  }, [bookedTimes, serverBookedTimes]);
 
   // Refresh "past slot" cutoff once per minute for today's date in GMT+7
   useEffect(() => {
@@ -234,10 +242,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
   const monthNames = MONTH_NAMES[lang] || MONTH_NAMES.en;
   const weekdayLabels = WEEKDAY_LABELS[lang] || WEEKDAY_LABELS.en;
 
-  // Real-time subscription to booked slots for the currently selected date
+  // Real-time subscription to booked slots for the currently selected date (Firestore + SQLite API)
   useEffect(() => {
     if (!selectedDateKey) {
       setBookedTimes(new Set());
+      setServerBookedTimes(new Set());
       setIsLoadingSlots(false);
       setSlotNotice(null);
       return;
@@ -245,6 +254,23 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
 
     setIsLoadingSlots(true);
     setSlotNotice(null);
+
+    let active = true;
+    fetch(`/api/bookings/slots?date=${encodeURIComponent(selectedDateKey)}`, { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data: { ok?: boolean; bookedTimes?: string[] }) => {
+        if (!active || !data.ok) return;
+        const nextServer = new Set(Array.isArray(data.bookedTimes) ? data.bookedTimes : []);
+        setServerBookedTimes(nextServer);
+        setSelectedTime((current) => {
+          if (current && nextServer.has(current)) {
+            setSlotNotice(c.slotTakenLive);
+            return null;
+          }
+          return current;
+        });
+      })
+      .catch(() => {});
 
     const unsubscribe = subscribeBookedSlotsForDate(
       selectedDateKey,
@@ -265,7 +291,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
       }
     );
 
-    return () => unsubscribe();
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, [selectedDateKey, c.slotTakenLive, c.slotsError]);
 
   // Clear selectedTime if it slips into the past on today's date
@@ -333,9 +362,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
   const hasAvailableSlot = useMemo(() => {
     if (!selectedDateKey) return true;
     return MEETING_TIME_SLOTS.some(
-      (slot) => !bookedTimes.has(slot) && !isSlotInPastGmt7(selectedDateKey, slot)
+      (slot) => !combinedBookedTimes.has(slot) && !isSlotInPastGmt7(selectedDateKey, slot)
     );
-  }, [selectedDateKey, bookedTimes, clockTick]);
+  }, [selectedDateKey, combinedBookedTimes, clockTick]);
 
   const handleDateClick = (date: Date) => {
     const isPast = date.getTime() < today.getTime();
@@ -353,7 +382,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
 
   const handleTimeClick = (slot: string) => {
     if (!selectedDateKey) return;
-    if (bookedTimes.has(slot) || isSlotInPastGmt7(selectedDateKey, slot)) return;
+    if (combinedBookedTimes.has(slot) || isSlotInPastGmt7(selectedDateKey, slot)) return;
     setSlotNotice(null);
     setErrorMessage(null);
     setSelectedTime((prev) => (prev === slot ? null : slot));
@@ -392,9 +421,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
 
     const activeDateKey = selectedDate ? formatDateKey(selectedDate) : null;
     const activeTimeSlot = selectedTime;
+    let createdBookingUrl: string | null = null;
 
     try {
-      // Lock the requested meeting slot atomically in Firestore BEFORE sending Telegram notification
       if (activeDateKey && activeTimeSlot) {
         if (isSlotInPastGmt7(activeDateKey, activeTimeSlot)) {
           setSelectedTime(null);
@@ -403,22 +432,57 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
           setIsSubmitting(false);
           return;
         }
-        await reserveMeetingSlot(activeDateKey, activeTimeSlot);
+
+        // 1) Create pending booking on server (SQLite UNIQUE slot constraint + crypto token + auto email /book/{token})
+        const slotUtc = slotToUtcIso(activeDateKey, activeTimeSlot);
+        const bookRes = await fetch('/api/bookings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: formData.name,
+            email: formData.email,
+            topic: formData.message,
+            slotUtc,
+            honeypot: captchaRef.current?.getHoneypotValue() || '',
+          }),
+        });
+        const bookData = (await bookRes.json()) as {
+          ok?: boolean;
+          bookingUrl?: string;
+          code?: string;
+          error?: string;
+        };
+
+        if (!bookRes.ok || !bookData.ok) {
+          setSelectedTime(null);
+          if (bookData.code === 'SLOT_TAKEN') {
+            setServerBookedTimes((prev) => new Set(prev).add(activeTimeSlot));
+            setSlotNotice(c.slotTakenError);
+            setErrorMessage(c.slotTakenError);
+          } else {
+            setErrorMessage(bookData.error || c.slotsError);
+          }
+          setIsSubmitting(false);
+          return;
+        }
+
+        if (bookData.bookingUrl) {
+          createdBookingUrl = bookData.bookingUrl;
+        }
+
+        // 2) Best-effort sync to Firestore live lock so other /contact tabs disable immediately too
+        reserveMeetingSlot(activeDateKey, activeTimeSlot).catch((err) => {
+          if (err instanceof MeetingSlotTakenError) return;
+        });
       }
-    } catch (err) {
-      setSelectedTime(null);
-      if (err instanceof MeetingSlotTakenError) {
-        setSlotNotice(c.slotTakenError);
-        setErrorMessage(c.slotTakenError);
-      } else {
-        setErrorMessage(c.slotsError);
-      }
+    } catch {
+      setErrorMessage(c.slotsError);
       setIsSubmitting(false);
       return;
     }
 
     const meetingLine = formattedSelectedMeeting
-      ? `\n\n[Meeting Requested]: ${formattedSelectedMeeting}`
+      ? `\n\n[Meeting Requested]: ${formattedSelectedMeeting}${createdBookingUrl ? `\n[Status Page]: ${window.location.origin}${createdBookingUrl}` : ''}`
       : '';
 
     try {
@@ -434,8 +498,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
         formLoadTime: formMountTimeRef.current,
       });
 
-      if (result.success) {
+      if (result.success || createdBookingUrl) {
         setBookedSummary(formattedSelectedMeeting);
+        setBookedStatusUrl(createdBookingUrl);
         setIsSuccess(true);
         setFormData({
           name: '',
@@ -450,7 +515,22 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
         setErrorMessage(result.error || 'Gagal mengirim pesan. Silakan coba kembali.');
       }
     } catch {
-      setErrorMessage('Terjadi masalah koneksi. Silakan coba lagi.');
+      if (createdBookingUrl) {
+        setBookedSummary(formattedSelectedMeeting);
+        setBookedStatusUrl(createdBookingUrl);
+        setIsSuccess(true);
+        setFormData({
+          name: '',
+          email: '',
+          message: '',
+        });
+        setSelectedDate(null);
+        setSelectedTime(null);
+        setSlotNotice(null);
+        captchaRef.current?.reset();
+      } else {
+        setErrorMessage('Terjadi masalah koneksi. Silakan coba lagi.');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -487,9 +567,19 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
                   {c.successDesc}
                 </p>
                 {bookedSummary && (
-                  <div className="pt-2 border-t border-zinc-200/80 dark:border-zinc-800 text-xs font-mono-code text-zinc-800 dark:text-zinc-200 lowercase">
-                    <span className="text-zinc-400 dark:text-zinc-500">{c.meetingConfirmed}: </span>
-                    <span className="font-medium text-emerald-700 dark:text-emerald-400">{bookedSummary}</span>
+                  <div className="pt-2 border-t border-zinc-200/80 dark:border-zinc-800 space-y-2 text-xs font-mono-code text-zinc-800 dark:text-zinc-200 lowercase">
+                    <div>
+                      <span className="text-zinc-400 dark:text-zinc-500">{c.meetingConfirmed}: </span>
+                      <span className="font-medium text-emerald-700 dark:text-emerald-400">{bookedSummary}</span>
+                    </div>
+                    {bookedStatusUrl && (
+                      <a
+                        href={bookedStatusUrl}
+                        className="inline-block underline text-zinc-900 dark:text-zinc-100 hover:opacity-75 transition-opacity"
+                      >
+                        {lang === 'id' ? 'cek status & konfirmasi meeting →' : 'view meeting status →'}
+                      </a>
+                    )}
                   </div>
                 )}
                 <button
@@ -497,6 +587,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
                   onClick={() => {
                     setIsSuccess(false);
                     setBookedSummary(null);
+                    setBookedStatusUrl(null);
                   }}
                   className="text-xs font-mono-code text-zinc-900 dark:text-zinc-100 underline hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors cursor-pointer lowercase pt-2"
                 >
@@ -734,15 +825,21 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
               </div>
 
               {/* Right-Side Time Slots Grid (06:00 – 21:00, 30-min intervals) */}
-              <div className="w-full sm:w-[144px] lg:w-full xl:w-[144px] flex flex-col gap-2 shrink-0 xl:pt-9">
+              <div className="w-full sm:w-[156px] lg:w-full xl:w-[156px] flex flex-col gap-2 shrink-0 xl:pt-9">
                 <div className="flex items-center justify-between gap-2 text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
                   <span>gmt+7</span>
                   {isLoadingSlots && <Loader2 size={11} className="animate-spin" aria-label={c.loadingSlots} />}
                 </div>
 
-                <div className="grid grid-cols-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 gap-1.5 max-h-[248px] overflow-y-auto pr-1">
+                <div
+                  data-lenis-prevent
+                  data-lenis-prevent-wheel
+                  data-lenis-prevent-touch
+                  onWheel={(e) => e.stopPropagation()}
+                  className="meeting-slots-scroll grid grid-cols-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 gap-1.5 max-h-[248px] overflow-y-auto overscroll-contain pr-2"
+                >
                   {MEETING_TIME_SLOTS.map((slot) => {
-                    const isBooked = Boolean(selectedDateKey && bookedTimes.has(slot));
+                    const isBooked = Boolean(selectedDateKey && combinedBookedTimes.has(slot));
                     const isPastSlot = Boolean(selectedDateKey && isSlotInPastGmt7(selectedDateKey, slot));
                     const slotDisabled = !selectedDateKey || isBooked || isPastSlot;
                     const isActiveSlot = Boolean(selectedDateKey && selectedTime === slot && !slotDisabled);
