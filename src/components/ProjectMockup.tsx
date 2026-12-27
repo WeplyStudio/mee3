@@ -11,16 +11,19 @@ interface Props {
 const PROJECT_IMAGE_MAP: Record<string, string> = {
   zylo: '/zylo.webp',
   trufin: '/trufin.webp',
-  krigstudio: '/krig.png',
-  waynx: '/waynx.png',
-  prolab: '/prolab.png',
-  scotchy: '/scotchy.png',
+  krigstudio: '/krig.webp',
+  waynx: '/waynx.webp',
+  prolab: '/prolab.webp',
+  scotchy: '/scotchy.webp',
 };
 
 const PROJECT_SRCSET_MAP: Record<string, string> = {
   zylo: '/zylo-600.webp 600w, /zylo-900.webp 900w, /zylo.webp 1200w',
   trufin: '/trufin-600.webp 600w, /trufin-900.webp 900w, /trufin.webp 1200w',
-  krigstudio: '/krig.png 600w, /krig.png 900w, /krig.png 1200w',
+  krigstudio: '/krig-600.webp 600w, /krig-900.webp 900w, /krig.webp 1200w',
+  waynx: '/waynx-600.webp 600w, /waynx-900.webp 900w, /waynx.webp 1200w',
+  prolab: '/prolab-600.webp 600w, /prolab-900.webp 900w, /prolab.webp 1200w',
+  scotchy: '/scotchy-600.webp 600w, /scotchy-900.webp 900w, /scotchy.webp 1200w',
 };
 
 export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant = 'card', imageUrl }) => {

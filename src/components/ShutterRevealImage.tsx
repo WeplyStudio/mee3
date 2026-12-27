@@ -88,24 +88,19 @@ export const ShutterReveal: React.FC<ShutterRevealProps> = ({
       return;
     }
 
-    let revealTimer: number | null = null;
-
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting || entry.intersectionRatio > 0) {
-            if (revealTimer === null) {
-              revealTimer = window.setTimeout(() => {
-                setIsVisible(true);
-              }, 1000);
-            }
+            setIsVisible(true);
             observer.disconnect();
             break;
           }
         }
       },
       {
-        threshold: 0.05,
+        threshold: 0.01,
+        rootMargin: '0px 0px 80px 0px',
       }
     );
 
@@ -113,9 +108,6 @@ export const ShutterReveal: React.FC<ShutterRevealProps> = ({
 
     return () => {
       observer.disconnect();
-      if (revealTimer !== null) {
-        window.clearTimeout(revealTimer);
-      }
     };
   }, []);
 

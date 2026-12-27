@@ -56,8 +56,8 @@ export function AnimatedStatCard({ stat, idx }: AnimatedStatCardProps) {
       >
         <AnimatedCounter
           value={stat.number}
-          delay={idx * 120}
-          duration={1300}
+          delay={idx * 60}
+          duration={1000}
           triggerReplay={isHovered}
         />
         <span

@@ -40,10 +40,10 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         { id: 'zylo-01', title: 'Cari & Cek Nama Domain', caption: 'Temukan nama domain sempurna Anda dengan saran cerdas instan', type: 'domain', imageUrl: '/zylo1.png' },
         { id: 'zylo-02', title: 'Paket Hosting Fleksibel', caption: 'Paket bulanan dan tahunan hemat dengan jaminan uang kembali 30 hari', type: 'pricing', imageUrl: '/zylo2.png' },
         { id: 'zylo-03', title: 'Pusat Konversi & Peluncuran', caption: 'Bikin online makin keren dengan setup instan dan navigasi terpadu', type: 'cta', imageUrl: '/zylo3.png' },
-        { id: 'zylo-04', title: 'Dasbor Infrastruktur Cloud', caption: 'Status kluster server live, pemantau kapasitas, dan throughput', type: 'console', imageUrl: '/zylo.png' },
+        { id: 'zylo-04', title: 'Dasbor Infrastruktur Cloud', caption: 'Status kluster server live, pemantau kapasitas, dan throughput', type: 'console', imageUrl: '/zylo.webp' },
         { id: 'zylo-05', title: 'Perisai Jaringan Edge Global', caption: 'Distribusi aset POP global dengan latensi respons sub-180ms', type: 'network', imageUrl: '/zylo.webp' }
       ],
-      screenImages: ['/zylo1.png', '/zylo2.png', '/zylo3.png', '/zylo.png', '/zylo.webp'],
+      screenImages: ['/zylo1.png', '/zylo2.png', '/zylo3.png', '/zylo.webp', '/zylo.webp'],
       metrics: [
         { label: 'SLA Uptime', value: '99.99%' },
         { label: 'TTFB Global', value: '< 180ms' },
@@ -210,7 +210,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         { label: 'Fitur Inti', value: 'Custom Glossary' }
       ],
       imageType: 'waynx',
-      imageUrl: '/waynx.png',
+      imageUrl: '/waynx.webp',
       liveUrl: 'https://waynx.jayss.id',
       accentColor: '#171717',
       nextProjectId: 'prolab',
@@ -264,7 +264,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         { label: 'Hak Milik Kode', value: '100%' }
       ],
       imageType: 'prolab',
-      imageUrl: '/prolab.png',
+      imageUrl: '/prolab.webp',
       liveUrl: 'https://prolab.jayss.id',
       accentColor: '#111111',
       nextProjectId: 'scotchy',
@@ -305,20 +305,20 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         }
       ],
       screens: [
-        { id: 'scotchy-01', title: 'Studio Tema Menu & Pesan Meja', caption: 'Pilih preset tema kafe, pratinjau menu QR di ponsel, dan sinkronisasi tiket pesanan meja real-time', type: 'scotchy', imageUrl: '/scotchy6.png' },
+        { id: 'scotchy-01', title: 'Studio Tema Menu & Pesan Meja', caption: 'Pilih preset tema kafe, pratinjau menu QR di ponsel, dan sinkronisasi tiket pesanan meja real-time', type: 'scotchy', imageUrl: '/scotchy6.webp' },
         { id: 'scotchy-02', title: 'Ekosistem Pelanggan & Barista', caption: 'Menu digital tanpa aplikasi dengan kustomisasi varian & QRIS serta kontrol stok 1-klik', type: 'scotchy', imageUrl: '/scotchy2.png' },
         { id: 'scotchy-03', title: 'Integrasi Webhook, Printer & API POS', caption: 'Webhook HMAC real-time, cetak struk thermal Bluetooth/LAN otomatis, dan REST API OpenAPI', type: 'scotchy', imageUrl: '/scotchy3.png' },
         { id: 'scotchy-04', title: 'Paket Harga Kafe hingga Multi-Outlet', caption: 'Starter gratis hingga Scale multi-cabang dengan custom domain dan split bill', type: 'scotchy', imageUrl: '/scotchy4.png' },
-        { id: 'scotchy-05', title: 'Pusat FAQ & Peluncuran Studio', caption: 'Panduan domain kustom, integrasi printer dapur, dan alur onboarding instan', type: 'scotchy', imageUrl: '/scotchy5.png' }
+        { id: 'scotchy-05', title: 'Pusat FAQ & Peluncuran Studio', caption: 'Panduan domain kustom, integrasi printer dapur, dan alur onboarding instan', type: 'scotchy', imageUrl: '/scotchy5.webp' }
       ],
-      screenImages: ['/scotchy6.png', '/scotchy2.png', '/scotchy3.png', '/scotchy4.png', '/scotchy5.png'],
+      screenImages: ['/scotchy6.webp', '/scotchy2.png', '/scotchy3.png', '/scotchy4.png', '/scotchy5.webp'],
       metrics: [
         { label: 'Pembayaran', value: 'QRIS & E-Wallet' },
         { label: 'Integrasi', value: 'POS & Printer LAN' },
         { label: 'Setup Menu', value: '< 5 Menit' }
       ],
       imageType: 'scotchy',
-      imageUrl: '/scotchy.png',
+      imageUrl: '/scotchy.webp',
       liveUrl: 'https://scotchy.jayss.id',
       accentColor: '#18181b',
       nextProjectId: 'zylo',
@@ -364,10 +364,10 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         { id: 'zylo-01', title: 'Domain Search & Availability', caption: 'Find and check domain availability with real-time smart suggestions', type: 'domain', imageUrl: '/zylo1.png' },
         { id: 'zylo-02', title: 'Hosting Plans & Pricing Matrix', caption: 'Flexible monthly & annual plans with SSD storage & bandwidth gauges', type: 'pricing', imageUrl: '/zylo2.png' },
         { id: 'zylo-03', title: 'Conversion & Launch Center', caption: 'Seamless onboarding CTA, customer quick links, and platform SLA', type: 'cta', imageUrl: '/zylo3.png' },
-        { id: 'zylo-04', title: 'High-Performance Cloud Console', caption: 'Live server cluster instances, CPU telemetry, and throughput', type: 'console', imageUrl: '/zylo.png' },
+        { id: 'zylo-04', title: 'High-Performance Cloud Console', caption: 'Live server cluster instances, CPU telemetry, and throughput', type: 'console', imageUrl: '/zylo.webp' },
         { id: 'zylo-05', title: 'Global Edge Shield & Routing', caption: 'Global POP datacenter routing with sub-180ms TTFB response', type: 'network', imageUrl: '/zylo.webp' }
       ],
-      screenImages: ['/zylo1.png', '/zylo2.png', '/zylo3.png', '/zylo.png', '/zylo.webp'],
+      screenImages: ['/zylo1.png', '/zylo2.png', '/zylo3.png', '/zylo.webp', '/zylo.webp'],
       metrics: [
         { label: 'Uptime SLA', value: '99.99%' },
         { label: 'Global TTFB', value: '< 180ms' },
@@ -534,7 +534,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         { label: 'Core Feature', value: 'Custom Glossary' }
       ],
       imageType: 'waynx',
-      imageUrl: '/waynx.png',
+      imageUrl: '/waynx.webp',
       liveUrl: 'https://waynx.jayss.id',
       accentColor: '#171717',
       nextProjectId: 'prolab',
@@ -588,7 +588,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         { label: 'Code Ownership', value: '100%' }
       ],
       imageType: 'prolab',
-      imageUrl: '/prolab.png',
+      imageUrl: '/prolab.webp',
       liveUrl: 'https://prolab.jayss.id',
       accentColor: '#111111',
       nextProjectId: 'scotchy',
@@ -629,20 +629,20 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         }
       ],
       screens: [
-        { id: 'scotchy-01', title: 'Menu Theme Studio & Table Preview', caption: 'Switch cafe themes live, preview customer QR menus, and sync table orders directly to the kitchen', type: 'scotchy', imageUrl: '/scotchy6.png' },
+        { id: 'scotchy-01', title: 'Menu Theme Studio & Table Preview', caption: 'Switch cafe themes live, preview customer QR menus, and sync table orders directly to the kitchen', type: 'scotchy', imageUrl: '/scotchy6.webp' },
         { id: 'scotchy-02', title: 'Customer QR & Barista Control', caption: 'App-free QR menu with modifiers & QRIS checkout paired with 1-click stock toggles and daily analytics', type: 'scotchy', imageUrl: '/scotchy2.png' },
         { id: 'scotchy-03', title: 'Real-Time Webhooks & POS API', caption: 'Signed HMAC order.created webhooks, Bluetooth/LAN thermal receipt printing, and OpenAPI REST docs', type: 'scotchy', imageUrl: '/scotchy3.png' },
         { id: 'scotchy-04', title: 'Transparent Multi-Outlet Pricing', caption: 'Starter free tier through Scale multi-branch plans with custom domains and split billing', type: 'scotchy', imageUrl: '/scotchy4.png' },
-        { id: 'scotchy-05', title: 'Onboarding FAQ & Studio Launch', caption: 'Guidance on custom cafe domains, kitchen POS setup, and immediate studio onboarding', type: 'scotchy', imageUrl: '/scotchy5.png' }
+        { id: 'scotchy-05', title: 'Onboarding FAQ & Studio Launch', caption: 'Guidance on custom cafe domains, kitchen POS setup, and immediate studio onboarding', type: 'scotchy', imageUrl: '/scotchy5.webp' }
       ],
-      screenImages: ['/scotchy6.png', '/scotchy2.png', '/scotchy3.png', '/scotchy4.png', '/scotchy5.png'],
+      screenImages: ['/scotchy6.webp', '/scotchy2.png', '/scotchy3.png', '/scotchy4.png', '/scotchy5.webp'],
       metrics: [
         { label: 'Checkout', value: 'QRIS & E-Wallet' },
         { label: 'Integration', value: 'POS & LAN Printer' },
         { label: 'Launch Time', value: '< 5 Minutes' }
       ],
       imageType: 'scotchy',
-      imageUrl: '/scotchy.png',
+      imageUrl: '/scotchy.webp',
       liveUrl: 'https://scotchy.jayss.id',
       accentColor: '#18181b',
       nextProjectId: 'zylo',
@@ -691,7 +691,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         { id: 'zylo-04', title: 'High-Speed Edge Shield', caption: 'Status globaler Edge-Knoten, intelligente Caching-Regeln und DDoS-Schutz', type: 'darkmode' },
         { id: 'zylo-05', title: '1-Klick-Deploy & Webhooks', caption: 'Git-Repository-Webhooks, Build-Logs und automatische Rollback-Punkte', type: 'hub' }
       ],
-      screenImages: ['/zylo1.png', '/zylo2.png', '/zylo3.png', '/zylo.png', '/zylo.webp'],
+      screenImages: ['/zylo1.png', '/zylo2.png', '/zylo3.png', '/zylo.webp', '/zylo.webp'],
       metrics: [
         { label: 'Uptime SLA', value: '99.99%' },
         { label: 'Global TTFB', value: '< 180ms' },
@@ -858,7 +858,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         { label: 'Kernfunktion', value: 'Custom Glossary' }
       ],
       imageType: 'waynx',
-      imageUrl: '/waynx.png',
+      imageUrl: '/waynx.webp',
       liveUrl: 'https://waynx.jayss.id',
       accentColor: '#171717',
       nextProjectId: 'prolab',
@@ -912,7 +912,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         { label: 'Code-Eigentum', value: '100%' }
       ],
       imageType: 'prolab',
-      imageUrl: '/prolab.png',
+      imageUrl: '/prolab.webp',
       liveUrl: 'https://prolab.jayss.id',
       accentColor: '#111111',
       nextProjectId: 'scotchy',
@@ -953,20 +953,20 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         }
       ],
       screens: [
-        { id: 'scotchy-01', title: 'Menü-Theme-Studio & Tischvorschau', caption: 'Themes live wechseln, mobile QR-Karten prüfen und Tischbestellungen an die Küche senden', type: 'scotchy', imageUrl: '/scotchy6.png' },
+        { id: 'scotchy-01', title: 'Menü-Theme-Studio & Tischvorschau', caption: 'Themes live wechseln, mobile QR-Karten prüfen und Tischbestellungen an die Küche senden', type: 'scotchy', imageUrl: '/scotchy6.webp' },
         { id: 'scotchy-02', title: 'Gäste-QR & Barista-Steuerung', caption: 'App-freies QR-Menü mit Variantenwahl neben 1-Klick-Lagerkontrolle und Tagesumsatz', type: 'scotchy', imageUrl: '/scotchy2.png' },
         { id: 'scotchy-03', title: 'Echtzeit-Webhooks & POS-API', caption: 'HMAC-signierte Webhooks, automatischer Thermodruck und OpenAPI-Schnittstelle', type: 'scotchy', imageUrl: '/scotchy3.png' },
         { id: 'scotchy-04', title: 'Transparente Multi-Outlet-Preise', caption: 'Vom kostenlosen Starter-Paket bis zum Scale-Tarif für Café-Ketten', type: 'scotchy', imageUrl: '/scotchy4.png' },
-        { id: 'scotchy-05', title: 'FAQ & Studio-Start', caption: 'Antworten zu eigenen Domains, Küchendruckern und direktem Launch-Einstieg', type: 'scotchy', imageUrl: '/scotchy5.png' }
+        { id: 'scotchy-05', title: 'FAQ & Studio-Start', caption: 'Antworten zu eigenen Domains, Küchendruckern und direktem Launch-Einstieg', type: 'scotchy', imageUrl: '/scotchy5.webp' }
       ],
-      screenImages: ['/scotchy6.png', '/scotchy2.png', '/scotchy3.png', '/scotchy4.png', '/scotchy5.png'],
+      screenImages: ['/scotchy6.webp', '/scotchy2.png', '/scotchy3.png', '/scotchy4.png', '/scotchy5.webp'],
       metrics: [
         { label: 'Zahlung', value: 'QRIS & E-Wallet' },
         { label: 'Anbindung', value: 'POS & LAN-Drucker' },
         { label: 'Setup-Zeit', value: '< 5 Minuten' }
       ],
       imageType: 'scotchy',
-      imageUrl: '/scotchy.png',
+      imageUrl: '/scotchy.webp',
       liveUrl: 'https://scotchy.jayss.id',
       accentColor: '#18181b',
       nextProjectId: 'zylo',
@@ -1015,7 +1015,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         { id: 'zylo-04', title: '高速エッジシールド', caption: 'グローバルエッジノード状態、インテリジェントキャッシュポリシー、DDoS防御', type: 'darkmode' },
         { id: 'zylo-05', title: '1クリックデプロイ & Webhook', caption: 'Gitリポジトリ連携、ビルドログ、自動ロールバックポイント', type: 'hub' }
       ],
-      screenImages: ['/zylo1.png', '/zylo2.png', '/zylo3.png', '/zylo.png', '/zylo.webp'],
+      screenImages: ['/zylo1.png', '/zylo2.png', '/zylo3.png', '/zylo.webp', '/zylo.webp'],
       metrics: [
         { label: '稼働率 SLA', value: '99.99%' },
         { label: 'グローバル TTFB', value: '< 180ms' },
@@ -1182,7 +1182,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         { label: '主要機能', value: 'Custom Glossary' }
       ],
       imageType: 'waynx',
-      imageUrl: '/waynx.png',
+      imageUrl: '/waynx.webp',
       liveUrl: 'https://waynx.jayss.id',
       accentColor: '#171717',
       nextProjectId: 'prolab',
@@ -1236,7 +1236,7 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         { label: 'コード所有権', value: '100%' }
       ],
       imageType: 'prolab',
-      imageUrl: '/prolab.png',
+      imageUrl: '/prolab.webp',
       liveUrl: 'https://prolab.jayss.id',
       accentColor: '#111111',
       nextProjectId: 'scotchy',
@@ -1277,20 +1277,20 @@ export const PROJECTS_BY_LANG: Record<Language, Project[]> = {
         }
       ],
       screens: [
-        { id: 'scotchy-01', title: 'テーマスタジオ & テーブル注文プレビュー', caption: '店舗テーマのライブ切替、スマホQRプレビュー、キッチン伝票のリアルタイム同期', type: 'scotchy', imageUrl: '/scotchy6.png' },
+        { id: 'scotchy-01', title: 'テーマスタジオ & テーブル注文プレビュー', caption: '店舗テーマのライブ切替、スマホQRプレビュー、キッチン伝票のリアルタイム同期', type: 'scotchy', imageUrl: '/scotchy6.webp' },
         { id: 'scotchy-02', title: '顧客QR & バリスタ管理画面', caption: 'カスタム注文・QRIS決済と、1クリック在庫管理・日次売上グラフを左右に配置', type: 'scotchy', imageUrl: '/scotchy2.png' },
         { id: 'scotchy-03', title: 'Webhook & POSシステム連携', caption: 'HMAC署名付きWebhook、Bluetooth/LANレシート印字、OpenAPIドキュメント', type: 'scotchy', imageUrl: '/scotchy3.png' },
         { id: 'scotchy-04', title: '店舗規模に応じた料金プラン', caption: '無料のStarterから複数店舗・スプリット会計対応のScaleプランまで網羅', type: 'scotchy', imageUrl: '/scotchy4.png' },
-        { id: 'scotchy-05', title: '導入FAQ & スタジオ開始導線', caption: '独自ドメインやキッチンプリンター設定に関する案内と即時開始CTA', type: 'scotchy', imageUrl: '/scotchy5.png' }
+        { id: 'scotchy-05', title: '導入FAQ & スタジオ開始導線', caption: '独自ドメインやキッチンプリンター設定に関する案内と即時開始CTA', type: 'scotchy', imageUrl: '/scotchy5.webp' }
       ],
-      screenImages: ['/scotchy6.png', '/scotchy2.png', '/scotchy3.png', '/scotchy4.png', '/scotchy5.png'],
+      screenImages: ['/scotchy6.webp', '/scotchy2.png', '/scotchy3.png', '/scotchy4.png', '/scotchy5.webp'],
       metrics: [
         { label: '決済手段', value: 'QRIS & 電子マネー' },
         { label: '外部連携', value: 'POS & LAN印刷' },
         { label: '導入時間', value: '5分未満' }
       ],
       imageType: 'scotchy',
-      imageUrl: '/scotchy.png',
+      imageUrl: '/scotchy.webp',
       liveUrl: 'https://scotchy.jayss.id',
       accentColor: '#18181b',
       nextProjectId: 'zylo',

@@ -27,10 +27,11 @@ export function AnimatedCounter({
     : value;
 
   const [displayValue, setDisplayValue] = useState<string>(initialDisplay);
-  const [hasStarted, setHasStarted] = useState<boolean>(false);
+  const hasStartedRef = useRef<boolean>(false);
   const elementRef = useRef<HTMLSpanElement>(null);
   const isAnimatingRef = useRef<boolean>(false);
   const rafIdRef = useRef<number | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const runAnimation = useCallback(
     (animDuration: number = duration) => {
@@ -39,7 +40,15 @@ export function AnimatedCounter({
         return;
       }
 
-      if (rafIdRef.current) {
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReducedMotion) {
+        setDisplayValue(value);
+        return;
+      }
+
+      if (rafIdRef.current !== null) {
         cancelAnimationFrame(rafIdRef.current);
       }
 
@@ -51,7 +60,7 @@ export function AnimatedCounter({
         const elapsed = currentTime - startTime;
         const progress = Math.min(elapsed / animDuration, 1);
 
-        // Smooth easeOutExpo formula for silky deceleration
+        // Smooth easeOutExpo formula for crisp deceleration
         const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
         const current = Math.round(startVal + (targetNum - startVal) * ease);
 
@@ -65,6 +74,7 @@ export function AnimatedCounter({
           rafIdRef.current = requestAnimationFrame(tick);
         } else {
           setDisplayValue(value);
+          rafIdRef.current = null;
           isAnimatingRef.current = false;
         }
       };
@@ -74,7 +84,7 @@ export function AnimatedCounter({
     [value, targetNum, isNumeric, isPadded, duration]
   );
 
-  // IntersectionObserver to trigger animation when scrolled into viewport
+  // IntersectionObserver to trigger promptly as the card enters the viewport
   useEffect(() => {
     const el = elementRef.current;
     if (!el) return;
@@ -82,37 +92,52 @@ export function AnimatedCounter({
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        if (entry.isIntersecting && !hasStarted) {
-          setHasStarted(true);
-          const timer = setTimeout(() => {
+        if (entry.isIntersecting && !hasStartedRef.current) {
+          hasStartedRef.current = true;
+          observer.disconnect();
+          if (delay > 0) {
+            timerRef.current = setTimeout(() => {
+              timerRef.current = null;
+              runAnimation(duration);
+            }, delay);
+          } else {
             runAnimation(duration);
-          }, 1000 + delay);
-          return () => clearTimeout(timer);
+          }
         }
       },
-      { threshold: 0.2 }
+      {
+        threshold: 0.01,
+        rootMargin: '0px 0px 80px 0px',
+      }
     );
 
     observer.observe(el);
     return () => {
       observer.disconnect();
-      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+      if (timerRef.current !== null) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
     };
-  }, [hasStarted, delay, duration, runAnimation]);
+  }, [delay, duration, runAnimation]);
 
   // Re-run if value changes (e.g. language or prop change)
   useEffect(() => {
-    if (hasStarted) {
+    if (hasStartedRef.current) {
       runAnimation(duration * 0.8);
     }
-  }, [value]);
+  }, [value, duration, runAnimation]);
 
   // Handle external replay trigger (e.g. card hover)
   useEffect(() => {
-    if (triggerReplay && hasStarted && !isAnimatingRef.current) {
+    if (triggerReplay && hasStartedRef.current && !isAnimatingRef.current) {
       runAnimation(450); // Snappy replay on hover
     }
-  }, [triggerReplay, hasStarted, runAnimation]);
+  }, [triggerReplay, runAnimation]);
 
   return (
     <span

@@ -12,6 +12,20 @@ export default defineConfig(() => {
       },
       dedupe: ['react', 'react-dom'],
     },
+    optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'gsap',
+        'gsap/all',
+        'lenis',
+        'lucide-react',
+        'motion',
+      ],
+    },
     esbuild: {
       legalComments: 'none',
     },

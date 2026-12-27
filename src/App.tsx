@@ -33,6 +33,8 @@ import { GsapGlobalAnimator } from './components/GsapGlobalAnimator';
 import { NusantaraGlobeSection } from './components/NusantaraGlobeSection';
 import { ProjectsHorizontalSection } from './components/ProjectsHorizontalSection';
 import { SkillsVelocityMarquee } from './components/SkillsVelocityMarquee';
+import { WhyDoPeopleActSection } from './components/WhyDoPeopleActSection';
+import { CursorTrailCtaSection } from './components/CursorTrailCtaSection';
 import {
   NotesSharedTransitionLayer,
   NoteTransitionSnapshot,
@@ -1273,12 +1275,14 @@ export default function App() {
                       <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
                         <ShutterRevealImage
                           src={siteSettings?.heroImage || "/profile-3.webp"}
-                          srcSet={siteSettings?.heroImage ? undefined : "/profile-3-400.webp 400w, /profile-3-600.webp 600w, /profile-3.webp 800w"}
+                          srcSet={siteSettings?.heroImage ? undefined : "/profile-3-400.webp 360w, /profile-3-600.webp 540w, /profile-3.webp 720w"}
                           sizes="(max-width: 640px) 256px, (max-width: 768px) 320px, 384px"
+                          width={384}
+                          height={384}
                           alt="Steward Jason Liuwindra"
                           fetchPriority="high"
                           loading="eager"
-                          decoding="async"
+                          decoding="sync"
                           className="w-full h-full"
                           imgClassName="w-full h-full object-cover object-center grayscale contrast-115 group-hover:scale-105 transition-transform duration-700 ease-out"
                         />
@@ -1329,6 +1333,8 @@ export default function App() {
                     src={siteSettings?.aboutImage || "/profile-2.webp"}
                     srcSet={siteSettings?.aboutImage ? undefined : "/profile-2-400.webp 400w, /profile-2.webp 600w"}
                     sizes="(max-width: 640px) 96px, 108px"
+                    width={108}
+                    height={144}
                     alt="Steward Jason Liuwindra selfie"
                     loading="lazy"
                     decoding="async"
@@ -1377,6 +1383,11 @@ export default function App() {
           navigateTo('project-detail', undefined, { project });
         }}
       />
+
+      {/* ------------------------------------------------------------- */}
+      {/* WHY DO PEOPLE ACT THAT WAY? (DASHED FRAME INTERLUDE) */}
+      {/* ------------------------------------------------------------- */}
+      <WhyDoPeopleActSection lang={lang} />
 
       {/* ------------------------------------------------------------- */}
       {/* PRINCIPLES SECTION */}
@@ -1762,6 +1773,14 @@ export default function App() {
           </div>
         </section>
       </ScrollReveal>
+
+      {/* ------------------------------------------------------------- */}
+      {/* INTERACTIVE CURSOR TRAIL -> DESIGN CTA SECTION */}
+      {/* ------------------------------------------------------------- */}
+      <CursorTrailCtaSection
+        lang={lang}
+        onGetInTouch={() => navigateTo('contact')}
+      />
     </>
   ) : currentPage === 'aboutme' ? (
     <AboutMePage

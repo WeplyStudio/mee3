@@ -186,7 +186,7 @@ export const BioPage: React.FC<BioPageProps> = ({
               <div className="w-24 h-24 sm:w-[108px] sm:h-[108px] rounded-full overflow-hidden bg-[#201d1c] ring-4 ring-white dark:ring-zinc-900 border border-zinc-200/80 dark:border-zinc-700 shadow-[0_12px_30px_rgba(0,0,0,0.12)] shrink-0 group-hover:scale-105 transition-transform duration-500">
                 <img
                   src="/profile-3.webp"
-                  srcSet="/profile-3-400.webp 400w, /profile-3-600.webp 600w, /profile-3.webp 800w"
+                  srcSet="/profile-3-400.webp 360w, /profile-3-600.webp 540w, /profile-3.webp 720w"
                   sizes="112px"
                   width={108}
                   height={108}

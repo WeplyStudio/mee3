@@ -363,10 +363,12 @@ export const AboutMePage: React.FC<Props> = ({
       trust: "mempercayai",
       catchWhatMostSkip: "saya menangkap apa yang dilewatkan kebanyakan orang. dan saya tidak pernah terburu-buru.",
       whoAmITitle: "[siapa saya]",
-      whoAmIContent: "saya steward jason. saat ini saya masih duduk di bangku sma (high school), dan saya sudah mulai belajar coding sejak kelas 6 sd. saya memulai perjalanan saya sejak 3 tahun terakhir — tepatnya saat kelas 2 smp — dengan membangun zylo, platform website hosting dengan harga terjangkau di mana saya bekerja sama dengan perusahaan lain sebagai penyedia infrastruktur. dari sanalah saya terpikat pada desain sekaligus pengembangan produk.",
+      whoAmIGreeting: "halo",
+      whoAmIIntro: "gw steward jason, biasa dipanggil jason. sekarang masih SMA, tinggal di indonesia.",
+      whoAmIStory: "gw mulai iseng belajar ngoding dari kelas 6 SD. terus tiga tahun lalu, pas kelas 8 SMP, gw bikin zylo, platform hosting website yang harganya ramah di kantong, kerja bareng perusahaan penyedia infrastruktur. eh, pas lagi ngerjain itu malah jadi nagih sama desain.",
       whatIDoTitle: "[apa yang saya lakukan]",
-      whatIDoContentMain: "Saya mendesain antarmuka dan menulis kodenya sendiri. Saya tidak melihatnya sebagai dua pekerjaan terpisah.",
-      whatIDoContentSub: "Saya membuat antarmuka produk, situs perusahaan, aplikasi seluler. Saya mengambil sebuah ide dan mengubahnya menjadi sesuatu yang berfungsi.",
+      whatIDoContentMain: "sekarang gw desain tampilannya, gw juga yang ngoding. buat gw itu bukan dua kerjaan yang beda.",
+      whatIDoContentSub: "gw bikin tampilan produk, website perusahaan, sampai aplikasi mobile.",
       selectedWorksTitle: "[proyek pilihan]",
       selectedWorksSub: "beberapa hal yang telah saya buat.",
       seeAll: "• lihat semua",
@@ -385,10 +387,11 @@ export const AboutMePage: React.FC<Props> = ({
       nowTitle: "[sekarang]",
       nowItems: [
         "tinggal di indonesia",
-        "sesekali menggambar",
-        "banyak membaca, banyak berpikir",
-        "sering melamun",
-        "menyukai psikologi"
+        "kadang gambar",
+        "banyak baca",
+        "banyak mikir",
+        "sering bengong juga",
+        "lagi suka banget sama psikologi"
       ],
       collaborate: "Mari bangun bersama",
       readyText: "Siap untuk membangun sesuatu yang indah?",
@@ -398,10 +401,12 @@ export const AboutMePage: React.FC<Props> = ({
       trust: "trust",
       catchWhatMostSkip: "i catch what most skip. and i never rush it.",
       whoAmITitle: "[who am i]",
-      whoAmIContent: "i'm steward jason. i'm currently in high school, and i first started learning to code back in 6th grade. i began my journey over the last 3 years — back in 8th grade (middle school) — by building zylo, an affordable website hosting platform where i partnered with infrastructure provider companies. while building it, i got hooked on design, and since then i both design and build.",
+      whoAmIGreeting: "hey",
+      whoAmIIntro: "i'm steward jason, but just call me jason. i'm still in high school and i live in indonesia.",
+      whoAmIStory: "i started messing around with code back in 6th grade. then three years ago, in 8th grade, i built zylo, a website hosting platform that won't wreck your wallet, and teamed up with infrastructure providers to do it. somewhere along the way, i got totally hooked on design.",
       whatIDoTitle: "[what i do]",
-      whatIDoContentMain: "i design the interface and write its code myself. i don't see them as two separate jobs.",
-      whatIDoContentSub: "i make product interfaces, corporate sites, mobile apps. i take an idea and turn it into something that works.",
+      whatIDoContentMain: "now i design the thing and code it too. to me, they're not two separate jobs.",
+      whatIDoContentSub: "i make product interfaces, company websites, and mobile apps.",
       selectedWorksTitle: "[selected works]",
       selectedWorksSub: "a few of the things i've made.",
       seeAll: "• see all",
@@ -420,10 +425,11 @@ export const AboutMePage: React.FC<Props> = ({
       nowTitle: "[now]",
       nowItems: [
         "living in indonesia",
-        "drawing now and then",
-        "reading a lot, thinking a lot",
-        "daydreaming plenty",
-        "into psychology"
+        "draw sometimes",
+        "read a lot",
+        "overthink a lot",
+        "daydream way too much",
+        "really into psychology lately"
       ],
       collaborate: "Let's build together",
       readyText: "Ready to build something beautiful?",
@@ -433,10 +439,12 @@ export const AboutMePage: React.FC<Props> = ({
       trust: "vertrauen",
       catchWhatMostSkip: "ich erfasse, was die meisten übersehen. und ich überstürze nichts.",
       whoAmITitle: "[wer ich bin]",
-      whoAmIContent: "ich bin steward jason. derzeit gehe ich noch zur high school (oberstufe), habe aber bereits in der 6. klasse mit dem programmieren begonnen. meine reise startete vor 3 jahren in der 8. klasse (middle school) mit dem aufbau von zylo — einer erschwinglichen webhosting-plattform in zusammenarbeit mit infrastruktur-partnerunternehmen. seitdem gestalte und entwickle ich digitale produkte.",
+      whoAmIGreeting: "Hey",
+      whoAmIIntro: "ich bin Steward Jason, aber sag einfach Jason. Ich gehe noch zur Schule und wohne in Indonesien.",
+      whoAmIStory: "Mit dem Programmieren hab ich schon in der 6. Klasse so ein bisschen rumprobiert. Vor drei Jahren, in der 8., hab ich dann Zylo gebaut, eine Hosting-Plattform für Websites, die nicht gleich das ganze Taschengeld frisst, zusammen mit Infrastrukturanbietern. Und dabei hat mich Design total erwischt.",
       whatIDoTitle: "[was ich tue]",
-      whatIDoContentMain: "Ich entwerfe das Interface und schreibe den Code selbst. Für mich sind das keine zwei getrennten Berufe.",
-      whatIDoContentSub: "Ich baue Produkt-Interfaces, Unternehmensseiten und mobile Apps. Ich nehme eine Idee und mache daraus ein funktionierendes Produkt.",
+      whatIDoContentMain: "Jetzt mach ich beides: erst designen, dann selber coden. Für mich sind das keine zwei verschiedenen Jobs.",
+      whatIDoContentSub: "Ich baue Oberflächen für Produkte, Firmenwebsites und Apps.",
       selectedWorksTitle: "[ausgewählte arbeiten]",
       selectedWorksSub: "einige ausgewählte projekte.",
       seeAll: "• alle ansehen",
@@ -454,10 +462,12 @@ export const AboutMePage: React.FC<Props> = ({
       whatIWorkWith: "[technologien]",
       nowTitle: "[aktuell]",
       nowItems: [
-        "wohnhaft in indonesien",
-        "ab und zu am zeichnen",
-        "viel am lesen und nachdenken",
-        "begeistert von psychologie"
+        "wohne in Indonesien",
+        "ab und zu zeichnen",
+        "viel lesen",
+        "viel grübeln",
+        "ziemlich oft tagträumen",
+        "gerade feier ich Psychologie mega"
       ],
       collaborate: "Lassen Sie uns zusammenarbeiten",
       readyText: "Bereit, etwas Großartiges zu erschaffen?",
@@ -467,10 +477,12 @@ export const AboutMePage: React.FC<Props> = ({
       trust: "信頼",
       catchWhatMostSkip: "多くの人が見落とす細部に気づき、決して妥協しません。",
       whoAmITitle: "[私について]",
-      whoAmIContent: "スチュワード・ジェイソンです。現在は高校生（ハイスクール在学中）で、小学6年生（6th grade）の頃からプログラミングを学び始めました。3年前の中学2年生（8th grade）の時に、インフラ提供企業と提携して手頃な価格のWebホスティングプラットフォーム「Zylo」を構築したのが私の旅の始まりです。それ以来、デザインと開発の両方を手掛けています。",
+      whoAmIGreeting: "やあ",
+      whoAmIIntro: "スチュワード・ジェイソンです。気軽にジェイソンって呼んでください。まだ高校生で、インドネシアに住んでいます。",
+      whoAmIStory: "小学6年生の頃からなんとなくコードをいじり始めました。3年前の中学2年生の時に、インフラ提供企業と組んでお財布に優しいWebホスティングプラットフォーム「Zylo」を作ってみたんですが、その途中でデザインにすっかりハマってしまいました。",
       whatIDoTitle: "[提供価値]",
-      whatIDoContentMain: "インターフェースのデザインから実装までを一貫して行います。分断のないシームレスなモノづくりを追求しています。",
-      whatIDoContentSub: "プロダクトUI、企業サイト、モバイルアプリなど、抽象的なアイデアを実用的なプロダクトへ昇華させます。",
+      whatIDoContentMain: "今はデザインもコードも自分でやっています。自分にとっては別の仕事じゃないんですよね。",
+      whatIDoContentSub: "プロダクトのUI、企業サイト、モバイルアプリなどを作っています。",
       selectedWorksTitle: "[代表作]",
       selectedWorksSub: "これまでに手掛けた実績の一部です。",
       seeAll: "• すべて見る",
@@ -489,9 +501,11 @@ export const AboutMePage: React.FC<Props> = ({
       nowTitle: "[現在の関心]",
       nowItems: [
         "インドネシア在住",
-        "デザインのスケッチ",
-        "読書と思索の日々",
-        "認知心理学の研究"
+        "たまに絵を描く",
+        "たくさん本を読む",
+        "いろいろ考えすぎる",
+        "よくぼーっとしてる",
+        "最近心理学にめちゃくちゃハマってる"
       ],
       collaborate: "共に創りましょう",
       readyText: "新しいプロジェクトを始めませんか？",
@@ -547,7 +561,7 @@ export const AboutMePage: React.FC<Props> = ({
             <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
               <img
                 src="/profile-3.webp"
-                srcSet="/profile-3-400.webp 400w, /profile-3-600.webp 600w, /profile-3.webp 800w"
+                srcSet="/profile-3-400.webp 360w, /profile-3-600.webp 540w, /profile-3.webp 720w"
                 sizes="(max-width: 640px) 50vw, 360px"
                 width={400}
                 height={533}
@@ -636,12 +650,14 @@ export const AboutMePage: React.FC<Props> = ({
                       {t.whoAmITitle}
                     </div>
                     <div className="md:col-span-8">
-                      <div className="text-[13.5px] sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-normal lowercase space-y-4 text-left">
+                      <div className="text-[13.5px] sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-normal space-y-4 text-left">
                         <p>
-                          <span className="font-semibold text-zinc-900 dark:text-white">hi</span>{' '}
+                          <span className="font-semibold text-zinc-900 dark:text-white">{t.whoAmIGreeting}</span>{' '}
                           <span className="inline-block animate-wave origin-[70%_70%] text-base">👋</span>{' '}
-                          <span className="text-zinc-400 dark:text-zinc-500">—</span>{' '}
-                          {t.whoAmIContent}
+                          {t.whoAmIIntro}
+                        </p>
+                        <p>
+                          {t.whoAmIStory}
                         </p>
                       </div>
                     </div>
@@ -679,7 +695,7 @@ export const AboutMePage: React.FC<Props> = ({
                     <div className="font-mono-code text-[11px] text-zinc-400 dark:text-zinc-500 lowercase tracking-widest">
                       {t.whatIDoTitle}
                     </div>
-                    <div className="space-y-4 text-xs sm:text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400 font-normal lowercase">
+                    <div className="space-y-4 text-xs sm:text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400 font-normal">
                       <p className="font-semibold text-zinc-900 dark:text-white leading-relaxed">{t.whatIDoContentMain}</p>
                       <p className="text-zinc-400 dark:text-zinc-500 leading-relaxed">{t.whatIDoContentSub}</p>
                     </div>
@@ -1096,7 +1112,7 @@ export const AboutMePage: React.FC<Props> = ({
 
               {/* Right Column: items list */}
               <div className="md:col-span-8">
-                <div className="space-y-3.5 text-xs sm:text-[13.5px] text-zinc-800 dark:text-zinc-200 font-normal lowercase text-left">
+                <div className="space-y-3.5 text-xs sm:text-[13.5px] text-zinc-800 dark:text-zinc-200 font-normal text-left">
                   {t.nowItems.map((item, index) => (
                     <div key={index} className="hover:text-black dark:hover:text-white transition-colors py-0.5">
                       {item}
