@@ -64,6 +64,7 @@ import { NotesPage } from './components/NotesPage';
 import { NotFoundPage } from './components/NotFoundPage';
 import { BookingPage } from './components/BookingPage';
 import { AdminBookingsPanel } from './components/AdminBookingsPanel';
+import { FeatureCardsSection } from './components/FeatureCardsSection';
 import { BLOG_NOTES, getLocalizedNote } from './data/notesData';
 const ContactModal = lazy(() => import('./components/ContactModal').then(m => ({ default: m.ContactModal })));
 
@@ -1551,6 +1552,11 @@ export default function App() {
           </div>
         </ScrollReveal>
       </section>
+
+      {/* ------------------------------------------------------------- */}
+      {/* FEATURE CARDS (WHAT I DO) SECTION */}
+      {/* ------------------------------------------------------------- */}
+      <FeatureCardsSection lang={lang} />
 
       {/* ------------------------------------------------------------- */}
       {/* STATS & IMPACT IN NUMBERS SECTION */}
