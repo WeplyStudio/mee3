@@ -11,6 +11,7 @@ export interface IntroProps {
   isAudioPlaying: boolean;
   onToggleAudio: () => void;
   heroVisualRef?: React.RefObject<HTMLDivElement | null>;
+  onIntroComplete?: () => void;
 }
 
 interface Particle {
@@ -72,6 +73,7 @@ export const Intro: React.FC<IntroProps> = ({
   isAudioPlaying,
   onToggleAudio,
   heroVisualRef,
+  onIntroComplete,
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -112,12 +114,13 @@ export const Intro: React.FC<IntroProps> = ({
         skippedRef.current = true;
         setIsFinalHero(true);
         setMarqueeVisible(true);
+        onIntroComplete?.();
       }
     };
     sync();
     mq.addEventListener?.('change', sync);
     return () => mq.removeEventListener?.('change', sync);
-  }, []);
+  }, [onIntroComplete]);
 
   // Pre-decode & pre-bake grayscale/contrast square portrait + 20x20 halftone pixel palette
   useEffect(() => {
@@ -203,7 +206,67 @@ export const Intro: React.FC<IntroProps> = ({
     skippedRef.current = true;
     setIsFinalHero(true);
     setMarqueeVisible(true);
-  }, [isFinalHero]);
+    onIntroComplete?.();
+  }, [isFinalHero, onIntroComplete]);
+
+  // Completely prevent scrolling while intro animation is active
+  useEffect(() => {
+    if (isFinalHero) {
+      onIntroComplete?.();
+      return;
+    }
+
+    const htmlEl = document.documentElement;
+    const bodyEl = document.body;
+
+    const prevHtmlOverflow = htmlEl.style.overflow;
+    const prevBodyOverflow = bodyEl.style.overflow;
+    const prevHtmlOverscroll = htmlEl.style.overscrollBehavior;
+    const prevBodyOverscroll = bodyEl.style.overscrollBehavior;
+
+    htmlEl.style.overflow = 'hidden';
+    bodyEl.style.overflow = 'hidden';
+    htmlEl.style.overscrollBehavior = 'none';
+    bodyEl.style.overscrollBehavior = 'none';
+
+    window.scrollTo(0, 0);
+
+    const preventScroll = (e: Event) => {
+      e.preventDefault();
+    };
+
+    const preventKeys = (e: KeyboardEvent) => {
+      const scrollKeys = [
+        'Space',
+        ' ',
+        'ArrowUp',
+        'ArrowDown',
+        'PageUp',
+        'PageDown',
+        'Home',
+        'End',
+      ];
+      if (scrollKeys.includes(e.key)) {
+        e.preventDefault();
+      }
+    };
+
+    // Non-passive event listeners to guarantee cancellation of scroll on all devices
+    window.addEventListener('wheel', preventScroll, { passive: false });
+    window.addEventListener('touchmove', preventScroll, { passive: false });
+    window.addEventListener('keydown', preventKeys, { passive: false });
+
+    return () => {
+      htmlEl.style.overflow = prevHtmlOverflow;
+      bodyEl.style.overflow = prevBodyOverflow;
+      htmlEl.style.overscrollBehavior = prevHtmlOverscroll;
+      bodyEl.style.overscrollBehavior = prevBodyOverscroll;
+
+      window.removeEventListener('wheel', preventScroll);
+      window.removeEventListener('touchmove', preventScroll);
+      window.removeEventListener('keydown', preventKeys);
+    };
+  }, [isFinalHero, onIntroComplete]);
 
   // Smoothly trigger marquee CSS fade-in on next animation frame once Hero Akhir lands
   useEffect(() => {

@@ -246,6 +246,7 @@ export default function App() {
   );
   const [isContactOpen, setIsContactOpen] = useState<boolean>(false);
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+  const [isIntroActive, setIsIntroActive] = useState<boolean>(true);
 
   // Pure GPU-composited Notes shared-element transition state
   const [flipDimSlug, setFlipDimSlug] = useState<string | null>(null);
@@ -937,6 +938,11 @@ export default function App() {
     });
     lenisRef.current = lenis;
 
+    // Immediately stop Lenis if intro is running on home page
+    if (currentPage === 'home' && isIntroActive) {
+      lenis.stop();
+    }
+
     lenis.on('scroll', ScrollTrigger.update);
 
     const onGsapTick = (time: number) => {
@@ -951,6 +957,15 @@ export default function App() {
       lenisRef.current = null;
     };
   }, []);
+
+  // Synchronize Lenis scroll locking with intro completion
+  useEffect(() => {
+    if (currentPage === 'home' && isIntroActive) {
+      lenisRef.current?.stop();
+    } else {
+      lenisRef.current?.start();
+    }
+  }, [currentPage, isIntroActive]);
 
   // Scroll-scrubbed scale & fade on the Hero visual container
   useLayoutEffect(() => {
@@ -1269,6 +1284,7 @@ export default function App() {
                 isAudioPlaying={isAudioPlaying}
                 onToggleAudio={toggleSound}
                 heroVisualRef={heroVisualRef}
+                onIntroComplete={() => setIsIntroActive(false)}
               />
 
       {/* ------------------------------------------------------------- */}
