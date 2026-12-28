@@ -82,8 +82,11 @@ function sanitizeHttpUrl(raw: string): string {
 function getMailConfig() {
   const appUrl = (process.env.APP_URL || 'https://jayss.id').trim().replace(/\/+$/, '');
   const adminEmail = (process.env.ADMIN_EMAIL || 'hello@itsjason.my.id').trim();
-  const mailFrom = (process.env.MAIL_FROM || process.env.SMTP_USER || adminEmail).trim();
-  return { appUrl, adminEmail, mailFrom };
+  const rawFrom = (process.env.MAIL_FROM || process.env.SMTP_USER || adminEmail).trim();
+  const emailMatch = rawFrom.match(/<([^>]+)>/);
+  const fromEmail = (emailMatch ? emailMatch[1] : rawFrom).trim();
+  const mailFrom = `"Jayss" <${fromEmail}>`;
+  return { appUrl, adminEmail, mailFrom, fromEmail };
 }
 
 async function getSmtpTransporter() {
@@ -208,7 +211,7 @@ function buildIcs(
     `SUMMARY:${escapeIcsText(`Meeting: ${opts.topic.slice(0, 80)}`)}`,
     `DESCRIPTION:${escapeIcsText(desc)}`,
     safeLink && mode === 'REQUEST' ? `LOCATION:${escapeIcsText(safeLink)}` : '',
-    `ORGANIZER;CN=Jason:mailto:${escapeIcsText(safeOrganizer)}`,
+    `ORGANIZER;CN=Jayss:mailto:${escapeIcsText(safeOrganizer)}`,
     `ATTENDEE;CN=${escapeIcsText(opts.name)};RSVP=TRUE:mailto:${escapeIcsText(opts.email)}`,
     'END:VEVENT',
     'END:VCALENDAR',
@@ -268,10 +271,13 @@ async function sendMailRaw(options: {
   if (!transporter) {
     return { ok: false, error: cfgErr || 'SMTP belum dikonfigurasi.' };
   }
-  const { mailFrom } = getMailConfig();
+  const { mailFrom, fromEmail } = getMailConfig();
   try {
     await transporter.sendMail({
-      from: mailFrom,
+      from: {
+        name: 'Jayss',
+        address: fromEmail,
+      },
       to: options.to,
       replyTo: options.replyTo,
       subject: options.subject,
@@ -502,7 +508,7 @@ export default async function handler(req: any, res: any) {
         sendMailRaw({
           to: email,
           replyTo: adminEmail,
-          subject: `Konfirmasi permintaan meeting — ${scheduleLabel}`,
+          subject: `Konfirmasi Permintaan Meeting — ${scheduleLabel}`,
           html: renderShell(
             'Konfirmasi permintaan meeting kamu',
             'konfirmasi',
@@ -591,7 +597,7 @@ export default async function handler(req: any, res: any) {
       const mailRes = await sendMailRaw({
         to: email,
         replyTo: adminEmail,
-        subject: `${isUpdate ? 'Update Link Meeting' : 'Meeting Dikonfirmasi'} — ${scheduleLabel}`,
+        subject: `${isUpdate ? 'Link Meeting Diperbarui' : 'Meeting Dikonfirmasi'} — ${scheduleLabel}`,
         html: renderShell(
           isUpdate ? 'Link meeting diperbarui' : 'Meeting kamu sudah dikonfirmasi',
           isUpdate ? 'update link' : 'dikonfirmasi',
@@ -627,7 +633,7 @@ export default async function handler(req: any, res: any) {
       const mailRes = await sendMailRaw({
         to: email,
         replyTo: adminEmail,
-        subject: `Update permintaan meeting — ${scheduleLabel}`,
+        subject: `Permintaan Meeting Ditolak — ${scheduleLabel}`,
         html: renderShell(
           'Permintaan meeting belum bisa diterima',
           'ditolak',

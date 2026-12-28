@@ -692,7 +692,7 @@ export const Intro: React.FC<IntroProps> = ({
       ref={sectionRef}
       id="hero"
       onClick={handleSkip}
-      className={`relative w-full min-h-[100svh] bg-[#f6f6f6] dark:bg-[#09090b] text-[#111111] dark:text-[#f4f4f5] overflow-hidden flex flex-col items-center justify-center transition-colors duration-200 ${
+      className={`relative w-full min-h-[100svh] bg-white dark:bg-[#09090b] text-[#111111] dark:text-[#f4f4f5] overflow-hidden flex flex-col items-center justify-center transition-colors duration-200 ${
         !isFinalHero ? 'cursor-pointer' : ''
       }`}
     >
