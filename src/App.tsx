@@ -247,7 +247,19 @@ export default function App() {
   );
   const [isContactOpen, setIsContactOpen] = useState<boolean>(false);
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
-  const [isIntroActive, setIsIntroActive] = useState<boolean>(true);
+  const [isIntroActive, setIsIntroActive] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    const initial = parseLocationFromUrl(getInitialLang());
+    if (initial.page !== 'home') return false;
+    const hash = window.location.hash.toLowerCase().replace(/^#\/?/, '').trim();
+    if (hash === 'projects' || hash === 'services' || hash === 'stats' || hash === 'faq') {
+      return false;
+    }
+    return true;
+  });
+  const handleIntroComplete = useCallback(() => {
+    setIsIntroActive(false);
+  }, []);
 
   // Pure GPU-composited Notes shared-element transition state
   const [flipDimSlug, setFlipDimSlug] = useState<string | null>(null);
@@ -939,8 +951,10 @@ export default function App() {
     });
     lenisRef.current = lenis;
 
-    // Immediately stop Lenis if intro is running on home page
+    // Immediately stop Lenis and pin viewport at top if intro is running on home page
     if (currentPage === 'home' && isIntroActive) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      lenis.scrollTo(0, { immediate: true });
       lenis.stop();
     }
 
@@ -962,25 +976,35 @@ export default function App() {
   // Synchronize Lenis scroll locking with intro completion
   useEffect(() => {
     if (currentPage === 'home' && isIntroActive) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      lenisRef.current?.scrollTo(0, { immediate: true });
       lenisRef.current?.stop();
     } else {
       lenisRef.current?.start();
     }
   }, [currentPage, isIntroActive]);
 
-  // Scroll-scrubbed scale & fade on the Hero visual container
+  // Scroll-scrubbed scale & fade on the Hero visual container (deferred until intro finishes)
   useLayoutEffect(() => {
     if (currentPage !== 'home') return;
+
+    const heroSection = document.getElementById('hero');
+    const visualEl = heroVisualRef.current;
+    if (!heroSection || !visualEl) return;
+
+    if (isIntroActive) {
+      gsap.set(visualEl, { scale: 1, opacity: 1, yPercent: 0, clearProps: 'transform' });
+      return;
+    }
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    if (prefersReducedMotion) return;
-
-    const heroSection = document.getElementById('hero');
-    const visualEl = heroVisualRef.current;
-    if (!heroSection || !visualEl) return;
+    if (prefersReducedMotion) {
+      gsap.set(visualEl, { scale: 1, opacity: 1, yPercent: 0, clearProps: 'transform' });
+      return;
+    }
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -1002,10 +1026,12 @@ export default function App() {
       );
     }, heroSection);
 
+    ScrollTrigger.refresh();
+
     return () => {
       ctx.revert();
     };
-  }, [currentPage, lang]);
+  }, [currentPage, lang, isIntroActive]);
 
   const [footerProgress, setFooterProgress] = useState(0);
 
@@ -1285,7 +1311,8 @@ export default function App() {
                 isAudioPlaying={isAudioPlaying}
                 onToggleAudio={toggleSound}
                 heroVisualRef={heroVisualRef}
-                onIntroComplete={() => setIsIntroActive(false)}
+                skipIntro={!isIntroActive}
+                onIntroComplete={handleIntroComplete}
               />
 
       {/* ------------------------------------------------------------- */}

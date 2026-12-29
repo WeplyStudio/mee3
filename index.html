@@ -118,6 +118,15 @@
             root.classList.remove('dark');
             root.style.colorScheme = 'light';
           }
+          var p = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+          var h = window.location.hash.toLowerCase().replace(/^#\/?/, '').trim();
+          var isSectionHash = h === 'projects' || h === 'services' || h === 'stats' || h === 'faq';
+          if ((p === '/' || p === '/home') && !isSectionHash) {
+            if ('scrollRestoration' in window.history) {
+              window.history.scrollRestoration = 'manual';
+            }
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+          }
         } catch (e) {}
       })();
     </script>

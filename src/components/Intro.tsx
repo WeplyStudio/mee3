@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Language } from '../types';
 import { TRANSLATIONS } from '../data/portfolioData';
 import { AnimatedSoundWave } from './AnimatedIcons';
@@ -11,6 +11,7 @@ export interface IntroProps {
   isAudioPlaying: boolean;
   onToggleAudio: () => void;
   heroVisualRef?: React.RefObject<HTMLDivElement | null>;
+  skipIntro?: boolean;
   onIntroComplete?: () => void;
 }
 
@@ -67,12 +68,55 @@ function formatClock(): string {
   return `${hh}:${mm}:${ss}`;
 }
 
+function forceScrollTopInstant() {
+  if (typeof window === 'undefined') return;
+  try {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  } catch {
+    window.scrollTo(0, 0);
+  }
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+
+function measureRelativeBox(el: HTMLElement, ancestor: HTMLElement) {
+  let x = 0;
+  let y = 0;
+  let node: HTMLElement | null = el;
+  while (node && node !== ancestor) {
+    x += node.offsetLeft - node.scrollLeft;
+    y += node.offsetTop - node.scrollTop;
+    node = node.offsetParent as HTMLElement | null;
+  }
+  if (node === ancestor && el.offsetWidth > 0 && el.offsetHeight > 0) {
+    return {
+      left: x,
+      top: y,
+      width: el.offsetWidth,
+      height: el.offsetHeight,
+      borderLeft: el.clientLeft || 0,
+      borderTop: el.clientTop || 0,
+    };
+  }
+  const aRect = ancestor.getBoundingClientRect();
+  const eRect = el.getBoundingClientRect();
+  return {
+    left: eRect.left - aRect.left,
+    top: eRect.top - aRect.top,
+    width: eRect.width,
+    height: eRect.height,
+    borderLeft: el.clientLeft || 0,
+    borderTop: el.clientTop || 0,
+  };
+}
+
 export const Intro: React.FC<IntroProps> = ({
   lang = 'en',
   photoSrc = '/profile-3.webp',
   isAudioPlaying,
   onToggleAudio,
   heroVisualRef,
+  skipIntro = false,
   onIntroComplete,
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -81,15 +125,20 @@ export const Intro: React.FC<IntroProps> = ({
   const photoPixelsRef = useRef<Array<[number, number, number]> | null>(null);
   const decodedPhotoCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const startTimeRef = useRef<number | null>(null);
-  const skippedRef = useRef(false);
+  const skippedRef = useRef(skipIntro);
+  const onIntroCompleteRef = useRef(onIntroComplete);
+
+  useEffect(() => {
+    onIntroCompleteRef.current = onIntroComplete;
+  }, [onIntroComplete]);
 
   // Direct DOM refs updated during timeline to avoid per-frame React re-renders
   const taglineRef = useRef<HTMLDivElement>(null);
   const photoFrameRef = useRef<HTMLDivElement>(null);
-  const photoBoundsRef = useRef({ left: 0, top: 0, size: 480 });
+  const photoBoundsRef = useRef({ left: 0, top: 0, size: 480, borderLeft: 1, borderTop: 1 });
 
-  const [isFinalHero, setIsFinalHero] = useState(false);
-  const [marqueeVisible, setMarqueeVisible] = useState(false);
+  const [isFinalHero, setIsFinalHero] = useState(skipIntro);
+  const [marqueeVisible, setMarqueeVisible] = useState(skipIntro);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [clockText, setClockText] = useState('');
 
@@ -114,13 +163,13 @@ export const Intro: React.FC<IntroProps> = ({
         skippedRef.current = true;
         setIsFinalHero(true);
         setMarqueeVisible(true);
-        onIntroComplete?.();
+        onIntroCompleteRef.current?.();
       }
     };
     sync();
     mq.addEventListener?.('change', sync);
     return () => mq.removeEventListener?.('change', sync);
-  }, [onIntroComplete]);
+  }, []);
 
   // Pre-decode & pre-bake grayscale/contrast square portrait + 20x20 halftone pixel palette
   useEffect(() => {
@@ -206,13 +255,13 @@ export const Intro: React.FC<IntroProps> = ({
     skippedRef.current = true;
     setIsFinalHero(true);
     setMarqueeVisible(true);
-    onIntroComplete?.();
-  }, [isFinalHero, onIntroComplete]);
+    onIntroCompleteRef.current?.();
+  }, [isFinalHero]);
 
-  // Completely prevent scrolling while intro animation is active
-  useEffect(() => {
+  // Completely prevent scrolling & keep viewport strictly pinned at top while intro animation is active
+  useLayoutEffect(() => {
     if (isFinalHero) {
-      onIntroComplete?.();
+      onIntroCompleteRef.current?.();
       return;
     }
 
@@ -223,13 +272,25 @@ export const Intro: React.FC<IntroProps> = ({
     const prevBodyOverflow = bodyEl.style.overflow;
     const prevHtmlOverscroll = htmlEl.style.overscrollBehavior;
     const prevBodyOverscroll = bodyEl.style.overscrollBehavior;
+    const prevHtmlScrollBehavior = htmlEl.style.scrollBehavior;
 
+    htmlEl.style.scrollBehavior = 'auto';
     htmlEl.style.overflow = 'hidden';
     bodyEl.style.overflow = 'hidden';
     htmlEl.style.overscrollBehavior = 'none';
     bodyEl.style.overscrollBehavior = 'none';
 
-    window.scrollTo(0, 0);
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+
+    forceScrollTopInstant();
+
+    const pinTopIfDrifted = () => {
+      if ((window.scrollY || document.documentElement.scrollTop || 0) !== 0) {
+        forceScrollTopInstant();
+      }
+    };
 
     const preventScroll = (e: Event) => {
       e.preventDefault();
@@ -255,18 +316,23 @@ export const Intro: React.FC<IntroProps> = ({
     window.addEventListener('wheel', preventScroll, { passive: false });
     window.addEventListener('touchmove', preventScroll, { passive: false });
     window.addEventListener('keydown', preventKeys, { passive: false });
+    window.addEventListener('scroll', pinTopIfDrifted, { passive: true });
+    window.addEventListener('pageshow', pinTopIfDrifted);
 
     return () => {
       htmlEl.style.overflow = prevHtmlOverflow;
       bodyEl.style.overflow = prevBodyOverflow;
       htmlEl.style.overscrollBehavior = prevHtmlOverscroll;
       bodyEl.style.overscrollBehavior = prevBodyOverscroll;
+      htmlEl.style.scrollBehavior = prevHtmlScrollBehavior;
 
       window.removeEventListener('wheel', preventScroll);
       window.removeEventListener('touchmove', preventScroll);
       window.removeEventListener('keydown', preventKeys);
+      window.removeEventListener('scroll', pinTopIfDrifted);
+      window.removeEventListener('pageshow', pinTopIfDrifted);
     };
-  }, [isFinalHero, onIntroComplete]);
+  }, [isFinalHero]);
 
   // Smoothly trigger marquee CSS fade-in on next animation frame once Hero Akhir lands
   useEffect(() => {
@@ -303,14 +369,16 @@ export const Intro: React.FC<IntroProps> = ({
       h: number,
       targetCx: number,
       targetCy: number,
-      measuredPhotoSize: number
+      measuredPhotoSize: number,
+      borderLeft = 1,
+      borderTop = 1
     ) => {
       const isMobile = w < 640;
       const count = isMobile ? 400 : 900;
-      const photoSize = measuredPhotoSize || (isMobile ? 300 : 480);
+      const photoSize = measuredPhotoSize || (isMobile ? 340 : 480);
       const gridLeft = targetCx - photoSize / 2;
       const gridTop = targetCy - photoSize / 2;
-      photoBoundsRef.current = { left: gridLeft, top: gridTop, size: photoSize };
+      photoBoundsRef.current = { left: gridLeft, top: gridTop, size: photoSize, borderLeft, borderTop };
 
       // Offscreen canvas text sampling for "[jayss]" every 6px after document.fonts.ready
       const textCanvas = document.createElement('canvas');
@@ -428,9 +496,9 @@ export const Intro: React.FC<IntroProps> = ({
     };
 
     const syncCanvasSize = () => {
-      const rect = section.getBoundingClientRect();
-      stageW = Math.max(320, Math.round(rect.width));
-      stageH = Math.max(520, Math.round(rect.height));
+      if (finalTriggered) return;
+      stageW = Math.max(1, Math.round(section.clientWidth || section.getBoundingClientRect().width));
+      stageH = Math.max(1, Math.round(section.clientHeight || section.getBoundingClientRect().height));
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(stageW * dpr);
       canvas.height = Math.round(stageH * dpr);
@@ -442,16 +510,20 @@ export const Intro: React.FC<IntroProps> = ({
       let targetCy = stageH / 2;
       let measuredPhotoSize =
         stageW < 640 ? 340 : stageW < 768 ? 440 : stageW < 1024 ? 500 : 560;
+      let borderLeft = 1;
+      let borderTop = 1;
       if (frameEl) {
-        const frameRect = frameEl.getBoundingClientRect();
-        if (frameRect.width > 0 && frameRect.height > 0) {
-          targetCx = frameRect.left - rect.left + frameRect.width / 2;
-          targetCy = frameRect.top - rect.top + frameRect.height / 2;
-          measuredPhotoSize = Math.round(frameRect.width);
+        const box = measureRelativeBox(frameEl, section);
+        if (box.width > 0 && box.height > 0) {
+          targetCx = box.left + box.width / 2;
+          targetCy = box.top + box.height / 2;
+          measuredPhotoSize = Math.round(box.width);
+          borderLeft = box.borderLeft;
+          borderTop = box.borderTop;
         }
       }
 
-      buildParticles(stageW, stageH, targetCx, targetCy, measuredPhotoSize);
+      buildParticles(stageW, stageH, targetCx, targetCy, measuredPhotoSize, borderLeft, borderTop);
     };
 
     const drawFrame = (now: number) => {
@@ -488,7 +560,13 @@ export const Intro: React.FC<IntroProps> = ({
         const isDark = document.documentElement.classList.contains('dark');
         const dotRgb = isDark ? '244, 244, 245' : '17, 17, 17';
         const list = particlesRef.current;
-        const { left: gridLeft, top: gridTop, size: photoSize } = photoBoundsRef.current;
+        const {
+          left: gridLeft,
+          top: gridTop,
+          size: photoSize,
+          borderLeft,
+          borderTop,
+        } = photoBoundsRef.current;
 
         if (elapsedSec >= 0.6 && elapsedSec < INTRO_END_SEC) {
           const cellSize = photoSize / GRID_DIM;
@@ -589,13 +667,14 @@ export const Intro: React.FC<IntroProps> = ({
               ctx.fillRect(gridLeft, gridTop, photoSize, photoSize);
             }
 
-            // 2) Pre-baked portrait smoothly resolves underneath halftone circles (5.18s -> 5.52s)
+            // 2) Pre-baked portrait smoothly resolves inside exact inner DOM img bounds (5.18s -> 5.52s)
             const photoAlpha = smootherstep((elapsedSec - 5.18) / 0.34);
             const bakedPhoto = decodedPhotoCanvasRef.current;
             if (photoAlpha > 0.005 && bakedPhoto) {
+              const innerSize = Math.max(1, photoSize - borderLeft * 2);
               ctx.save();
               ctx.globalAlpha = photoAlpha;
-              ctx.drawImage(bakedPhoto, gridLeft, gridTop, photoSize, photoSize);
+              ctx.drawImage(bakedPhoto, gridLeft + borderLeft, gridTop + borderTop, innerSize, innerSize);
               ctx.restore();
             }
 
@@ -636,6 +715,7 @@ export const Intro: React.FC<IntroProps> = ({
       if (elapsedSec >= INTRO_END_SEC) {
         if (!finalTriggered) {
           finalTriggered = true;
+          skippedRef.current = true;
           setIsFinalHero(true);
         }
         return;
@@ -645,28 +725,38 @@ export const Intro: React.FC<IntroProps> = ({
     };
 
     const init = async () => {
+      if (finalTriggered) {
+        if (taglineRef.current) taglineRef.current.style.opacity = '1';
+        if (photoFrameRef.current) photoFrameRef.current.style.opacity = '1';
+        return;
+      }
       try {
         if ('fonts' in document && document.fonts?.ready) {
           await document.fonts.ready;
         }
       } catch {}
-      if (cancelled) return;
+      if (cancelled || finalTriggered) return;
       syncCanvasSize();
       rafId = window.requestAnimationFrame(drawFrame);
     };
 
     const handleResize = () => {
+      if (finalTriggered) return;
       if (resizeTimeout) window.clearTimeout(resizeTimeout);
       resizeTimeout = window.setTimeout(() => {
-        if (!cancelled) {
+        if (!cancelled && !finalTriggered) {
           syncCanvasSize();
         }
-      }, 120);
+      }, 60);
     };
 
     const ro = new ResizeObserver(handleResize);
     ro.observe(section);
+    if (photoFrameRef.current) {
+      ro.observe(photoFrameRef.current);
+    }
     window.addEventListener('resize', handleResize, { passive: true });
+    window.addEventListener('orientationchange', handleResize, { passive: true });
 
     void init();
 
@@ -677,6 +767,7 @@ export const Intro: React.FC<IntroProps> = ({
       if (resizeTimeout) window.clearTimeout(resizeTimeout);
       ro.disconnect();
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
     };
   }, [reducedMotion]);
 
