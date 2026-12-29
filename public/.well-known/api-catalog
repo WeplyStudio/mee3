@@ -1,0 +1,57 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://jayss.id/api",
+      "service-desc": [
+        {
+          "href": "https://jayss.id/openapi.json",
+          "type": "application/openapi+json",
+          "title": "Jason Portfolio API OpenAPI 3.1 Specification"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://jayss.id/llms.txt",
+          "type": "text/plain",
+          "title": "Jason Portfolio Documentation for Agents (llms.txt)"
+        },
+        {
+          "href": "https://jayss.id/auth.md",
+          "type": "text/markdown",
+          "title": "Agent Authentication & Access Policy (auth.md)"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://jayss.id/api/health",
+          "type": "application/json",
+          "title": "Portfolio API Health Status"
+        }
+      ]
+    },
+    {
+      "anchor": "https://jayss.id/",
+      "service-desc": [
+        {
+          "href": "https://jayss.id/openapi.json",
+          "type": "application/openapi+json",
+          "title": "Portfolio Content & Markdown Negotiation Specification"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://jayss.id/llms-full.txt",
+          "type": "text/plain",
+          "title": "Extended Portfolio Context (llms-full.txt)"
+        }
+      ],
+      "describedby": [
+        {
+          "href": "https://jayss.id/auth.md",
+          "type": "text/markdown",
+          "title": "auth.md Agent Discovery"
+        }
+      ]
+    }
+  ]
+}

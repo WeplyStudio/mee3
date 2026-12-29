@@ -8,14 +8,14 @@
 
 Jason is a designer and software engineer crafting refined, human-centered digital products and resilient software systems. With 5+ years of craft experience, Jason specializes in bridging the divide between high-fidelity UI/UX design and scalable frontend codebases.
 
-- **Name**: Jason
+- **Name**: Steward Jason Liuwindra (Jason)
 - **Specialization**: Product Design, UI/UX Architecture, Frontend Engineering, Design Systems
-- **Location**: Remote / Worldwide
+- **Location**: Indonesia (works remotely worldwide)
 - **Craft Track Record**: 5+ years, 30+ shipped production releases, 100k+ active daily users
 - **Primary Channels**:
-  - Website: [/](/)
+  - Website: https://jayss.id
   - Instagram: https://instagram.com/jasonn.doc
-  - GitHub: https://github.com
+  - GitHub: https://github.com/matchboxdevelopment
 
 ---
 
@@ -39,7 +39,7 @@ Jason is a designer and software engineer crafting refined, human-centered digit
 
 ### Project 01: Zylo — High-Performance Cloud & Web Hosting Platform
 - **URL**: [/project/zylo](/project/zylo)
-- **External URL**: https://zylo.ai
+- **External URL**: https://weplystudio.my.id
 - **Category**: Cloud Infrastructure & Web Hosting
 - **Role**: Founder & Lead Architect
 - **Year**: 2025
@@ -48,13 +48,13 @@ Jason is a designer and software engineer crafting refined, human-centered digit
 - **The Problem**: Traditional hosting providers are cluttered with convoluted control panels, hidden renewal fees, slow server provisioning, and fragmented domain management.
 - **Architectural Decisions**: Engineered a tactile control center with real-time CPU/RAM/bandwidth resource meters, automated zero-downtime deployment pipelines, and global multi-region edge routing.
 - **Impact & Metrics**:
-  - **99.99% Uptime SLA**: Distributed multi-region failover and automated DDoS mitigation.
+  - **99.9% Uptime Guarantee**: Distributed multi-region failover and automated DDoS mitigation.
   - **< 180ms Global TTFB**: Static asset distribution and edge caching across global datacenters.
   - **10,000+ Active Sites Hosted**: Scaled from initial prototype to powering thousands of developers, agencies, and businesses.
 
 ### Project 02: Trufin — Fintech Risk Intelligence & Legal Entity Verification
 - **URL**: [/project/trufin](/project/trufin)
-- **External URL**: https://trufin.io
+- **External URL**: https://trufin.my.id
 - **Category**: Fintech Security & Institutional Verification
 - **Role**: Lead Product Designer & Frontend Engineer
 - **Year**: 2025
@@ -69,7 +69,7 @@ Jason is a designer and software engineer crafting refined, human-centered digit
 
 ### Project 03: Krigstudio — Interactive Digital Invitation & Event Platform
 - **URL**: [/project/krigstudio](/project/krigstudio)
-- **External URL**: https://krigstudio.com
+- **External URL**: https://krigstudio.my.id
 - **Category**: Event Web Platform & Digital Invitations
 - **Role**: Creator & Lead Frontend Developer
 - **Year**: 2024

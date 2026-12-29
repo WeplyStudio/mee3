@@ -1464,7 +1464,7 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       {/* SERVICES SECTION */}
       {/* ------------------------------------------------------------- */}
-      <section id="services" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
+      <section id="services" className="pt-12 pb-6 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto mt-12 mb-0 text-left">
         <ScrollReveal distance={28}>
           <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
             {t.servicesLabel}
@@ -1556,12 +1556,15 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       {/* FEATURE CARDS (WHAT I DO) SECTION */}
       {/* ------------------------------------------------------------- */}
-      <FeatureCardsSection lang={lang} />
+      <FeatureCardsSection
+        lang={lang}
+        onNavigateToContact={() => navigateTo('contact')}
+      />
 
       {/* ------------------------------------------------------------- */}
       {/* STATS & IMPACT IN NUMBERS SECTION */}
       {/* ------------------------------------------------------------- */}
-      <section id="stats" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
+      <section id="stats" className="pt-4 pb-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto mt-2 mb-12 text-left">
         <ScrollReveal distance={28}>
           <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
             {t.statsLabel}

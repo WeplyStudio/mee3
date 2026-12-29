@@ -1,0 +1,156 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Jason Portfolio API (jayss.id)",
+    "version": "1.0.0",
+    "description": "Public discovery, health, portfolio metadata, markdown content negotiation, and contact/booking endpoints for jayss.id.",
+    "contact": {
+      "name": "Jason (Steward Jason Liuwindra)",
+      "url": "https://jayss.id/contact",
+      "email": "hello@itsjason.my.id"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://jayss.id",
+      "description": "Production"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "API health status",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "database": { "type": "string" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/markdown": {
+      "get": {
+        "summary": "Markdown representation of public portfolio routes",
+        "operationId": "getMarkdownPage",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "default": "/" },
+            "description": "Site path to render as Markdown (e.g. /, /projects, /project/zylo)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Clean Markdown document",
+            "content": {
+              "text/markdown": {
+                "schema": { "type": "string" }
+              }
+            }
+          },
+          "403": { "description": "Restricted/private route" },
+          "404": { "description": "Route not found" }
+        }
+      }
+    },
+    "/api/contact": {
+      "post": {
+        "summary": "Submit a contact message",
+        "operationId": "submitContact",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "message"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string", "format": "email" },
+                  "message": { "type": "string" },
+                  "subject": { "type": "string" },
+                  "company": { "type": "string" },
+                  "phone": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Contact submission result" },
+          "429": { "description": "Rate limit exceeded" }
+        }
+      }
+    },
+    "/api/send-booking-email": {
+      "post": {
+        "summary": "Send meeting booking lifecycle email notifications",
+        "operationId": "sendBookingEmail",
+        "description": "Public actions (created, user-confirmed-request, cancelled-by-user) are rate-limited. Admin actions (confirmed, link-updated, rejected, cancelled-by-admin) require a verified Firebase Auth Bearer ID token.",
+        "security": [{}, { "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["action", "token", "name", "topic", "slotUtc"],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "created",
+                      "user-confirmed-request",
+                      "cancelled-by-user",
+                      "confirmed",
+                      "link-updated",
+                      "rejected",
+                      "cancelled-by-admin"
+                    ]
+                  },
+                  "token": { "type": "string" },
+                  "name": { "type": "string" },
+                  "email": { "type": "string", "format": "email" },
+                  "topic": { "type": "string" },
+                  "slotUtc": { "type": "string", "format": "date-time" },
+                  "durationMinutes": { "type": "integer", "default": 30 },
+                  "timezone": { "type": "string", "default": "Asia/Jakarta" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Email dispatch outcome" },
+          "400": { "description": "Invalid payload" },
+          "401": { "description": "Admin Bearer token required" },
+          "429": { "description": "Rate limit exceeded" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Firebase Auth ID token (RS256) restricted to authorized maintainers."
+      }
+    }
+  }
+}

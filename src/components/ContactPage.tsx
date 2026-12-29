@@ -15,6 +15,7 @@ import {
   subscribeBookedSlotsForDate,
   triggerBookingEmail,
 } from '../lib/firestoreMeetings';
+import { SKETCH_DRAFT_KEY } from './FeatureCardsSection';
 
 interface ContactPageProps {
   lang: Language;
@@ -89,8 +90,33 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
   const [bookedSummary, setBookedSummary] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isCaptchaValid, setIsCaptchaValid] = useState(false);
+  const [sketchDraft, setSketchDraft] = useState<string | null>(null);
   const captchaRef = useRef<CaptchaRef>(null);
   const formMountTimeRef = useRef<number>(Date.now());
+
+  // Load sketch draft transferred from FeatureCardsSection Card 06
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(SKETCH_DRAFT_KEY);
+      if (saved && saved.startsWith('data:image/png;base64,')) {
+        setSketchDraft(saved);
+        setFormData((prev) => {
+          if (prev.message.trim().length > 0) return prev;
+          const starter =
+            lang === 'id'
+              ? 'saya baru menggambar sketsa ide di [what i do] — ingin mendiskusikannya lebih lanjut.'
+              : lang === 'de'
+              ? 'ich habe gerade eine idee auf der zeichenfläche skizziert und würde sie gern besprechen.'
+              : lang === 'ja'
+              ? 'アイデアのスケッチを描いてみました。ぜひ相談させてください。'
+              : 'i just sketched an idea on the [what i do] canvas — would love to discuss building it.';
+          return { ...prev, message: starter };
+        });
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [lang]);
 
   const hasName = formData.name.trim().length > 0;
   const hasMessage = formData.message.trim().length > 0;
@@ -134,6 +160,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
       loadingSlots: 'memuat jadwal...',
       slotsError: 'gagal memuat status jadwal. coba pilih tanggal lagi.',
       hoursHint: 'sen – jum · 06:00 – 21:00 (30 mnt)',
+      sketchLabel: 'sketsa dari [what i do]',
+      sketchDownload: 'unduh png',
+      sketchRemove: 'hapus',
     },
     en: {
       tag: '[write to me]',
@@ -166,6 +195,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
       loadingSlots: 'loading slots...',
       slotsError: 'could not load availability. try selecting the date again.',
       hoursHint: 'mon – fri · 06:00 – 21:00 (30 min)',
+      sketchLabel: 'sketch from [what i do]',
+      sketchDownload: 'download png',
+      sketchRemove: 'remove',
     },
     de: {
       tag: '[schreib mir]',
@@ -198,6 +230,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
       loadingSlots: 'lade zeiten...',
       slotsError: 'verfügbarkeit konnte nicht geladen werden.',
       hoursHint: 'mo – fr · 06:00 – 21:00 (30 min)',
+      sketchLabel: 'skizze aus [was ich mache]',
+      sketchDownload: 'png laden',
+      sketchRemove: 'entfernen',
     },
     ja: {
       tag: '[メッセージを送信]',
@@ -230,6 +265,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
       loadingSlots: '空き状況を取得中...',
       slotsError: '空き状況を取得できませんでした。',
       hoursHint: '月〜金 · 06:00 – 21:00 (30分刻み)',
+      sketchLabel: '[私の仕事] のスケッチ',
+      sketchDownload: 'png保存',
+      sketchRemove: '削除',
     },
   };
 
@@ -448,12 +486,24 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
     const meetingLine = formattedSelectedMeeting
       ? `\n\n[Meeting Requested]: ${formattedSelectedMeeting}${createdBookingUrl ? `\n[Status Page]: ${window.location.origin}${createdBookingUrl}` : ''}`
       : '';
+    const sketchLine = sketchDraft
+      ? '\n[Sketch Attached]: Visitor drew an idea on the [what i do] canvas.'
+      : '';
+
+    const clearSketchDraft = () => {
+      setSketchDraft(null);
+      try {
+        sessionStorage.removeItem(SKETCH_DRAFT_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+    };
 
     try {
       const result = await sendTelegramNotification({
         name: formData.name,
         email: formData.email,
-        message: `${formData.message}${meetingLine}`,
+        message: `${formData.message}${meetingLine}${sketchLine}`,
         subject: formattedSelectedMeeting
           ? `Contact + Meeting (${formattedSelectedMeeting})`
           : 'Contact Form Message',
@@ -471,6 +521,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
           email: '',
           message: '',
         });
+        clearSketchDraft();
         setSelectedDate(null);
         setSelectedTime(null);
         setSlotNotice(null);
@@ -488,6 +539,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
           email: '',
           message: '',
         });
+        clearSketchDraft();
         setSelectedDate(null);
         setSelectedTime(null);
         setSlotNotice(null);
@@ -626,6 +678,45 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
                       >
                         {c.clearMeeting}
                       </button>
+                    </div>
+                  )}
+
+                  {/* Attached Sketch Preview from Feature Cards Card 06 */}
+                  {sketchDraft && (
+                    <div className="flex items-center gap-3.5 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/70">
+                      <img
+                        src={sketchDraft}
+                        alt={c.sketchLabel}
+                        className="w-20 h-20 object-cover rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white shrink-0"
+                      />
+                      <div className="min-w-0 flex-1 space-y-1.5 text-xs font-mono-code lowercase">
+                        <div className="text-zinc-700 dark:text-zinc-200 truncate">
+                          {c.sketchLabel}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3 text-[11px]">
+                          <a
+                            href={sketchDraft}
+                            download="jayss-idea-sketch.png"
+                            className="text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white underline transition-colors"
+                          >
+                            {c.sketchDownload}
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSketchDraft(null);
+                              try {
+                                sessionStorage.removeItem(SKETCH_DRAFT_KEY);
+                              } catch {
+                                // Ignore storage errors
+                              }
+                            }}
+                            className="text-rose-500 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 underline cursor-pointer transition-colors"
+                          >
+                            {c.sketchRemove}
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   )}
 

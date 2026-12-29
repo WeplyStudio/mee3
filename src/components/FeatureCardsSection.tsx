@@ -2,18 +2,202 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Language } from '../types';
 import { ScrollReveal } from './ScrollReveal';
 
+export const SKETCH_DRAFT_KEY = 'jayss_sketch_draft';
+
 interface FeatureCardsSectionProps {
   lang?: Language;
   className?: string;
+  onNavigateToContact?: () => void;
 }
+
+interface CardCopy {
+  label: string;
+  prevAria: string;
+  nextAria: string;
+  rowAria: string;
+  canvasAria: string;
+  c1Title: string;
+  c1Live: string;
+  c1Sub: string;
+  c1Toast: string;
+  c2Title: string;
+  c2Btn: string;
+  c3Title: string;
+  c3Cut1: string;
+  c3Keep1: string;
+  c3Cut2: string;
+  c3Cut3: string;
+  c3Keep2: string;
+  c3Big: string;
+  c3Hand: string;
+  c4Title: string;
+  c5Title: string;
+  c5Rows: Array<[string, string]>;
+  c5Total: string;
+  c5TotalVal: string;
+  c6Title: string;
+  c6Hint: string;
+  c6Clear: string;
+  c6Cta: string;
+}
+
+const FEATURE_COPY: Record<Language, CardCopy> = {
+  en: {
+    label: '[what i do]',
+    prevAria: 'Previous cards',
+    nextAria: 'Next cards',
+    rowAria: 'Feature cards',
+    canvasAria: 'Drawing canvas',
+    c1Title: 'Put your website online, fast and secure.',
+    c1Live: 'Live.',
+    c1Sub: 'my-portfolio · deployed',
+    c1Toast: 'Deploy successful',
+    c2Title: 'I design the interface, then I write the code.',
+    c2Btn: 'my story',
+    c3Title: 'Beauty comes from taking away, not adding.',
+    c3Cut1: 'noise',
+    c3Keep1: 'meaning',
+    c3Cut2: 'clutter',
+    c3Cut3: 'trend',
+    c3Keep2: 'space',
+    c3Big: 'simple',
+    c3Hand: 'haste ruins the beautiful',
+    c4Title: 'Speak once. Be heard in every language.',
+    c5Title: "Here's the receipt.",
+    c5Rows: [
+      ['years of craft', '05+'],
+      ['shipped releases', '30+'],
+      ['active users', '100k+'],
+      ['performance score', '99.9%'],
+      ['needless pixels', '0.00'],
+    ],
+    c5Total: 'total',
+    c5TotalVal: 'worth it',
+    c6Title: 'The rest has not been designed yet.',
+    c6Hint: 'draw it here ↓',
+    c6Clear: '↺ clear',
+    c6Cta: "let's build it →",
+  },
+  id: {
+    label: '[yang saya kerjakan]',
+    prevAria: 'Kartu sebelumnya',
+    nextAria: 'Kartu berikutnya',
+    rowAria: 'Kartu fitur',
+    canvasAria: 'Kanvas gambar',
+    c1Title: 'Online-kan website Anda, cepat dan aman.',
+    c1Live: 'Aktif.',
+    c1Sub: 'portofolio-saya · rilis',
+    c1Toast: 'Deploy berhasil',
+    c2Title: 'Saya desain UI-nya, lalu saya tulis kodenya.',
+    c2Btn: 'cerita saya',
+    c3Title: 'Keindahan lahir dari mengurangi, bukan menambah.',
+    c3Cut1: 'bising',
+    c3Keep1: 'makna',
+    c3Cut2: 'ramai',
+    c3Cut3: 'tren',
+    c3Keep2: 'ruang',
+    c3Big: 'simpel',
+    c3Hand: 'tergesa merusak yang indah',
+    c4Title: 'Bicara sekali. Dipahami di setiap bahasa.',
+    c5Title: 'Ini buktinya.',
+    c5Rows: [
+      ['pengalaman berkarya', '05+'],
+      ['rilis proyek', '30+'],
+      ['pengguna aktif', '100k+'],
+      ['skor performa', '99.9%'],
+      ['piksel tak perlu', '0.00'],
+    ],
+    c5Total: 'total',
+    c5TotalVal: 'sepadan',
+    c6Title: 'Sisanya belum didesain.',
+    c6Hint: 'gambar di sini ↓',
+    c6Clear: '↺ hapus',
+    c6Cta: 'mari bangun →',
+  },
+  de: {
+    label: '[was ich mache]',
+    prevAria: 'Vorherige Karten',
+    nextAria: 'Nächste Karten',
+    rowAria: 'Feature-Karten',
+    canvasAria: 'Zeichenfläche',
+    c1Title: 'Website schnell und sicher online bringen.',
+    c1Live: 'Live.',
+    c1Sub: 'mein-portfolio · online',
+    c1Toast: 'Deploy erfolgreich',
+    c2Title: 'Ich gestalte das UI und schreibe den Code.',
+    c2Btn: 'meine story',
+    c3Title: 'Schönheit entsteht durch Weglassen.',
+    c3Cut1: 'lärm',
+    c3Keep1: 'sinn',
+    c3Cut2: 'ballast',
+    c3Cut3: 'trend',
+    c3Keep2: 'raum',
+    c3Big: 'einfach',
+    c3Hand: 'eile verdirbt das schöne',
+    c4Title: 'Einmal sprechen. Überall verstanden.',
+    c5Title: 'Hier ist der Beleg.',
+    c5Rows: [
+      ['jahre handwerk', '05+'],
+      ['live-releases', '30+'],
+      ['aktive nutzer', '100k+'],
+      ['performance', '99.9%'],
+      ['unnötige pixel', '0.00'],
+    ],
+    c5Total: 'gesamt',
+    c5TotalVal: 'lohnt sich',
+    c6Title: 'Der Rest ist noch nicht entworfen.',
+    c6Hint: 'hier skizzieren ↓',
+    c6Clear: '↺ leeren',
+    c6Cta: 'lass uns bauen →',
+  },
+  ja: {
+    label: '[私の仕事]',
+    prevAria: '前のカード',
+    nextAria: '次のカード',
+    rowAria: '機能カード',
+    canvasAria: '描画キャンバス',
+    c1Title: 'サイトを速く、安全に公開する。',
+    c1Live: '公開中',
+    c1Sub: 'my-portfolio · 公開完了',
+    c1Toast: 'デプロイ完了',
+    c2Title: 'UIを設計し、そのままコードを書く。',
+    c2Btn: 'ストーリー',
+    c3Title: '美しさは足すのではなく、引くことから。',
+    c3Cut1: 'ノイズ',
+    c3Keep1: '意味',
+    c3Cut2: '装飾',
+    c3Cut3: '流行',
+    c3Keep2: '余白',
+    c3Big: 'シンプル',
+    c3Hand: '急ぐと美しさが損なわれる',
+    c4Title: '一度話せば、あらゆる言語で届く。',
+    c5Title: 'これが実績のレシート。',
+    c5Rows: [
+      ['制作歴（年）', '05+'],
+      ['公開リリース', '30+'],
+      ['アクティブ数', '100k+'],
+      ['パフォーマンス', '99.9%'],
+      ['無駄なピクセル', '0.00'],
+    ],
+    c5Total: '合計',
+    c5TotalVal: '価値あり',
+    c6Title: '残りはまだデザインされていない。',
+    c6Hint: 'ここに描いてみる ↓',
+    c6Clear: '↺ クリア',
+    c6Cta: '一緒に作る →',
+  },
+};
 
 export const FeatureCardsSection: React.FC<FeatureCardsSectionProps> = ({
   lang = 'en',
   className = '',
+  onNavigateToContact,
 }) => {
+  const t = FEATURE_COPY[lang] || FEATURE_COPY.en;
   const rowRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cardCanvasRef = useRef<HTMLElement>(null);
+  const hasDrawnRef = useRef<boolean>(false);
   const [outputCounter, setOutputCounter] = useState<string>('1–2 / 6');
   const [prevDisabled, setPrevDisabled] = useState<boolean>(true);
   const [nextDisabled, setNextDisabled] = useState<boolean>(false);
@@ -83,6 +267,7 @@ export const FeatureCardsSection: React.FC<FeatureCardsSectionProps> = ({
       ctx.lineWidth = 4;
       ctx.lineCap = 'round';
       ctx.strokeStyle = '#1273de';
+      hasDrawnRef.current = false;
       card.classList.remove('drawn');
     };
 
@@ -102,6 +287,7 @@ export const FeatureCardsSection: React.FC<FeatureCardsSectionProps> = ({
       canvas.setPointerCapture(e.pointerId);
       lastPos = getPos(e);
       drawLine(lastPos, lastPos);
+      hasDrawnRef.current = true;
       card.classList.add('drawn');
     };
 
@@ -140,38 +326,77 @@ export const FeatureCardsSection: React.FC<FeatureCardsSectionProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+    hasDrawnRef.current = false;
     card.classList.remove('drawn');
+  };
+
+  const exportSketchDataUrl = (): string | null => {
+    const canvas = canvasRef.current;
+    if (!canvas || !hasDrawnRef.current || canvas.width === 0 || canvas.height === 0) return null;
+    try {
+      const out = document.createElement('canvas');
+      out.width = canvas.width;
+      out.height = canvas.height;
+      const octx = out.getContext('2d');
+      if (!octx) return null;
+
+      const dpr = window.devicePixelRatio || 1;
+      octx.fillStyle = '#ffffff';
+      octx.fillRect(0, 0, out.width, out.height);
+
+      octx.fillStyle = '#d6d6d6';
+      const step = 18 * dpr;
+      const radius = Math.max(1, 1.2 * dpr);
+      for (let y = 0; y < out.height; y += step) {
+        for (let x = 0; x < out.width; x += step) {
+          octx.beginPath();
+          octx.arc(x, y, radius, 0, Math.PI * 2);
+          octx.fill();
+        }
+      }
+
+      octx.drawImage(canvas, 0, 0);
+      return out.toDataURL('image/png');
+    } catch {
+      return null;
+    }
+  };
+
+  const handleBuildItClick = () => {
+    try {
+      const sketchDataUrl = exportSketchDataUrl();
+      if (sketchDataUrl) {
+        sessionStorage.setItem(SKETCH_DRAFT_KEY, sketchDataUrl);
+      }
+    } catch {
+      // Ignore storage quota issues gracefully
+    }
+
+    if (onNavigateToContact) {
+      onNavigateToContact();
+    } else {
+      window.location.href = '/contact';
+    }
   };
 
   return (
     <section
       id="features"
-      className={`py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left ${className}`}
+      className={`pt-4 pb-2 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-2 text-left ${className}`}
     >
       <ScrollReveal distance={28}>
         <div className="jc-feature-container">
           {/* Header Row: Label [what i do] + Navigation Buttons */}
-          <div className="flex justify-between items-center mb-5">
-            <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 tracking-wide text-left lowercase">
-              {lang === 'id'
-                ? '[yang saya kerjakan]'
-                : lang === 'de'
-                ? '[was ich mache]'
-                : lang === 'ja'
-                ? '[私の仕事]'
-                : '[what i do]'}
-            </div>
+          <div className="jc-head">
+            <p className="jc-label">{t.label}</p>
 
-            <div className="flex items-center gap-2">
-              <output aria-live="polite" className="text-xs font-mono-code text-zinc-400 dark:text-zinc-500 tabular-nums select-none mr-2">
-                {outputCounter}
-              </output>
+            <div className="jc-nav">
+              <output aria-live="polite">{outputCounter}</output>
               <button
                 type="button"
                 onClick={() => handleScrollDir(-1)}
                 disabled={prevDisabled}
-                aria-label="Previous cards"
-                className="w-8 h-8 rounded-md bg-[#141416] dark:bg-zinc-800 text-white flex items-center justify-center text-sm font-sans cursor-pointer transition-all hover:not-disabled:bg-[#1273de] disabled:opacity-20 disabled:cursor-default"
+                aria-label={t.prevAria}
               >
                 ←
               </button>
@@ -179,8 +404,7 @@ export const FeatureCardsSection: React.FC<FeatureCardsSectionProps> = ({
                 type="button"
                 onClick={() => handleScrollDir(1)}
                 disabled={nextDisabled}
-                aria-label="Next cards"
-                className="w-8 h-8 rounded-md bg-[#141416] dark:bg-zinc-800 text-white flex items-center justify-center text-sm font-sans cursor-pointer transition-all hover:not-disabled:bg-[#1273de] disabled:opacity-20 disabled:cursor-default"
+                aria-label={t.nextAria}
               >
                 →
               </button>
@@ -191,116 +415,109 @@ export const FeatureCardsSection: React.FC<FeatureCardsSectionProps> = ({
           <div
             ref={rowRef}
             tabIndex={0}
-            aria-label="Feature cards"
-            className="jc-row flex gap-4 overflow-x-auto scroll-smooth pb-4 pt-1 focus:outline-hidden"
+            aria-label={t.rowAria}
+            className="jc-row"
           >
             {/* 01 · ZYLO */}
-            <article className="jc-card blue shrink-0 rounded-2xl p-7 relative overflow-hidden select-none">
-              <p className="jc-num font-mono-code text-xs opacity-75">01 · zylo</p>
-              <h3 className="relative z-10 font-medium text-[22px] sm:text-[24px] leading-[1.22] tracking-tight mt-2.5 text-white">
-                Put your website online, fast and secure.
-              </h3>
+            <article className="jc-card blue">
+              <p className="jc-num">01 · zylo</p>
+              <h3>{t.c1Title}</h3>
               <div className="win" aria-hidden="true">
-                <div className="dots flex gap-1.5 mb-6">
+                <div className="dots">
                   <i />
                   <i />
                   <i />
                 </div>
-                <p className="big font-medium">Live.</p>
-                <p className="sub">my-portfolio · deployed</p>
+                <p className="big">{t.c1Live}</p>
+                <p className="sub">{t.c1Sub}</p>
                 <div className="bar">
                   <i />
                 </div>
               </div>
               <div className="toast" aria-hidden="true">
-                <b>✓</b>Deploy successful
+                <b>✓</b>
+                {t.c1Toast}
               </div>
             </article>
 
             {/* 02 · DESIGN + CODE */}
-            <article className="jc-card dark shrink-0 rounded-2xl p-7 relative overflow-hidden select-none">
-              <p className="jc-num font-mono-code text-xs opacity-75 text-zinc-400">02 · design + code</p>
-              <h3 className="relative z-10 font-medium text-[22px] sm:text-[24px] leading-[1.22] tracking-tight mt-2.5 text-white">
-                I design the interface, then I write the code.
-              </h3>
+            <article className="jc-card dark">
+              <p className="jc-num">02 · design + code</p>
+              <h3>{t.c2Title}</h3>
               <div className="frame" aria-hidden="true">
-                <span>● my story</span>
+                <span>● {t.c2Btn}</span>
                 <u />
                 <u />
                 <u />
                 <u />
                 <div className="cursor">jason</div>
               </div>
-              <div className="code font-mono-code" aria-hidden="true">
+              <div className="code" aria-hidden="true">
                 &lt;<em>Button</em>
                 {'\n'}  tone=<s>"blue"</s>
-                {'\n'}  radius={<s>8</s>}
+                {'\n'}  radius={'{'}<s>8</s>{'}'}
                 {'\n'}&gt;
-                {'\n'}  my story
+                {'\n'}  {t.c2Btn}
                 {'\n'}&lt;/<em>Button</em>&gt;
               </div>
             </article>
 
             {/* 03 · AESTHETICS */}
-            <article className="jc-card paper shrink-0 rounded-2xl p-7 relative overflow-hidden select-none">
-              <p className="jc-num font-mono-code text-xs opacity-75 text-zinc-500">03 · aesthetics</p>
-              <h3 className="relative z-10 font-medium text-[22px] sm:text-[24px] leading-[1.22] tracking-tight mt-2.5 text-zinc-900">
-                Beauty comes from taking away, not adding.
-              </h3>
+            <article className="jc-card paper">
+              <p className="jc-num">03 · aesthetics</p>
+              <h3>{t.c3Title}</h3>
               <div aria-hidden="true">
-                <span className="t cut" style={{ '--r': '-18deg', left: '18px', top: '170px' } as any}>
-                  noise
+                <span className="t cut" style={{ '--r': '-18deg', left: '18px', top: '170px' } as React.CSSProperties}>
+                  {t.c3Cut1}
                 </span>
                 <span
                   className="t keep"
-                  style={{ '--r': '8deg', right: '22px', top: '158px', animationDelay: '-1s' } as any}
+                  style={{ '--r': '8deg', right: '22px', top: '158px', animationDelay: '-1s' } as React.CSSProperties}
                 >
-                  meaning
+                  {t.c3Keep1}
                 </span>
                 <span
                   className="t cut"
-                  style={{ '--r': '12deg', left: '-12px', top: '262px', animationDelay: '-2s' } as any}
+                  style={{ '--r': '12deg', left: '-12px', top: '262px', animationDelay: '-2s' } as React.CSSProperties}
                 >
-                  clutter
+                  {t.c3Cut2}
                 </span>
                 <span
                   className="t cut"
-                  style={{ '--r': '-10deg', right: '-10px', top: '250px', animationDelay: '-3s' } as any}
+                  style={{ '--r': '-10deg', right: '-10px', top: '250px', animationDelay: '-3s' } as React.CSSProperties}
                 >
-                  trend
+                  {t.c3Cut3}
                 </span>
                 <span
                   className="t keep"
-                  style={{ '--r': '-6deg', left: '105px', top: '222px', animationDelay: '-4s' } as any}
+                  style={{ '--r': '-6deg', left: '95px', top: '222px', animationDelay: '-4s' } as React.CSSProperties}
                 >
-                  space
+                  {t.c3Keep2}
                 </span>
                 <div className="center">
-                  <p className="big font-medium text-zinc-900">simple</p>
+                  <p className="big">{t.c3Big}</p>
                 </div>
-                <p className="hand">haste ruins the beautiful</p>
+                <p className="hand">{t.c3Hand}</p>
               </div>
             </article>
 
             {/* 04 · WAYNX */}
-            <article className="jc-card cream shrink-0 rounded-2xl p-7 relative overflow-hidden select-none">
-              <p className="jc-num font-mono-code text-xs opacity-75 text-zinc-600">04 · waynx</p>
-              <h3 className="relative z-10 font-medium text-[22px] sm:text-[24px] leading-[1.22] tracking-tight mt-2.5 text-zinc-900">
-                Speak once. Be heard in every language.
-              </h3>
+            <article className="jc-card cream">
+              <p className="jc-num">04 · waynx</p>
+              <h3>{t.c4Title}</h3>
               <div aria-hidden="true">
-                <p className="bubble text-zinc-900" style={{ left: '28px', top: '185px' }}>
+                <p className="bubble" style={{ left: '24px', top: '185px' }}>
                   Selamat pagi!
                 </p>
                 <p
-                  className="bubble bg-zinc-900 text-white"
-                  style={{ right: '28px', top: '262px', animationDelay: '-1.5s' }}
+                  className="bubble is-dark"
+                  style={{ right: '24px', top: '262px', animationDelay: '-1.5s' }}
                 >
                   Good morning!
                 </p>
                 <p
-                  className="bubble text-zinc-900"
-                  style={{ left: '54px', top: '345px', animationDelay: '-3s' }}
+                  className="bubble"
+                  style={{ left: '28px', top: '345px', animationDelay: '-3s' }}
                 >
                   おはようございます
                 </p>
@@ -308,40 +525,24 @@ export const FeatureCardsSection: React.FC<FeatureCardsSectionProps> = ({
             </article>
 
             {/* 05 · IMPACT */}
-            <article className="jc-card dark shrink-0 rounded-2xl p-7 relative overflow-hidden select-none">
-              <p className="jc-num font-mono-code text-xs opacity-75 text-zinc-400">05 · impact</p>
-              <h3 className="relative z-10 font-medium text-[22px] sm:text-[24px] leading-[1.22] tracking-tight mt-2.5 text-white">
-                Here's the receipt.
-              </h3>
+            <article className="jc-card dark">
+              <p className="jc-num">05 · impact</p>
+              <h3>{t.c5Title}</h3>
               <div className="slot" aria-hidden="true" />
               <div className="paperclip">
-                <div className="receipt font-mono-code">
+                <div className="receipt">
                   <p className="mid">*** JAYSS.ID ***</p>
                   <hr />
-                  <p>
-                    <span>years of craft</span>
-                    <span>05+</span>
-                  </p>
-                  <p>
-                    <span>shipped releases</span>
-                    <span>30+</span>
-                  </p>
-                  <p>
-                    <span>active users</span>
-                    <span>100k+</span>
-                  </p>
-                  <p>
-                    <span>performance score</span>
-                    <span>99.9%</span>
-                  </p>
-                  <p>
-                    <span>needless pixels</span>
-                    <span>0.00</span>
-                  </p>
+                  {t.c5Rows.map(([label, value]) => (
+                    <p key={label}>
+                      <span>{label}</span>
+                      <span>{value}</span>
+                    </p>
+                  ))}
                   <hr />
-                  <p className="total font-sans">
-                    <span>total</span>
-                    <span>worth it</span>
+                  <p className="total">
+                    <span>{t.c5Total}</span>
+                    <span>{t.c5TotalVal}</span>
                   </p>
                   <div className="barcode" aria-hidden="true" />
                 </div>
@@ -349,32 +550,20 @@ export const FeatureCardsSection: React.FC<FeatureCardsSectionProps> = ({
             </article>
 
             {/* 06 · YOUR TURN (Interactive Drawing Canvas) */}
-            <article
-              ref={cardCanvasRef}
-              className="jc-card paper shrink-0 rounded-2xl p-7 relative overflow-hidden select-none"
-            >
-              <p className="jc-num font-mono-code text-xs opacity-75 text-zinc-500">06 · your turn</p>
-              <h3 className="relative z-10 font-medium text-[22px] sm:text-[24px] leading-[1.22] tracking-tight mt-2.5 text-zinc-900">
-                The rest has not been designed yet.
-              </h3>
-              <canvas ref={canvasRef} className="draw" aria-label="Drawing canvas" />
+            <article ref={cardCanvasRef} className="jc-card paper">
+              <p className="jc-num">06 · your turn</p>
+              <h3>{t.c6Title}</h3>
+              <canvas ref={canvasRef} className="draw" aria-label={t.canvasAria} />
               <p className="hint" aria-hidden="true">
-                draw it here ↓
+                {t.c6Hint}
               </p>
               <div className="tools">
-                <button
-                  type="button"
-                  onClick={handleClearCanvas}
-                  className="font-sans text-xs sm:text-[13px] px-3.5 py-2.5 rounded-lg border-0 cursor-pointer bg-zinc-200/80 hover:bg-zinc-300 text-zinc-900 transition-colors"
-                >
-                  ↺ clear
+                <button type="button" onClick={handleClearCanvas}>
+                  {t.c6Clear}
                 </button>
-                <a
-                  href="mailto:hello@jayss.id?subject=Let's%20design%20the%20rest"
-                  className="font-sans text-xs sm:text-[13px] px-3.5 py-2.5 rounded-lg border-0 cursor-pointer bg-[#d5303b] hover:bg-[#b0222b] text-white no-underline transition-colors font-medium"
-                >
-                  let's build it →
-                </a>
+                <button type="button" className="is-primary" onClick={handleBuildItClick}>
+                  {t.c6Cta}
+                </button>
               </div>
             </article>
           </div>

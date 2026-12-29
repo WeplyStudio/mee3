@@ -1,0 +1,15 @@
+{
+  "resource": "https://jayss.id",
+  "authorization_servers": [
+    "https://securetoken.google.com/caramel-bonfire-pt3g1"
+  ],
+  "scopes_supported": [
+    "openid",
+    "email",
+    "admin:bookings"
+  ],
+  "bearer_methods_supported": [
+    "header"
+  ],
+  "resource_documentation": "https://jayss.id/auth.md"
+}

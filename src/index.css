@@ -1753,54 +1753,75 @@ strong {
   --jc-paper: #f4f4f0;
   --jc-blue: #1273de;
   --jc-red: #d5303b;
+  --jc-nav-bg: #111111;
+  font-family: Outfit, system-ui, sans-serif;
+  color: var(--jc-ink);
 }
 
 .dark .jc-feature-container {
-  --jc-paper: #1c1c1f;
+  --jc-nav-bg: #27272a;
 }
 
-.jc-card {
-  position: relative;
-  height: 460px;
-  border-radius: 14px;
-  overflow: hidden;
-  padding: 28px;
-  flex: 0 0 calc((100% - 16px) / 2);
-  scroll-snap-align: start;
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+.jc-feature-container *,
+.jc-feature-container *::before,
+.jc-feature-container *::after {
+  box-sizing: border-box;
 }
 
-.jc-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.2);
+.jc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
 }
 
-@media (max-width: 640px) {
-  .jc-card {
-    flex: 0 0 88%;
-  }
+.jc-head .jc-label {
+  margin: 0;
+  color: var(--jc-mute);
+  font-size: 14px;
 }
 
-.jc-card.blue {
-  background: #1273de;
+.jc-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jc-nav output {
+  font-size: 13px;
+  color: var(--jc-mute);
+  margin-right: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.jc-nav button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--jc-nav-bg);
   color: #ffffff;
+  font: 18px Outfit, sans-serif;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, opacity 0.2s;
 }
 
-.jc-card.dark {
-  background: #111111;
-  color: #ffffff;
+.jc-nav button:hover:not(:disabled) {
+  background: var(--jc-blue);
 }
 
-.jc-card.paper {
-  background: #f4f4f0;
-}
-.dark .jc-card.paper {
-  background: #18181b;
+.jc-nav button:disabled {
+  opacity: 0.2;
+  cursor: default;
 }
 
-.jc-card.cream {
-  background: #e8ded1;
-  color: #111111;
+.jc-nav button:focus-visible,
+.jc-row:focus-visible {
+  outline: 2px solid var(--jc-blue);
+  outline-offset: 2px;
 }
 
 .jc-row {
@@ -1811,10 +1832,80 @@ strong {
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+  padding: 10px 0 34px;
 }
 
 .jc-row::-webkit-scrollbar {
   display: none;
+}
+
+.jc-card {
+  position: relative;
+  height: 460px;
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 28px;
+  flex: 0 0 calc((100% - 16px) / 2);
+  scroll-snap-align: start;
+  color: var(--jc-ink);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+}
+
+.jc-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.2);
+}
+
+.jc-card:has(.draw):hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.jc-card h3 {
+  position: relative;
+  z-index: 2;
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-top: 10px;
+}
+
+.jc-num {
+  position: relative;
+  z-index: 2;
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+@media (max-width: 600px) {
+  .jc-card {
+    flex-basis: 88%;
+  }
+}
+
+.jc-card.blue {
+  background: var(--jc-blue);
+  color: #ffffff;
+}
+
+.jc-card.dark {
+  background: var(--jc-ink);
+  color: #ffffff;
+}
+
+.jc-card.paper {
+  background: var(--jc-paper);
+  color: var(--jc-ink);
+}
+
+.jc-card.cream {
+  background: #efe9df;
+  color: var(--jc-ink);
+}
+
+.dark .jc-card.dark {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 /* 01 Zylo */
@@ -1825,7 +1916,7 @@ strong {
   bottom: -12px;
   height: 250px;
   background: #ffffff;
-  color: #111111;
+  color: var(--jc-ink);
   border-radius: 12px;
   padding: 18px;
   box-shadow: 0 20px 40px rgba(0, 30, 80, 0.3);
@@ -1834,7 +1925,7 @@ strong {
 .jc-card .dots {
   display: flex;
   gap: 5px;
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 
 .jc-card .dots i {
@@ -1852,7 +1943,7 @@ strong {
 
 .jc-card .sub {
   font-size: 13px;
-  color: #8b8b8b;
+  color: var(--jc-mute);
   margin-top: 6px;
 }
 
@@ -1867,22 +1958,23 @@ strong {
 .jc-card .bar i {
   display: block;
   height: 100%;
-  background: #1273de;
+  background: var(--jc-blue);
   animation: jcFill 4s infinite;
 }
 
 .jc-card .toast {
   position: absolute;
   right: 28px;
-  top: 140px;
-  background: #111111;
+  top: 192px;
+  z-index: 3;
+  background: var(--jc-ink);
   color: #ffffff;
   font-size: 13px;
   padding: 11px 14px;
   border-radius: 9px;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
   animation: jcPop 4s infinite;
-  z-index: 15;
 }
 
 .jc-card .toast b {
@@ -1894,21 +1986,21 @@ strong {
 .jc-card .frame {
   position: absolute;
   left: 36px;
-  top: 180px;
-  width: 170px;
-  border: 1.5px solid #1273de;
+  top: 200px;
+  width: 190px;
+  border: 1.5px solid var(--jc-blue);
   padding: 14px;
-  z-index: 5;
+  z-index: 2;
 }
 
 .jc-card .frame span {
   display: block;
-  background: #1273de;
+  background: var(--jc-blue);
   color: #ffffff;
   border-radius: 8px;
-  padding: 10px;
+  padding: 12px;
   text-align: center;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .jc-card .frame u {
@@ -1916,7 +2008,7 @@ strong {
   width: 8px;
   height: 8px;
   background: #ffffff;
-  border: 1.5px solid #1273de;
+  border: 1.5px solid var(--jc-blue);
   text-decoration: none;
 }
 
@@ -1929,7 +2021,7 @@ strong {
   position: absolute;
   right: -32px;
   bottom: -26px;
-  background: #d5303b;
+  background: var(--jc-red);
   color: #ffffff;
   font-size: 12px;
   padding: 3px 9px;
@@ -1963,8 +2055,8 @@ strong {
 /* 03 Aesthetics / Craft */
 .jc-card .t {
   position: absolute;
-  font-size: 18px;
-  padding: 8px 20px;
+  font-size: 19px;
+  padding: 9px 22px;
   border-radius: 3px;
   -webkit-mask: radial-gradient(circle 7px at 0 50%, #0000 98%, #000) left/51% 100% no-repeat,
     radial-gradient(circle 7px at 100% 50%, #0000 98%, #000) right/51% 100% no-repeat;
@@ -1975,7 +2067,7 @@ strong {
 }
 
 .jc-card .keep {
-  background: #1273de;
+  background: var(--jc-blue);
   color: #ffffff;
 }
 
@@ -1989,175 +2081,222 @@ strong {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 86px;
+  bottom: 92px;
   text-align: center;
 }
 
 .jc-card .center .big {
-  font-size: 58px;
+  font-size: 64px;
+  color: var(--jc-ink);
 }
 
 .jc-card .hand {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 32px;
+  bottom: 36px;
   text-align: center;
   font-family: 'Caveat', cursive !important;
-  font-size: 22px;
   font-weight: 500;
-  color: #d5303b;
+  font-size: 23px;
+  color: var(--jc-red);
   transform: rotate(-3deg);
 }
 
 /* 04 Waynx */
 .jc-card .bubble {
   position: absolute;
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-size: 17px;
   background: #ffffff;
-  padding: 12px 18px;
-  border-radius: 20px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
-  font-size: 14px;
+  color: var(--jc-ink);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.2);
   white-space: nowrap;
-  animation: jcFloat 6s ease-in-out infinite;
+  animation: jcFloat 5s ease-in-out infinite;
 }
 
-/* 05 Impact Receipt */
+.jc-card .bubble.is-dark {
+  background: #111111;
+  color: #ffffff;
+}
+
+/* 05 Receipt */
 .jc-card .slot {
   position: absolute;
-  left: 28px;
-  right: 28px;
-  top: 136px;
-  height: 6px;
+  left: 24px;
+  right: 24px;
+  top: 138px;
+  height: 10px;
+  border-radius: 9px;
   background: #000000;
-  border-radius: 3px;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
+  z-index: 2;
 }
 
 .jc-card .paperclip {
   position: absolute;
   left: 28px;
   right: 28px;
-  top: 140px;
+  top: 143px;
+  bottom: 0;
   overflow: hidden;
-  padding-bottom: 30px;
 }
 
 .jc-card .receipt {
-  background: #fafafa;
-  color: #222222;
-  border-radius: 4px 4px 0 0;
-  padding: 16px 16px 20px;
-  font: 11px/1.6 ui-monospace, Menlo, monospace;
-  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.35);
-  animation: jcPrint 5s ease-in-out infinite;
-}
-
-.jc-card .receipt hr {
-  border: 0;
-  border-top: 1px dashed #cccccc;
-  margin: 8px 0;
+  background: #fbfbf7;
+  color: var(--jc-ink);
+  padding: 18px 16px 26px;
+  font: 11px/2 ui-monospace, Menlo, monospace;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/14px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/14px 100%;
+  animation: jcPrint 7s steps(28) infinite;
 }
 
 .jc-card .receipt p {
   display: flex;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .jc-card .receipt .mid {
   justify-content: center;
-  letter-spacing: 0.1em;
-  color: #8b8b8b;
+}
+
+.jc-card .receipt hr {
+  border: 0;
+  border-top: 1px dashed #aaaaaa;
+  margin: 6px 0;
 }
 
 .jc-card .receipt .total {
-  font-weight: 600;
-  font-size: 12px;
-  margin-top: 4px;
+  font: 500 20px Outfit, sans-serif;
 }
 
 .jc-card .barcode {
-  height: 28px;
-  margin-top: 10px;
+  height: 26px;
+  margin-top: 6px;
   background: repeating-linear-gradient(
     90deg,
-    #222222 0 2px,
+    #111111 0 2px,
     #0000 2px 4px,
-    #222222 4px 5px,
-    #0000 5px 8px,
-    #222222 8px 11px,
-    #0000 11px 13px
+    #111111 4px 5px,
+    #0000 5px 9px,
+    #111111 9px 12px,
+    #0000 12px 14px
   );
 }
 
-/* 06 Your Turn Canvas */
+/* 06 Canvas */
 .jc-card .draw {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 16px;
+  right: 16px;
+  top: 132px;
+  bottom: 84px;
+  width: calc(100% - 32px);
+  height: calc(100% - 216px);
+  border-radius: 10px;
   cursor: crosshair;
   touch-action: none;
+  background: #ffffff radial-gradient(#d6d6d6 1px, #0000 1.5px) 0 0/18px 18px;
 }
 
 .jc-card .hint {
   position: absolute;
-  left: 28px;
-  bottom: 28px;
-  color: #8b8b8b;
-  font-size: 13px;
+  left: 0;
+  right: 0;
+  top: 250px;
+  text-align: center;
   pointer-events: none;
+  font-family: 'Caveat', cursive !important;
+  font-weight: 500;
+  font-size: 26px;
+  color: var(--jc-red);
+  transform: rotate(-4deg);
   transition: opacity 0.3s;
-}
-
-.jc-card .tools {
-  position: absolute;
-  right: 20px;
-  bottom: 20px;
-  display: flex;
-  gap: 8px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s;
 }
 
 .jc-card.drawn .hint {
   opacity: 0;
 }
 
-.jc-card.drawn .tools {
-  opacity: 1;
-  pointer-events: auto;
+.jc-card .tools {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.jc-card .tools button,
+.jc-card .tools a {
+  font: 14px Outfit, sans-serif;
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 14px;
+  cursor: pointer;
+  text-decoration: none;
+  background: var(--jc-paper);
+  color: var(--jc-ink);
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.jc-card .tools button:hover {
+  background: #e6e6e0;
+}
+
+.jc-card .tools a,
+.jc-card .tools button.is-primary {
+  background: var(--jc-red);
+  color: #ffffff;
+}
+
+.jc-card .tools a:hover,
+.jc-card .tools button.is-primary:hover {
+  background: #b8252f;
 }
 
 /* Keyframe animations */
+@keyframes jcPrint {
+  0% { transform: translateY(-101%); }
+  55%, 92% { transform: none; opacity: 1; }
+  100% { transform: none; opacity: 0; }
+}
+
 @keyframes jcFill {
   0% { width: 0; }
-  35%, 70% { width: 100%; }
-  100% { width: 100%; }
+  55%, 100% { width: 100%; }
 }
 
 @keyframes jcPop {
-  0%, 20% { transform: translateY(8px); opacity: 0; }
-  30%, 80% { transform: translateY(0); opacity: 1; }
-  90%, 100% { transform: translateY(-8px); opacity: 0; }
+  0%, 50% { opacity: 0; transform: translateY(10px); }
+  60%, 92% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
 }
 
 @keyframes jcDrift {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(-24px, 14px); }
+  50% { transform: translate(-14px, -10px); }
 }
 
 @keyframes jcFloat {
-  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
-  50% { transform: translateY(-8px) rotate(var(--r, 0deg)); }
+  50% { translate: 0 -8px; }
 }
 
-@keyframes jcPrint {
-  0% { transform: translateY(-60%); }
-  40%, 80% { transform: translateY(0); }
-  100% { transform: translateY(-60%); }
+@media (prefers-reduced-motion: reduce) {
+  .jc-feature-container * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .jc-card .bar i {
+    width: 100%;
+  }
 }
+
 
 
 

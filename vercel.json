@@ -29,7 +29,18 @@
       "destination": "https://hello-world-sparkling-meadow-630c.matchboxdevelopment.workers.dev/api/wijayapay/:path*"
     },
     {
-      "source": "/((?!api/|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|llms-full\\.txt$|ads\\.txt$|site\\.webmanifest$|assets/|.*\\.(?:js|css|map|png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf|eot|mp3|mp4|json|xml|txt)$).*)",
+      "source": "/((?!api/|\\.well-known/|auth\\.md$|openapi\\.json$|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|llms-full\\.txt$|ads\\.txt$|site\\.webmanifest$|assets/|.*\\.(?:js|css|map|png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf|eot|mp3|mp4|json|xml|txt|md)$).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)text/markdown(.*)"
+        }
+      ],
+      "destination": "/api/markdown?path=/$1"
+    },
+    {
+      "source": "/((?!api/|\\.well-known/|auth\\.md$|openapi\\.json$|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|llms-full\\.txt$|ads\\.txt$|site\\.webmanifest$|assets/|.*\\.(?:js|css|map|png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf|eot|mp3|mp4|json|xml|txt|md)$).*)",
       "destination": "/index.html"
     }
   ],
@@ -47,6 +58,54 @@
       "headers": [
         { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
         { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</.well-known/api-catalog>; rel=\"api-catalog\", </openapi.json>; rel=\"service-desc\"; type=\"application/openapi+json\", </llms.txt>; rel=\"service-doc\"; type=\"text/plain\", </auth.md>; rel=\"describedby\"; type=\"text/markdown\""
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/api-catalog",
+      "headers": [
+        { "key": "Content-Type", "value": "application/linkset+json; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    },
+    {
+      "source": "/auth.md",
+      "headers": [
+        { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },
+        { "key": "Content-Signal", "value": "ai-train=no, search=yes, ai-input=yes" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    },
+    {
+      "source": "/openapi.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/openapi+json; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    },
+    {
+      "source": "/((?!api/|\\.well-known/|assets/|.*\\.(?:js|css|map|png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf|eot|mp3|mp4|json|xml|txt|md)$).*)",
+      "headers": [
+        { "key": "Vary", "value": "Accept" }
       ]
     },
     {

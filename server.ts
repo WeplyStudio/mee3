@@ -10,6 +10,7 @@ import { GoogleGenAI, Type } from '@google/genai';
 import { SITE_URL, injectSeoIntoHtml } from './src/data/seoConfig';
 import { moderateCommentFields } from './src/utils/commentModeration';
 import sendBookingEmailHandler from './api/send-booking-email';
+import { prefersMarkdown, renderMarkdownForPath } from './api/markdown';
 
 const SYSTEM_RUNTIME_GEMINI_KEY = process.env.GEMINI_API_KEY;
 dotenv.config();
@@ -1339,6 +1340,86 @@ async function startServer() {
     await dbInitPromise;
   }
 
+  const DISCOVERY_LINK_HEADER =
+    '</.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/openapi+json", </llms.txt>; rel="service-doc"; type="text/plain", </auth.md>; rel="describedby"; type="text/markdown"';
+
+  const sendPublicDiscoveryFile = (res: Response, relPath: string, contentType: string, extraHeaders?: Record<string, string>) => {
+    const candidates = [
+      path.join(process.cwd(), 'public', relPath),
+      path.join(process.cwd(), 'dist', relPath),
+    ];
+    for (const filePath of candidates) {
+      if (fs.existsSync(filePath)) {
+        res.status(200);
+        res.setHeader('Content-Type', contentType);
+        res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+        if (extraHeaders) {
+          for (const [k, v] of Object.entries(extraHeaders)) {
+            res.setHeader(k, v);
+          }
+        }
+        return res.send(fs.readFileSync(filePath, 'utf-8'));
+      }
+    }
+    return res.status(404).send('Not found');
+  };
+
+  // RFC 9727 API Catalog, Auth.md, OpenAPI 3.1, and OAuth Protected Resource Metadata
+  app.get('/.well-known/api-catalog', (_req: Request, res: Response) => {
+    sendPublicDiscoveryFile(res, '.well-known/api-catalog', 'application/linkset+json; charset=utf-8');
+  });
+  app.get('/.well-known/oauth-protected-resource', (_req: Request, res: Response) => {
+    sendPublicDiscoveryFile(res, '.well-known/oauth-protected-resource', 'application/json; charset=utf-8');
+  });
+  app.get('/auth.md', (_req: Request, res: Response) => {
+    sendPublicDiscoveryFile(res, 'auth.md', 'text/markdown; charset=utf-8', {
+      'Content-Signal': 'ai-train=no, search=yes, ai-input=yes',
+    });
+  });
+  app.get('/openapi.json', (_req: Request, res: Response) => {
+    sendPublicDiscoveryFile(res, 'openapi.json', 'application/openapi+json; charset=utf-8');
+  });
+
+  // Attach RFC 8288 / RFC 9727 Link headers on homepage
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if ((req.method === 'GET' || req.method === 'HEAD') && req.path === '/') {
+      res.setHeader('Link', DISCOVERY_LINK_HEADER);
+    }
+    next();
+  });
+
+  // Markdown for Agents content negotiation (runs before Vite middlewares in dev and static fallback in prod)
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (
+      (req.method !== 'GET' && req.method !== 'HEAD') ||
+      req.path.startsWith('/api/') ||
+      req.path.startsWith('/.well-known/') ||
+      req.path === '/auth.md' ||
+      req.path === '/openapi.json' ||
+      req.path.startsWith('/src/') ||
+      req.path.startsWith('/@') ||
+      req.path.startsWith('/node_modules/') ||
+      (path.extname(req.path) && !req.path.endsWith('.html'))
+    ) {
+      return next();
+    }
+
+    res.vary('Accept');
+    if (prefersMarkdown(req.headers.accept)) {
+      const result = renderMarkdownForPath(req.path);
+      res.status(result.statusCode);
+      res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+      res.setHeader('X-Markdown-Tokens', String(result.tokens));
+      res.setHeader('Content-Signal', 'ai-train=no, search=yes, ai-input=yes');
+      res.setHeader('X-Robots-Tag', result.robotsHeader);
+      res.setHeader('Cache-Control', result.cacheControl);
+      if (req.method === 'HEAD') return res.end();
+      return res.send(result.markdown);
+    }
+
+    return next();
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -1357,6 +1438,7 @@ async function startServer() {
         const { html, statusCode, robotsHeader } = injectSeoIntoHtml(transformed, req.path);
         res.status(statusCode);
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.vary('Accept');
         res.setHeader('X-Robots-Tag', robotsHeader);
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
         res.send(html);
@@ -1403,6 +1485,7 @@ async function startServer() {
 
     app.get('*', (req: Request, res: Response) => {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.vary('Accept');
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       const template = cachedIndexHtml ?? (fs.existsSync(indexPath) ? fs.readFileSync(indexPath, 'utf-8') : '');
       if (template) {

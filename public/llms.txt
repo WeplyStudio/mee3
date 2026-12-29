@@ -1,113 +1,169 @@
-# Jason — Designer & Software Engineer (https://jayss.id)
+# Jason (Steward Jason Liuwindra): Product Designer & Frontend Engineer
 
-> Minimalist editorial portfolio of Steward Jason Liuwindra (Jason), designer and frontend software engineer crafting high-performance, resilient, and human-centered digital products.
+> Portfolio of Steward Jason Liuwindra (Jason), a product designer and frontend software engineer in Indonesia who designs interfaces and writes the code himself. 5+ years of experience, 30+ production releases, software used by 100k+ daily active users. Open for product design, frontend engineering, design system, and advisory work.
 
-## About & Profile
+Jason bridges UI/UX architecture and frontend engineering, with a focus on reducing complexity and building durable, elegant software.
 
-Jason (Steward Jason Liuwindra) is a designer and software engineer with over 5 years of craft experience bridging the gap between meticulous UI/UX architecture and robust frontend engineering. With over 30 shipped production releases and products serving 100k+ active users, Jason focuses on reducing complexity and building durable, elegant software.
+### Key facts
 
-- **Website**: https://jayss.id
+- **Full name**: Steward Jason Liuwindra
+- **Goes by**: Jason
 - **Role**: Product Designer & Lead Frontend Engineer
-- **Experience**: 5+ years of craft
-- **Shipped Products**: 30+ production releases
-- **Active User Impact**: 100k+ users interacting with delivered software daily
-- **Performance Standard**: 99.9% performance score (zero bloat, highly accessible)
-- **Primary Social / Instagram**: https://instagram.com/jasonn.doc
+- **Based in**: Indonesia, works remotely worldwide
+- **Experience**: 5+ years
+- **Shipped work**: 30+ production releases
+- **Reach**: 100k+ daily active users
+- **Core stack**: React, Next.js, TypeScript, Tailwind CSS, Figma
+- **Website**: https://jayss.id
 - **GitHub**: https://github.com/matchboxdevelopment
+- **Instagram**: https://instagram.com/jasonn.doc (@jasonn.doc)
 
----
+### When Jason is a good fit
 
-## Core Principles & Design Philosophy
+- A product that needs both design and frontend implementation from one person
+- Building or cleaning up a design system: tokens, component library, documentation
+- UI/UX audits, user flows, wireframes, and high-fidelity prototypes
+- Fast, accessible web applications built with React or Next.js
+- Brand identity details: typography pairings, micro-interactions, sound and visual feedback
 
-1. **Say less, tell more**: Brevity and intentionality over ornamental noise.
-2. **Simplicity is the hardest work**: Eliminating non-essentials until only meaning remains.
-3. **Every detail is an intention**: Every pixel, transition, and line of code must justify its existence with purpose.
-4. **Consistency builds trust**: Mathematical typography scales and coherent tokenized design systems.
-5. **Haste ruins the beautiful**: Taking the time to craft lasting, reliable experiences.
+### Services
 
----
+- **Product & UI/UX Design**: wireframing, human-centered user flows, Figma design systems, interactive high-fidelity prototyping, UI/UX audits.
+- **Frontend Engineering**: fast client-side applications with React, Next.js, TypeScript, Tailwind CSS, Motion UI, and performance optimization.
+- **Design Systems & Tokenization**: atomic component libraries, design tokens, WCAG AA accessibility compliance, interactive documentation.
+- **Digital Brand Identity & Micro-Interactions**: bespoke typography pairings, fluid 60 FPS micro-animations, tactile sound and visual feedback, brand guidelines.
 
-## Navigation & Pages
+### Design principles
 
-- [Home](https://jayss.id/): Hero editorial layout, selected case studies, interactive sound canvas, principles, philosophy, services, impact stats, and FAQs.
-- [About Me](https://jayss.id/aboutme): Story, personal journey ("i trust my eye, not my hands"), design philosophy, technical competencies, and interactive canvas.
-- [Projects](https://jayss.id/projects): Complete gallery and filterable directory of production works and case studies.
-- [Digital Store](https://jayss.id/store): Curated digital products, templates, and creative engineering resources.
-- [Bio & Links](https://jayss.id/bio): Official links hub and social profiles.
-- [Contact](https://jayss.id/contact): Direct contact form and collaboration channels.
-- [Full LLM Context](https://jayss.id/llms-full.txt): Comprehensive extended documentation and detailed case studies for LLMs.
+1. **Say less, tell more**: brevity and intention over ornamental noise.
+2. **Simplicity is the hardest work**: remove non-essentials until only meaning remains.
+3. **Every detail is an intention**: each pixel, transition, and line of code needs a purpose.
+4. **Consistency builds trust**: mathematical type scales and tokenized design systems.
+5. **Haste ruins the beautiful**: take the time to craft lasting, reliable experiences.
 
----
+### Project overview
 
-## Featured Projects & Case Studies
+| Project | What it is | Jason's role | Year |
+|---|---|---|---|
+| Zylo | Cloud and web hosting platform | Founder & Lead Architect | 2025 |
+| Trufin | Fintech risk intelligence and legal entity verification | Lead Product Designer & Frontend Engineer | 2025 |
+| Krigstudio | Interactive digital invitation and event platform | Creator & Lead Frontend Developer | 2024 |
+| Waynx | Real-time translator with custom glossary | Creator, Product Designer & Full-Stack Engineer | 2026 |
+| Prolab | Project builder and talent recruitment platform | Creator & Full-Stack Engineer | 2026 |
+| Scotchy | Digital menu and QR ordering for F&B | Creator & Full-Stack Engineer | 2026 |
 
-### 1. Zylo — High-Performance Cloud & Web Hosting Platform
-- **URL**: [https://jayss.id/project/zylo](https://jayss.id/project/zylo)
-- **Category**: Cloud Infrastructure & Web Hosting
-- **Role**: Founder & Lead Architect
-- **Year**: 2025
-- **Tech Stack**: React, Next.js, TypeScript, Tailwind CSS, Node.js, Docker, Edge CDN, Figma
-- **Metrics**: 99.99% uptime SLA, < 180ms global TTFB, 10,000+ active websites hosted
-- **Summary**: Full-stack web hosting and deployment platform featuring real-time server telemetry (CPU/RAM/Bandwidth), automated SSL provisioning, 1-click Git deployment webhooks, custom RDAP domain engine, and wildcard DNS routing.
+### Zylo (2025)
 
-### 2. Trufin — Fintech Risk Intelligence & Legal Entity Verification
-- **URL**: [https://jayss.id/project/trufin](https://jayss.id/project/trufin)
-- **Category**: Fintech Security & Institutional Verification
-- **Role**: Lead Product Designer & Frontend Engineer
-- **Year**: 2025
-- **Tech Stack**: React, TypeScript, Tailwind CSS, REST API, Search Indexer, Figma
-- **Metrics**: 100% verified regulatory registry cross-matching, < 0.2s instant search, 50k+ flagged fraudulent entities
-- **Summary**: Public intelligence and verification engine allowing citizens and businesses to verify official financial institution licensing and detect predatory illegal lending clones in real time.
+Full-stack web hosting and deployment platform.
 
-### 3. Krigstudio — Interactive Digital Invitation & Event Platform
-- **URL**: [https://jayss.id/project/krigstudio](https://jayss.id/project/krigstudio)
-- **Category**: Event Web Platform & Digital Invitations
-- **Role**: Creator & Lead Frontend Developer
-- **Year**: 2024
-- **Tech Stack**: React, Next.js, TypeScript, Tailwind CSS, Framer Motion, Web Audio API, Figma
-- **Metrics**: 95% RSVP confirmation rate, 60 FPS smooth mobile animations, 500+ celebrated weddings & events
-- **Summary**: Interactive bespoke event platform featuring dynamic personalized guest covers, real-time RSVP guestbooks, digital gift/bank transfers with dynamic QR codes, spatial background audio, and Google Maps routing.
+- **Problem**: cluttered control panels, hidden renewal fees, slow provisioning, and fragmented domain management
+- **Features**: real-time server telemetry (CPU, RAM, bandwidth), automated SSL provisioning, 1-click Git deployment webhooks, custom RDAP domain engine, wildcard DNS routing
+- **Stack**: React, Next.js, TypeScript, Tailwind CSS, Node.js, Docker, Edge CDN, Figma
+- **Metrics**: 99.9% uptime guarantee, under 180ms global TTFB, 10,000+ active websites hosted
 
-### 4. Waynx — Realtime Translator & Custom Glossary Platform
-- **URL**: [https://jayss.id/project/waynx](https://jayss.id/project/waynx)
-- **Live URL**: [https://waynx.jayss.id](https://waynx.jayss.id)
-- **Category**: Real-Time Translation & Communication Platform
-- **Role**: Creator, Product Designer & Full-Stack Engineer
-- **Year**: 2026
-- **Tech Stack**: React, TypeScript, Tailwind CSS, Web Speech & Audio API, Real-Time Streaming, Figma
-- **Summary**: Real-time speech and text translator platform turning live speech into instant captions and voice playback across languages, featuring a custom glossary engine, automatic language detection, offline phrasebook packs, and per-listener language rooms.
+### Trufin (2025)
 
-### 5. Prolab — Project Builder & Talent Recruitment Platform
-- **URL**: [https://jayss.id/project/prolab](https://jayss.id/project/prolab)
-- **Live URL**: [https://prolab.jayss.id](https://prolab.jayss.id)
-- **Category**: Project Creation & Talent Recruitment
-- **Role**: Creator & Full-Stack Engineer
-- **Year**: 2026
-- **Tech Stack**: React, Next.js, TypeScript, Tailwind CSS, Escrow System, OAuth, Figma
-- **Summary**: Collaborative project creation and talent recruitment platform enabling project owners to structure multi-role scopes, configure hourly bid caps, recruit via open bidding or direct invites, and secure 3-stage milestones via automated escrow alongside the ProJob freelancer portal.
+Public verification engine that lets citizens and businesses check the official licensing of financial institutions and detect predatory illegal lending clones in real time.
 
-### 6. Scotchy — Digital Menu & QR Ordering Platform
-- **URL**: [https://jayss.id/project/scotchy](https://jayss.id/project/scotchy)
-- **Live URL**: [https://scotchy.jayss.id](https://scotchy.jayss.id)
-- **Category**: F&B Digital Menu & QR Ordering
-- **Role**: Creator & Full-Stack Engineer
-- **Year**: 2026
-- **Tech Stack**: React, Next.js, TypeScript, Tailwind CSS, QRIS Webhook, OpenAPI, Figma
-- **Summary**: Digital menu builder and table QR ordering platform for cafes and restaurants featuring a live theme studio, app-free variant selection and QRIS checkout, 1-click barista stock sync, thermal kitchen printing, and OpenAPI POS webhooks.
+- **Problem**: illegal lenders and scams forging official licenses, with no quick authoritative way for the public to check
+- **Features**: license checker, fuzzy search, clear legal vs. illegal indicators, community scam reporting
+- **Stack**: React, TypeScript, Tailwind CSS, REST API, search indexer, Figma
+- **Metrics**: 100% verified regulatory registry cross-matching, search under 0.2s, 50k+ flagged fraudulent entities
 
----
+### Krigstudio (2024)
 
-## Core Services
+Bespoke digital invitation and event platform.
 
-- **Product & UI/UX Design**: Wireframing, human-centered user flows, Figma design systems, interactive high-fidelity prototyping, and UI/UX design audits.
-- **Frontend Engineering**: Blazingly fast client-side applications built with React, Next.js, TypeScript, Tailwind CSS, Motion UI, and performance optimizations.
-- **Design Systems & Tokenization**: Atomic component libraries, design tokens, WCAG AA accessibility compliance, and interactive documentation.
-- **Digital Brand Identity & Micro-Interactions**: Bespoke typography pairings, fluid 60fps micro-animations, tactile sound/visual feedback, and brand guidelines.
+- **Problem**: paper invitations are costly and static; template invitations feel generic
+- **Features**: designed from scratch per event, personalized guest links and covers, WhatsApp sending, QR check-in, real-time RSVP guestbook, digital gifts and bank transfers with dynamic QR codes, spatial background audio, Google Maps routing
+- **Stack**: React, Next.js, TypeScript, Tailwind CSS, Framer Motion, Web Audio API, Figma
+- **Metrics**: 95% RSVP confirmation rate, 60 FPS mobile animations, 500+ weddings and events
 
----
+### Waynx (2026)
 
-## Contact & Inquiries
+Real-time speech and text translator that turns live speech into instant captions and voice playback across languages.
 
-- **Email & Form**: Available on the [Contact Page](https://jayss.id/contact)
-- **Instagram**: [@jasonn.doc](https://instagram.com/jasonn.doc)
-- **Availability**: Open for product design contracts, frontend engineering, design systems, and advisory roles.
+- **Problem**: latency, robotic phrasing, and mistranslated names or domain terms
+- **Features**: custom glossary engine, automatic language detection, offline phrasebook packs, per-listener language rooms
+- **Stack**: React, TypeScript, Tailwind CSS, Web Speech and Audio APIs, real-time streaming, Figma
+
+### Prolab (2026)
+
+Collaborative project creation and talent recruitment platform, alongside the ProJob freelancer portal.
+
+- **Problem**: hard to scope multi-role teams, keep hourly rates predictable, and protect both payment and quality
+- **Features**: multi-role project scopes, hourly bid caps, open bidding or direct invites, 3-stage milestones (30% / 45% / 25%) secured by automated escrow, 48-hour code arbitration, hourly bid caps of Rp20K to Rp500K
+- **Stack**: React, Next.js, TypeScript, Tailwind CSS, escrow system, OAuth, Figma
+
+### Scotchy (2026)
+
+Digital menu builder and table QR ordering platform for cafes and restaurants.
+
+- **Problem**: costly reprinted menus and ordering systems that force app downloads or integrate poorly with printers and POS
+- **Features**: live theme studio, app-free variant selection and QRIS checkout, 1-click barista stock sync, thermal kitchen printing, HMAC-signed OpenAPI POS webhooks, Bluetooth and LAN printing
+- **Stack**: React, Next.js, TypeScript, Tailwind CSS, QRIS webhook, OpenAPI, Figma
+
+### Common questions
+
+**Who is Jason?**
+Steward Jason Liuwindra, a product designer and frontend software engineer in Indonesia.
+
+**Does he design, code, or both?**
+Both. He designs interfaces and writes the code himself.
+
+**Which technologies does he use most?**
+React, Next.js, TypeScript, Tailwind CSS, and Figma.
+
+**Is he available for work?**
+Yes: product design contracts, frontend engineering, design systems, and advisory roles.
+
+**What is the workflow?**
+Discovery of requirements and constraints, then high-fidelity prototyping in Figma, then production TypeScript and React code.
+
+**How does collaboration work?**
+Asynchronously over Slack or Discord, with Figma prototypes for feedback and a staging preview at each milestone.
+
+**Can he take design-only or engineering-only work?**
+Yes.
+
+**How long does a project take?**
+Typically 3 to 6 weeks for a design sprint or frontend MVP, and 2 to 3 months for an enterprise design system or full-stack platform.
+
+**What happens after launch?**
+Architecture documentation, design token guides, clean Git history, and a post-launch warranty period.
+
+**How do I contact him?**
+Use the form at https://jayss.id/contact or message @jasonn.doc on Instagram.
+
+## Main pages
+
+- [Home](https://jayss.id/): selected case studies, principles, services, impact stats, FAQs, interactive sound canvas
+- [About Me](https://jayss.id/aboutme): personal journey ("i trust my eye, not my hands"), design philosophy, technical competencies
+- [Projects](https://jayss.id/projects): filterable gallery of production work and case studies
+- [Contact](https://jayss.id/contact): contact form and collaboration channels
+
+## Case studies
+
+- [Zylo](https://jayss.id/project/zylo): cloud and web hosting platform
+- [Trufin](https://jayss.id/project/trufin): fintech verification engine
+- [Krigstudio](https://jayss.id/project/krigstudio): digital invitations and events
+- [Waynx](https://jayss.id/project/waynx): real-time translator
+- [Prolab](https://jayss.id/project/prolab): project builder and talent recruitment
+- [Scotchy](https://jayss.id/project/scotchy): digital menu and QR ordering
+
+## Live products
+
+- [Zylo site](https://weplystudio.my.id): hosting and web design service
+- [Krigstudio site](https://krigstudio.my.id): custom digital invitations
+- [Trufin site](https://trufin.my.id): independent verification portal
+- [Waynx app](https://waynx.jayss.id): live translator
+- [Prolab app](https://prolab.jayss.id): live recruitment platform
+- [Scotchy app](https://scotchy.jayss.id): live menu and ordering platform
+
+## Optional
+
+- [Full LLM context](https://jayss.id/llms-full.txt): extended documentation and detailed case studies
+- [Digital Store](https://jayss.id/store): digital products, templates, and creative engineering resources
+- [Bio & Links](https://jayss.id/bio): official links and social profiles
+- [GitHub](https://github.com/matchboxdevelopment): code
+- [Instagram](https://instagram.com/jasonn.doc): updates and direct messages
