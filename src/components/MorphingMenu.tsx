@@ -1,14 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
 import { Sun, Moon, Monitor, Award } from 'lucide-react';
 import { Language } from '../types';
 import { uiSfx } from '../utils/audio';
 import { ThemeMode } from '../utils/theme';
-import { prefersReducedMotion } from './MotionSystem';
-
-gsap.registerPlugin(useGSAP);
 
 interface Props {
   isOpen: boolean;
@@ -52,6 +47,19 @@ const containerVariants = {
     transition: {
       type: 'tween' as const,
       duration: 0.2,
+      ease: EXTREME_FAST_TO_SLOW,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: 'tween' as const,
+      duration: 0.42,
       ease: EXTREME_FAST_TO_SLOW,
     },
   },
@@ -174,39 +182,10 @@ export const MorphingMenu: React.FC<Props> = ({
   onOpenSecretBadges,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const navListRef = useRef<HTMLElement>(null);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [isNameToggled, setIsNameToggled] = useState<boolean>(false);
   const [isNameHovered, setIsNameHovered] = useState<boolean>(false);
   const labels = MENU_LOCALE_LABELS[lang] || MENU_LOCALE_LABELS.en;
-
-  // Staggered GSAP timeline for mobile/expanded menu links
-  useGSAP(
-    () => {
-      if (!isOpen || !navListRef.current || prefersReducedMotion()) return;
-      const buttons = navListRef.current.querySelectorAll<HTMLElement>('[data-menu-link]');
-      if (buttons.length === 0) return;
-
-      const tl = gsap.timeline();
-      tl.fromTo(
-        buttons,
-        { opacity: 0, y: 14 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.42,
-          stagger: 0.045,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-        }
-      );
-
-      return () => {
-        tl.kill();
-      };
-    },
-    { dependencies: [isOpen, isStoreActive], scope: navListRef }
-  );
 
   const handleCycleLanguage = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -411,7 +390,6 @@ export const MorphingMenu: React.FC<Props> = ({
 
               {/* Center Navigation Stack with Horizontal Pill Outline Highlight */}
               <nav
-                ref={navListRef}
                 className="my-8 flex flex-col items-start gap-1.5"
                 onMouseLeave={() => setHoveredItem(null)}
               >
@@ -420,7 +398,7 @@ export const MorphingMenu: React.FC<Props> = ({
                   return (
                     <motion.button
                       key={item.id}
-                      data-menu-link="true"
+                      variants={itemVariants}
                       type="button"
                       onClick={item.onClick}
                       onMouseEnter={() => {
@@ -537,16 +515,16 @@ export const MorphingMenu: React.FC<Props> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => uiSfx.playClick()}
-                    className="editorial-link hover:text-white transition-colors"
+                    className="hover:text-white transition-colors"
                   >
                     instagram
                   </a>
                   <a
-                    href="https://github.com/matchboxdevelopment"
+                    href="https://github.com"
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => uiSfx.playClick()}
-                    className="editorial-link hover:text-white transition-colors"
+                    className="hover:text-white transition-colors"
                   >
                     github
                   </a>

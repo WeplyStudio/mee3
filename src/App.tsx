@@ -28,9 +28,7 @@ import { Intro } from './components/Intro';
 import { ImageTooltip, getProjectTooltipText } from './components/ImageTooltip';
 import { AnimatedStatCard } from './components/AnimatedStatCard';
 import { AskTheCloud } from './components/AskTheCloud';
-import { MotionSystem, prefersReducedMotion } from './components/MotionSystem';
-import { MOTION } from './lib/motionTokens';
-import { CustomCursor } from './components/CustomCursor';
+import { GsapGlobalAnimator } from './components/GsapGlobalAnimator';
 import { NusantaraGlobeSection } from './components/NusantaraGlobeSection';
 import { ProjectsHorizontalSection } from './components/ProjectsHorizontalSection';
 import { SkillsVelocityMarquee } from './components/SkillsVelocityMarquee';
@@ -277,55 +275,6 @@ export default function App() {
   const isFlipBusyRef = useRef<boolean>(false);
   const isFlipReturningRef = useRef<boolean>(false);
   const heroVisualRef = useRef<HTMLDivElement | null>(null);
-  const headerRef = useRef<HTMLElement | null>(null);
-
-  // Navbar entrance (slide in from y: -100%) + hide on scroll down / reappear on scroll up
-  useEffect(() => {
-    const headerEl = headerRef.current;
-    if (!headerEl || prefersReducedMotion()) return;
-
-    gsap.fromTo(
-      headerEl,
-      { yPercent: -120, opacity: 0 },
-      { yPercent: 0, opacity: 1, duration: 0.85, ease: 'power4.out', clearProps: 'opacity' }
-    );
-
-    let lastY = window.scrollY || 0;
-    let isHidden = false;
-    let ticking = false;
-
-    const updateNavbar = () => {
-      ticking = false;
-      const currentY = window.scrollY || 0;
-      const delta = currentY - lastY;
-
-      if (isMenuOpen || currentY < 60) {
-        if (isHidden) {
-          isHidden = false;
-          gsap.to(headerEl, { yPercent: 0, duration: 0.35, ease: 'power3.out', overwrite: 'auto' });
-        }
-      } else if (delta > 8 && !isHidden) {
-        isHidden = true;
-        gsap.to(headerEl, { yPercent: -130, duration: 0.4, ease: 'power3.out', overwrite: 'auto' });
-      } else if (delta < -6 && isHidden) {
-        isHidden = false;
-        gsap.to(headerEl, { yPercent: 0, duration: 0.38, ease: 'power3.out', overwrite: 'auto' });
-      }
-      lastY = currentY;
-    };
-
-    const handleScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(updateNavbar);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [isMenuOpen]);
 
   // Firestore persistent site settings and portfolio projects
   const [siteSettings, setSiteSettings] = useState<SiteImageSettings | null>(null);
@@ -991,17 +940,16 @@ export default function App() {
   // Initialize Ultra-Smooth Inertia Scrolling (Lenis) synced tightly to GSAP ScrollTrigger ticker
   useEffect(() => {
     const lenis = new Lenis({
-      duration: MOTION.lenis.duration,
+      duration: 1.25,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: MOTION.lenis.wheelMultiplier,
-      touchMultiplier: MOTION.lenis.touchMultiplier,
+      wheelMultiplier: 1.05,
+      touchMultiplier: 1.15,
       infinite: false,
     });
     lenisRef.current = lenis;
-    window.dispatchEvent(new Event('jayss:lenis-ready'));
 
     // Immediately stop Lenis and pin viewport at top if intro is running on home page
     if (currentPage === 'home' && isIntroActive) {
@@ -1124,20 +1072,14 @@ export default function App() {
     window.addEventListener('resize', handleScroll, { passive: true });
 
     let unsubLenis: (() => void) | undefined;
-    const attachLenis = () => {
-      if (unsubLenis) unsubLenis();
-      if (lenisRef.current) {
-        unsubLenis = lenisRef.current.on('scroll', handleScroll);
-      }
-    };
-    attachLenis();
-    window.addEventListener('jayss:lenis-ready', attachLenis);
+    if (lenisRef.current) {
+      unsubLenis = lenisRef.current.on('scroll', handleScroll);
+    }
 
     updateFooterProgress();
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
-      window.removeEventListener('jayss:lenis-ready', attachLenis);
       if (unsubLenis) unsubLenis();
     };
   }, [currentPage]);
@@ -1292,12 +1234,11 @@ export default function App() {
         isSpinMode ? 'easter-egg-spinning' : ''
       }`}
     >
-      <MotionSystem pageKey={`${currentPage}-${activeProject?.id || ''}-${currentPage === 'notes-detail' ? activeNoteSlug : ''}`} lang={lang} />
-      <CustomCursor />
+      <GsapGlobalAnimator pageKey={`${currentPage}-${activeProject?.id || ''}-${currentPage === 'notes-detail' ? activeNoteSlug : ''}`} lang={lang} />
       {/* ------------------------------------------------------------- */}
       {/* TOP FLOATING / STICKY HEADER (UNIFIED CENTERED PILL) */}
       {/* ------------------------------------------------------------- */}
-      <header ref={headerRef} className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 py-3.5 sm:py-5 flex items-center justify-center pointer-events-none will-change-transform">
+      <header className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 py-3.5 sm:py-5 flex items-center justify-center pointer-events-none">
         <div className="flex justify-center">
           <MorphingMenu
             isOpen={isMenuOpen}
@@ -1391,22 +1332,20 @@ export default function App() {
             {/* Center Column: Geometrically Centered Portrait Photo */}
             <div className="justify-self-center flex justify-center">
               <div className="w-32 h-44 sm:w-36 sm:h-48 rounded-none bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
-                <div data-parallax-media="true" className="w-full h-full will-change-transform">
-                  <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
-                    <ShutterRevealImage
-                      src={siteSettings?.aboutImage || "/profile-2.webp"}
-                      srcSet={undefined}
-                      sizes="(max-width: 640px) 128px, 144px"
-                      width={144}
-                      height={192}
-                      alt="Steward Jason Liuwindra selfie"
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full"
-                      imgClassName="w-full h-full object-cover hover:scale-[1.04] transition-transform duration-700"
-                    />
-                  </ImageTooltip>
-                </div>
+                <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
+                  <ShutterRevealImage
+                    src={siteSettings?.aboutImage || "/profile-2.webp"}
+                    srcSet={undefined}
+                    sizes="(max-width: 640px) 128px, 144px"
+                    width={144}
+                    height={192}
+                    alt="Steward Jason Liuwindra selfie"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full"
+                    imgClassName="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                  />
+                </ImageTooltip>
               </div>
             </div>
 
@@ -1459,13 +1398,9 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="principles" className="pt-2 pb-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto mt-0 mb-12 text-left">
         <ScrollReveal distance={28}>
-          <h2
-            data-split-heading="true"
-            aria-label={t.principlesLabel}
-            className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left"
-          >
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
             {t.principlesLabel}
-          </h2>
+          </div>
           <div className="space-y-3 sm:space-y-4 text-xs sm:text-[13.5px] text-zinc-800 dark:text-zinc-200 font-normal leading-relaxed text-left">
             {currentPrinciples.map((principle, index) => (
               <div key={index}>
@@ -1481,13 +1416,9 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="thought" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
-          <h2
-            data-split-heading="true"
-            aria-label={t.thoughtLabel}
-            className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left"
-          >
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
             {t.thoughtLabel}
-          </h2>
+          </div>
 
           <div className="space-y-8 text-left">
             <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
@@ -1498,10 +1429,7 @@ export default function App() {
               {currentPhilosophy.map((item) => {
                 const isExpanded = expandedThought === item.number;
                 return (
-                  <div
-                    key={item.number}
-                    className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors"
-                  >
+                  <div key={item.number} className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors">
                     <button
                       onClick={() => setExpandedThought(isExpanded ? '' : item.number)}
                       className="flex items-baseline gap-4 w-full text-left group cursor-pointer py-1"
@@ -1565,13 +1493,9 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="services" className="pt-12 pb-6 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto mt-12 mb-0 text-left">
         <ScrollReveal distance={28}>
-          <h2
-            data-split-heading="true"
-            aria-label={t.servicesLabel}
-            className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left"
-          >
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
             {t.servicesLabel}
-          </h2>
+          </div>
 
           <div className="space-y-8 text-left">
             <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
@@ -1582,10 +1506,7 @@ export default function App() {
               {currentServices.map((service) => {
                 const isExpanded = expandedService === service.number;
                 return (
-                  <div
-                    key={service.number}
-                    className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors"
-                  >
+                  <div key={service.number} className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors">
                     <button
                       onClick={() => setExpandedService(isExpanded ? '' : service.number)}
                       className="flex items-baseline justify-between w-full text-left group cursor-pointer py-1"
@@ -1646,7 +1567,6 @@ export default function App() {
 
             <div className="pt-4">
               <button
-                data-magnetic="true"
                 onClick={() => {
                   navigateTo('contact');
                 }}
@@ -1673,13 +1593,9 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="stats" className="pt-4 pb-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto mt-2 mb-12 text-left">
         <ScrollReveal distance={28}>
-          <h2
-            data-split-heading="true"
-            aria-label={t.statsLabel}
-            className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left"
-          >
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
             {t.statsLabel}
-          </h2>
+          </div>
 
           <div className="space-y-8 text-left">
             <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
@@ -1704,21 +1620,16 @@ export default function App() {
       <section id="notes" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
           <div className="flex items-center justify-between gap-4 mb-6">
-            <h2
-              data-split-heading="true"
-              aria-label={lang === 'id' ? '[catatan]' : lang === 'de' ? '[notizen]' : lang === 'ja' ? '[ノート]' : '[notes]'}
-              className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 tracking-wide text-left lowercase"
-            >
+            <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 tracking-wide text-left lowercase">
               {lang === 'id' ? '[catatan]' : lang === 'de' ? '[notizen]' : lang === 'ja' ? '[ノート]' : '[notes]'}
-            </h2>
+            </div>
             <button
               type="button"
-              data-magnetic="true"
               onClick={() => {
                 uiSfx.playClick();
                 navigateTo('notes', '/notes');
               }}
-              className="inline-flex items-center gap-1 text-xs sm:text-[13px] font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white editorial-link transition-colors cursor-pointer lowercase whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-xs sm:text-[13px] font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer lowercase whitespace-nowrap"
             >
               <span>
                 {lang === 'id'
@@ -1762,13 +1673,9 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="faq" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
-          <h2
-            data-split-heading="true"
-            aria-label={t.faqLabel}
-            className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left"
-          >
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
             {t.faqLabel}
-          </h2>
+          </div>
 
           <div className="space-y-8 text-left">
             <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
@@ -1779,10 +1686,7 @@ export default function App() {
               {currentFaq.map((faqItem) => {
                 const isExpanded = expandedFaq === faqItem.number;
                 return (
-                  <div
-                    key={faqItem.number}
-                    className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors"
-                  >
+                  <div key={faqItem.number} className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors">
                     <button
                       onClick={() => {
                         uiSfx.playPop();

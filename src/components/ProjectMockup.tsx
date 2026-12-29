@@ -106,7 +106,7 @@ export const ProjectMockup: React.FC<Props> = ({ type, className = '', variant =
           loading="lazy"
           decoding="async"
           onLoad={() => setLoaded(true)}
-          className="w-full h-full object-contain sm:object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] will-change-transform"
+          className="w-full h-full object-contain sm:object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] will-change-transform"
         />
       </div>
     );

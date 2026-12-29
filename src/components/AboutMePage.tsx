@@ -29,13 +29,6 @@ import { AskTheCloud } from './AskTheCloud';
 import { ShutterRevealImage } from './ShutterRevealImage';
 import { ImageTooltip, getProjectTooltipText } from './ImageTooltip';
 import { SiteImageSettings } from '../lib/firebase';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/all';
-import { useGSAP } from '@gsap/react';
-import { ProjectTitleHover } from './ProjectTitleHover';
-import { prefersReducedMotion } from './MotionSystem';
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface Props {
   lang: Language;
@@ -147,55 +140,10 @@ export const AboutMePage: React.FC<Props> = ({
   const slot3RightRef = useRef<HTMLDivElement>(null);
   const floatingLeftRef = useRef<HTMLDivElement>(null);
   const floatingRightRef = useRef<HTMLDivElement>(null);
-  const journeySectionRef = useRef<HTMLDivElement>(null);
-  const journeyLineRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
-
-  // GSAP vertical journey timeline: line draws via scaleY (0 -> 1) scrubbed to scroll, milestones fade in
-  useGSAP(
-    () => {
-      const section = journeySectionRef.current;
-      const line = journeyLineRef.current;
-      if (!section || !line || prefersReducedMotion()) return;
-
-      gsap.fromTo(
-        line,
-        { scaleY: 0, transformOrigin: 'top center' },
-        {
-          scaleY: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 72%',
-            end: 'bottom 68%',
-            scrub: 0.5,
-          },
-        }
-      );
-
-      const milestones = gsap.utils.toArray<HTMLElement>(
-        section.querySelectorAll('[data-journey-milestone]')
-      );
-      milestones.forEach((item) => {
-        gsap.from(item, {
-          y: 22,
-          opacity: 0,
-          duration: 0.75,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: item,
-            start: 'top 80%',
-            once: true,
-          },
-        });
-      });
-    },
-    { dependencies: [lang], scope: journeySectionRef, revertOnUpdate: true }
-  );
 
   useEffect(() => {
     let rafId: number;
@@ -652,11 +600,7 @@ export const AboutMePage: React.FC<Props> = ({
               <div className="col-span-2 md:col-span-4 space-y-6 flex flex-col justify-start md:pt-16">
                 <ScrollReveal distance={24}>
                   <div className="space-y-4 pt-1">
-                    <h1
-                      data-split-hero="true"
-                      aria-label={`i ${t.trust} my eye, not my hands.`}
-                      className="text-3xl sm:text-4xl font-normal tracking-tight text-[#111111] dark:text-white leading-tight"
-                    >
+                    <h1 className="text-3xl sm:text-4xl font-normal tracking-tight text-[#111111] dark:text-white leading-tight">
                       i <span className="font-serif italic text-zinc-400 dark:text-zinc-500 font-light">{t.trust}</span> my eye, not my hands.
                     </h1>
                     <p className="text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-mono-code leading-relaxed">
@@ -771,149 +715,15 @@ export const AboutMePage: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* SECTION 4.5: [journey] SCROLL-SCRUBBED VERTICAL TIMELINE */}
-        <div ref={journeySectionRef} className="py-4 sm:py-6">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16 max-w-4xl mx-auto items-start">
-            <div className="md:col-span-4 space-y-2 text-left">
-              <h2
-                data-split-heading="true"
-                aria-label="[journey]"
-                className="font-mono-code text-xs sm:text-[13px] font-normal text-zinc-400 dark:text-zinc-500 lowercase tracking-wider"
-              >
-                {lang === 'id' ? '[perjalanan]' : lang === 'de' ? '[werdegang]' : lang === 'ja' ? '[歩み]' : '[journey]'}
-              </h2>
-            </div>
-
-            <div className="md:col-span-8 relative pl-7 sm:pl-9">
-              {/* Background track line */}
-              <div
-                aria-hidden="true"
-                className="absolute left-2 top-2 bottom-2 w-px bg-zinc-200 dark:bg-zinc-800"
-              />
-              {/* Animated GSAP scrubbed line */}
-              <div
-                ref={journeyLineRef}
-                aria-hidden="true"
-                className="absolute left-2 top-2 bottom-2 w-px bg-zinc-900 dark:bg-zinc-100 origin-top will-change-transform"
-              />
-
-              <ol className="space-y-10">
-                {[
-                  {
-                    year: '2020',
-                    title:
-                      lang === 'id'
-                        ? 'baris kode pertama'
-                        : lang === 'de'
-                        ? 'erste zeilen code'
-                        : lang === 'ja'
-                        ? '最初のコード'
-                        : 'first lines of code',
-                    desc:
-                      lang === 'id'
-                        ? 'mulai mengulik html, css, dan eksperimen web sederhana di akhir sekolah dasar.'
-                        : lang === 'de'
-                        ? 'erste experimente mit html, css und einfachen weblayouts.'
-                        : lang === 'ja'
-                        ? '小学6年生の頃にhtmlやcssを触り始め、Web制作の面白さに気づく。'
-                        : 'started tinkering with html, css, and small web experiments in late elementary school.',
-                  },
-                  {
-                    year: '2022',
-                    title:
-                      lang === 'id'
-                        ? 'membangun zylo & jatuh cinta pada desain'
-                        : lang === 'de'
-                        ? 'zylo gestartet & liebe zum design'
-                        : lang === 'ja'
-                        ? 'zyloの開発とデザインへの目覚め'
-                        : 'shipped zylo & fell for design',
-                    desc:
-                      lang === 'id'
-                        ? 'meluncurkan platform hosting zylo bersama partner infrastruktur — menemukan ketertarikan kuat pada tipografi dan detail ui.'
-                        : lang === 'de'
-                        ? 'aufbau der hosting-plattform zylo mit fokus auf typografie und ruhige benutzeroberflächen.'
-                        : lang === 'ja'
-                        ? 'ホスティング基盤zyloを立ち上げる中で、タイポグラフィとUI設計に没頭。'
-                        : 'built the zylo hosting platform alongside infrastructure partners and discovered a deep pull toward typography and interface craft.',
-                  },
-                  {
-                    year: '2024',
-                    title:
-                      lang === 'id'
-                        ? 'sistem desain & produk produksi'
-                        : lang === 'de'
-                        ? 'designsysteme & produktionssoftware'
-                        : lang === 'ja'
-                        ? 'デザインシステムと本番プロダクト'
-                        : 'design systems & production craft',
-                    desc:
-                      lang === 'id'
-                        ? 'merilis 30+ proyek produksi termasuk trufin, krigstudio, waynx, prolab, dan scotchy dengan arsitektur react & typescript.'
-                        : lang === 'de'
-                        ? 'über 30 produktive releases mit react, typescript und wiederverwendbaren komponenten.'
-                        : lang === 'ja'
-                        ? 'trufin、krigstudio、waynx、prolab、scotchyなど30以上のプロダクトを公開。'
-                        : 'shipped 30+ production releases across trufin, krigstudio, waynx, prolab, and scotchy with clean react & typescript systems.',
-                  },
-                  {
-                    year: 'now',
-                    title:
-                      lang === 'id'
-                        ? 'merancang & menulis kode sebagai satu keutuhan'
-                        : lang === 'de'
-                        ? 'design und code aus einer hand'
-                        : lang === 'ja'
-                        ? 'デザインと実装をひとつに'
-                        : 'designing & engineering as one craft',
-                    desc:
-                      lang === 'id'
-                        ? 'membangun pengalaman web editorial yang cepat, tenang, dan berkarakter untuk tim dan produk global.'
-                        : lang === 'de'
-                        ? 'schnelle, präzise und ruhige weberlebnisse für teams weltweit.'
-                        : lang === 'ja'
-                        ? '世界中のプロダクト向けに、速くて静かで意図のあるWeb体験を制作。'
-                        : 'crafting fast, calm, and intentional web experiences used by 100k+ daily active users.',
-                  },
-                ].map((step) => (
-                  <li
-                    key={step.year}
-                    data-journey-milestone="true"
-                    className="relative space-y-1.5 text-left"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="absolute -left-[25px] sm:-left-[33px] top-1.5 w-2 h-2 rounded-full bg-zinc-900 dark:bg-zinc-100 ring-4 ring-white dark:ring-[#09090b]"
-                    />
-                    <div className="font-mono-code text-[11px] text-zinc-400 dark:text-zinc-500 tabular-nums lowercase">
-                      [{step.year}]
-                    </div>
-                    <h3 className="text-sm sm:text-[15px] font-medium text-zinc-900 dark:text-zinc-100 lowercase">
-                      {step.title}
-                    </h3>
-                    <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-md lowercase">
-                      {step.desc}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </div>
-
         {/* SECTION 5: [selected works] SUMMARY */}
         <ScrollReveal distance={28}>
           <div className="py-4 sm:py-6">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16 max-w-4xl mx-auto items-start">
               {/* Left Column: [selected works] label & subtitle */}
               <div className="md:col-span-4 space-y-3 text-left">
-                <h2
-                  data-split-heading="true"
-                  aria-label={t.selectedWorksTitle}
-                  className="font-mono-code text-xs sm:text-[13px] font-normal text-zinc-400 dark:text-zinc-500 lowercase tracking-wider"
-                >
+                <div className="font-mono-code text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 lowercase tracking-wider">
                   {t.selectedWorksTitle}
-                </h2>
+                </div>
                 <p className="text-xs sm:text-[13.5px] text-zinc-800 dark:text-zinc-200 font-sans leading-relaxed lowercase">
                   {t.selectedWorksSub}
                 </p>
@@ -932,8 +742,8 @@ export const AboutMePage: React.FC<Props> = ({
                     >
                       <span className="font-mono-code text-xs text-zinc-400 dark:text-zinc-500 shrink-0 w-5 pt-0.5">0{idx + 1}</span>
                       <div className="space-y-0.5">
-                        <h3 className="text-xs sm:text-[14px] font-bold text-zinc-900 dark:text-zinc-100 editorial-link lowercase leading-snug">
-                          <ProjectTitleHover text={proj.title} />
+                        <h3 className="text-xs sm:text-[14px] font-bold text-zinc-900 dark:text-zinc-100 group-hover:underline lowercase leading-snug">
+                          {proj.title}
                         </h3>
                         <p className="text-[11px] text-zinc-400 dark:text-zinc-500 font-sans lowercase">
                           {proj.type}
@@ -946,7 +756,6 @@ export const AboutMePage: React.FC<Props> = ({
                 <div className="pt-2 flex justify-start">
                   <button
                     type="button"
-                    data-magnetic="true"
                     onClick={onSeeAllProjects}
                     className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[6px] bg-zinc-200/70 dark:bg-zinc-800/80 hover:bg-zinc-300/80 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 font-sans text-xs font-medium cursor-pointer transition-colors lowercase"
                   >
@@ -1305,10 +1114,7 @@ export const AboutMePage: React.FC<Props> = ({
               <div className="md:col-span-8">
                 <div className="space-y-3.5 text-xs sm:text-[13.5px] text-zinc-800 dark:text-zinc-200 font-normal text-left">
                   {t.nowItems.map((item, index) => (
-                    <div
-                      key={index}
-                      className="hover:text-black dark:hover:text-white transition-colors py-0.5"
-                    >
+                    <div key={index} className="hover:text-black dark:hover:text-white transition-colors py-0.5">
                       {item}
                     </div>
                   ))}

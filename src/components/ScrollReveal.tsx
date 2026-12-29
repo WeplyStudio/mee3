@@ -11,9 +11,9 @@ const ScrollRevealSectionContext = createContext<boolean>(false);
 
 /**
  * ScrollReveal
- * Keeps child elements immediately visible at full layout opacity so section-specific
- * GSAP ScrollTrigger choreography in MotionSystem and section components runs cleanly
- * without conflicting fade/clip animations.
+ * Keeps all child elements immediately visible at full layout opacity so the global
+ * 4/5-viewport optical blur-to-sharp animation in GsapGlobalAnimator applies seamlessly
+ * to every text, button, image, card, and icon without conflicting fade/clip animations.
  */
 export const ScrollReveal: React.FC<Props> = ({
   children,

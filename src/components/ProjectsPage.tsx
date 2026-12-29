@@ -6,7 +6,6 @@ import { InteractiveBrandName } from './InteractiveBrandName';
 import { ImageTooltip, getProjectTooltipText } from './ImageTooltip';
 import { AskTheCloud } from './AskTheCloud';
 import { CursorTrailCtaSection } from './CursorTrailCtaSection';
-import { ProjectTitleHover } from './ProjectTitleHover';
 import { Language, Project } from '../types';
 
 interface ProjectsPageProps {
@@ -76,13 +75,9 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 sm:pb-16 items-start">
           {/* Left Column Label */}
           <div className="md:col-span-3">
-            <h1
-              data-split-heading="true"
-              aria-label={`[${t.works}]`}
-              className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 lowercase"
-            >
+            <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
               [{t.works}]
-            </h1>
+            </div>
           </div>
 
           {/* Right Column Intro Text */}
@@ -155,7 +150,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                     <div
                       className="text-xs sm:text-[13px] font-bold text-zinc-950 dark:text-zinc-100 group-hover:text-blue-700 dark:group-hover:text-sky-400 transition-colors lowercase leading-tight"
                     >
-                      <ProjectTitleHover text={project.title} className="editorial-link" />
+                      {project.title}
                     </div>
                     <div className="flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500 font-mono-code lowercase">
                       <span>{project.client}</span>

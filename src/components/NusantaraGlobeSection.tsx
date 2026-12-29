@@ -1,11 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
 import { Language } from '../types';
-import { prefersReducedMotion } from './MotionSystem';
-
-gsap.registerPlugin(useGSAP);
 
 interface NusantaraGlobeSectionProps {
   lang?: Language;
@@ -991,29 +986,6 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
       shaderMatRef.current.uniforms.uIsDark.value = isDark ? 1.0 : 0.0;
     }
   }, [isDark]);
-
-  // Smooth GSAP canvas fade-in timeline on mount
-  useGSAP(
-    () => {
-      const canvas = canvasRef.current;
-      if (!canvas || prefersReducedMotion()) return;
-      const tl = gsap.timeline();
-      tl.fromTo(
-        canvas,
-        { opacity: 0 },
-        {
-          opacity: 1,
-          duration: 1.0,
-          ease: 'power3.out',
-          clearProps: 'opacity',
-        }
-      );
-      return () => {
-        tl.kill();
-      };
-    },
-    { scope: sectionRef }
-  );
 
   return (
     <section

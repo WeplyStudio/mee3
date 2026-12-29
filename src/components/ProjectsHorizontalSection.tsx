@@ -1,15 +1,12 @@
-import React, { useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/all';
-import { useGSAP } from '@gsap/react';
 import { ArrowUpRight } from 'lucide-react';
 import { Language, Project } from '../types';
 import { ProjectMockup } from './ProjectMockup';
 import { ImageTooltip, getProjectTooltipText } from './ImageTooltip';
-import { ProjectTitleHover } from './ProjectTitleHover';
-import { prefersReducedMotion } from './MotionSystem';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger);
 
 interface ProjectsHorizontalSectionProps {
   projects: Project[];
@@ -29,16 +26,19 @@ export const ProjectsHorizontalSection: React.FC<ProjectsHorizontalSectionProps>
   const trackWrapperRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
-  useGSAP(
-    () => {
-      const pinEl = pinRef.current;
-      const track = trackRef.current;
-      const wrapper = trackWrapperRef.current;
-      if (!pinEl || !track || !wrapper || projects.length === 0) return;
+  useLayoutEffect(() => {
+    const pinEl = pinRef.current;
+    const track = trackRef.current;
+    const wrapper = trackWrapperRef.current;
+    if (!pinEl || !track || !wrapper || projects.length === 0) return;
 
-      if (prefersReducedMotion()) return;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-      const mm = gsap.matchMedia();
+    if (prefersReducedMotion) return;
+
+    const mm = gsap.matchMedia();
 
     // DESKTOP (>= 1024px): Pinned horizontal scroll + inner parallax + clip-path reveal + scale 1.3 -> 1
     // IMPORTANT: Pin inner `pinEl` (never the React-owned outer <section>) and revert in useLayoutEffect
@@ -201,12 +201,10 @@ export const ProjectsHorizontalSection: React.FC<ProjectsHorizontalSectionProps>
       });
     });
 
-      return () => {
-        mm.revert();
-      };
-    },
-    { dependencies: [projects], scope: sectionRef, revertOnUpdate: true }
-  );
+    return () => {
+      mm.revert();
+    };
+  }, [projects]);
 
   return (
     <section
@@ -219,13 +217,9 @@ export const ProjectsHorizontalSection: React.FC<ProjectsHorizontalSectionProps>
         className="relative pt-12 pb-6 lg:py-0 lg:min-h-screen lg:flex lg:flex-col lg:justify-center overflow-hidden bg-white dark:bg-[#09090b] transition-colors duration-200"
       >
       <div className="flex items-end justify-between gap-4 px-6 sm:px-12 max-w-7xl w-full mx-auto mb-8 sm:mb-10">
-        <h2
-          data-split-heading="true"
-          aria-label={label}
-          className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 text-left lowercase tracking-wider"
-        >
+        <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 text-left lowercase tracking-wider">
           {label}
-        </h2>
+        </div>
         <div className="hidden lg:block text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase tracking-wider">
           {lang === 'id'
             ? '[gulir untuk jelajah →]'
@@ -270,11 +264,11 @@ export const ProjectsHorizontalSection: React.FC<ProjectsHorizontalSectionProps>
 
               <div className="pt-4 pb-2 flex items-start justify-between gap-4 border-b border-zinc-200/80 dark:border-zinc-800/80">
                 <div className="space-y-0.5 min-w-0">
-                  <div className="text-xs sm:text-[14px] font-medium text-zinc-900 dark:text-zinc-100 editorial-link lowercase flex items-center gap-2">
+                  <div className="text-xs sm:text-[14px] font-medium text-zinc-900 dark:text-zinc-100 group-hover:underline lowercase flex items-center gap-2">
                     <span className="text-[10px] font-mono-code text-zinc-400 dark:text-zinc-500 tabular-nums">
                       0{idx + 1}
                     </span>
-                    <ProjectTitleHover text={project.title} className="truncate" />
+                    <span className="truncate">{project.title}</span>
                   </div>
                   <div className="text-[11px] text-zinc-400 dark:text-zinc-500 font-normal lowercase">
                     {project.client}
