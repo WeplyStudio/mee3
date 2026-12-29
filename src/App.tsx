@@ -1444,6 +1444,7 @@ export default function App() {
         projects={currentProjects}
         lang={lang}
         label={t.selectedWorksLabel || '[selected works]'}
+        isDark={isDark}
         onSelectProject={(project) => {
           navigateTo('project-detail', undefined, { project });
         }}
