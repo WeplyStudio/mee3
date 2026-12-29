@@ -2295,11 +2295,6 @@ strong {
   .jc-card .bar i {
     width: 100%;
   }
-  [data-aos] {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
   .editorial-link::after {
     transition: none !important;
   }

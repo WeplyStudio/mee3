@@ -29,6 +29,7 @@ import { ImageTooltip, getProjectTooltipText } from './components/ImageTooltip';
 import { AnimatedStatCard } from './components/AnimatedStatCard';
 import { AskTheCloud } from './components/AskTheCloud';
 import { MotionSystem, prefersReducedMotion } from './components/MotionSystem';
+import { MOTION } from './lib/motionTokens';
 import { CustomCursor } from './components/CustomCursor';
 import { NusantaraGlobeSection } from './components/NusantaraGlobeSection';
 import { ProjectsHorizontalSection } from './components/ProjectsHorizontalSection';
@@ -990,16 +991,17 @@ export default function App() {
   // Initialize Ultra-Smooth Inertia Scrolling (Lenis) synced tightly to GSAP ScrollTrigger ticker
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.25,
+      duration: MOTION.lenis.duration,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 1.05,
-      touchMultiplier: 1.15,
+      wheelMultiplier: MOTION.lenis.wheelMultiplier,
+      touchMultiplier: MOTION.lenis.touchMultiplier,
       infinite: false,
     });
     lenisRef.current = lenis;
+    window.dispatchEvent(new Event('jayss:lenis-ready'));
 
     // Immediately stop Lenis and pin viewport at top if intro is running on home page
     if (currentPage === 'home' && isIntroActive) {
@@ -1122,14 +1124,20 @@ export default function App() {
     window.addEventListener('resize', handleScroll, { passive: true });
 
     let unsubLenis: (() => void) | undefined;
-    if (lenisRef.current) {
-      unsubLenis = lenisRef.current.on('scroll', handleScroll);
-    }
+    const attachLenis = () => {
+      if (unsubLenis) unsubLenis();
+      if (lenisRef.current) {
+        unsubLenis = lenisRef.current.on('scroll', handleScroll);
+      }
+    };
+    attachLenis();
+    window.addEventListener('jayss:lenis-ready', attachLenis);
 
     updateFooterProgress();
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
+      window.removeEventListener('jayss:lenis-ready', attachLenis);
       if (unsubLenis) unsubLenis();
     };
   }, [currentPage]);
@@ -1405,7 +1413,6 @@ export default function App() {
             {/* Right Column: Statement */}
             <div className="justify-self-center md:justify-self-end text-center md:text-left">
               <p
-                data-aos="fade-up"
                 data-explanatory="true"
                 className="text-[11px] sm:text-xs text-zinc-600 dark:text-zinc-400 leading-[1.55] font-normal max-w-[240px]"
               >
@@ -1461,7 +1468,7 @@ export default function App() {
           </h2>
           <div className="space-y-3 sm:space-y-4 text-xs sm:text-[13.5px] text-zinc-800 dark:text-zinc-200 font-normal leading-relaxed text-left">
             {currentPrinciples.map((principle, index) => (
-              <div key={index} data-aos="fade-up" data-aos-delay={Math.min(index * 80, 400)}>
+              <div key={index}>
                 <EncryptedPrinciple text={principle} lang={lang} />
               </div>
             ))}
@@ -1483,18 +1490,16 @@ export default function App() {
           </h2>
 
           <div className="space-y-8 text-left">
-            <p data-aos="fade-up" className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
+            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {t.thoughtIntro}
             </p>
 
             <div className="space-y-4 pt-4 text-left">
-              {currentPhilosophy.map((item, idx) => {
+              {currentPhilosophy.map((item) => {
                 const isExpanded = expandedThought === item.number;
                 return (
                   <div
                     key={item.number}
-                    data-aos="fade-up"
-                    data-aos-delay={Math.min(idx * 80, 400)}
                     className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors"
                   >
                     <button
@@ -1569,18 +1574,16 @@ export default function App() {
           </h2>
 
           <div className="space-y-8 text-left">
-            <p data-aos="fade-up" className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
+            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {t.servicesIntro}
             </p>
 
             <div className="space-y-4 pt-4">
-              {currentServices.map((service, idx) => {
+              {currentServices.map((service) => {
                 const isExpanded = expandedService === service.number;
                 return (
                   <div
                     key={service.number}
-                    data-aos="fade-up"
-                    data-aos-delay={Math.min(idx * 80, 400)}
                     className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors"
                   >
                     <button
@@ -1679,18 +1682,14 @@ export default function App() {
           </h2>
 
           <div className="space-y-8 text-left">
-            <p data-aos="fade-up" className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
+            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {t.statsIntro}
             </p>
 
             {/* Stats Metric Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-left">
               {currentStats.map((stat, idx) => (
-                <div
-                  key={stat.number + stat.label}
-                  data-aos="fade-up"
-                  data-aos-delay={Math.min(idx * 80, 400)}
-                >
+                <div key={stat.number + stat.label}>
                   <AnimatedStatCard stat={stat} idx={idx} />
                 </div>
               ))}
@@ -1735,7 +1734,7 @@ export default function App() {
           </div>
 
           <div className="space-y-7 text-left">
-            <p data-aos="fade-up" className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
+            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {lang === 'id'
                 ? 'catatan singkat tentang rasa desain, friksi yang disengaja, dan keputusan craft di balik setiap karya.'
                 : lang === 'de'
@@ -1772,18 +1771,16 @@ export default function App() {
           </h2>
 
           <div className="space-y-8 text-left">
-            <p data-aos="fade-up" className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
+            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {t.faqIntro}
             </p>
 
             <div className="space-y-4 pt-4 text-left">
-              {currentFaq.map((faqItem, idx) => {
+              {currentFaq.map((faqItem) => {
                 const isExpanded = expandedFaq === faqItem.number;
                 return (
                   <div
                     key={faqItem.number}
-                    data-aos="fade-up"
-                    data-aos-delay={Math.min(idx * 80, 400)}
                     className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors"
                   >
                     <button

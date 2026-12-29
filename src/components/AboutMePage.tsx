@@ -659,11 +659,7 @@ export const AboutMePage: React.FC<Props> = ({
                     >
                       i <span className="font-serif italic text-zinc-400 dark:text-zinc-500 font-light">{t.trust}</span> my eye, not my hands.
                     </h1>
-                    <p
-                      data-aos="fade-up"
-                      data-aos-delay="160"
-                      className="text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-mono-code leading-relaxed"
-                    >
+                    <p className="text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-mono-code leading-relaxed">
                       {t.catchWhatMostSkip}
                     </p>
                   </div>
@@ -918,7 +914,7 @@ export const AboutMePage: React.FC<Props> = ({
                 >
                   {t.selectedWorksTitle}
                 </h2>
-                <p data-aos="fade-up" className="text-xs sm:text-[13.5px] text-zinc-800 dark:text-zinc-200 font-sans leading-relaxed lowercase">
+                <p className="text-xs sm:text-[13.5px] text-zinc-800 dark:text-zinc-200 font-sans leading-relaxed lowercase">
                   {t.selectedWorksSub}
                 </p>
               </div>
@@ -929,8 +925,6 @@ export const AboutMePage: React.FC<Props> = ({
                   {projects.slice(0, 3).map((proj, idx) => (
                     <div
                       key={proj.id}
-                      data-aos="fade-up"
-                      data-aos-delay={Math.min(idx * 80, 400)}
                       onClick={() => {
                         if (onSelectProject) onSelectProject(proj);
                       }}
@@ -1313,8 +1307,6 @@ export const AboutMePage: React.FC<Props> = ({
                   {t.nowItems.map((item, index) => (
                     <div
                       key={index}
-                      data-aos="fade-up"
-                      data-aos-delay={Math.min(index * 80, 400)}
                       className="hover:text-black dark:hover:text-white transition-colors py-0.5"
                     >
                       {item}

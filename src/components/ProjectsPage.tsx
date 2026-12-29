@@ -87,7 +87,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
 
           {/* Right Column Intro Text */}
           <div className="md:col-span-9">
-            <p data-aos="fade-up" className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl lowercase">
+            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl lowercase">
               {lang === 'id'
                 ? 'koleksi kurasi proyek unggulan yang saya bangun — zylo (perusahaan website hosting & platform cloud), trufin (web verifikasi keaslian instansi keuangan & pinjol), krigstudio (platform web pembuat undangan digital), waynx (platform realtime translator dengan fitur glosarium khusus), prolab (platform buat proyek & rekrut talenta pengembangan), dan scotchy (platform pembuat menu digital & pemesanan qr untuk kafe serta restoran). fokus saya adalah arsitektur kode yang bersih dan antarmuka yang bermakna.'
                 : lang === 'de'
@@ -128,11 +128,9 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {filteredProjects.map((project, idx) => (
+              {filteredProjects.map((project) => (
                 <div
                   key={project.id}
-                  data-aos="fade-up"
-                  data-aos-delay={Math.min(idx * 80, 400)}
                   role="button"
                   tabIndex={0}
                   aria-label={project.title}

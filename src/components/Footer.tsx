@@ -169,7 +169,7 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-10 pb-10 sm:pb-12 border-b border-zinc-100 dark:border-zinc-800/80">
           
           {/* Left Column: [contact] & get in touch (Flush Left) */}
-          <div data-aos="fade-up" data-aos-delay="0" className=" flex flex-col justify-between">
+          <div className="flex flex-col justify-between">
             <ScrollReveal delay={100} distance={-20}>
               <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-3 lowercase tracking-wider leading-none">
                 {t.contactLabel}
@@ -199,7 +199,7 @@ export const Footer: React.FC<FooterProps> = ({
           <div className="grid grid-cols-2 sm:flex sm:items-start gap-10 sm:gap-16 lg:gap-24 font-mono-code text-xs">
             
             {/* [links] — 2x3 Geometric Matrix */}
-            <div data-aos="fade-up" data-aos-delay="80">
+            <div>
               <ScrollReveal delay={120} distance={-20}>
                 <div className="text-[11px] text-zinc-400 dark:text-zinc-500 mb-3 lowercase tracking-wider leading-none">
                   {t.linksLabel}
@@ -280,7 +280,7 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
 
             {/* [connect] — 1x3 Geometric Stack matching [links] height */}
-            <div data-aos="fade-up" data-aos-delay="160">
+            <div>
               <ScrollReveal delay={140} distance={-20}>
                 <div className="text-[11px] text-zinc-400 dark:text-zinc-500 mb-3 lowercase tracking-wider leading-none">
                   {t.connectLabel}

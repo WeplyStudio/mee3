@@ -566,7 +566,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
             >
               {c.headline}
             </h1>
-            <p data-aos="fade-up" data-aos-delay="120" className="text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-normal lowercase leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-normal lowercase leading-relaxed">
               {c.subheadline}
             </p>
           </div>
