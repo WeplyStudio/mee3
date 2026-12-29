@@ -1447,6 +1447,7 @@ export default function App() {
         onSelectProject={(project) => {
           navigateTo('project-detail', undefined, { project });
         }}
+        onViewAllProjects={() => navigateTo('projects')}
       />
 
       {/* ------------------------------------------------------------- */}
