@@ -169,7 +169,7 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-10 pb-10 sm:pb-12 border-b border-zinc-100 dark:border-zinc-800/80">
           
           {/* Left Column: [contact] & get in touch (Flush Left) */}
-          <div className=" flex flex-col justify-between">
+          <div data-aos="fade-up" data-aos-delay="0" className=" flex flex-col justify-between">
             <ScrollReveal delay={100} distance={-20}>
               <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-3 lowercase tracking-wider leading-none">
                 {t.contactLabel}
@@ -179,13 +179,14 @@ export const Footer: React.FC<FooterProps> = ({
             <div className="overflow-hidden">
               <button
                 type="button"
+                data-magnetic="true"
                 onClick={onOpenContact}
                 className="group inline-flex items-center gap-3 text-2xl sm:text-3xl font-normal tracking-tight text-zinc-900 dark:text-zinc-100 hover:text-blue-700 dark:hover:text-sky-400 transition-colors duration-300 text-left cursor-pointer lowercase leading-none will-change-transform"
                 style={{
                   transform: `translate3d(0, ${headlineTranslatePercent.toFixed(2)}%, 0)`,
                 }}
               >
-                <span>{t.getInTouch}</span>
+                <span className="editorial-link">{t.getInTouch}</span>
                 <ArrowRight
                   size={22}
                   className="opacity-0 -translate-x-3 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-blue-700 dark:text-sky-400"
@@ -198,7 +199,7 @@ export const Footer: React.FC<FooterProps> = ({
           <div className="grid grid-cols-2 sm:flex sm:items-start gap-10 sm:gap-16 lg:gap-24 font-mono-code text-xs">
             
             {/* [links] — 2x3 Geometric Matrix */}
-            <div>
+            <div data-aos="fade-up" data-aos-delay="80">
               <ScrollReveal delay={120} distance={-20}>
                 <div className="text-[11px] text-zinc-400 dark:text-zinc-500 mb-3 lowercase tracking-wider leading-none">
                   {t.linksLabel}
@@ -210,7 +211,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={onNavigateHome}
-                    className="h-5 inline-flex items-center hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
+                    className="h-5 inline-flex items-center editorial-link hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
                   >
                     <span>{t.home}</span>
                   </button>
@@ -218,7 +219,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <button
                       type="button"
                       onClick={onNavigateBio}
-                      className="h-5 inline-flex items-center hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
+                      className="h-5 inline-flex items-center editorial-link hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
                     >
                       <span>bio</span>
                     </button>
@@ -226,7 +227,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={onNavigateAboutMe}
-                    className="h-5 inline-flex items-center hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
+                    className="h-5 inline-flex items-center editorial-link hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
                   >
                     <span>{t.aboutme}</span>
                   </button>
@@ -234,7 +235,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <button
                       type="button"
                       onClick={onScrollToServices}
-                      className="h-5 inline-flex items-center hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
+                      className="h-5 inline-flex items-center editorial-link hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
                     >
                       <span>{t.services}</span>
                     </button>
@@ -242,7 +243,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={onScrollToProjects}
-                    className="h-5 inline-flex items-center hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
+                    className="h-5 inline-flex items-center editorial-link hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
                   >
                     <span>{t.projects}</span>
                   </button>
@@ -250,7 +251,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <button
                       type="button"
                       onClick={onNavigateNotes}
-                      className="h-5 inline-flex items-center hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
+                      className="h-5 inline-flex items-center editorial-link hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
                     >
                       <span>{lang === 'id' ? 'catatan' : 'notes'}</span>
                     </button>
@@ -259,7 +260,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <button
                       type="button"
                       onClick={onNavigateStore}
-                      className="h-5 inline-flex items-center hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
+                      className="h-5 inline-flex items-center editorial-link hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
                     >
                       <span>store</span>
                     </button>
@@ -268,7 +269,7 @@ export const Footer: React.FC<FooterProps> = ({
                       <button
                         type="button"
                         onClick={onScrollToFaq}
-                        className="h-5 inline-flex items-center hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
+                        className="h-5 inline-flex items-center editorial-link hover:text-zinc-950 dark:hover:text-white transition-colors duration-200 cursor-pointer lowercase text-left"
                       >
                         <span>{t.faq}</span>
                       </button>
@@ -279,7 +280,7 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
 
             {/* [connect] — 1x3 Geometric Stack matching [links] height */}
-            <div>
+            <div data-aos="fade-up" data-aos-delay="160">
               <ScrollReveal delay={140} distance={-20}>
                 <div className="text-[11px] text-zinc-400 dark:text-zinc-500 mb-3 lowercase tracking-wider leading-none">
                   {t.connectLabel}
@@ -293,7 +294,7 @@ export const Footer: React.FC<FooterProps> = ({
                       href="https://instagram.com/jasonn.doc"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group h-5 inline-flex items-center justify-between gap-2 hover:text-zinc-950 dark:hover:text-white transition-colors lowercase"
+                      className="group h-5 inline-flex items-center justify-between gap-2 editorial-link hover:text-zinc-950 dark:hover:text-white transition-colors lowercase"
                     >
                       <span>{t.instagram}</span>
                       <AnimatedArrowUpRight size={11} className="text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-950 dark:group-hover:text-white transition-colors" />
@@ -304,7 +305,7 @@ export const Footer: React.FC<FooterProps> = ({
                       href="https://wa.me/6288808943176"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group h-5 inline-flex items-center justify-between gap-2 hover:text-zinc-950 dark:hover:text-white transition-colors lowercase"
+                      className="group h-5 inline-flex items-center justify-between gap-2 editorial-link hover:text-zinc-950 dark:hover:text-white transition-colors lowercase"
                     >
                       <span>whatsapp</span>
                       <AnimatedArrowUpRight size={11} className="text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-950 dark:group-hover:text-white transition-colors" />
@@ -313,7 +314,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <li>
                     <a
                       href="mailto:hello@jayss.id"
-                      className="group h-5 inline-flex items-center justify-between gap-2 hover:text-zinc-950 dark:hover:text-white transition-colors lowercase"
+                      className="group h-5 inline-flex items-center justify-between gap-2 editorial-link hover:text-zinc-950 dark:hover:text-white transition-colors lowercase"
                     >
                       <span>email</span>
                       <AnimatedArrowUpRight size={11} className="text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-950 dark:group-hover:text-white transition-colors" />

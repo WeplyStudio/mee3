@@ -419,7 +419,7 @@ export const FeatureCardsSection: React.FC<FeatureCardsSectionProps> = ({
             className="jc-row"
           >
             {/* 01 · ZYLO */}
-            <article className="jc-card blue">
+            <article className="jc-card blue" data-aos="fade-up" data-aos-delay="0">
               <p className="jc-num">01 · zylo</p>
               <h3>{t.c1Title}</h3>
               <div className="win" aria-hidden="true">
@@ -441,7 +441,7 @@ export const FeatureCardsSection: React.FC<FeatureCardsSectionProps> = ({
             </article>
 
             {/* 02 · DESIGN + CODE */}
-            <article className="jc-card dark">
+            <article className="jc-card dark" data-aos="fade-up" data-aos-delay="80">
               <p className="jc-num">02 · design + code</p>
               <h3>{t.c2Title}</h3>
               <div className="frame" aria-hidden="true">
@@ -463,7 +463,7 @@ export const FeatureCardsSection: React.FC<FeatureCardsSectionProps> = ({
             </article>
 
             {/* 03 · AESTHETICS */}
-            <article className="jc-card paper">
+            <article className="jc-card paper" data-aos="fade-up" data-aos-delay="160">
               <p className="jc-num">03 · aesthetics</p>
               <h3>{t.c3Title}</h3>
               <div aria-hidden="true">
@@ -502,7 +502,7 @@ export const FeatureCardsSection: React.FC<FeatureCardsSectionProps> = ({
             </article>
 
             {/* 04 · WAYNX */}
-            <article className="jc-card cream">
+            <article className="jc-card cream" data-aos="fade-up" data-aos-delay="240">
               <p className="jc-num">04 · waynx</p>
               <h3>{t.c4Title}</h3>
               <div aria-hidden="true">
@@ -525,7 +525,7 @@ export const FeatureCardsSection: React.FC<FeatureCardsSectionProps> = ({
             </article>
 
             {/* 05 · IMPACT */}
-            <article className="jc-card dark">
+            <article className="jc-card dark" data-aos="fade-up" data-aos-delay="320">
               <p className="jc-num">05 · impact</p>
               <h3>{t.c5Title}</h3>
               <div className="slot" aria-hidden="true" />
@@ -550,7 +550,7 @@ export const FeatureCardsSection: React.FC<FeatureCardsSectionProps> = ({
             </article>
 
             {/* 06 · YOUR TURN (Interactive Drawing Canvas) */}
-            <article ref={cardCanvasRef} className="jc-card paper">
+            <article ref={cardCanvasRef} className="jc-card paper" data-aos="fade-up" data-aos-delay="400">
               <p className="jc-num">06 · your turn</p>
               <h3>{t.c6Title}</h3>
               <canvas ref={canvasRef} className="draw" aria-label={t.canvasAria} />

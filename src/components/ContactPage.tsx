@@ -559,10 +559,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-10 xl:gap-12 items-start my-auto py-8 sm:py-14">
           {/* Column 1: Quiet Statement */}
           <div className="lg:col-span-3 space-y-2 lg:pt-12">
-            <h1 className="text-base sm:text-lg font-normal text-zinc-900 dark:text-zinc-100 tracking-tight lowercase">
+            <h1
+              data-split-hero="true"
+              aria-label={c.headline}
+              className="text-base sm:text-lg font-normal text-zinc-900 dark:text-zinc-100 tracking-tight lowercase"
+            >
               {c.headline}
             </h1>
-            <p className="text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-normal lowercase leading-relaxed">
+            <p data-aos="fade-up" data-aos-delay="120" className="text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-normal lowercase leading-relaxed">
               {c.subheadline}
             </p>
           </div>
@@ -614,16 +618,22 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
               <form onSubmit={handleSubmit} className="space-y-7 max-w-lg">
                 <div className="space-y-6 text-base sm:text-[17px] md:text-lg font-normal text-zinc-800 dark:text-zinc-200 leading-relaxed lowercase">
                   {/* Sentence 1: hello jason, i'm [your name]. */}
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-2">
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-4">
                     <span>{c.helloPrefix}</span>
-                    <input
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder={c.namePlaceholder}
-                      className="bg-transparent border-b border-zinc-300 dark:border-zinc-700 focus:border-zinc-900 dark:focus:border-zinc-200 text-zinc-900 dark:text-white placeholder:text-zinc-300 dark:placeholder:text-zinc-600 focus:outline-hidden px-1 py-0.5 text-base sm:text-[17px] md:text-lg font-normal transition-colors w-[135px] sm:w-[155px] inline-block lowercase"
-                    />
+                    <span className="floating-field">
+                      <input
+                        id="contact-name"
+                        type="text"
+                        required
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        placeholder=" "
+                        className="floating-field-input bg-transparent border-b border-zinc-300 dark:border-zinc-700 focus:border-zinc-900 dark:focus:border-zinc-200 text-zinc-900 dark:text-white focus:outline-hidden px-1 py-0.5 text-base sm:text-[17px] md:text-lg font-normal transition-colors w-[135px] sm:w-[155px] inline-block lowercase"
+                      />
+                      <label htmlFor="contact-name" className="floating-field-label">
+                        {c.namePlaceholder}
+                      </label>
+                    </span>
                     <span>.</span>
                   </div>
 
@@ -633,30 +643,42 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
                   </div>
 
                   {/* Sentence 3: "whatever is on your mind." */}
-                  <div className="relative pt-0.5 pb-1">
+                  <div className="relative pt-2 pb-1">
                     <span className="text-zinc-300 dark:text-zinc-700 text-2xl font-serif select-none mr-1.5 align-top">“</span>
-                    <textarea
-                      rows={2}
-                      required
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder={c.messagePlaceholder}
-                      className="w-[86%] sm:w-[88%] bg-transparent border-b border-zinc-300 dark:border-zinc-700 focus:border-zinc-900 dark:focus:border-zinc-200 text-zinc-900 dark:text-white placeholder:text-zinc-300 dark:placeholder:text-zinc-600 focus:outline-hidden px-1 py-1 text-base sm:text-[17px] md:text-lg font-normal transition-colors resize-none leading-relaxed inline-block lowercase"
-                    />
+                    <span className="floating-field w-[86%] sm:w-[88%] align-top">
+                      <textarea
+                        id="contact-message"
+                        rows={2}
+                        required
+                        value={formData.message}
+                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                        placeholder=" "
+                        className="floating-field-input w-full bg-transparent border-b border-zinc-300 dark:border-zinc-700 focus:border-zinc-900 dark:focus:border-zinc-200 text-zinc-900 dark:text-white focus:outline-hidden px-1 py-1 text-base sm:text-[17px] md:text-lg font-normal transition-colors resize-none leading-relaxed inline-block lowercase"
+                      />
+                      <label htmlFor="contact-message" className="floating-field-label">
+                        {c.messagePlaceholder}
+                      </label>
+                    </span>
                     <span className="text-zinc-300 dark:text-zinc-700 text-2xl font-serif select-none ml-1 align-bottom">”</span>
                   </div>
 
                   {/* Sentence 4: you can reach me at [your email]. */}
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-2 pt-1">
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-4 pt-1">
                     <span>{c.reachPrefix}</span>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder={c.emailPlaceholder}
-                      className="bg-transparent border-b border-zinc-300 dark:border-zinc-700 focus:border-zinc-900 dark:focus:border-zinc-200 text-zinc-900 dark:text-white placeholder:text-zinc-300 dark:placeholder:text-zinc-600 focus:outline-hidden px-1 py-0.5 text-base sm:text-[17px] md:text-lg font-normal transition-colors w-[170px] sm:w-[195px] inline-block lowercase"
-                    />
+                    <span className="floating-field">
+                      <input
+                        id="contact-email"
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        placeholder=" "
+                        className="floating-field-input bg-transparent border-b border-zinc-300 dark:border-zinc-700 focus:border-zinc-900 dark:focus:border-zinc-200 text-zinc-900 dark:text-white focus:outline-hidden px-1 py-0.5 text-base sm:text-[17px] md:text-lg font-normal transition-colors w-[170px] sm:w-[195px] inline-block lowercase"
+                      />
+                      <label htmlFor="contact-email" className="floating-field-label">
+                        {c.emailPlaceholder}
+                      </label>
+                    </span>
                     <span>.</span>
                   </div>
 
@@ -735,6 +757,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ lang }) => {
                 <div className="pt-1 flex flex-wrap items-center gap-3.5">
                   <button
                     type="submit"
+                    data-magnetic="true"
                     disabled={!isFormValid || isSubmitting}
                     className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-md text-xs font-mono-code transition-all duration-200 lowercase ${
                       isFormValid && !isSubmitting

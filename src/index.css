@@ -2295,12 +2295,75 @@ strong {
   .jc-card .bar i {
     width: 100%;
   }
+  [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .editorial-link::after {
+    transition: none !important;
+  }
 }
 
+/* Editorial underline draw (left -> right, scaleX 0 to 1, 0.4s) */
+.editorial-link {
+  position: relative;
+}
 
+.editorial-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
 
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+}
 
+/* Floating label for contact form inputs (transform + opacity only, 0.3s) */
+.floating-field {
+  position: relative;
+  display: inline-block;
+}
 
+.floating-field-label {
+  position: absolute;
+  left: 0.25rem;
+  top: 0.25rem;
+  font-size: 0.85em;
+  line-height: 1;
+  color: rgb(161 161 170);
+  pointer-events: none;
+  transform-origin: left top;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, color 0.3s ease;
+}
 
+.floating-field-input:focus + .floating-field-label,
+.floating-field-input:not(:placeholder-shown) + .floating-field-label {
+  transform: translate3d(0, -1.25em, 0) scale(0.72);
+  color: rgb(24 24 27);
+}
 
+.dark .floating-field-input:focus + .floating-field-label,
+.dark .floating-field-input:not(:placeholder-shown) + .floating-field-label {
+  color: rgb(244 244 245);
+}
 
+/* Subtle hover zoom on project/gallery media (transform only) */
+.editorial-media-zoom {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .editorial-media-zoom {
+  transform: scale(1.04);
+}

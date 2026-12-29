@@ -1,4 +1,10 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/all';
+import { useGSAP } from '@gsap/react';
+import { prefersReducedMotion } from './MotionSystem';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface AnimatedCounterProps {
   value: string;
@@ -8,136 +14,99 @@ interface AnimatedCounterProps {
   className?: string;
 }
 
+/**
+ * AnimatedCounter
+ * Counts numeric stats (e.g. 100, 30, 05, 99.9) smoothly using a GSAP `snap` tween
+ * triggered once by ScrollTrigger when entering the viewport, with full cleanup
+ * and instant rendering under `prefers-reduced-motion: reduce`.
+ */
 export function AnimatedCounter({
   value,
-  duration = 1400,
+  duration = 1000,
   delay = 0,
   triggerReplay = false,
   className = '',
 }: AnimatedCounterProps) {
-  // Check if string contains leading zeros (e.g., '05')
-  const isPadded = value.startsWith('0') && value.length > 1;
-  const targetNum = parseInt(value, 10);
-  const isNumeric = !isNaN(targetNum);
+  const cleaned = value.replace(/,/g, '').trim();
+  const parsed = parseFloat(cleaned);
+  const isNumeric = !Number.isNaN(parsed);
+  const decimalMatch = cleaned.match(/\.(\d+)/);
+  const decimals = decimalMatch ? decimalMatch[1].length : 0;
+  const isPadded = decimals === 0 && cleaned.startsWith('0') && cleaned.length > 1;
+  const snapStep = decimals > 0 ? Math.pow(10, -decimals) : 1;
 
-  const initialDisplay = isNumeric
-    ? isPadded
-      ? '0'.repeat(value.length)
-      : '0'
-    : value;
+  const formatNumber = (num: number): string => {
+    if (decimals > 0) return num.toFixed(decimals);
+    const rounded = Math.round(num);
+    return isPadded ? String(rounded).padStart(cleaned.length, '0') : String(rounded);
+  };
 
-  const [displayValue, setDisplayValue] = useState<string>(initialDisplay);
-  const hasStartedRef = useRef<boolean>(false);
+  // Start with the real target value so text stays intact without JS
+  const [displayValue, setDisplayValue] = useState<string>(value);
   const elementRef = useRef<HTMLSpanElement>(null);
-  const isAnimatingRef = useRef<boolean>(false);
-  const rafIdRef = useRef<number | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasPlayedRef = useRef(false);
+  const isTweeningRef = useRef(false);
 
-  const runAnimation = useCallback(
-    (animDuration: number = duration) => {
-      if (!isNumeric) {
+  const playTween = (el: HTMLSpanElement, animMs: number, waitMs: number) => {
+    if (!isNumeric || prefersReducedMotion()) {
+      setDisplayValue(value);
+      return;
+    }
+
+    const proxy = { val: 0 };
+    isTweeningRef.current = true;
+    const durSec = Math.max(0.4, Math.min(1.2, animMs / 1000));
+
+    gsap.to(proxy, {
+      val: parsed,
+      duration: durSec,
+      delay: Math.max(0, waitMs / 1000),
+      ease: 'power3.out',
+      snap: { val: snapStep },
+      onStart: () => {
+        el.textContent = formatNumber(0);
+      },
+      onUpdate: () => {
+        el.textContent = formatNumber(proxy.val);
+      },
+      onComplete: () => {
+        el.textContent = value;
+        setDisplayValue(value);
+        isTweeningRef.current = false;
+      },
+    });
+  };
+
+  useGSAP(
+    () => {
+      const el = elementRef.current;
+      if (!el || !isNumeric || prefersReducedMotion()) {
         setDisplayValue(value);
         return;
       }
 
-      const prefersReducedMotion =
-        typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (prefersReducedMotion) {
-        setDisplayValue(value);
-        return;
-      }
-
-      if (rafIdRef.current !== null) {
-        cancelAnimationFrame(rafIdRef.current);
-      }
-
-      isAnimatingRef.current = true;
-      const startTime = performance.now();
-      const startVal = 0;
-
-      const tick = (currentTime: number) => {
-        const elapsed = currentTime - startTime;
-        const progress = Math.min(elapsed / animDuration, 1);
-
-        // Smooth easeOutExpo formula for crisp deceleration
-        const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-        const current = Math.round(startVal + (targetNum - startVal) * ease);
-
-        let formatted = current.toString();
-        if (isPadded) {
-          formatted = formatted.padStart(value.length, '0');
-        }
-        setDisplayValue(formatted);
-
-        if (progress < 1) {
-          rafIdRef.current = requestAnimationFrame(tick);
-        } else {
-          setDisplayValue(value);
-          rafIdRef.current = null;
-          isAnimatingRef.current = false;
-        }
-      };
-
-      rafIdRef.current = requestAnimationFrame(tick);
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 88%',
+        once: true,
+        onEnter: () => {
+          hasPlayedRef.current = true;
+          playTween(el, duration, delay);
+        },
+      });
     },
-    [value, targetNum, isNumeric, isPadded, duration]
+    { dependencies: [value, duration, delay], scope: elementRef, revertOnUpdate: true }
   );
 
-  // IntersectionObserver to trigger promptly as the card enters the viewport
-  useEffect(() => {
-    const el = elementRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry.isIntersecting && !hasStartedRef.current) {
-          hasStartedRef.current = true;
-          observer.disconnect();
-          if (delay > 0) {
-            timerRef.current = setTimeout(() => {
-              timerRef.current = null;
-              runAnimation(duration);
-            }, delay);
-          } else {
-            runAnimation(duration);
-          }
-        }
-      },
-      {
-        threshold: 0.01,
-        rootMargin: '0px 0px 80px 0px',
-      }
-    );
-
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      if (timerRef.current !== null) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-      if (rafIdRef.current !== null) {
-        cancelAnimationFrame(rafIdRef.current);
-        rafIdRef.current = null;
-      }
-    };
-  }, [delay, duration, runAnimation]);
-
-  // Re-run if value changes (e.g. language or prop change)
-  useEffect(() => {
-    if (hasStartedRef.current) {
-      runAnimation(duration * 0.8);
-    }
-  }, [value, duration, runAnimation]);
-
-  // Handle external replay trigger (e.g. card hover)
-  useEffect(() => {
-    if (triggerReplay && hasStartedRef.current && !isAnimatingRef.current) {
-      runAnimation(450); // Snappy replay on hover
-    }
-  }, [triggerReplay, runAnimation]);
+  // Subtle replay on card hover once initial count has finished
+  useGSAP(
+    () => {
+      const el = elementRef.current;
+      if (!el || !triggerReplay || !hasPlayedRef.current || isTweeningRef.current) return;
+      playTween(el, 550, 0);
+    },
+    { dependencies: [triggerReplay], scope: elementRef }
+  );
 
   return (
     <span

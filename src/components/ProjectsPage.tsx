@@ -6,6 +6,7 @@ import { InteractiveBrandName } from './InteractiveBrandName';
 import { ImageTooltip, getProjectTooltipText } from './ImageTooltip';
 import { AskTheCloud } from './AskTheCloud';
 import { CursorTrailCtaSection } from './CursorTrailCtaSection';
+import { ProjectTitleHover } from './ProjectTitleHover';
 import { Language, Project } from '../types';
 
 interface ProjectsPageProps {
@@ -75,14 +76,18 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 sm:pb-16 items-start">
           {/* Left Column Label */}
           <div className="md:col-span-3">
-            <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase">
+            <h1
+              data-split-heading="true"
+              aria-label={`[${t.works}]`}
+              className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 lowercase"
+            >
               [{t.works}]
-            </div>
+            </h1>
           </div>
 
           {/* Right Column Intro Text */}
           <div className="md:col-span-9">
-            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl lowercase">
+            <p data-aos="fade-up" className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl lowercase">
               {lang === 'id'
                 ? 'koleksi kurasi proyek unggulan yang saya bangun — zylo (perusahaan website hosting & platform cloud), trufin (web verifikasi keaslian instansi keuangan & pinjol), krigstudio (platform web pembuat undangan digital), waynx (platform realtime translator dengan fitur glosarium khusus), prolab (platform buat proyek & rekrut talenta pengembangan), dan scotchy (platform pembuat menu digital & pemesanan qr untuk kafe serta restoran). fokus saya adalah arsitektur kode yang bersih dan antarmuka yang bermakna.'
                 : lang === 'de'
@@ -123,9 +128,11 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {filteredProjects.map((project) => (
+              {filteredProjects.map((project, idx) => (
                 <div
                   key={project.id}
+                  data-aos="fade-up"
+                  data-aos-delay={Math.min(idx * 80, 400)}
                   role="button"
                   tabIndex={0}
                   aria-label={project.title}
@@ -150,7 +157,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                     <div
                       className="text-xs sm:text-[13px] font-bold text-zinc-950 dark:text-zinc-100 group-hover:text-blue-700 dark:group-hover:text-sky-400 transition-colors lowercase leading-tight"
                     >
-                      {project.title}
+                      <ProjectTitleHover text={project.title} className="editorial-link" />
                     </div>
                     <div className="flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500 font-mono-code lowercase">
                       <span>{project.client}</span>

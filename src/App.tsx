@@ -28,7 +28,8 @@ import { Intro } from './components/Intro';
 import { ImageTooltip, getProjectTooltipText } from './components/ImageTooltip';
 import { AnimatedStatCard } from './components/AnimatedStatCard';
 import { AskTheCloud } from './components/AskTheCloud';
-import { GsapGlobalAnimator } from './components/GsapGlobalAnimator';
+import { MotionSystem, prefersReducedMotion } from './components/MotionSystem';
+import { CustomCursor } from './components/CustomCursor';
 import { NusantaraGlobeSection } from './components/NusantaraGlobeSection';
 import { ProjectsHorizontalSection } from './components/ProjectsHorizontalSection';
 import { SkillsVelocityMarquee } from './components/SkillsVelocityMarquee';
@@ -275,6 +276,55 @@ export default function App() {
   const isFlipBusyRef = useRef<boolean>(false);
   const isFlipReturningRef = useRef<boolean>(false);
   const heroVisualRef = useRef<HTMLDivElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
+
+  // Navbar entrance (slide in from y: -100%) + hide on scroll down / reappear on scroll up
+  useEffect(() => {
+    const headerEl = headerRef.current;
+    if (!headerEl || prefersReducedMotion()) return;
+
+    gsap.fromTo(
+      headerEl,
+      { yPercent: -120, opacity: 0 },
+      { yPercent: 0, opacity: 1, duration: 0.85, ease: 'power4.out', clearProps: 'opacity' }
+    );
+
+    let lastY = window.scrollY || 0;
+    let isHidden = false;
+    let ticking = false;
+
+    const updateNavbar = () => {
+      ticking = false;
+      const currentY = window.scrollY || 0;
+      const delta = currentY - lastY;
+
+      if (isMenuOpen || currentY < 60) {
+        if (isHidden) {
+          isHidden = false;
+          gsap.to(headerEl, { yPercent: 0, duration: 0.35, ease: 'power3.out', overwrite: 'auto' });
+        }
+      } else if (delta > 8 && !isHidden) {
+        isHidden = true;
+        gsap.to(headerEl, { yPercent: -130, duration: 0.4, ease: 'power3.out', overwrite: 'auto' });
+      } else if (delta < -6 && isHidden) {
+        isHidden = false;
+        gsap.to(headerEl, { yPercent: 0, duration: 0.38, ease: 'power3.out', overwrite: 'auto' });
+      }
+      lastY = currentY;
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateNavbar);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [isMenuOpen]);
 
   // Firestore persistent site settings and portfolio projects
   const [siteSettings, setSiteSettings] = useState<SiteImageSettings | null>(null);
@@ -1234,11 +1284,12 @@ export default function App() {
         isSpinMode ? 'easter-egg-spinning' : ''
       }`}
     >
-      <GsapGlobalAnimator pageKey={`${currentPage}-${activeProject?.id || ''}-${currentPage === 'notes-detail' ? activeNoteSlug : ''}`} lang={lang} />
+      <MotionSystem pageKey={`${currentPage}-${activeProject?.id || ''}-${currentPage === 'notes-detail' ? activeNoteSlug : ''}`} lang={lang} />
+      <CustomCursor />
       {/* ------------------------------------------------------------- */}
       {/* TOP FLOATING / STICKY HEADER (UNIFIED CENTERED PILL) */}
       {/* ------------------------------------------------------------- */}
-      <header className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 py-3.5 sm:py-5 flex items-center justify-center pointer-events-none">
+      <header ref={headerRef} className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 py-3.5 sm:py-5 flex items-center justify-center pointer-events-none will-change-transform">
         <div className="flex justify-center">
           <MorphingMenu
             isOpen={isMenuOpen}
@@ -1332,26 +1383,29 @@ export default function App() {
             {/* Center Column: Geometrically Centered Portrait Photo */}
             <div className="justify-self-center flex justify-center">
               <div className="w-32 h-44 sm:w-36 sm:h-48 rounded-none bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
-                <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
-                  <ShutterRevealImage
-                    src={siteSettings?.aboutImage || "/profile-2.webp"}
-                    srcSet={undefined}
-                    sizes="(max-width: 640px) 128px, 144px"
-                    width={144}
-                    height={192}
-                    alt="Steward Jason Liuwindra selfie"
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full"
-                    imgClassName="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                  />
-                </ImageTooltip>
+                <div data-parallax-media="true" className="w-full h-full will-change-transform">
+                  <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
+                    <ShutterRevealImage
+                      src={siteSettings?.aboutImage || "/profile-2.webp"}
+                      srcSet={undefined}
+                      sizes="(max-width: 640px) 128px, 144px"
+                      width={144}
+                      height={192}
+                      alt="Steward Jason Liuwindra selfie"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full"
+                      imgClassName="w-full h-full object-cover hover:scale-[1.04] transition-transform duration-700"
+                    />
+                  </ImageTooltip>
+                </div>
               </div>
             </div>
 
             {/* Right Column: Statement */}
             <div className="justify-self-center md:justify-self-end text-center md:text-left">
               <p
+                data-aos="fade-up"
                 data-explanatory="true"
                 className="text-[11px] sm:text-xs text-zinc-600 dark:text-zinc-400 leading-[1.55] font-normal max-w-[240px]"
               >
@@ -1398,12 +1452,16 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="principles" className="pt-2 pb-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto mt-0 mb-12 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
+          <h2
+            data-split-heading="true"
+            aria-label={t.principlesLabel}
+            className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left"
+          >
             {t.principlesLabel}
-          </div>
+          </h2>
           <div className="space-y-3 sm:space-y-4 text-xs sm:text-[13.5px] text-zinc-800 dark:text-zinc-200 font-normal leading-relaxed text-left">
             {currentPrinciples.map((principle, index) => (
-              <div key={index}>
+              <div key={index} data-aos="fade-up" data-aos-delay={Math.min(index * 80, 400)}>
                 <EncryptedPrinciple text={principle} lang={lang} />
               </div>
             ))}
@@ -1416,20 +1474,29 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="thought" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
+          <h2
+            data-split-heading="true"
+            aria-label={t.thoughtLabel}
+            className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left"
+          >
             {t.thoughtLabel}
-          </div>
+          </h2>
 
           <div className="space-y-8 text-left">
-            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
+            <p data-aos="fade-up" className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {t.thoughtIntro}
             </p>
 
             <div className="space-y-4 pt-4 text-left">
-              {currentPhilosophy.map((item) => {
+              {currentPhilosophy.map((item, idx) => {
                 const isExpanded = expandedThought === item.number;
                 return (
-                  <div key={item.number} className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors">
+                  <div
+                    key={item.number}
+                    data-aos="fade-up"
+                    data-aos-delay={Math.min(idx * 80, 400)}
+                    className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors"
+                  >
                     <button
                       onClick={() => setExpandedThought(isExpanded ? '' : item.number)}
                       className="flex items-baseline gap-4 w-full text-left group cursor-pointer py-1"
@@ -1493,20 +1560,29 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="services" className="pt-12 pb-6 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto mt-12 mb-0 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
+          <h2
+            data-split-heading="true"
+            aria-label={t.servicesLabel}
+            className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left"
+          >
             {t.servicesLabel}
-          </div>
+          </h2>
 
           <div className="space-y-8 text-left">
-            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
+            <p data-aos="fade-up" className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {t.servicesIntro}
             </p>
 
             <div className="space-y-4 pt-4">
-              {currentServices.map((service) => {
+              {currentServices.map((service, idx) => {
                 const isExpanded = expandedService === service.number;
                 return (
-                  <div key={service.number} className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors">
+                  <div
+                    key={service.number}
+                    data-aos="fade-up"
+                    data-aos-delay={Math.min(idx * 80, 400)}
+                    className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors"
+                  >
                     <button
                       onClick={() => setExpandedService(isExpanded ? '' : service.number)}
                       className="flex items-baseline justify-between w-full text-left group cursor-pointer py-1"
@@ -1567,6 +1643,7 @@ export default function App() {
 
             <div className="pt-4">
               <button
+                data-magnetic="true"
                 onClick={() => {
                   navigateTo('contact');
                 }}
@@ -1593,19 +1670,27 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="stats" className="pt-4 pb-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto mt-2 mb-12 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
+          <h2
+            data-split-heading="true"
+            aria-label={t.statsLabel}
+            className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left"
+          >
             {t.statsLabel}
-          </div>
+          </h2>
 
           <div className="space-y-8 text-left">
-            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
+            <p data-aos="fade-up" className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {t.statsIntro}
             </p>
 
             {/* Stats Metric Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-left">
               {currentStats.map((stat, idx) => (
-                <div key={stat.number + stat.label}>
+                <div
+                  key={stat.number + stat.label}
+                  data-aos="fade-up"
+                  data-aos-delay={Math.min(idx * 80, 400)}
+                >
                   <AnimatedStatCard stat={stat} idx={idx} />
                 </div>
               ))}
@@ -1620,16 +1705,21 @@ export default function App() {
       <section id="notes" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
           <div className="flex items-center justify-between gap-4 mb-6">
-            <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 tracking-wide text-left lowercase">
+            <h2
+              data-split-heading="true"
+              aria-label={lang === 'id' ? '[catatan]' : lang === 'de' ? '[notizen]' : lang === 'ja' ? '[ノート]' : '[notes]'}
+              className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 tracking-wide text-left lowercase"
+            >
               {lang === 'id' ? '[catatan]' : lang === 'de' ? '[notizen]' : lang === 'ja' ? '[ノート]' : '[notes]'}
-            </div>
+            </h2>
             <button
               type="button"
+              data-magnetic="true"
               onClick={() => {
                 uiSfx.playClick();
                 navigateTo('notes', '/notes');
               }}
-              className="inline-flex items-center gap-1 text-xs sm:text-[13px] font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer lowercase whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-xs sm:text-[13px] font-mono-code text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white editorial-link transition-colors cursor-pointer lowercase whitespace-nowrap"
             >
               <span>
                 {lang === 'id'
@@ -1645,7 +1735,7 @@ export default function App() {
           </div>
 
           <div className="space-y-7 text-left">
-            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
+            <p data-aos="fade-up" className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {lang === 'id'
                 ? 'catatan singkat tentang rasa desain, friksi yang disengaja, dan keputusan craft di balik setiap karya.'
                 : lang === 'de'
@@ -1673,20 +1763,29 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="faq" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
+          <h2
+            data-split-heading="true"
+            aria-label={t.faqLabel}
+            className="text-xs sm:text-[13px] font-mono-code font-normal text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left"
+          >
             {t.faqLabel}
-          </div>
+          </h2>
 
           <div className="space-y-8 text-left">
-            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
+            <p data-aos="fade-up" className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
               {t.faqIntro}
             </p>
 
             <div className="space-y-4 pt-4 text-left">
-              {currentFaq.map((faqItem) => {
+              {currentFaq.map((faqItem, idx) => {
                 const isExpanded = expandedFaq === faqItem.number;
                 return (
-                  <div key={faqItem.number} className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors">
+                  <div
+                    key={faqItem.number}
+                    data-aos="fade-up"
+                    data-aos-delay={Math.min(idx * 80, 400)}
+                    className="border-b border-zinc-100 dark:border-zinc-800/80 pb-4 transition-colors"
+                  >
                     <button
                       onClick={() => {
                         uiSfx.playPop();
