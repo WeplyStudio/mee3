@@ -856,11 +856,14 @@ export const Intro: React.FC<IntroProps> = ({
           >
             <img
               src={photoSrc}
+              srcSet="/profile-3-400.webp 360w, /profile-3-600.webp 540w, /profile-3.webp 720w"
+              sizes="(max-width: 640px) 340px, (max-width: 768px) 440px, (max-width: 1024px) 500px, 560px"
               alt="Steward Jason Liuwindra"
               width={560}
               height={560}
               loading="eager"
-              decoding="sync"
+              decoding="async"
+              fetchPriority="high"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover object-center grayscale contrast-115 select-none"
             />

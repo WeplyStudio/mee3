@@ -40,17 +40,7 @@ import {
 } from './components/NotesSharedTransitionLayer';
 import { ambientSound, setupGlobalUISFX, uiSfx } from './utils/audio';
 import { applyThemeToDocument, resolveThemeMode, ThemeMode, useThemeMode } from './utils/theme';
-import {
-  printConsoleEasterEgg,
-  SECRET_BADGE_UNLOCKED_EVENT,
-  SecretBadgeId,
-  SPIN_SEQUENCE,
-  THEME_GLITCH_DURATION_MS,
-  THEME_GLITCH_THRESHOLD,
-  THEME_GLITCH_WINDOW_MS,
-  useSecretBadges,
-} from './utils/easterEggs';
-import { EasterEggOverlay, EasterEggPopupState } from './components/EasterEggOverlay';
+
 import { Language, Project } from './types';
 
 import { AboutMePage } from './components/AboutMePage';
@@ -318,212 +308,10 @@ export default function App() {
     };
   }, []);
 
-  // Initialize uisfx global audio handlers & print console ASCII art easter egg
+  // Initialize uisfx global audio handlers
   useEffect(() => {
     setupGlobalUISFX();
-    printConsoleEasterEgg();
   }, []);
-
-  // Secret Badges & Easter Eggs state
-  const { unlockedBadges, unlockedCount, totalCount, unlockBadge } = useSecretBadges();
-  const [isThemeGlitching, setIsThemeGlitching] = useState<boolean>(false);
-  const [isSpinMode, setIsSpinMode] = useState<boolean>(false);
-  const [easterEggPopup, setEasterEggPopup] = useState<EasterEggPopupState>(null);
-  const [isSecretBadgesOpen, setIsSecretBadgesOpen] = useState<boolean>(false);
-
-  const themeSwitchTimestampsRef = useRef<number[]>([]);
-  const themeGlitchIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const themeGlitchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const themeModeRef = useRef<ThemeMode>(themeMode);
-  const isThemeGlitchingRef = useRef<boolean>(false);
-  const isSpinModeRef = useRef<boolean>(false);
-  const arrowBufferRef = useRef<string[]>([]);
-  const stopBufferRef = useRef<string>('');
-
-  useEffect(() => {
-    themeModeRef.current = themeMode;
-  }, [themeMode]);
-
-  useEffect(() => {
-    isThemeGlitchingRef.current = isThemeGlitching;
-  }, [isThemeGlitching]);
-
-  useEffect(() => {
-    isSpinModeRef.current = isSpinMode;
-    if (typeof document === 'undefined') return;
-    const prevHtmlOverflowX = document.documentElement.style.overflowX;
-    const prevBodyOverflowX = document.body.style.overflowX;
-    if (isSpinMode) {
-      document.documentElement.style.overflowX = 'hidden';
-      document.body.style.overflowX = 'hidden';
-    } else {
-      document.documentElement.style.overflowX = '';
-      document.body.style.overflowX = '';
-    }
-    return () => {
-      document.documentElement.style.overflowX = prevHtmlOverflowX;
-      document.body.style.overflowX = prevBodyOverflowX;
-    };
-  }, [isSpinMode]);
-
-  useEffect(() => {
-    return () => {
-      if (themeGlitchIntervalRef.current) clearInterval(themeGlitchIntervalRef.current);
-      if (themeGlitchTimeoutRef.current) clearTimeout(themeGlitchTimeoutRef.current);
-    };
-  }, []);
-
-  // Listen for console badge claim event (triggered by typing jayss.claim() in DevTools)
-  useEffect(() => {
-    const handleBadgeUnlocked = (e: Event) => {
-      const detail = (e as CustomEvent<{ id?: SecretBadgeId }>).detail;
-      if (detail?.id === 'console_snooper') {
-        try {
-          uiSfx.playSwitch();
-        } catch {}
-        setEasterEggPopup({ type: 'console-unlocked', newlyUnlocked: true });
-      }
-    };
-    window.addEventListener(SECRET_BADGE_UNLOCKED_EVENT, handleBadgeUnlocked);
-    return () => window.removeEventListener(SECRET_BADGE_UNLOCKED_EVENT, handleBadgeUnlocked);
-  }, []);
-
-  const triggerThemeGlitch = useCallback(() => {
-    if (isThemeGlitchingRef.current) return;
-    setIsThemeGlitching(true);
-    isThemeGlitchingRef.current = true;
-    const newlyUnlocked = unlockBadge('theme_breaker');
-    setEasterEggPopup({ type: 'theme-glitch', newlyUnlocked });
-
-    try {
-      uiSfx.playSwitch();
-    } catch {}
-
-    let flipDark = resolveThemeMode(themeModeRef.current) !== 'dark';
-    applyThemeToDocument(flipDark ? 'dark' : 'light');
-
-    if (themeGlitchIntervalRef.current) clearInterval(themeGlitchIntervalRef.current);
-    if (themeGlitchTimeoutRef.current) clearTimeout(themeGlitchTimeoutRef.current);
-
-    themeGlitchIntervalRef.current = setInterval(() => {
-      flipDark = !flipDark;
-      applyThemeToDocument(flipDark ? 'dark' : 'light');
-    }, 95);
-
-    themeGlitchTimeoutRef.current = setTimeout(() => {
-      if (themeGlitchIntervalRef.current) {
-        clearInterval(themeGlitchIntervalRef.current);
-        themeGlitchIntervalRef.current = null;
-      }
-      themeGlitchTimeoutRef.current = null;
-      applyThemeToDocument(resolveThemeMode(themeModeRef.current));
-      setIsThemeGlitching(false);
-      isThemeGlitchingRef.current = false;
-      try {
-        uiSfx.playPop();
-      } catch {}
-    }, THEME_GLITCH_DURATION_MS);
-  }, [unlockBadge]);
-
-  const handleThemeChangeWithEgg = useCallback(
-    (nextMode: ThemeMode) => {
-      const prevMode = themeModeRef.current;
-      setThemeMode(nextMode);
-      if (nextMode === prevMode || isThemeGlitchingRef.current) return;
-
-      const now = Date.now();
-      const recent = themeSwitchTimestampsRef.current.filter(
-        (ts) => now - ts <= THEME_GLITCH_WINDOW_MS
-      );
-      recent.push(now);
-      themeSwitchTimestampsRef.current = recent;
-
-      if (recent.length >= THEME_GLITCH_THRESHOLD) {
-        themeSwitchTimestampsRef.current = [];
-        triggerThemeGlitch();
-      }
-    },
-    [setThemeMode, triggerThemeGlitch]
-  );
-
-  // Global keyboard easter egg: ↑ ↑ ↓ → ← spins the page; type "stop" to stop
-  useEffect(() => {
-    const isEditableTarget = (target: EventTarget | null) => {
-      if (!(target instanceof HTMLElement)) return false;
-      const tag = target.tagName.toLowerCase();
-      return (
-        tag === 'input' ||
-        tag === 'textarea' ||
-        tag === 'select' ||
-        target.isContentEditable
-      );
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Intercept View Source (Ctrl+U / Cmd+U / Cmd+Option+U) & Save Page (Ctrl+S / Cmd+S)
-      // while intentionally keeping Inspect Element (F12, Ctrl+Shift+I/J/C, right-click) completely unlocked!
-      const isCtrlOrCmd = e.ctrlKey || e.metaKey;
-      const lowerKey = (e.key || '').toLowerCase();
-      if (isCtrlOrCmd && (lowerKey === 'u' || lowerKey === 's')) {
-        e.preventDefault();
-        e.stopPropagation();
-        const newlyUnlocked = unlockBadge('source_hunter');
-        setEasterEggPopup({ type: 'source-unlocked', newlyUnlocked });
-        console.log(
-          '%c[JAYSS.ID] Mau nyontek kode lewat Ctrl+U ya mwehehe! Inspect Element & F12 tetap bebas kok, ketik jayss.claim() juga bisa!',
-          'color: #a78bfa; font-family: monospace; font-weight: bold; font-size: 11px;'
-        );
-        try {
-          uiSfx.playSwitch();
-        } catch {}
-        return;
-      }
-
-      if (isSpinModeRef.current) {
-        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          stopBufferRef.current = (stopBufferRef.current + e.key.toLowerCase()).slice(-4);
-          if (stopBufferRef.current === 'stop') {
-            stopBufferRef.current = '';
-            setIsSpinMode(false);
-            try {
-              uiSfx.playPop();
-            } catch {}
-          }
-        }
-        return;
-      }
-
-      if (isEditableTarget(e.target)) return;
-
-      if (
-        e.key === 'ArrowUp' ||
-        e.key === 'ArrowDown' ||
-        e.key === 'ArrowLeft' ||
-        e.key === 'ArrowRight'
-      ) {
-        const nextBuffer = [...arrowBufferRef.current, e.key].slice(-SPIN_SEQUENCE.length);
-        arrowBufferRef.current = nextBuffer;
-        const matched =
-          nextBuffer.length === SPIN_SEQUENCE.length &&
-          SPIN_SEQUENCE.every((key, idx) => nextBuffer[idx] === key);
-        if (matched) {
-          arrowBufferRef.current = [];
-          stopBufferRef.current = '';
-          setIsSpinMode(true);
-          const newlyUnlocked = unlockBadge('spin_master');
-          setEasterEggPopup({ type: 'spin-unlocked', newlyUnlocked });
-          try {
-            uiSfx.playSwitch();
-          } catch {}
-        }
-      } else {
-        arrowBufferRef.current = [];
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [unlockBadge]);
 
   const lenisRef = useRef<Lenis | null>(null);
 
@@ -1230,9 +1018,7 @@ export default function App() {
     <>
     <div
       id="page-transition-viewport"
-      className={`min-h-screen bg-white dark:bg-[#09090b] text-[#121212] dark:text-zinc-100 font-sans selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-zinc-950 transition-colors duration-200 relative ${
-        isSpinMode ? 'easter-egg-spinning' : ''
-      }`}
+      className="min-h-screen bg-white dark:bg-[#09090b] text-[#121212] dark:text-zinc-100 font-sans selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-zinc-950 transition-colors duration-200 relative"
     >
       <GsapGlobalAnimator pageKey={`${currentPage}-${activeProject?.id || ''}-${currentPage === 'notes-detail' ? activeNoteSlug : ''}`} lang={lang} />
       {/* ------------------------------------------------------------- */}
@@ -1246,10 +1032,7 @@ export default function App() {
             lang={lang}
             onSelectLang={setLang}
             themeMode={themeMode}
-            onChangeTheme={handleThemeChangeWithEgg}
-            unlockedBadgeCount={unlockedCount}
-            totalBadgeCount={totalCount}
-            onOpenSecretBadges={() => setIsSecretBadgesOpen(true)}
+            onChangeTheme={setThemeMode}
             isAudioPlaying={isAudioPlaying}
             onToggleAudio={toggleSound}
             onOpenContact={() => {
@@ -1298,7 +1081,7 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       {/* MAIN CONTENT LAYER (SLIDES UP OVER STICKY FOOTER REVEAL) */}
       {/* ------------------------------------------------------------- */}
-      <div id="page-transition-content" className={`relative z-10 bg-white dark:bg-[#09090b] min-h-screen transition-colors duration-200 ${currentPage === '404' ? 'pb-0 flex flex-col justify-center' : 'pb-16'}`}>
+      <main id="page-transition-content" className={`relative z-10 bg-white dark:bg-[#09090b] min-h-screen transition-colors duration-200 ${currentPage === '404' ? 'pb-0 flex flex-col justify-center' : 'pb-16'}`}>
         <Suspense fallback={<div className="min-h-screen bg-white dark:bg-[#09090b]" />}>
           {currentPage === 'home' ? (
             <>
@@ -1334,8 +1117,8 @@ export default function App() {
               <div className="w-32 h-44 sm:w-36 sm:h-48 rounded-none bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
                 <ImageTooltip isMe={true} lang={lang} className="w-full h-full">
                   <ShutterRevealImage
-                    src={siteSettings?.aboutImage || "/profile-2.webp"}
-                    srcSet={undefined}
+                    src={siteSettings?.aboutImage || "/profile-2-400.webp"}
+                    srcSet={siteSettings?.aboutImage ? undefined : "/profile-2-400.webp 360w, /profile-2.webp 480w"}
                     sizes="(max-width: 640px) 128px, 144px"
                     width={144}
                     height={192}
@@ -1398,7 +1181,7 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="principles" className="pt-2 pb-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto mt-0 mb-12 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-500 dark:text-zinc-400 mb-6 tracking-wide text-left">
             {t.principlesLabel}
           </div>
           <div className="space-y-3 sm:space-y-4 text-xs sm:text-[13.5px] text-zinc-800 dark:text-zinc-200 font-normal leading-relaxed text-left">
@@ -1416,7 +1199,7 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="thought" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-500 dark:text-zinc-400 mb-6 tracking-wide text-left">
             {t.thoughtLabel}
           </div>
 
@@ -1436,7 +1219,7 @@ export default function App() {
                       aria-expanded={isExpanded}
                     >
                       <span className={`text-xs sm:text-[13px] font-mono-code transition-colors duration-300 ${
-                        isExpanded ? 'text-zinc-900 dark:text-zinc-100 font-semibold' : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-800 dark:group-hover:text-zinc-200'
+                        isExpanded ? 'text-zinc-900 dark:text-zinc-100 font-semibold' : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-800 dark:group-hover:text-zinc-200'
                       }`}>
                         {item.number}
                       </span>
@@ -1493,7 +1276,7 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="services" className="pt-12 pb-6 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto mt-12 mb-0 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-500 dark:text-zinc-400 mb-6 tracking-wide text-left">
             {t.servicesLabel}
           </div>
 
@@ -1514,7 +1297,7 @@ export default function App() {
                     >
                       <div className="flex items-baseline gap-4">
                         <span className={`text-xs sm:text-[13px] font-mono-code transition-colors duration-300 ${
-                          isExpanded ? 'text-zinc-900 dark:text-zinc-100 font-semibold' : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-800 dark:group-hover:text-zinc-200'
+                          isExpanded ? 'text-zinc-900 dark:text-zinc-100 font-semibold' : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-800 dark:group-hover:text-zinc-200'
                         }`}>
                           {service.number}
                         </span>
@@ -1524,7 +1307,7 @@ export default function App() {
                           {service.title}
                         </span>
                       </div>
-                      <span className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 hidden sm:inline-block">
+                      <span className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 hidden sm:inline-block">
                         [{service.category}]
                       </span>
                     </button>
@@ -1593,7 +1376,7 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="stats" className="pt-4 pb-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto mt-2 mb-12 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-500 dark:text-zinc-400 mb-6 tracking-wide text-left">
             {t.statsLabel}
           </div>
 
@@ -1620,7 +1403,7 @@ export default function App() {
       <section id="notes" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
           <div className="flex items-center justify-between gap-4 mb-6">
-            <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 tracking-wide text-left lowercase">
+            <div className="text-xs sm:text-[13px] font-mono-code text-zinc-500 dark:text-zinc-400 tracking-wide text-left lowercase">
               {lang === 'id' ? '[catatan]' : lang === 'de' ? '[notizen]' : lang === 'ja' ? '[ノート]' : '[notes]'}
             </div>
             <button
@@ -1673,7 +1456,7 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       <section id="faq" className="py-12 px-6 sm:px-12 max-w-xl sm:max-w-2xl mx-auto my-12 text-left">
         <ScrollReveal distance={28}>
-          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-6 tracking-wide text-left">
+          <div className="text-xs sm:text-[13px] font-mono-code text-zinc-500 dark:text-zinc-400 mb-6 tracking-wide text-left">
             {t.faqLabel}
           </div>
 
@@ -1697,7 +1480,7 @@ export default function App() {
                     >
                       <div className="flex items-baseline gap-4">
                         <span className={`text-xs sm:text-[13px] font-mono-code transition-colors duration-300 ${
-                          isExpanded ? 'text-zinc-900 dark:text-zinc-100 font-semibold' : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-800 dark:group-hover:text-zinc-200'
+                          isExpanded ? 'text-zinc-900 dark:text-zinc-100 font-semibold' : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-800 dark:group-hover:text-zinc-200'
                         }`}>
                           {faqItem.number}
                         </span>
@@ -1710,7 +1493,7 @@ export default function App() {
                       <span
                         data-gsap-custom="true"
                         className={`text-xs font-mono-code shrink-0 ml-4 transition-colors duration-200 ${
-                          isExpanded ? 'text-zinc-900 dark:text-zinc-100 font-bold' : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-200'
+                          isExpanded ? 'text-zinc-900 dark:text-zinc-100 font-bold' : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200'
                         }`}
                       >
                         {isExpanded ? '[-]' : '[+]'}
@@ -1739,7 +1522,7 @@ export default function App() {
                             {faqItem.tags.map((tag) => (
                               <span
                                 key={tag}
-                                className="text-[10px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase"
+                                className="text-[10px] font-mono-code text-zinc-500 dark:text-zinc-400 lowercase"
                               >
                                 #{tag}
                               </span>
@@ -1767,7 +1550,7 @@ export default function App() {
       <CursorTrailCtaSection id="not-the-end">
         <ScrollReveal distance={28}>
           <div className="space-y-7 sm:space-y-9">
-            <div className="text-[12px] sm:text-xs text-zinc-400 dark:text-zinc-500 font-mono-code lowercase tracking-wider">
+            <div className="text-[12px] sm:text-xs text-zinc-500 dark:text-zinc-400 font-mono-code lowercase tracking-wider">
               {t.buildTag || '[not the end]'}
             </div>
 
@@ -1780,7 +1563,7 @@ export default function App() {
               <h3 className="text-xl sm:text-2xl md:text-3xl text-zinc-900 dark:text-zinc-100 font-light tracking-tight leading-snug max-w-md mx-auto lowercase">
                 {t.buildHeading}
               </h3>
-              <p className="text-xs sm:text-[13px] text-zinc-400 dark:text-zinc-500 font-light lowercase pt-1">
+              <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 font-light lowercase pt-1">
                 {t.buildSub}
               </p>
             </div>
@@ -1932,7 +1715,7 @@ export default function App() {
     />
   )}
 </Suspense>
-</div>
+</main>
 
       {/* ------------------------------------------------------------- */}
       {/* UNIFIED STICKY ANIMATED FOOTER (REVEALED FROM UNDERNEATH) */}
@@ -2029,22 +1812,6 @@ export default function App() {
       onComplete={handleNoteTransitionComplete}
     />
 
-    {/* Easter Egg Overlay (kept outside spinning viewport so popups & stop hint remain upright) */}
-    <EasterEggOverlay
-      lang={lang}
-      isThemeGlitching={isThemeGlitching}
-      isSpinMode={isSpinMode}
-      onStopSpin={() => {
-        stopBufferRef.current = '';
-        setIsSpinMode(false);
-      }}
-      popup={easterEggPopup}
-      onClosePopup={() => setEasterEggPopup(null)}
-      isBadgesOpen={isSecretBadgesOpen}
-      onOpenBadges={() => setIsSecretBadgesOpen(true)}
-      onCloseBadges={() => setIsSecretBadgesOpen(false)}
-      unlockedBadges={unlockedBadges}
-    />
     </>
   );
 }

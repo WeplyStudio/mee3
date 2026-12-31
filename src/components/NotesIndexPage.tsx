@@ -305,7 +305,7 @@ const StampCard: React.FC<{
         <div className="min-w-0">
           <div
             data-flip-id={`note-date-${note.slug}`}
-            className="text-[9.5px] sm:text-[11px] font-medium tracking-wide tabular-nums leading-none mb-1.5 sm:mb-2 opacity-90"
+            className="text-[9.5px] sm:text-[11px] font-medium tracking-wide tabular-nums leading-none mb-1.5 sm:mb-2"
           >
             {note.stampDate}
           </div>
@@ -362,6 +362,7 @@ export const NotesStampSheet: React.FC<{
 
   return (
     <div
+      role="region"
       aria-label={lang === 'id' ? 'Daftar catatan blog' : 'Blog notes archive'}
       className={`relative bg-[#F7F7F7] dark:bg-[#141417] px-1.5 sm:px-3 py-1 ${sheetWidthClass}`}
     >

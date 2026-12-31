@@ -1,30 +1,3 @@
-<!doctype html>
-<!--
-================================================================================
-
-     _   ___   _____ ___ ___   ___ ___
-  _ | | /_\ \ / / __/ __| |_ _|   \
- | || |/ _ \ V /\__ \__ \  | || |) |
-  \__/|_/ \_\_| |___/___(_)|__|___/
-
-    WOY KETAHUAN BUKA VIEW-SOURCE: JAYSS.ID MWEHEHE!
-
-    Ngapain nih ngintip sampai ke raw HTML?
-    Tenang aja, kode asli React-nya udah di-bundle, bukan di sini.
-    Kalau kamu memang suka ngulik, mending cobain easter egg di halaman web:
-
-      [01] Gonta-ganti theme 10x dalam 10 detik (siap-siap kaget wkwkw)
-      [02] Tekan tombol arah: ATAS, ATAS, BAWAH, KANAN, KIRI
-           -> halaman bakal muter, ketik "stop" buat berhenti!
-      [03] Buka Inspect Element -> Console, ketik: jayss.claim()
-      [04] Tekan Ctrl+U / Cmd+U langsung di halaman web
-
-    Kumpulin semua 4 Secret Badge-nya di web jayss.id!
-
-    Mau kolaborasi atau say hi? -> hello@jayss.id
-
-================================================================================
--->
 <html lang="id" class="scroll-smooth">
   <head>
     <!-- Google Tag Manager -->
@@ -150,24 +123,39 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://cdn.cosmos.so">
     <link rel="preconnect" href="https://cdn.cosmos.so" crossorigin>
+    <link rel="preconnect" href="https://firestore.googleapis.com">
+    <link rel="preconnect" href="https://www.googleapis.com">
+    <link rel="preconnect" href="https://caramel-bonfire-pt3g1.firebaseapp.com">
 
-    <!-- Performance Preload Critical LCP Resource on Home Route Only -->
-    <script>
-      if (window.location.pathname === '/') {
-        var p = document.createElement('link');
-        p.rel = 'preload';
-        p.as = 'image';
-        p.href = '/profile-3.webp';
-        p.setAttribute('imagesrcset', '/profile-3-400.webp 360w, /profile-3-600.webp 540w, /profile-3.webp 720w');
-        p.setAttribute('imagesizes', '(max-width: 640px) 256px, (max-width: 768px) 320px, 384px');
-        p.type = 'image/webp';
-        p.setAttribute('fetchpriority', 'high');
-        document.head.appendChild(p);
-      }
-    </script>
+    <!-- Critical LCP Resource Preload (Discoverable in initial HTML parser) -->
+    <link
+      rel="preload"
+      as="image"
+      href="/profile-3.webp"
+      imagesrcset="/profile-3-400.webp 360w, /profile-3-600.webp 540w, /profile-3.webp 720w"
+      imagesizes="(max-width: 640px) 340px, (max-width: 768px) 440px, (max-width: 1024px) 500px, 560px"
+      type="image/webp"
+      fetchpriority="high"
+    />
 
-    <!-- Highly Optimized Google Fonts (Outfit across the site + Cormorant Garamond for editorial blog headlines + Caveat for Osmo script annotations) -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Outfit:wght@100;200;300;400;500;600;700;800;900&display=swap" />
+    <!-- Non-Render-Blocking Google Fonts (Outfit, Cormorant Garamond, Caveat) -->
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Outfit:wght@100;200;300;400;500;600;700;800;900&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Outfit:wght@100;200;300;400;500;600;700;800;900&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Outfit:wght@100;200;300;400;500;600;700;800;900&display=swap"
+      />
+    </noscript>
 
     <!-- Google AdSense - Deferred to First User Interaction or Post-Load Idle for Max Lighthouse Performance -->
     <script>

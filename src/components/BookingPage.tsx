@@ -388,7 +388,7 @@ const BookingStatusView: React.FC<{ token: string; onGo: (path: string) => void 
         </div>
 
         <section className="bk-card">
-          <div className="bk-steps" aria-label="Booking progress">
+          <div className="bk-steps" role="group" aria-label="Booking progress">
             {STEPS.map((label, idx) => {
               const s = booking?.status || 'confirm';
               const isDone = idx < viewMeta.step || s === 'confirmed';
@@ -460,7 +460,7 @@ const BookingStatusView: React.FC<{ token: string; onGo: (path: string) => void 
               </dl>
 
               {booking.status === 'confirmed' && (
-                <div className="bk-count" aria-label="Time until meeting">
+                <div className="bk-count" role="timer" aria-label="Time until meeting">
                   {countdown.map((item) => (
                     <div key={item.label}>
                       {item.value}

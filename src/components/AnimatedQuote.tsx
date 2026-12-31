@@ -44,10 +44,12 @@ export const AnimatedQuote: React.FC<Props> = ({
       splitInstance = SplitText.create(quoteEl, {
         type: 'words',
       });
+      // Remove prohibited aria-label on <p> element added by SplitText to satisfy accessibility audits
+      quoteEl.removeAttribute('aria-label');
 
       gsap.fromTo(
         splitInstance.words,
-        { opacity: 0.15 },
+        { opacity: 0.38 },
         {
           opacity: 1,
           ease: 'none',
@@ -82,7 +84,7 @@ export const AnimatedQuote: React.FC<Props> = ({
         {subText && (
           <p
             data-explanatory="true"
-            className="mt-1.5 text-right text-[11px] sm:text-xs leading-relaxed font-normal text-zinc-400 dark:text-zinc-500"
+            className="mt-1.5 text-right text-[11px] sm:text-xs leading-relaxed font-normal text-zinc-600 dark:text-zinc-400"
           >
             {subText}
           </p>

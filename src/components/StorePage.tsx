@@ -31,7 +31,6 @@ import {
 import QRCode from 'qrcode';
 import { Language } from '../types';
 import { uiSfx } from '../utils/audio';
-import { SecretBadgesPanel } from './SecretBadgesPanel';
 import {
   auth,
   User,
@@ -5968,8 +5967,7 @@ export const StorePage: React.FC<StorePageProps> = ({ lang = 'id', onNavigateHom
                   )}
                 </div>
 
-                {/* Secret Badges Collection (hidden until user unlocks at least one easter egg) */}
-                <SecretBadgesPanel lang={lang} variant="inline" />
+
               </div>
             ) : (
               /* ADMIN DASHBOARD (/store/dashboard for Admin) */
@@ -6016,8 +6014,7 @@ export const StorePage: React.FC<StorePageProps> = ({ lang = 'id', onNavigateHom
                   </div>
                 </div>
 
-                {/* Secret Badges Collection (Admin View, hidden until unlocked) */}
-                <SecretBadgesPanel lang={lang} variant="card" />
+
 
                 {/* ========================================================= */}
                 {/* ADMIN SECTION 01: CARD PRODUK TOKO (EDIT -> /new/product) */}

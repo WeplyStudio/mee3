@@ -42,7 +42,7 @@ export function AnimatedStatCard({ stat, idx }: AnimatedStatCardProps) {
         </span>
         <span
           className={`text-[11px] font-mono-code ${
-            isFeatured ? 'text-white/75' : 'text-zinc-400 dark:text-zinc-500'
+            isFeatured ? 'text-white/75' : 'text-zinc-500 dark:text-zinc-400'
           }`}
         >
           ✶
@@ -80,7 +80,7 @@ export function AnimatedStatCard({ stat, idx }: AnimatedStatCardProps) {
         <div
           data-explanatory="true"
           className={`text-[11px] leading-relaxed lowercase ${
-            isFeatured ? 'text-white/85' : 'text-zinc-500 dark:text-zinc-400'
+            isFeatured ? 'text-white' : 'text-zinc-600 dark:text-zinc-300'
           }`}
         >
           {stat.sublabel}

@@ -171,7 +171,7 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Left Column: [contact] & get in touch (Flush Left) */}
           <div className=" flex flex-col justify-between">
             <ScrollReveal delay={100} distance={-20}>
-              <div className="text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 mb-3 lowercase tracking-wider leading-none">
+              <div className="text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 mb-3 lowercase tracking-wider leading-none">
                 {t.contactLabel}
               </div>
             </ScrollReveal>
@@ -200,7 +200,7 @@ export const Footer: React.FC<FooterProps> = ({
             {/* [links] — 2x3 Geometric Matrix */}
             <div>
               <ScrollReveal delay={120} distance={-20}>
-                <div className="text-[11px] text-zinc-400 dark:text-zinc-500 mb-3 lowercase tracking-wider leading-none">
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-3 lowercase tracking-wider leading-none">
                   {t.linksLabel}
                 </div>
               </ScrollReveal>
@@ -281,7 +281,7 @@ export const Footer: React.FC<FooterProps> = ({
             {/* [connect] — 1x3 Geometric Stack matching [links] height */}
             <div>
               <ScrollReveal delay={140} distance={-20}>
-                <div className="text-[11px] text-zinc-400 dark:text-zinc-500 mb-3 lowercase tracking-wider leading-none">
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-3 lowercase tracking-wider leading-none">
                   {t.connectLabel}
                 </div>
               </ScrollReveal>
@@ -296,7 +296,7 @@ export const Footer: React.FC<FooterProps> = ({
                       className="group h-5 inline-flex items-center justify-between gap-2 hover:text-zinc-950 dark:hover:text-white transition-colors lowercase"
                     >
                       <span>{t.instagram}</span>
-                      <AnimatedArrowUpRight size={11} className="text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-950 dark:group-hover:text-white transition-colors" />
+                      <AnimatedArrowUpRight size={11} className="text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-950 dark:group-hover:text-white transition-colors" />
                     </a>
                   </li>
                   <li>
@@ -307,7 +307,7 @@ export const Footer: React.FC<FooterProps> = ({
                       className="group h-5 inline-flex items-center justify-between gap-2 hover:text-zinc-950 dark:hover:text-white transition-colors lowercase"
                     >
                       <span>whatsapp</span>
-                      <AnimatedArrowUpRight size={11} className="text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-950 dark:group-hover:text-white transition-colors" />
+                      <AnimatedArrowUpRight size={11} className="text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-950 dark:group-hover:text-white transition-colors" />
                     </a>
                   </li>
                   <li>
@@ -316,7 +316,7 @@ export const Footer: React.FC<FooterProps> = ({
                       className="group h-5 inline-flex items-center justify-between gap-2 hover:text-zinc-950 dark:hover:text-white transition-colors lowercase"
                     >
                       <span>email</span>
-                      <AnimatedArrowUpRight size={11} className="text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-950 dark:group-hover:text-white transition-colors" />
+                      <AnimatedArrowUpRight size={11} className="text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-950 dark:group-hover:text-white transition-colors" />
                     </a>
                   </li>
                 </ul>
@@ -357,7 +357,7 @@ export const Footer: React.FC<FooterProps> = ({
                 copiedEmail || isEmailHovered
                   ? 'opacity-100 translate-y-0'
                   : 'opacity-0 -translate-y-1 pointer-events-none'
-              } ${copiedEmail ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-400 dark:text-zinc-500'}`}
+              } ${copiedEmail ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-500 dark:text-zinc-400'}`}
             >
               [{copiedEmail ? currentCopyLabel.copied : currentCopyLabel.hover}]
             </div>
@@ -366,7 +366,7 @@ export const Footer: React.FC<FooterProps> = ({
 
         {/* Bottom Row: Stacked Location & Copyright (Bottom-Left) + 3D Monogram J Logo (Bottom-Right) */}
         <ScrollReveal delay={150} distance={-15}>
-          <div className="pt-2 sm:pt-3 flex items-end justify-between gap-4 text-xs text-zinc-400 dark:text-zinc-500 font-mono-code lowercase">
+          <div className="pt-2 sm:pt-3 flex items-end justify-between gap-4 text-xs text-zinc-500 dark:text-zinc-400 font-mono-code lowercase">
             <div className="flex flex-col items-start gap-2 pb-2">
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <span>{t.designedBy}</span>

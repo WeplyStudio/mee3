@@ -566,6 +566,7 @@ export const FooterLogo3D: React.FC<FooterLogo3DProps> = ({
   return (
     <div
       ref={containerRef}
+      role="img"
       data-no-scroll-blur="true"
       aria-label="Interactive 3D Monogram J Logo"
       title="Click to burst"

@@ -140,12 +140,15 @@ export function AnimatedCounter({
   }, [triggerReplay, runAnimation]);
 
   return (
-    <span
-      ref={elementRef}
-      aria-label={value}
-      className={`tabular-nums font-mono-code select-none inline-block ${className}`}
-    >
-      {displayValue}
+    <span className="inline-block">
+      <span
+        ref={elementRef}
+        aria-hidden="true"
+        className={`tabular-nums font-mono-code select-none inline-block ${className}`}
+      >
+        {displayValue}
+      </span>
+      <span className="sr-only">{value}</span>
     </span>
   );
 }

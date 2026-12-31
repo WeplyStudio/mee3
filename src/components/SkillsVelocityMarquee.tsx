@@ -91,6 +91,7 @@ export const SkillsVelocityMarquee: React.FC<SkillsVelocityMarqueeProps> = ({ la
   return (
     <div
       ref={wrapperRef}
+      role="region"
       aria-label={lang === 'id' ? 'Keahlian dan teknologi' : 'Skills and stack'}
       className="relative w-full overflow-hidden py-5 my-6 border-y border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-950/60 select-none"
     >
