@@ -57,6 +57,15 @@ export default defineConfig(() => {
               if (id.includes('lenis')) {
                 return 'vendor-lenis';
               }
+              if (id.includes('/three/')) {
+                return 'vendor-three';
+              }
+              if (id.includes('/gsap/')) {
+                return 'vendor-gsap';
+              }
+              if (id.includes('firebase')) {
+                return 'vendor-firebase';
+              }
             }
           },
         },

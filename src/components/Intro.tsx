@@ -47,7 +47,7 @@ interface Particle {
 const GRID_DIM = 20;
 const GRID_TOTAL = GRID_DIM * GRID_DIM;
 const SAMPLE_STEP = 6;
-const INTRO_END_SEC = 6.2;
+const INTRO_END_SEC = 2.4;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -123,7 +123,7 @@ export const Intro: React.FC<IntroProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particlesRef = useRef<Particle[]>([]);
   const photoPixelsRef = useRef<Array<[number, number, number]> | null>(null);
-  const decodedPhotoCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const photoImageRef = useRef<{ img: HTMLImageElement; sx: number; sy: number; side: number } | null>(null);
   const startTimeRef = useRef<number | null>(null);
   const skippedRef = useRef(skipIntro);
   const onIntroCompleteRef = useRef(onIntroComplete);
@@ -171,61 +171,36 @@ export const Intro: React.FC<IntroProps> = ({
     return () => mq.removeEventListener?.('change', sync);
   }, []);
 
-  // Pre-decode & pre-bake grayscale/contrast square portrait + 20x20 halftone pixel palette
+  // Sample only a tiny 20x20 halftone palette (400px instead of 518,400px) to eliminate main-thread blocking
   useEffect(() => {
+    if (skipIntro) return;
     let cancelled = false;
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.onload = async () => {
+    img.onload = () => {
       if (cancelled) return;
       try {
-        if (typeof img.decode === 'function') {
-          await img.decode().catch(() => {});
-        }
-        if (cancelled) return;
-
         const w = img.naturalWidth || img.width;
         const h = img.naturalHeight || img.height;
         const side = Math.min(w, h);
         const sx = (w - side) / 2;
         const sy = (h - side) / 2;
+        photoImageRef.current = { img, sx, sy, side };
 
-        // 1) Pre-bake high-res square portrait matching exact CSS grayscale contrast(1.15) + scrim
-        const bakeSize = Math.min(720, Math.max(480, side));
-        const bakeCanvas = document.createElement('canvas');
-        bakeCanvas.width = bakeSize;
-        bakeCanvas.height = bakeSize;
-        const bCtx = bakeCanvas.getContext('2d');
-        if (bCtx) {
-          bCtx.drawImage(img, sx, sy, side, side, 0, 0, bakeSize, bakeSize);
-          const bData = bCtx.getImageData(0, 0, bakeSize, bakeSize);
-          const px = bData.data;
-          for (let i = 0; i < px.length; i += 4) {
-            const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-            // Apply contrast 1.15 + 15% dark scrim matching DOM photo frame
-            const contrasted = Math.max(0, Math.min(255, (lum - 128) * 1.15 + 128));
-            const scrimmed = Math.round(contrasted * 0.85);
-            px[i] = scrimmed;
-            px[i + 1] = scrimmed;
-            px[i + 2] = scrimmed;
-          }
-          bCtx.putImageData(bData, 0, 0);
-          decodedPhotoCanvasRef.current = bakeCanvas;
-        }
-
-        // 2) Sample exact 20x20 halftone pixel colors from the pre-baked portrait
         const off = document.createElement('canvas');
         off.width = GRID_DIM;
         off.height = GRID_DIM;
-        const ctx = off.getContext('2d');
+        const ctx = off.getContext('2d', { willReadFrequently: true });
         if (!ctx) return;
-        ctx.drawImage(bakeCanvas, 0, 0, GRID_DIM, GRID_DIM);
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, GRID_DIM, GRID_DIM);
 
         const data = ctx.getImageData(0, 0, GRID_DIM, GRID_DIM).data;
         const sampled: Array<[number, number, number]> = [];
         for (let i = 0; i < GRID_TOTAL; i++) {
           const idx = i * 4;
-          const v = data[idx];
+          const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+          const contrasted = Math.max(0, Math.min(255, (lum - 128) * 1.15 + 128));
+          const v = Math.round(contrasted * 0.85);
           sampled.push([v, v, v]);
         }
         photoPixelsRef.current = sampled;
@@ -248,7 +223,7 @@ export const Intro: React.FC<IntroProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [photoSrc]);
+  }, [photoSrc, skipIntro]);
 
   const handleSkip = useCallback(() => {
     if (skippedRef.current || isFinalHero) return;
@@ -284,7 +259,9 @@ export const Intro: React.FC<IntroProps> = ({
       window.history.scrollRestoration = 'manual';
     }
 
-    forceScrollTopInstant();
+    if ((window.scrollY || document.documentElement.scrollTop || 0) !== 0) {
+      forceScrollTopInstant();
+    }
 
     const pinTopIfDrifted = () => {
       if ((window.scrollY || document.documentElement.scrollTop || 0) !== 0) {
@@ -374,7 +351,7 @@ export const Intro: React.FC<IntroProps> = ({
       borderTop = 1
     ) => {
       const isMobile = w < 640;
-      const count = isMobile ? 400 : 900;
+      const count = isMobile ? 240 : 480;
       const photoSize = measuredPhotoSize || (isMobile ? 340 : 480);
       const gridLeft = targetCx - photoSize / 2;
       const gridTop = targetCy - photoSize / 2;
@@ -538,17 +515,17 @@ export const Intro: React.FC<IntroProps> = ({
           ? INTRO_END_SEC + 0.1
           : Math.max(0, (now - startTimeRef.current) / 1000);
 
-      // Smoothly reveal muted tagline below "[jayss]" during 2.6s -> 3.3s
+      // Smoothly reveal muted tagline below "[jayss]" during 0.65s -> 1.05s
       if (taglineRef.current) {
         const tagAlpha =
-          skippedRef.current || reducedMotion ? 1 : smootherstep((elapsedSec - 2.6) / 0.6);
+          skippedRef.current || reducedMotion ? 1 : smootherstep((elapsedSec - 0.65) / 0.4);
         taglineRef.current.style.opacity = tagAlpha.toFixed(3);
       }
 
-      // Crossfade crisp DOM portrait smoothly near the end of halftone blend (5.38s -> 5.6s)
+      // Crossfade crisp DOM portrait smoothly (1.65s -> 2.15s) so LCP finishes fast
       if (photoFrameRef.current) {
         const photoAlpha =
-          skippedRef.current || reducedMotion ? 1 : smootherstep((elapsedSec - 5.38) / 0.22);
+          skippedRef.current || reducedMotion ? 1 : smootherstep((elapsedSec - 1.65) / 0.5);
         photoFrameRef.current.style.opacity = photoAlpha.toFixed(3);
       }
 
@@ -564,130 +541,79 @@ export const Intro: React.FC<IntroProps> = ({
           left: gridLeft,
           top: gridTop,
           size: photoSize,
-          borderLeft,
-          borderTop,
         } = photoBoundsRef.current;
 
-        if (elapsedSec >= 0.6 && elapsedSec < INTRO_END_SEC) {
+        if (elapsedSec >= 0 && elapsedSec < INTRO_END_SEC) {
           const cellSize = photoSize / GRID_DIM;
           const maxHalfRadius = cellSize * 0.78;
 
-          if (elapsedSec < 1.6) {
-            // 0.6 - 1.6: ~900 (desktop) / ~400 (mobile) dots fade in & drift gently
-            const fade = smootherstep((elapsedSec - 0.6) / 0.85);
-            const dtDrift = elapsedSec - 0.6;
-            for (let i = 0; i < list.length; i++) {
-              const p = list[i];
-              const renderX = (((p.seedX * stageW + p.vx * dtDrift) % stageW) + stageW) % stageW;
-              const renderY = (((p.seedY * stageH + p.vy * dtDrift) % stageH) + stageH) % stageH;
-              const alpha = fade * p.baseAlpha;
-              if (alpha <= 0.01) continue;
-              ctx.beginPath();
-              ctx.arc(renderX, renderY, p.radius, 0, Math.PI * 2);
-              ctx.fillStyle = `rgba(${dotRgb}, ${alpha.toFixed(3)})`;
-              ctx.fill();
-            }
-          } else if (elapsedSec < 2.6) {
-            // 1.6 - 2.6: Staggered left-to-right silky ease-in-out flight to "[jayss]"
-            for (let i = 0; i < list.length; i++) {
-              const p = list[i];
-              const eased = easeInOutQuart((elapsedSec - (1.6 + p.textDelay)) / 0.6);
-              const startX = (((p.seedX * stageW + p.vx * 1.0) % stageW) + stageW) % stageW;
-              const startY = (((p.seedY * stageH + p.vy * 1.0) % stageH) + stageH) % stageH;
-              const renderX = lerp(startX, p.tx, eased);
-              const renderY = lerp(startY, p.ty, eased);
-              const renderR = lerp(p.radius, 1.55, eased);
-              const alpha = lerp(p.baseAlpha, 0.96, eased);
-              ctx.beginPath();
-              ctx.arc(renderX, renderY, renderR, 0, Math.PI * 2);
-              ctx.fillStyle = `rgba(${dotRgb}, ${alpha.toFixed(3)})`;
-              ctx.fill();
-            }
-          } else if (elapsedSec < 3.3) {
-            // 2.6 - 3.3: "[jayss]" holds crisp (single batched path = ultra-fast 120fps)
+          if (elapsedSec < 0.72) {
+            // 0.0 - 0.72: Drift -> staggered flight directly into "[jayss]"
+            ctx.fillStyle = `rgba(${dotRgb}, 0.92)`;
             ctx.beginPath();
             for (let i = 0; i < list.length; i++) {
               const p = list[i];
-              ctx.moveTo(p.tx + 1.55, p.ty);
-              ctx.arc(p.tx, p.ty, 1.55, 0, Math.PI * 2);
+              const eased = easeInOutQuart((elapsedSec - p.textDelay * 0.45) / 0.48);
+              const startX = p.seedX * stageW;
+              const startY = p.seedY * stageH;
+              const renderX = lerp(startX, p.tx, eased);
+              const renderY = lerp(startY, p.ty, eased);
+              const renderR = lerp(p.radius, 1.6, eased);
+              ctx.moveTo(renderX + renderR, renderY);
+              ctx.arc(renderX, renderY, renderR, 0, Math.PI * 2);
+            }
+            ctx.fill();
+          } else if (elapsedSec < 1.15) {
+            // 0.72 - 1.15: "[jayss]" holds crisp (single batched path)
+            ctx.beginPath();
+            for (let i = 0; i < list.length; i++) {
+              const p = list[i];
+              ctx.moveTo(p.tx + 1.6, p.ty);
+              ctx.arc(p.tx, p.ty, 1.6, 0, Math.PI * 2);
             }
             ctx.fillStyle = `rgba(${dotRgb}, 0.96)`;
             ctx.fill();
-          } else if (elapsedSec < 4.0) {
-            // 3.3 - 4.0: Smooth radial wave shatter -> 20x20 grid sized exactly to portrait
-            const sp = clamp01((elapsedSec - 3.3) / 0.7);
+          } else if (elapsedSec < 1.55) {
+            // 1.15 - 1.55: Smooth radial shatter -> 20x20 grid sized to portrait
+            const sp = clamp01((elapsedSec - 1.15) / 0.4);
             const waveArc = Math.sin(sp * Math.PI);
-            const assemble = easeInOutQuart(clamp01((sp - 0.08) / 0.92));
+            const assemble = easeInOutQuart(clamp01((sp - 0.06) / 0.94));
+            ctx.fillStyle = `rgba(${dotRgb}, 0.95)`;
+            ctx.beginPath();
             for (let i = 0; i < list.length; i++) {
               const p = list[i];
+              if (!p.isGridPrimary && assemble > 0.85) continue;
               const midX = p.tx + p.burstX * waveArc;
               const midY = p.ty + p.burstY * waveArc;
               const renderX = lerp(midX, p.gx, assemble);
               const renderY = lerp(midY, p.gy, assemble);
-              const renderR = lerp(1.55, 2.0, assemble);
-              // Continuous opacity from 0.96 -> 0.95 (primary) or 0.96 -> 0 (extra dots)
-              const alpha = p.isGridPrimary ? lerp(0.96, 0.95, assemble) : (1 - assemble) * 0.96;
-              if (alpha <= 0.01) continue;
-              ctx.beginPath();
-              ctx.arc(renderX, renderY, renderR, 0, Math.PI * 2);
-              ctx.fillStyle = `rgba(${dotRgb}, ${alpha.toFixed(3)})`;
-              ctx.fill();
-            }
-          } else if (elapsedSec < 5.0) {
-            // 4.0 - 5.0: Smooth C1 wave bell envelope (zero jolt entering at 4.0 and exiting at 5.0)
-            const localT = clamp01((elapsedSec - 4.0) / 1.0);
-            const envelope = Math.sin(localT * Math.PI);
-            ctx.fillStyle = `rgba(${dotRgb}, 0.95)`;
-            ctx.beginPath();
-            for (let i = 0; i < GRID_TOTAL && i < list.length; i++) {
-              const p = list[i];
-              const wave = Math.sin(localT * Math.PI * 2.2 - (p.gCol * 0.28 + p.gRow * 0.28));
-              const renderX = p.gx + wave * 1.6 * envelope;
-              const renderY =
-                p.gy +
-                Math.cos(localT * Math.PI * 2.0 + p.gCol * 0.24) * 1.8 * envelope;
-              const renderR = 2.0 + wave * 0.6 * envelope;
+              const renderR = p.isGridPrimary ? lerp(1.6, 2.1, assemble) : lerp(1.6, 0.2, assemble);
               ctx.moveTo(renderX + renderR, renderY);
-              ctx.arc(renderX, renderY, Math.max(0.5, renderR), 0, Math.PI * 2);
+              ctx.arc(renderX, renderY, Math.max(0.1, renderR), 0, Math.PI * 2);
             }
             ctx.fill();
           } else {
-            // 5.0 - 5.6: Clipped square halftone inflation seamlessly morphing into decoded profile-3.webp
-            const phaseP = clamp01((elapsedSec - 5.0) / 0.6);
-
+            // 1.55 - 2.4: Clipped square halftone inflation melting smoothly into crisp DOM portrait
             ctx.save();
             ctx.beginPath();
             ctx.rect(gridLeft, gridTop, photoSize, photoSize);
             ctx.clip();
 
-            // 1) Deep studio backdrop softly fills square gaps behind growing halftone dots
-            const backdropAlpha = smootherstep((elapsedSec - 5.02) / 0.26);
-            if (backdropAlpha > 0.005) {
+            const backdropAlpha = smootherstep((elapsedSec - 1.55) / 0.22) * (1 - smootherstep((elapsedSec - 1.95) / 0.3));
+            if (backdropAlpha > 0.01) {
               ctx.fillStyle = `rgba(32, 29, 28, ${backdropAlpha.toFixed(3)})`;
               ctx.fillRect(gridLeft, gridTop, photoSize, photoSize);
             }
 
-            // 2) Pre-baked portrait smoothly resolves inside exact inner DOM img bounds (5.18s -> 5.52s)
-            const photoAlpha = smootherstep((elapsedSec - 5.18) / 0.34);
-            const bakedPhoto = decodedPhotoCanvasRef.current;
-            if (photoAlpha > 0.005 && bakedPhoto) {
-              const innerSize = Math.max(1, photoSize - borderLeft * 2);
-              ctx.save();
-              ctx.globalAlpha = photoAlpha;
-              ctx.drawImage(bakedPhoto, gridLeft + borderLeft, gridTop + borderTop, innerSize, innerSize);
-              ctx.restore();
-            }
-
-            // 3) Halftone circles grow with staggered diagonal ripple & melt into crisp photo
-            const dotFadeOut = 1 - smootherstep((elapsedSec - 5.3) / 0.24);
-            if (dotFadeOut > 0.005) {
+            const dotFadeOut = 1 - smootherstep((elapsedSec - 1.82) / 0.38);
+            if (dotFadeOut > 0.01) {
               const baseVal = isDark ? 244 : 17;
               ctx.save();
               ctx.globalAlpha = dotFadeOut;
               for (let i = 0; i < GRID_TOTAL && i < list.length; i++) {
                 const p = list[i];
-                const hp = smootherstep((elapsedSec - (5.0 + p.gridDelay)) / 0.4);
-                const renderR = lerp(2.0, maxHalfRadius, hp);
+                const hp = smootherstep((elapsedSec - (1.55 + p.gridDelay)) / 0.28);
+                const renderR = lerp(2.1, maxHalfRadius, hp);
                 const cr = Math.round(lerp(baseVal, p.r, hp));
                 const cg = Math.round(lerp(baseVal, p.g, hp));
                 const cb = Math.round(lerp(baseVal, p.b, hp));
@@ -698,14 +624,6 @@ export const Intro: React.FC<IntroProps> = ({
               }
               ctx.restore();
             }
-
-            // Subtle hairline border fading in around square frame to match DOM border seamlessly
-            const borderAlpha = smootherstep(phaseP * 1.4) * 0.1;
-            ctx.strokeStyle = isDark
-              ? `rgba(255, 255, 255, ${(borderAlpha * 1.5).toFixed(3)})`
-              : `rgba(24, 24, 27, ${borderAlpha.toFixed(3)})`;
-            ctx.lineWidth = 1;
-            ctx.strokeRect(gridLeft + 0.5, gridTop + 0.5, photoSize - 1, photoSize - 1);
 
             ctx.restore();
           }

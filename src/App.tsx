@@ -29,7 +29,9 @@ import { ImageTooltip, getProjectTooltipText } from './components/ImageTooltip';
 import { AnimatedStatCard } from './components/AnimatedStatCard';
 import { AskTheCloud } from './components/AskTheCloud';
 import { GsapGlobalAnimator } from './components/GsapGlobalAnimator';
-import { NusantaraGlobeSection } from './components/NusantaraGlobeSection';
+const NusantaraGlobeSection = lazy(() =>
+  import('./components/NusantaraGlobeSection').then((m) => ({ default: m.NusantaraGlobeSection }))
+);
 import { ProjectsHorizontalSection } from './components/ProjectsHorizontalSection';
 import { SkillsVelocityMarquee } from './components/SkillsVelocityMarquee';
 import { WhyDoPeopleActSection } from './components/WhyDoPeopleActSection';
@@ -43,26 +45,59 @@ import { applyThemeToDocument, resolveThemeMode, ThemeMode, useThemeMode } from 
 
 import { Language, Project } from './types';
 
-import { AboutMePage } from './components/AboutMePage';
-import { ProjectsPage } from './components/ProjectsPage';
-import { ContactPage } from './components/ContactPage';
-import { ProjectDetailPage } from './components/ProjectDetailPage';
-import { BioPage } from './components/BioPage';
-import { StorePage } from './components/StorePage';
-import { NotesIndexPage, NotesStampSheet } from './components/NotesIndexPage';
-import { NotesPage } from './components/NotesPage';
-import { NotFoundPage } from './components/NotFoundPage';
-import { BookingPage } from './components/BookingPage';
-import { AdminBookingsPanel } from './components/AdminBookingsPanel';
+import { NotesStampSheet } from './components/NotesIndexPage';
 import { FeatureCardsSection } from './components/FeatureCardsSection';
 import { BLOG_NOTES, getLocalizedNote } from './data/notesData';
+
+const AboutMePage = lazy(() => import('./components/AboutMePage').then(m => ({ default: m.AboutMePage })));
+const ProjectsPage = lazy(() => import('./components/ProjectsPage').then(m => ({ default: m.ProjectsPage })));
+const ContactPage = lazy(() => import('./components/ContactPage').then(m => ({ default: m.ContactPage })));
+const ProjectDetailPage = lazy(() => import('./components/ProjectDetailPage').then(m => ({ default: m.ProjectDetailPage })));
+const BioPage = lazy(() => import('./components/BioPage').then(m => ({ default: m.BioPage })));
+const StorePage = lazy(() => import('./components/StorePage').then(m => ({ default: m.StorePage })));
+const NotesIndexPage = lazy(() => import('./components/NotesIndexPage').then(m => ({ default: m.NotesIndexPage })));
+const NotesPage = lazy(() => import('./components/NotesPage').then(m => ({ default: m.NotesPage })));
+const NotFoundPage = lazy(() => import('./components/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
+const BookingPage = lazy(() => import('./components/BookingPage').then(m => ({ default: m.BookingPage })));
+const AdminBookingsPanel = lazy(() => import('./components/AdminBookingsPanel').then(m => ({ default: m.AdminBookingsPanel })));
 const ContactModal = lazy(() => import('./components/ContactModal').then(m => ({ default: m.ContactModal })));
 
-import {
-  SiteImageSettings,
-  fetchSiteSettings,
-  fetchProjectsFromFirestore,
-} from './lib/firebase';
+const LazyGlobeSection: React.FC<{ lang: Language; isDark: boolean; onAction: () => void }> = (props) => {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || shouldLoad) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setShouldLoad(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setShouldLoad(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [shouldLoad]);
+
+  return (
+    <div ref={hostRef} className="w-full min-h-[70vh]">
+      {shouldLoad ? (
+        <Suspense fallback={<div className="w-full min-h-[70vh]" />}>
+          <NusantaraGlobeSection {...props} />
+        </Suspense>
+      ) : null}
+    </div>
+  );
+};
+
+import type { SiteImageSettings } from './lib/firebase';
 
 type PageType =
   | 'home'
@@ -272,19 +307,35 @@ export default function App() {
 
   const loadFirestoreData = async () => {
     try {
+      const { fetchSiteSettings, fetchProjectsFromFirestore } = await import('./lib/firebase');
       const [settings, dbProjects] = await Promise.all([
         fetchSiteSettings(),
         fetchProjectsFromFirestore(),
       ]);
       if (settings) setSiteSettings(settings);
       if (dbProjects && dbProjects.length > 0) setFirestoreProjects(dbProjects);
-    } catch (err) {
-      console.debug('Firestore sync error:', err);
+    } catch {
+      // Silent fallback to bundled data when Firestore is unreachable
     }
   };
 
   useEffect(() => {
-    loadFirestoreData();
+    let cancelled = false;
+    const trigger = () => {
+      if (!cancelled) void loadFirestoreData();
+    };
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const id = (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(trigger, { timeout: 2500 });
+      return () => {
+        cancelled = true;
+        (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(id);
+      };
+    }
+    const timer = setTimeout(trigger, 1200);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, []);
 
   // Blinds Curtain Transition State
@@ -1157,7 +1208,7 @@ export default function App() {
       {/* ------------------------------------------------------------- */}
       {/* NUSANTARA 3D PIXELATED GLOBE (BELOW MY STORY) */}
       {/* ------------------------------------------------------------- */}
-      <NusantaraGlobeSection lang={lang} isDark={isDark} onAction={() => navigateTo('projects')} />
+      <LazyGlobeSection lang={lang} isDark={isDark} onAction={() => navigateTo('projects')} />
 
       {/* ------------------------------------------------------------- */}
       {/* PROJECTS SHOWCASE SECTION (PINNED HORIZONTAL ON DESKTOP) */}

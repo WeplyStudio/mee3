@@ -42,7 +42,7 @@ export function AnimatedStatCard({ stat, idx }: AnimatedStatCardProps) {
         </span>
         <span
           className={`text-[11px] font-mono-code ${
-            isFeatured ? 'text-white/75' : 'text-zinc-500 dark:text-zinc-400'
+            isFeatured ? 'text-white' : 'text-zinc-500 dark:text-zinc-400'
           }`}
         >
           ✶

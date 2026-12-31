@@ -210,7 +210,7 @@ export const AskTheCloud: React.FC<Props> = ({ lang }) => {
           placeholder={PLACEHOLDERS[lang] || PLACEHOLDERS.en}
           disabled={isLoading}
           aria-label="Ask the cloud anything about Jason's portfolio"
-          className="flex-1 min-w-0 bg-transparent text-xs sm:text-[13.5px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none disabled:opacity-60 font-sans tracking-tight"
+          className="flex-1 min-w-0 bg-transparent text-xs sm:text-[13.5px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none disabled:opacity-60 font-sans tracking-tight"
         />
 
         <button
@@ -234,7 +234,7 @@ export const AskTheCloud: React.FC<Props> = ({ lang }) => {
       {(isLoading || reply) && (
         <div className="px-2 sm:px-2.5 pt-1.5 pb-1 transition-all duration-300">
           {isLoading ? (
-            <p className="text-xs sm:text-[13.5px] text-zinc-400 dark:text-zinc-500 leading-relaxed animate-pulse font-sans">
+            <p className="text-xs sm:text-[13.5px] text-zinc-500 dark:text-zinc-400 leading-relaxed animate-pulse font-sans">
               {lang === 'id' ? 'awan sedang merangkai jawaban...' : 'floating an answer down from the sky...'}
             </p>
           ) : (

@@ -1,8 +1,8 @@
-import React, { useState, useRef, useLayoutEffect, useCallback } from 'react';
+import React, { useState, useRef, useLayoutEffect, useCallback, Suspense, lazy } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { AnimatedArrowUpRight } from './AnimatedIcons';
-import { FooterLogo3D } from './FooterLogo3D';
+const FooterLogo3D = lazy(() => import('./FooterLogo3D').then((m) => ({ default: m.FooterLogo3D })));
 import { TRANSLATIONS } from '../data/portfolioData';
 import { Language } from '../types';
 
@@ -375,11 +375,21 @@ export const Footer: React.FC<FooterProps> = ({
                 </span>
               </div>
             </div>
-            <FooterLogo3D
-              isActive={safeProgress > 0.02}
-              isWhite={isDark}
-              className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 shrink-0 -mr-1 sm:-mr-2"
-            />
+            {safeProgress > 0.02 ? (
+              <Suspense
+                fallback={
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 shrink-0 -mr-1 sm:-mr-2" />
+                }
+              >
+                <FooterLogo3D
+                  isActive={safeProgress > 0.02}
+                  isWhite={isDark}
+                  className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 shrink-0 -mr-1 sm:-mr-2"
+                />
+              </Suspense>
+            ) : (
+              <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 shrink-0 -mr-1 sm:-mr-2" />
+            )}
           </div>
         </ScrollReveal>
       </div>

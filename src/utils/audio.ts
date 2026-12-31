@@ -232,9 +232,7 @@ class AmbientSoundscape {
   private isUsingSynthFallback: boolean = false;
 
   constructor() {
-    if (typeof window !== 'undefined') {
-      this.initAudioElement();
-    }
+    // Do not eagerly download /backsound.mp3 (4.6 MB) on initial page load
   }
 
   private initAudioElement() {
@@ -242,7 +240,7 @@ class AmbientSoundscape {
     try {
       this.audio = new Audio('/backsound.mp3');
       this.audio.loop = true;
-      this.audio.preload = 'auto';
+      this.audio.preload = 'none';
       this.audio.volume = 0;
 
       this.audio.addEventListener('error', () => {

@@ -1,22 +1,48 @@
+<!doctype html>
 <html lang="id" class="scroll-smooth">
   <head>
-    <!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-PQGXQDW5');</script>
-    <!-- End Google Tag Manager -->
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WPLRJW5LS3"></script>
+    <!-- Google Tag Manager & gtag.js - Deferred to post-load idle or first interaction for zero TBT -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
+      (function() {
+        var analyticsLoaded = false;
+        function loadAnalytics() {
+          if (analyticsLoaded) return;
+          analyticsLoaded = true;
+          try {
+            window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+            var gtm = document.createElement('script');
+            gtm.async = true;
+            gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PQGXQDW5';
+            document.head.appendChild(gtm);
 
-      gtag('config', 'G-WPLRJW5LS3');
+            var ga = document.createElement('script');
+            ga.async = true;
+            ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-WPLRJW5LS3';
+            ga.onload = function() {
+              gtag('js', new Date());
+              gtag('config', 'G-WPLRJW5LS3');
+            };
+            document.head.appendChild(ga);
+          } catch (e) {}
+          ['scroll', 'mousemove', 'touchstart', 'pointerdown', 'keydown'].forEach(function(evt) {
+            window.removeEventListener(evt, loadAnalytics);
+          });
+        }
+        ['scroll', 'mousemove', 'touchstart', 'pointerdown', 'keydown'].forEach(function(evt) {
+          window.addEventListener(evt, loadAnalytics, { passive: true, once: true });
+        });
+        window.addEventListener('load', function() {
+          if ('requestIdleCallback' in window) {
+            requestIdleCallback(function() { setTimeout(loadAnalytics, 2500); });
+          } else {
+            setTimeout(loadAnalytics, 3000);
+          }
+        }, { once: true });
+      })();
     </script>
-    <!-- End Google tag (gtag.js) -->
+    <!-- End Google Tag Manager & gtag.js -->
     <!-- Basic Meta Tags -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -118,14 +144,12 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Preconnect CDNs for zero latency -->
+    <!-- Preconnect strictly to top 3 critical origins (Lighthouse max 4) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="dns-prefetch" href="https://cdn.cosmos.so">
-    <link rel="preconnect" href="https://cdn.cosmos.so" crossorigin>
     <link rel="preconnect" href="https://firestore.googleapis.com">
-    <link rel="preconnect" href="https://www.googleapis.com">
-    <link rel="preconnect" href="https://caramel-bonfire-pt3g1.firebaseapp.com">
+    <link rel="dns-prefetch" href="https://cdn.cosmos.so">
+    <link rel="dns-prefetch" href="https://www.googleapis.com">
 
     <!-- Critical LCP Resource Preload (Discoverable in initial HTML parser) -->
     <link
@@ -157,30 +181,27 @@
       />
     </noscript>
 
-    <!-- Google AdSense - Deferred to First User Interaction or Post-Load Idle for Max Lighthouse Performance -->
+    <!-- Google AdSense - Loaded strictly on first real user interaction for zero TBT & clean Lighthouse load -->
     <script>
       (function() {
         var adsenseLoaded = false;
         function loadAdSense() {
           if (adsenseLoaded) return;
           adsenseLoaded = true;
-          var s = document.createElement('script');
-          s.async = true;
-          s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2678635841290127";
-          s.crossOrigin = "anonymous";
-          document.head.appendChild(s);
-          window.removeEventListener('scroll', loadAdSense);
-          window.removeEventListener('mousemove', loadAdSense);
-          window.removeEventListener('touchstart', loadAdSense);
+          try {
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2678635841290127";
+            s.crossOrigin = "anonymous";
+            document.head.appendChild(s);
+          } catch (e) {}
+          ['scroll', 'mousemove', 'touchstart', 'pointerdown'].forEach(function(evt) {
+            window.removeEventListener(evt, loadAdSense);
+          });
         }
-        window.addEventListener('scroll', loadAdSense, { passive: true });
-        window.addEventListener('mousemove', loadAdSense, { passive: true });
-        window.addEventListener('touchstart', loadAdSense, { passive: true });
-        if ('requestIdleCallback' in window) {
-          requestIdleCallback(function() { setTimeout(loadAdSense, 3000); });
-        } else {
-          setTimeout(loadAdSense, 3500);
-        }
+        ['scroll', 'mousemove', 'touchstart', 'pointerdown'].forEach(function(evt) {
+          window.addEventListener(evt, loadAdSense, { passive: true, once: true });
+        });
       })();
     </script>
 

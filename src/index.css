@@ -1923,9 +1923,12 @@ strong {
 
 .jc-card .bar i {
   display: block;
+  width: 100%;
   height: 100%;
   background: var(--jc-blue);
+  transform-origin: left center;
   animation: jcFill 4s infinite;
+  will-change: transform;
 }
 
 .jc-card .toast {
@@ -2234,8 +2237,8 @@ strong {
 }
 
 @keyframes jcFill {
-  0% { width: 0; }
-  55%, 100% { width: 100%; }
+  0% { transform: scaleX(0); }
+  55%, 100% { transform: scaleX(1); }
 }
 
 @keyframes jcPop {
@@ -2259,7 +2262,7 @@ strong {
     scroll-behavior: auto !important;
   }
   .jc-card .bar i {
-    width: 100%;
+    transform: scaleX(1);
   }
 }
 

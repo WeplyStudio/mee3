@@ -217,10 +217,10 @@ export const ProjectsHorizontalSection: React.FC<ProjectsHorizontalSectionProps>
         className="relative pt-12 pb-6 lg:py-0 lg:min-h-screen lg:flex lg:flex-col lg:justify-center overflow-hidden bg-white dark:bg-[#09090b] transition-colors duration-200"
       >
       <div className="flex items-end justify-between gap-4 px-6 sm:px-12 max-w-7xl w-full mx-auto mb-8 sm:mb-10">
-        <div className="text-xs sm:text-[13px] font-mono-code text-zinc-400 dark:text-zinc-500 text-left lowercase tracking-wider">
+        <div className="text-xs sm:text-[13px] font-mono-code text-zinc-500 dark:text-zinc-400 text-left lowercase tracking-wider">
           {label}
         </div>
-        <div className="hidden lg:block text-[11px] font-mono-code text-zinc-400 dark:text-zinc-500 lowercase tracking-wider">
+        <div className="hidden lg:block text-[11px] font-mono-code text-zinc-500 dark:text-zinc-400 lowercase tracking-wider">
           {lang === 'id'
             ? '[gulir untuk jelajah →]'
             : lang === 'de'
@@ -265,17 +265,17 @@ export const ProjectsHorizontalSection: React.FC<ProjectsHorizontalSectionProps>
               <div className="pt-4 pb-2 flex items-start justify-between gap-4 border-b border-zinc-200/80 dark:border-zinc-800/80">
                 <div className="space-y-0.5 min-w-0">
                   <div className="text-xs sm:text-[14px] font-medium text-zinc-900 dark:text-zinc-100 group-hover:underline lowercase flex items-center gap-2">
-                    <span className="text-[10px] font-mono-code text-zinc-400 dark:text-zinc-500 tabular-nums">
+                    <span className="text-[10px] font-mono-code text-zinc-500 dark:text-zinc-400 tabular-nums">
                       0{idx + 1}
                     </span>
                     <span className="truncate">{project.title}</span>
                   </div>
-                  <div className="text-[11px] text-zinc-400 dark:text-zinc-500 font-normal lowercase">
+                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-normal lowercase">
                     {project.client}
                   </div>
                 </div>
                 <ArrowUpRight
-                  className="w-4 h-4 shrink-0 text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-950 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300"
+                  className="w-4 h-4 shrink-0 text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-950 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300"
                   aria-hidden="true"
                 />
               </div>

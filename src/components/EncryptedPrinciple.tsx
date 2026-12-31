@@ -119,7 +119,7 @@ export const EncryptedPrinciple: React.FC<EncryptedPrincipleProps> = ({
         className={`text-[10px] font-mono-code transition-all duration-200 ${
           isAnimating
             ? 'opacity-100 text-zinc-900 dark:text-zinc-100 animate-pulse'
-            : 'opacity-0 group-hover:opacity-40 text-zinc-400 dark:text-zinc-500'
+            : 'opacity-0 group-hover:opacity-80 text-zinc-500 dark:text-zinc-400'
         }`}
       >
         {isAnimating ? '⌁' : '//'}
