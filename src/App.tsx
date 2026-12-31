@@ -313,8 +313,42 @@ export default function App() {
   const [firestoreProjects, setFirestoreProjects] = useState<Project[]>([]);
 
   useEffect(() => {
+    if (isIntroActive) return;
+    if (typeof window === 'undefined') return;
+
+    const CACHE_KEY = 'jayss_cms_sync_v1';
+    const CACHE_TTL_MS = 5 * 60 * 1000;
+
+    try {
+      const raw = window.sessionStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const cached = JSON.parse(raw) as {
+          ts: number;
+          settings?: SiteImageSettings | null;
+          projects?: Project[];
+        };
+        if (Date.now() - cached.ts < CACHE_TTL_MS) {
+          if (cached.settings) setSiteSettings(cached.settings);
+          if (Array.isArray(cached.projects) && cached.projects.length > 0) {
+            setFirestoreProjects(cached.projects);
+          }
+          return;
+        }
+      }
+    } catch {}
+
     let cancelled = false;
+    let started = false;
+    const events: Array<keyof WindowEventMap> = ['scroll', 'pointerdown', 'touchstart', 'keydown'];
+
+    const cleanupListeners = () => {
+      events.forEach((ev) => window.removeEventListener(ev, triggerSync));
+    };
+
     const runSync = async () => {
+      if (started || cancelled) return;
+      started = true;
+      cleanupListeners();
       try {
         const fb = await import('./lib/firebase');
         const [settings, dbProjects] = await Promise.all([
@@ -324,38 +358,34 @@ export default function App() {
         if (cancelled) return;
         if (settings) setSiteSettings(settings);
         if (dbProjects && dbProjects.length > 0) setFirestoreProjects(dbProjects);
+        try {
+          window.sessionStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify({
+              ts: Date.now(),
+              settings: settings || null,
+              projects: Array.isArray(dbProjects) ? dbProjects : [],
+            })
+          );
+        } catch {}
       } catch {
         // Silent in production
       }
     };
 
-    if (typeof window === 'undefined') return;
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-
-    if (typeof win.requestIdleCallback === 'function') {
-      const idleId = win.requestIdleCallback(
-        () => {
-          void runSync();
-        },
-        { timeout: 2500 }
-      );
-      return () => {
-        cancelled = true;
-        win.cancelIdleCallback?.(idleId);
-      };
+    function triggerSync() {
+      void runSync();
     }
 
-    const timer = win.setTimeout(() => {
-      void runSync();
-    }, 1200);
+    events.forEach((ev) => window.addEventListener(ev, triggerSync, { passive: true, once: true }));
+    const timer = window.setTimeout(triggerSync, 4000);
+
     return () => {
       cancelled = true;
-      win.clearTimeout(timer);
+      cleanupListeners();
+      window.clearTimeout(timer);
     };
-  }, []);
+  }, [isIntroActive]);
 
   // Blinds Curtain Transition State
   const [blindsStage, setBlindsStage] = useState<BlindsTransitionStage>('idle');

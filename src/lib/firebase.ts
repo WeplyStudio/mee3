@@ -70,9 +70,7 @@ export async function testConnection(): Promise<boolean> {
   }
 }
 
-if (typeof window !== 'undefined') {
-  testConnection().catch(() => {});
-}
+// Do not auto-ping /api/health on module load to keep it out of the critical request chain
 
 /**
  * Fetch Portfolio Projects from Cloudflare D1 SQL DB
