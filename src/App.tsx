@@ -7,8 +7,10 @@ import React, { useEffect, useLayoutEffect, useState, useRef, useMemo, useCallba
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger, Flip } from 'gsap/all';
-import { AnimatePresence } from 'motion/react';
+import { LazyMotion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
+
+const loadMotionFeatures = () => import('motion/react').then((mod) => mod.domMax);
 
 gsap.registerPlugin(ScrollTrigger, Flip);
 import { getProjectsData, getPrinciplesList, getPhilosophyData, getServicesData, getStatsData, getFaqData, TRANSLATIONS } from './data/portfolioData';
@@ -1115,7 +1117,7 @@ export default function App() {
   const localizedActiveProject = activeProject ? (currentProjects.find((p) => p.id === activeProject.id) || activeProject) : null;
 
   return (
-    <>
+    <LazyMotion features={loadMotionFeatures}>
     <div
       id="page-transition-viewport"
       className="min-h-screen bg-white dark:bg-[#09090b] text-[#121212] dark:text-zinc-100 font-sans selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-zinc-950 transition-colors duration-200 relative"
@@ -1912,6 +1914,6 @@ export default function App() {
       onComplete={handleNoteTransitionComplete}
     />
 
-    </>
+    </LazyMotion>
   );
 }

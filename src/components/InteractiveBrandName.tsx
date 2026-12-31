@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { uiSfx } from '../utils/audio';
 
 interface InteractiveBrandNameProps {
@@ -62,7 +62,7 @@ export const InteractiveBrandName: React.FC<InteractiveBrandNameProps> = ({
       className={`flex items-center justify-center ${className}`}
       style={{ overflowAnchor: 'none' }}
     >
-      <motion.button
+      <m.button
         type="button"
         layout="position"
         onClick={handleClick}
@@ -79,7 +79,7 @@ export const InteractiveBrandName: React.FC<InteractiveBrandNameProps> = ({
         title={isMobileOrTablet ? 'tekan untuk beralih nama' : 'arahkan kursor untuk melihat nama lengkap'}
       >
         {/* Opening bracket */}
-        <motion.span
+        <m.span
           layout="position"
           className="text-zinc-300 dark:text-zinc-600 font-light font-sans group-hover:text-zinc-400 dark:group-hover:text-zinc-500 transition-colors duration-200"
           transition={{
@@ -87,10 +87,10 @@ export const InteractiveBrandName: React.FC<InteractiveBrandNameProps> = ({
           }}
         >
           [
-        </motion.span>
+        </m.span>
 
         {/* Dynamic content area */}
-        <motion.span
+        <m.span
           layout="position"
           className="relative inline-flex items-center justify-center px-2 sm:px-3 overflow-visible h-full"
           transition={{
@@ -98,7 +98,7 @@ export const InteractiveBrandName: React.FC<InteractiveBrandNameProps> = ({
           }}
         >
           <AnimatePresence mode="wait" initial={false}>
-            <motion.span
+            <m.span
               key={currentText}
               initial={{ opacity: 0, y: 4, filter: 'blur(3px)' }}
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
@@ -110,12 +110,12 @@ export const InteractiveBrandName: React.FC<InteractiveBrandNameProps> = ({
               className="text-zinc-900 dark:text-zinc-100 font-medium px-0.5 tracking-tight lowercase whitespace-nowrap"
             >
               {currentText}
-            </motion.span>
+            </m.span>
           </AnimatePresence>
-        </motion.span>
+        </m.span>
 
         {/* Closing bracket */}
-        <motion.span
+        <m.span
           layout="position"
           className="text-zinc-300 dark:text-zinc-600 font-light font-sans group-hover:text-zinc-400 dark:group-hover:text-zinc-500 transition-colors duration-200"
           transition={{
@@ -123,8 +123,8 @@ export const InteractiveBrandName: React.FC<InteractiveBrandNameProps> = ({
           }}
         >
           ]
-        </motion.span>
-      </motion.button>
+        </m.span>
+      </m.button>
     </div>
   );
 };

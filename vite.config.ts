@@ -42,11 +42,14 @@ export default defineConfig(() => {
           manualChunks(id) {
             if (id.includes('node_modules')) {
               if (
-                id.includes('react') ||
-                id.includes('react-dom') ||
-                id.includes('motion')
+                id.includes('/react/') ||
+                id.includes('/react-dom/') ||
+                id.includes('/scheduler/')
               ) {
-                return 'vendor-framework';
+                return 'vendor-react';
+              }
+              if (id.includes('/motion/') || id.includes('/framer-motion/') || id.includes('/motion-dom/') || id.includes('/motion-utils/')) {
+                return 'vendor-motion';
               }
               if (id.includes('three')) {
                 return 'vendor-three';

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import {
   Mail,
   Send,
@@ -11,8 +11,6 @@ import {
   ShieldCheck,
   ArrowUpRight,
   X,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 
 /**
@@ -45,7 +43,7 @@ export const AnimatedSoundWave: React.FC<AnimatedSoundWaveProps> = ({
       title={isPlaying ? 'Audio active' : 'Audio muted'}
     >
       {bars.map((bar, i) => (
-        <motion.span
+        <m.span
           key={i}
           className={`w-[2px] rounded-full transition-colors ${
             isPlaying ? 'bg-emerald-500' : 'bg-zinc-400 group-hover:bg-zinc-700'
@@ -91,13 +89,13 @@ export const AnimatedMail: React.FC<AnimatedMailProps> = ({
   className = '',
 }) => {
   return (
-    <motion.div
+    <m.div
       className={`inline-flex items-center justify-center ${className}`}
       whileHover="hover"
       initial="rest"
       animate="rest"
     >
-      <motion.div
+      <m.div
         variants={{
           rest: { scale: 1, y: 0, rotate: 0 },
           hover: {
@@ -113,8 +111,8 @@ export const AnimatedMail: React.FC<AnimatedMailProps> = ({
         }}
       >
         <Mail size={size} />
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 };
 
@@ -132,14 +130,14 @@ export const AnimatedSend: React.FC<AnimatedSendProps> = ({
   className = '',
 }) => {
   return (
-    <motion.div
+    <m.div
       className={`inline-flex items-center justify-center ${className}`}
       whileHover="hover"
       whileTap={{ scale: 0.88 }}
       initial="rest"
       animate="rest"
     >
-      <motion.div
+      <m.div
         variants={{
           rest: { x: 0, y: 0, scale: 1, rotate: 0 },
           hover: {
@@ -156,8 +154,8 @@ export const AnimatedSend: React.FC<AnimatedSendProps> = ({
         }}
       >
         <Send size={size} />
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 };
 
@@ -180,7 +178,7 @@ export const AnimatedCopy: React.FC<AnimatedCopyProps> = ({
     <div className={`relative inline-flex items-center justify-center w-[18px] h-[18px] ${className}`}>
       <AnimatePresence mode="wait">
         {isCopied ? (
-          <motion.div
+          <m.div
             key="check-icon"
             initial={{ scale: 0.4, opacity: 0, rotate: -45 }}
             animate={{ scale: 1, opacity: 1, rotate: 0 }}
@@ -189,9 +187,9 @@ export const AnimatedCopy: React.FC<AnimatedCopyProps> = ({
             className="text-emerald-500"
           >
             <Check size={size} />
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div
+          <m.div
             key="copy-icon"
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -200,7 +198,7 @@ export const AnimatedCopy: React.FC<AnimatedCopyProps> = ({
             transition={{ type: 'spring', stiffness: 400, damping: 14 }}
           >
             <Copy size={size} />
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>
@@ -221,13 +219,13 @@ export const AnimatedFolder: React.FC<AnimatedFolderProps> = ({
   className = '',
 }) => {
   return (
-    <motion.div
+    <m.div
       className={`inline-flex items-center justify-center ${className}`}
       whileHover="hover"
       initial="rest"
       animate="rest"
     >
-      <motion.div
+      <m.div
         variants={{
           rest: { scale: 1, rotate: 0 },
           hover: {
@@ -238,8 +236,8 @@ export const AnimatedFolder: React.FC<AnimatedFolderProps> = ({
         }}
       >
         <Folder size={size} />
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 };
 
@@ -257,13 +255,13 @@ export const AnimatedUser: React.FC<AnimatedUserProps> = ({
   className = '',
 }) => {
   return (
-    <motion.div
+    <m.div
       className={`inline-flex items-center justify-center ${className}`}
       whileHover="hover"
       initial="rest"
       animate="rest"
     >
-      <motion.div
+      <m.div
         variants={{
           rest: { scale: 1, y: 0 },
           hover: {
@@ -274,8 +272,8 @@ export const AnimatedUser: React.FC<AnimatedUserProps> = ({
         }}
       >
         <User size={size} />
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 };
 
@@ -293,13 +291,13 @@ export const AnimatedSparkle: React.FC<AnimatedSparkleProps> = ({
   className = '',
 }) => {
   return (
-    <motion.div
+    <m.div
       className={`inline-flex items-center justify-center ${className}`}
       whileHover="hover"
       initial="rest"
       animate="rest"
     >
-      <motion.div
+      <m.div
         variants={{
           rest: { scale: 1, rotate: 0 },
           hover: {
@@ -314,8 +312,8 @@ export const AnimatedSparkle: React.FC<AnimatedSparkleProps> = ({
         }}
       >
         <Sparkles size={size} />
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 };
 
@@ -333,13 +331,13 @@ export const AnimatedEvidence: React.FC<AnimatedEvidenceProps> = ({
   className = '',
 }) => {
   return (
-    <motion.div
+    <m.div
       className={`inline-flex items-center justify-center ${className}`}
       whileHover="hover"
       initial="rest"
       animate="rest"
     >
-      <motion.div
+      <m.div
         variants={{
           rest: { scale: 1, y: 0 },
           hover: {
@@ -350,8 +348,8 @@ export const AnimatedEvidence: React.FC<AnimatedEvidenceProps> = ({
         }}
       >
         <ShieldCheck size={size} />
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 };
 
@@ -369,13 +367,13 @@ export const AnimatedArrowUpRight: React.FC<AnimatedArrowProps> = ({
   className = '',
 }) => {
   return (
-    <motion.div
+    <m.div
       className={`inline-flex items-center justify-center ${className}`}
       whileHover="hover"
       initial="rest"
       animate="rest"
     >
-      <motion.div
+      <m.div
         variants={{
           rest: { x: 0, y: 0 },
           hover: {
@@ -386,8 +384,8 @@ export const AnimatedArrowUpRight: React.FC<AnimatedArrowProps> = ({
         }}
       >
         <ArrowUpRight size={size} />
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 };
 
@@ -405,13 +403,13 @@ export const AnimatedClose: React.FC<AnimatedCloseProps> = ({
   className = '',
 }) => {
   return (
-    <motion.div
+    <m.div
       className={`inline-flex items-center justify-center ${className}`}
       whileHover={{ rotate: 90, scale: 1.15 }}
       whileTap={{ scale: 0.85 }}
       transition={{ type: 'spring', stiffness: 350, damping: 15 }}
     >
       <X size={size} />
-    </motion.div>
+    </m.div>
   );
 };

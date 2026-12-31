@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Sun, Moon, Monitor, Award } from 'lucide-react';
+import { m, AnimatePresence } from 'motion/react';
+import { Sun, Moon, Monitor } from 'lucide-react';
 import { Language } from '../types';
 import { uiSfx } from '../utils/audio';
 import { ThemeMode } from '../utils/theme';
@@ -266,7 +266,7 @@ export const MorphingMenu: React.FC<Props> = ({
       {/* Backdrop Overlay */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -282,7 +282,7 @@ export const MorphingMenu: React.FC<Props> = ({
 
       {/* Centered Compact Morphing Pill + Language Button */}
       <div className="relative pointer-events-auto z-50 flex items-start justify-center gap-1.5">
-        <motion.div
+        <m.div
           ref={containerRef}
           data-morphing-menu-box="true"
           layout
@@ -337,7 +337,7 @@ export const MorphingMenu: React.FC<Props> = ({
             </div>
           ) : (
             /* Expanded Menu Card matching the reference screenshot */
-            <motion.div
+            <m.div
               key="expanded-menu-card"
               variants={containerVariants}
               initial="hidden"
@@ -390,7 +390,7 @@ export const MorphingMenu: React.FC<Props> = ({
                 {navItems.map((item) => {
                   const isActive = activeHighlightId === item.id;
                   return (
-                    <motion.button
+                    <m.button
                       key={item.id}
                       variants={itemVariants}
                       type="button"
@@ -406,7 +406,7 @@ export const MorphingMenu: React.FC<Props> = ({
                     >
                       <span className="relative z-10">{item.label}</span>
                       {isActive && (
-                        <motion.span
+                        <m.span
                           layoutId="morph-menu-capsule-strike"
                           transition={{
                             type: 'spring',
@@ -417,7 +417,7 @@ export const MorphingMenu: React.FC<Props> = ({
                           aria-hidden="true"
                         />
                       )}
-                    </motion.button>
+                    </m.button>
                   );
                 })}
               </nav>
@@ -503,9 +503,9 @@ export const MorphingMenu: React.FC<Props> = ({
                   </a>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
-        </motion.div>
+        </m.div>
 
         {/* Separate 58x38 Language Button Alongside Closed Pill */}
         {onSelectLang && !isOpen && (
