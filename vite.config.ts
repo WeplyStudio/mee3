@@ -48,6 +48,15 @@ export default defineConfig(() => {
               ) {
                 return 'vendor-framework';
               }
+              if (id.includes('three')) {
+                return 'vendor-three';
+              }
+              if (id.includes('gsap')) {
+                return 'vendor-gsap';
+              }
+              if (id.includes('firebase')) {
+                return 'vendor-firebase';
+              }
               if (id.includes('lucide-react')) {
                 return 'vendor-lucide';
               }
@@ -56,15 +65,6 @@ export default defineConfig(() => {
               }
               if (id.includes('lenis')) {
                 return 'vendor-lenis';
-              }
-              if (id.includes('/three/')) {
-                return 'vendor-three';
-              }
-              if (id.includes('/gsap/')) {
-                return 'vendor-gsap';
-              }
-              if (id.includes('firebase')) {
-                return 'vendor-firebase';
               }
             }
           },

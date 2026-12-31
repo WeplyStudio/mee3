@@ -47,7 +47,7 @@ interface Particle {
 const GRID_DIM = 20;
 const GRID_TOTAL = GRID_DIM * GRID_DIM;
 const SAMPLE_STEP = 6;
-const INTRO_END_SEC = 1.6;
+const INTRO_END_SEC = 3.0;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -123,7 +123,7 @@ export const Intro: React.FC<IntroProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particlesRef = useRef<Particle[]>([]);
   const photoPixelsRef = useRef<Array<[number, number, number]> | null>(null);
-  const photoImageRef = useRef<{ img: HTMLImageElement; sx: number; sy: number; side: number } | null>(null);
+  const decodedPhotoCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const startTimeRef = useRef<number | null>(null);
   const skippedRef = useRef(skipIntro);
   const onIntroCompleteRef = useRef(onIntroComplete);
@@ -185,7 +185,6 @@ export const Intro: React.FC<IntroProps> = ({
         const side = Math.min(w, h);
         const sx = (w - side) / 2;
         const sy = (h - side) / 2;
-        photoImageRef.current = { img, sx, sy, side };
 
         const off = document.createElement('canvas');
         off.width = GRID_DIM;
@@ -259,9 +258,7 @@ export const Intro: React.FC<IntroProps> = ({
       window.history.scrollRestoration = 'manual';
     }
 
-    if ((window.scrollY || document.documentElement.scrollTop || 0) !== 0) {
-      forceScrollTopInstant();
-    }
+    forceScrollTopInstant();
 
     const pinTopIfDrifted = () => {
       if ((window.scrollY || document.documentElement.scrollTop || 0) !== 0) {
@@ -351,7 +348,7 @@ export const Intro: React.FC<IntroProps> = ({
       borderTop = 1
     ) => {
       const isMobile = w < 640;
-      const count = isMobile ? 240 : 480;
+      const count = isMobile ? 400 : 440;
       const photoSize = measuredPhotoSize || (isMobile ? 340 : 480);
       const gridLeft = targetCx - photoSize / 2;
       const gridTop = targetCy - photoSize / 2;
@@ -515,16 +512,18 @@ export const Intro: React.FC<IntroProps> = ({
           ? INTRO_END_SEC + 0.1
           : Math.max(0, (now - startTimeRef.current) / 1000);
 
-      // Smoothly reveal muted tagline below portrait quickly
+      // Smoothly reveal muted tagline below "[jayss]" during 0.60s -> 1.05s
       if (taglineRef.current) {
         const tagAlpha =
-          skippedRef.current || reducedMotion ? 1 : smootherstep((elapsedSec - 0.1) / 0.35);
+          skippedRef.current || reducedMotion ? 1 : smootherstep((elapsedSec - 0.6) / 0.45);
         taglineRef.current.style.opacity = tagAlpha.toFixed(3);
       }
 
-      // Keep crisp DOM LCP portrait ALWAYS at opacity: 1 so the browser paints LCP immediately
-      if (photoFrameRef.current && photoFrameRef.current.style.opacity !== '1') {
-        photoFrameRef.current.style.opacity = '1';
+      // Crossfade crisp DOM portrait smoothly near the end of halftone morph (2.20s -> 2.82s)
+      if (photoFrameRef.current) {
+        const photoAlpha =
+          skippedRef.current || reducedMotion ? 1 : smootherstep((elapsedSec - 2.2) / 0.62);
+        photoFrameRef.current.style.opacity = photoAlpha.toFixed(3);
       }
 
       const ctx = canvas.getContext('2d');
@@ -545,37 +544,37 @@ export const Intro: React.FC<IntroProps> = ({
           const cellSize = photoSize / GRID_DIM;
           const maxHalfRadius = cellSize * 0.78;
 
-          if (elapsedSec < 0.72) {
-            // 0.0 - 0.72: Drift -> staggered flight directly into "[jayss]"
-            ctx.fillStyle = `rgba(${dotRgb}, 0.92)`;
+          if (elapsedSec < 0.75) {
+            // 0.00 - 0.75: Immediate staggered flight into crisp "[jayss]" (single batched path)
+            ctx.fillStyle = `rgba(${dotRgb}, 0.94)`;
             ctx.beginPath();
             for (let i = 0; i < list.length; i++) {
               const p = list[i];
-              const eased = easeInOutQuart((elapsedSec - p.textDelay * 0.45) / 0.48);
+              const eased = easeInOutQuart((elapsedSec - p.textDelay * 0.45) / 0.52);
               const startX = p.seedX * stageW;
               const startY = p.seedY * stageH;
               const renderX = lerp(startX, p.tx, eased);
               const renderY = lerp(startY, p.ty, eased);
-              const renderR = lerp(p.radius, 1.6, eased);
+              const renderR = lerp(p.radius, 1.65, eased);
               ctx.moveTo(renderX + renderR, renderY);
               ctx.arc(renderX, renderY, renderR, 0, Math.PI * 2);
             }
             ctx.fill();
-          } else if (elapsedSec < 1.15) {
-            // 0.72 - 1.15: "[jayss]" holds crisp (single batched path)
+          } else if (elapsedSec < 1.35) {
+            // 0.75 - 1.35: "[jayss]" holds crisp (single batched path)
             ctx.beginPath();
             for (let i = 0; i < list.length; i++) {
               const p = list[i];
-              ctx.moveTo(p.tx + 1.6, p.ty);
-              ctx.arc(p.tx, p.ty, 1.6, 0, Math.PI * 2);
+              ctx.moveTo(p.tx + 1.65, p.ty);
+              ctx.arc(p.tx, p.ty, 1.65, 0, Math.PI * 2);
             }
             ctx.fillStyle = `rgba(${dotRgb}, 0.96)`;
             ctx.fill();
-          } else if (elapsedSec < 1.55) {
-            // 1.15 - 1.55: Smooth radial shatter -> 20x20 grid sized to portrait
-            const sp = clamp01((elapsedSec - 1.15) / 0.4);
+          } else if (elapsedSec < 1.85) {
+            // 1.35 - 1.85: Smooth radial wave shatter -> 20x20 grid sized exactly to portrait
+            const sp = clamp01((elapsedSec - 1.35) / 0.5);
             const waveArc = Math.sin(sp * Math.PI);
-            const assemble = easeInOutQuart(clamp01((sp - 0.06) / 0.94));
+            const assemble = easeInOutQuart(clamp01((sp - 0.05) / 0.95));
             ctx.fillStyle = `rgba(${dotRgb}, 0.95)`;
             ctx.beginPath();
             for (let i = 0; i < list.length; i++) {
@@ -585,33 +584,34 @@ export const Intro: React.FC<IntroProps> = ({
               const midY = p.ty + p.burstY * waveArc;
               const renderX = lerp(midX, p.gx, assemble);
               const renderY = lerp(midY, p.gy, assemble);
-              const renderR = p.isGridPrimary ? lerp(1.6, 2.1, assemble) : lerp(1.6, 0.2, assemble);
+              const renderR = p.isGridPrimary ? lerp(1.65, 2.05, assemble) : lerp(1.65, 0.2, assemble);
               ctx.moveTo(renderX + renderR, renderY);
               ctx.arc(renderX, renderY, Math.max(0.1, renderR), 0, Math.PI * 2);
             }
             ctx.fill();
           } else {
-            // 1.55 - 2.4: Clipped square halftone inflation melting smoothly into crisp DOM portrait
+            // 1.85 - 3.00: Clipped square halftone inflation melting smoothly into crisp DOM portrait
             ctx.save();
             ctx.beginPath();
             ctx.rect(gridLeft, gridTop, photoSize, photoSize);
             ctx.clip();
 
-            const backdropAlpha = smootherstep((elapsedSec - 1.55) / 0.22) * (1 - smootherstep((elapsedSec - 1.95) / 0.3));
+            const backdropAlpha =
+              smootherstep((elapsedSec - 1.88) / 0.34) * (1 - smootherstep((elapsedSec - 2.35) / 0.47));
             if (backdropAlpha > 0.01) {
               ctx.fillStyle = `rgba(32, 29, 28, ${backdropAlpha.toFixed(3)})`;
               ctx.fillRect(gridLeft, gridTop, photoSize, photoSize);
             }
 
-            const dotFadeOut = 1 - smootherstep((elapsedSec - 1.82) / 0.38);
+            const dotFadeOut = 1 - smootherstep((elapsedSec - 2.28) / 0.5);
             if (dotFadeOut > 0.01) {
               const baseVal = isDark ? 244 : 17;
               ctx.save();
               ctx.globalAlpha = dotFadeOut;
               for (let i = 0; i < GRID_TOTAL && i < list.length; i++) {
                 const p = list[i];
-                const hp = smootherstep((elapsedSec - (1.55 + p.gridDelay)) / 0.28);
-                const renderR = lerp(2.1, maxHalfRadius, hp);
+                const hp = smootherstep((elapsedSec - (1.85 + p.gridDelay)) / 0.48);
+                const renderR = lerp(2.05, maxHalfRadius, hp);
                 const cr = Math.round(lerp(baseVal, p.r, hp));
                 const cg = Math.round(lerp(baseVal, p.g, hp));
                 const cb = Math.round(lerp(baseVal, p.b, hp));
@@ -640,20 +640,28 @@ export const Intro: React.FC<IntroProps> = ({
       rafId = window.requestAnimationFrame(drawFrame);
     };
 
-    const init = async () => {
+    const init = () => {
       if (finalTriggered) {
         if (taglineRef.current) taglineRef.current.style.opacity = '1';
         if (photoFrameRef.current) photoFrameRef.current.style.opacity = '1';
         return;
       }
-      try {
-        if ('fonts' in document && document.fonts?.ready) {
-          await document.fonts.ready;
-        }
-      } catch {}
-      if (cancelled || finalTriggered) return;
+      // Start immediately at frame 0 without blocking on webfont download
       syncCanvasSize();
       rafId = window.requestAnimationFrame(drawFrame);
+
+      // If Outfit finishes loading during the initial flight, smoothly refine "[jayss]" glyph targets once
+      if ('fonts' in document && document.fonts?.ready) {
+        document.fonts.ready
+          .then(() => {
+            if (cancelled || finalTriggered || startTimeRef.current === null) return;
+            const elapsedSec = (performance.now() - startTimeRef.current) / 1000;
+            if (elapsedSec < 0.4) {
+              syncCanvasSize();
+            }
+          })
+          .catch(() => {});
+      }
     };
 
     const handleResize = () => {
@@ -703,11 +711,11 @@ export const Intro: React.FC<IntroProps> = ({
         !isFinalHero ? 'cursor-pointer' : ''
       }`}
     >
-      {/* Full-stage 2D Particle Canvas Overlay (dissolves cleanly without blocking LCP paint) */}
+      {/* Full-stage 2D Particle Canvas (0.6s -> 5.6s) */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 w-full h-full z-30 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute inset-0 w-full h-full z-10 transition-opacity duration-300 ${
           isFinalHero ? 'opacity-0' : 'opacity-100'
         }`}
       />
@@ -764,10 +772,10 @@ export const Intro: React.FC<IntroProps> = ({
             </div>
           )}
 
-          {/* Square Photo Frame — rendered at opacity: 1 immediately for instant LCP paint */}
+          {/* Square Photo Frame */}
           <div
             ref={photoFrameRef}
-            style={{ opacity: 1 }}
+            style={{ opacity: isFinalHero ? 1 : 0 }}
             className="relative z-20 w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] md:w-[500px] md:h-[500px] lg:w-[560px] lg:h-[560px] rounded-none bg-[#201d1c] overflow-hidden shadow-2xl border border-zinc-900/10 dark:border-white/15"
           >
             <img

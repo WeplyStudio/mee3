@@ -1928,7 +1928,6 @@ strong {
   background: var(--jc-blue);
   transform-origin: left center;
   animation: jcFill 4s infinite;
-  will-change: transform;
 }
 
 .jc-card .toast {

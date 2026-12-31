@@ -1,10 +1,13 @@
-import React, { useState, useRef, useLayoutEffect, useCallback, Suspense, lazy } from 'react';
+import React, { useState, useRef, useLayoutEffect, useCallback, lazy, Suspense } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { AnimatedArrowUpRight } from './AnimatedIcons';
-const FooterLogo3D = lazy(() => import('./FooterLogo3D').then((m) => ({ default: m.FooterLogo3D })));
 import { TRANSLATIONS } from '../data/portfolioData';
 import { Language } from '../types';
+
+const FooterLogo3D = lazy(() =>
+  import('./FooterLogo3D').then((m) => ({ default: m.FooterLogo3D }))
+);
 
 interface FooterProps {
   footerProgress?: number;
@@ -60,21 +63,21 @@ export const Footer: React.FC<FooterProps> = ({
     const availableWidth = measuredContainerWidth ?? container.clientWidth;
     if (availableWidth <= 0) return;
     if (!force && Math.abs(availableWidth - lastMeasuredWidthRef.current) < 0.5) return;
+
     lastMeasuredWidthRef.current = availableWidth;
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const computedFont = window.getComputedStyle(textEl).fontFamily || 'Outfit, system-ui, sans-serif';
-    ctx.font = `300 200px ${computedFont}`;
-    const measuredWidth = ctx.measureText(emailDisplayText).width;
-    if (measuredWidth > 0) {
-      // Account for -0.03em letter-spacing across characters
-      const letterSpacingAdjustment = Math.max(0, emailDisplayText.length - 1) * (-0.03 * 200);
-      const effectiveWidth = Math.max(1, measuredWidth + letterSpacingAdjustment);
-      const fittedSize = (availableWidth / effectiveWidth) * 200;
-      textEl.style.fontSize = `${fittedSize}px`;
+    if (ctx) {
+      ctx.font = '300 200px "Outfit", -apple-system, BlinkMacSystemFont, sans-serif';
+      const baseWidth = ctx.measureText(emailDisplayText).width;
+      // Subtle tracking correction matching Tailwind tracking-[-0.03em]
+      const trackingAdjust = -0.03 * 200 * emailDisplayText.length;
+      const measuredWidth = baseWidth + trackingAdjust;
+      if (measuredWidth > 0) {
+        const fittedSize = (availableWidth / measuredWidth) * 200;
+        textEl.style.fontSize = `${fittedSize.toFixed(2)}px`;
+      }
     }
   }, [emailDisplayText]);
 
@@ -89,14 +92,16 @@ export const Footer: React.FC<FooterProps> = ({
 
     const container = bannerContainerRef.current;
     let rafId: number | null = null;
+    let pendingWidth: number | undefined;
 
-    const handleResize = (nextWidth?: number) => {
+    const handleResize = (width?: number) => {
+      pendingWidth = width;
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
       }
       rafId = window.requestAnimationFrame(() => {
         rafId = null;
-        fitBannerText(false, nextWidth);
+        fitBannerText(false, pendingWidth);
       });
     };
 
@@ -112,7 +117,7 @@ export const Footer: React.FC<FooterProps> = ({
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0];
       const newWidth = entry?.contentRect?.width;
-      if (typeof newWidth !== 'number' || Math.abs(newWidth - lastMeasuredWidthRef.current) < 0.5) return;
+      if (newWidth && Math.abs(newWidth - lastMeasuredWidthRef.current) < 0.5) return;
       handleResize(newWidth);
     });
     observer.observe(container);
@@ -381,11 +386,7 @@ export const Footer: React.FC<FooterProps> = ({
               </div>
             </div>
             {safeProgress > 0.02 ? (
-              <Suspense
-                fallback={
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 shrink-0 -mr-1 sm:-mr-2" />
-                }
-              >
+              <Suspense fallback={<div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 shrink-0 -mr-1 sm:-mr-2" />}>
                 <FooterLogo3D
                   isActive={safeProgress > 0.02}
                   isWhite={isDark}
@@ -393,7 +394,7 @@ export const Footer: React.FC<FooterProps> = ({
                 />
               </Suspense>
             ) : (
-              <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 shrink-0 -mr-1 sm:-mr-2" />
+              <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 shrink-0 -mr-1 sm:-mr-2" aria-hidden="true" />
             )}
           </div>
         </ScrollReveal>

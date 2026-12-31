@@ -232,7 +232,7 @@ class AmbientSoundscape {
   private isUsingSynthFallback: boolean = false;
 
   constructor() {
-    // Do not eagerly download /backsound.mp3 (4.6 MB) on initial page load
+    // Lazily create the audio element only when the user actually toggles sound on
   }
 
   private initAudioElement() {

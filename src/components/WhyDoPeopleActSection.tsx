@@ -184,7 +184,7 @@ export const WhyDoPeopleActSection: React.FC<WhyDoPeopleActSectionProps> = ({
           <div className="px-4 py-[10px] text-zinc-900 dark:text-zinc-100">
             {copy.left}
           </div>
-          <div className="px-4 py-[10px] text-zinc-500 dark:text-zinc-400">
+          <div className="px-4 py-[10px] text-zinc-400 dark:text-zinc-500">
             {copy.right}
           </div>
         </div>
@@ -212,7 +212,7 @@ export const WhyDoPeopleActSection: React.FC<WhyDoPeopleActSectionProps> = ({
                 width={box1.w}
                 height={box1.h}
                 viewBox={`0 0 ${box1.w} ${box1.h}`}
-                className="pointer-events-none absolute inset-0 w-full h-full overflow-visible text-zinc-500 dark:text-zinc-400"
+                className="pointer-events-none absolute inset-0 w-full h-full overflow-visible text-zinc-400 dark:text-zinc-500"
               >
                 <defs>
                   <mask id="why-click-mask-1">
@@ -252,7 +252,7 @@ export const WhyDoPeopleActSection: React.FC<WhyDoPeopleActSectionProps> = ({
           {/* Text 2: Dimmer ink */}
           <div
             ref={item2Ref}
-            className="relative px-4 py-[10px] text-[15px] lowercase font-normal tracking-[-0.01em] text-zinc-500 dark:text-zinc-400 whitespace-nowrap will-change-transform"
+            className="relative px-4 py-[10px] text-[15px] lowercase font-normal tracking-[-0.01em] text-zinc-400 dark:text-zinc-500 whitespace-nowrap will-change-transform"
           >
             {box2.w > 1 && box2.h > 1 && (
               <svg
@@ -260,7 +260,7 @@ export const WhyDoPeopleActSection: React.FC<WhyDoPeopleActSectionProps> = ({
                 width={box2.w}
                 height={box2.h}
                 viewBox={`0 0 ${box2.w} ${box2.h}`}
-                className="pointer-events-none absolute inset-0 w-full h-full overflow-visible text-zinc-500 dark:text-zinc-400"
+                className="pointer-events-none absolute inset-0 w-full h-full overflow-visible text-zinc-400 dark:text-zinc-500"
               >
                 <defs>
                   <mask id="why-click-mask-2">
