@@ -47,7 +47,7 @@ interface Particle {
 const GRID_DIM = 20;
 const GRID_TOTAL = GRID_DIM * GRID_DIM;
 const SAMPLE_STEP = 6;
-const INTRO_END_SEC = 2.4;
+const INTRO_END_SEC = 1.6;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -515,18 +515,16 @@ export const Intro: React.FC<IntroProps> = ({
           ? INTRO_END_SEC + 0.1
           : Math.max(0, (now - startTimeRef.current) / 1000);
 
-      // Smoothly reveal muted tagline below "[jayss]" during 0.65s -> 1.05s
+      // Smoothly reveal muted tagline below portrait quickly
       if (taglineRef.current) {
         const tagAlpha =
-          skippedRef.current || reducedMotion ? 1 : smootherstep((elapsedSec - 0.65) / 0.4);
+          skippedRef.current || reducedMotion ? 1 : smootherstep((elapsedSec - 0.1) / 0.35);
         taglineRef.current.style.opacity = tagAlpha.toFixed(3);
       }
 
-      // Crossfade crisp DOM portrait smoothly (1.65s -> 2.15s) so LCP finishes fast
-      if (photoFrameRef.current) {
-        const photoAlpha =
-          skippedRef.current || reducedMotion ? 1 : smootherstep((elapsedSec - 1.65) / 0.5);
-        photoFrameRef.current.style.opacity = photoAlpha.toFixed(3);
+      // Keep crisp DOM LCP portrait ALWAYS at opacity: 1 so the browser paints LCP immediately
+      if (photoFrameRef.current && photoFrameRef.current.style.opacity !== '1') {
+        photoFrameRef.current.style.opacity = '1';
       }
 
       const ctx = canvas.getContext('2d');
@@ -705,11 +703,11 @@ export const Intro: React.FC<IntroProps> = ({
         !isFinalHero ? 'cursor-pointer' : ''
       }`}
     >
-      {/* Full-stage 2D Particle Canvas (0.6s -> 5.6s) */}
+      {/* Full-stage 2D Particle Canvas Overlay (dissolves cleanly without blocking LCP paint) */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 w-full h-full z-10 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute inset-0 w-full h-full z-30 transition-opacity duration-300 ${
           isFinalHero ? 'opacity-0' : 'opacity-100'
         }`}
       />
@@ -766,10 +764,10 @@ export const Intro: React.FC<IntroProps> = ({
             </div>
           )}
 
-          {/* Square Photo Frame */}
+          {/* Square Photo Frame — rendered at opacity: 1 immediately for instant LCP paint */}
           <div
             ref={photoFrameRef}
-            style={{ opacity: isFinalHero ? 1 : 0 }}
+            style={{ opacity: 1 }}
             className="relative z-20 w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] md:w-[500px] md:h-[500px] lg:w-[560px] lg:h-[560px] rounded-none bg-[#201d1c] overflow-hidden shadow-2xl border border-zinc-900/10 dark:border-white/15"
           >
             <img

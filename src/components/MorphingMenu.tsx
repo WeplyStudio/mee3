@@ -195,7 +195,7 @@ export const MorphingMenu: React.FC<Props> = ({
     lang === 'en'
       ? 'bg-[#cc2b36] hover:bg-[#b8242e] text-white'
       : lang === 'id'
-      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+      ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
       : lang === 'de'
       ? 'bg-slate-700 hover:bg-slate-800 text-white'
       : 'bg-[#0073db] hover:bg-[#0066cc] text-white';
@@ -401,7 +401,7 @@ export const MorphingMenu: React.FC<Props> = ({
                       }}
                       onFocus={() => setHoveredItem(item.id)}
                       className={`relative inline-flex items-center text-left text-[25px] sm:text-[27px] leading-[1.24] font-medium tracking-[-0.025em] lowercase transition-colors duration-200 cursor-pointer ${
-                        isActive ? 'text-white' : 'text-zinc-500 hover:text-white'
+                        isActive ? 'text-white' : 'text-zinc-400 hover:text-white'
                       }`}
                     >
                       <span className="relative z-10">{item.label}</span>
@@ -482,7 +482,7 @@ export const MorphingMenu: React.FC<Props> = ({
                   {bracketBrand}
                 </button>
 
-                <div className="flex items-center gap-3.5 text-[11.5px] text-zinc-500 lowercase">
+                <div className="flex items-center gap-3.5 text-[11.5px] text-zinc-400 lowercase">
                   <a
                     href="https://instagram.com/jasonn.doc"
                     target="_blank"

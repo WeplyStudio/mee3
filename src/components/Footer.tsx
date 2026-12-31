@@ -52,27 +52,31 @@ export const Footer: React.FC<FooterProps> = ({
   };
   const currentCopyLabel = emailCopyLabels[lang] || emailCopyLabels.en;
 
-  const fitBannerText = useCallback((force = false) => {
+  const fitBannerText = useCallback((force = false, measuredContainerWidth?: number) => {
     const container = bannerContainerRef.current;
     const textEl = bannerTextRef.current;
     if (!container || !textEl) return;
 
-    const availableWidth = container.clientWidth;
+    const availableWidth = measuredContainerWidth ?? container.clientWidth;
     if (availableWidth <= 0) return;
     if (!force && Math.abs(availableWidth - lastMeasuredWidthRef.current) < 0.5) return;
-
     lastMeasuredWidthRef.current = availableWidth;
 
-    const prevFontSize = textEl.style.fontSize;
-    textEl.style.fontSize = '200px';
-    const measuredWidth = textEl.offsetWidth;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const computedFont = window.getComputedStyle(textEl).fontFamily || 'Outfit, system-ui, sans-serif';
+    ctx.font = `300 200px ${computedFont}`;
+    const measuredWidth = ctx.measureText(emailDisplayText).width;
     if (measuredWidth > 0) {
-      const fittedSize = (availableWidth / measuredWidth) * 200;
+      // Account for -0.03em letter-spacing across characters
+      const letterSpacingAdjustment = Math.max(0, emailDisplayText.length - 1) * (-0.03 * 200);
+      const effectiveWidth = Math.max(1, measuredWidth + letterSpacingAdjustment);
+      const fittedSize = (availableWidth / effectiveWidth) * 200;
       textEl.style.fontSize = `${fittedSize}px`;
-    } else {
-      textEl.style.fontSize = prevFontSize;
     }
-  }, []);
+  }, [emailDisplayText]);
 
   useLayoutEffect(() => {
     fitBannerText(true);
@@ -86,29 +90,30 @@ export const Footer: React.FC<FooterProps> = ({
     const container = bannerContainerRef.current;
     let rafId: number | null = null;
 
-    const handleResize = () => {
+    const handleResize = (nextWidth?: number) => {
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
       }
       rafId = window.requestAnimationFrame(() => {
         rafId = null;
-        fitBannerText(false);
+        fitBannerText(false, nextWidth);
       });
     };
 
     if (!container || typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', handleResize);
+      const onWinResize = () => handleResize();
+      window.addEventListener('resize', onWinResize);
       return () => {
         if (rafId !== null) window.cancelAnimationFrame(rafId);
-        window.removeEventListener('resize', handleResize);
+        window.removeEventListener('resize', onWinResize);
       };
     }
 
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0];
-      const newWidth = entry?.contentRect?.width ?? container.clientWidth;
-      if (Math.abs(newWidth - lastMeasuredWidthRef.current) < 0.5) return;
-      handleResize();
+      const newWidth = entry?.contentRect?.width;
+      if (typeof newWidth !== 'number' || Math.abs(newWidth - lastMeasuredWidthRef.current) < 0.5) return;
+      handleResize(newWidth);
     });
     observer.observe(container);
 
