@@ -69,13 +69,13 @@ function hasAnyCollectedAncestor(el: HTMLElement, set: Set<HTMLElement>): boolea
 }
 
 function sortByVisualOrder(elements: HTMLElement[]): HTMLElement[] {
-  return [...elements].sort((a, b) => {
-    const ra = a.getBoundingClientRect();
-    const rb = b.getBoundingClientRect();
-    const rowDiff = Math.round(ra.top / 24) - Math.round(rb.top / 24);
-    if (rowDiff !== 0) return rowDiff;
-    return ra.left - rb.left;
+  // Read layout rect ONCE per element to avoid O(n log n) layout thrashing during sort
+  const measured = elements.map((el) => {
+    const r = el.getBoundingClientRect();
+    return { el, row: Math.round(r.top / 24), left: r.left };
   });
+  measured.sort((a, b) => (a.row !== b.row ? a.row - b.row : a.left - b.left));
+  return measured.map((entry) => entry.el);
 }
 
 function collectVisibleEditorialTargets(root: HTMLElement): CollectedTargets {
@@ -203,10 +203,10 @@ function collectVisibleEditorialTargets(root: HTMLElement): CollectedTargets {
   });
 
   return {
-    headings: sortByVisualOrder(headings),
-    media: sortByVisualOrder(media),
-    items: sortByVisualOrder(items),
-    fadeOnly,
+    headings: sortByVisualOrder(headings).slice(0, 8),
+    media: sortByVisualOrder(media).slice(0, 10),
+    items: sortByVisualOrder(items).slice(0, 18),
+    fadeOnly: fadeOnly.slice(0, 6),
   };
 }
 
@@ -233,6 +233,7 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
   const safetyTimerRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
   const animatedElsRef = useRef<HTMLElement[]>([]);
+  const wasActiveRef = useRef<boolean>(false);
 
   const clearTimers = () => {
     if (safetyTimerRef.current !== null) {
@@ -275,10 +276,15 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
         tlRef.current.kill();
         tlRef.current = null;
       }
-      cleanupAllProps();
-      window.dispatchEvent(new CustomEvent('page-transition-complete'));
+      if (wasActiveRef.current) {
+        wasActiveRef.current = false;
+        cleanupAllProps();
+        window.dispatchEvent(new CustomEvent('page-transition-complete'));
+      }
       return;
     }
+
+    wasActiveRef.current = true;
 
     const liveViewport = document.getElementById('page-transition-viewport');
     const liveContent = document.getElementById('page-transition-content');
@@ -324,55 +330,50 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
       });
       tlRef.current = tl;
 
-      // Step 1: Project cards & images drop/retract cleanly first (as in 00:00 -> 00:01)
+      // Pure GPU-composited exit (transform + opacity only — ZERO software clipPath repaints!)
       if (media.length > 0) {
         tl.to(
           media,
           {
-            y: 34,
-            scale: 0.95,
+            y: 18,
+            scale: 0.975,
             opacity: 0,
-            clipPath: 'inset(0% 0% 100% 0%)',
-            duration: 0.3,
-            stagger: { each: 0.024, from: 'start' },
-            ease: 'power3.in',
+            duration: 0.24,
+            stagger: { each: 0.015, from: 'start' },
+            ease: 'power2.in',
             force3D: true,
           },
           0
         );
       }
 
-      // Step 2: Text blocks, list rows, metadata & buttons mask upward cleanly
       if (items.length > 0) {
         tl.to(
           items,
           {
-            y: -14,
+            y: -10,
             opacity: 0,
-            clipPath: 'inset(100% 0% 0% 0%)',
-            duration: 0.25,
-            stagger: { each: 0.008, from: 'start' },
-            ease: 'power3.inOut',
+            duration: 0.2,
+            stagger: { each: 0.006, from: 'start' },
+            ease: 'power2.in',
             force3D: true,
           },
-          0.07
+          0.02
         );
       }
 
-      // Step 3: Main page headings mask upward cleanly
       if (headings.length > 0) {
         tl.to(
           headings,
           {
-            y: -22,
+            y: -14,
             opacity: 0,
-            clipPath: 'inset(100% 0% 0% 0%)',
-            duration: 0.28,
-            stagger: { each: 0.02, from: 'start' },
-            ease: 'power3.inOut',
+            duration: 0.22,
+            stagger: { each: 0.012, from: 'start' },
+            ease: 'power2.in',
             force3D: true,
           },
-          0.11
+          0.03
         );
       }
 
@@ -381,10 +382,10 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
           fadeOnly,
           {
             opacity: 0,
-            duration: 0.22,
+            duration: 0.18,
             ease: 'power2.in',
           },
-          0.04
+          0
         );
       }
 
@@ -393,21 +394,20 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
           liveFooter,
           {
             opacity: 0,
-            duration: 0.2,
+            duration: 0.18,
             ease: 'power2.in',
           },
           0
         );
       }
 
-      // Ensure at least a brief beat even if few elements matched
       if (allTargets.length === 0) {
-        tl.to(liveContent, { opacity: 0, duration: 0.24, ease: 'power2.inOut' }, 0);
+        tl.to(liveContent, { opacity: 0, duration: 0.2, ease: 'power2.inOut' }, 0);
       }
 
       safetyTimerRef.current = window.setTimeout(() => {
         tl.progress(1);
-      }, 1200);
+      }, 900);
     }
 
     if (stage === 'opening') {
@@ -417,8 +417,9 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
         tlRef.current = null;
       }
 
-      // Wait one animation frame so React has finished committing Page B DOM at scrollY = 0
-      rafRef.current = window.requestAnimationFrame(() => {
+      // Wait for React commit AND any lazy <Suspense> route fallback to resolve before animating Page B
+      const waitStart = performance.now();
+      const runOpening = () => {
         if (prefersReducedMotion) {
           gsap.set(liveContent, { opacity: 1 });
           cleanupAllProps();
@@ -426,36 +427,36 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
           return;
         }
 
+        const isRouteSuspended = Boolean(liveContent.querySelector('[data-route-suspense="true"]'));
+        if (isRouteSuspended && performance.now() - waitStart < 1200) {
+          rafRef.current = window.requestAnimationFrame(runOpening);
+          return;
+        }
+
         const { headings, media, items, fadeOnly } = collectVisibleEditorialTargets(liveContent);
         const allTargets = [...headings, ...media, ...items, ...fadeOnly];
         animatedElsRef.current = allTargets;
 
-        // Prime initial masked/offset state BEFORE revealing liveContent (zero flash)
+        // Prime initial GPU transform + opacity state BEFORE revealing liveContent (zero flash)
         if (headings.length > 0) {
           gsap.set(headings, {
-            y: 36,
+            y: 22,
             opacity: 0,
-            clipPath: 'inset(0% 0% 100% 0%)',
-            willChange: 'transform, opacity, clip-path',
             force3D: true,
           });
         }
         if (items.length > 0) {
           gsap.set(items, {
-            y: 22,
+            y: 14,
             opacity: 0,
-            clipPath: 'inset(0% 0% 100% 0%)',
-            willChange: 'transform, opacity, clip-path',
             force3D: true,
           });
         }
         if (media.length > 0) {
           gsap.set(media, {
-            y: 52,
-            scale: 0.94,
+            y: 26,
+            scale: 0.97,
             opacity: 0,
-            clipPath: 'inset(100% 0% 0% 0%)',
-            willChange: 'transform, opacity, clip-path',
             force3D: true,
           });
         }
@@ -463,102 +464,103 @@ export const CurtainBlindsTransition: React.FC<CurtainBlindsTransitionProps> = (
           gsap.set(fadeOnly, { opacity: 0 });
         }
 
-        // Now reveal the white page canvas with targets cleanly masked for stagger entrance
+        // Now reveal the page canvas with targets primed for buttery GPU entrance
         gsap.set(liveContent, { opacity: 1 });
 
-        const tl = gsap.timeline({
-          onComplete: () => {
-            clearTimers();
-            cleanupAllProps();
-            onOpenedRef.current?.();
-          },
+        // Wait one fresh vsync frame so compositor commits initial states before ticking
+        rafRef.current = window.requestAnimationFrame(() => {
+          const tl = gsap.timeline({
+            onComplete: () => {
+              clearTimers();
+              cleanupAllProps();
+              onOpenedRef.current?.();
+            },
+          });
+          tlRef.current = tl;
+
+          // Step 1: Display headings glide up cleanly
+          if (headings.length > 0) {
+            tl.to(
+              headings,
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.46,
+                stagger: { each: 0.032, from: 'start' },
+                ease: 'expo.out',
+                force3D: true,
+              },
+              0
+            );
+          }
+
+          // Step 2: Text rows & metadata cascade softly
+          if (items.length > 0) {
+            tl.to(
+              items,
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.4,
+                stagger: { each: 0.014, from: 'start' },
+                ease: 'power3.out',
+                force3D: true,
+              },
+              0.04
+            );
+          }
+
+          // Step 3: Cards & media settle gently
+          if (media.length > 0) {
+            tl.to(
+              media,
+              {
+                y: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 0.5,
+                stagger: { each: 0.032, from: 'start' },
+                ease: 'expo.out',
+                force3D: true,
+              },
+              0.06
+            );
+          }
+
+          if (fadeOnly.length > 0) {
+            tl.to(
+              fadeOnly,
+              {
+                opacity: 1,
+                duration: 0.4,
+                ease: 'power2.out',
+              },
+              0.08
+            );
+          }
+
+          if (liveFooter) {
+            tl.to(
+              liveFooter,
+              {
+                opacity: 1,
+                duration: 0.32,
+                ease: 'power2.out',
+              },
+              0.16
+            );
+          }
+
+          if (allTargets.length === 0) {
+            tl.fromTo(liveContent, { opacity: 0 }, { opacity: 1, duration: 0.28, ease: 'power2.out' }, 0);
+          }
+
+          safetyTimerRef.current = window.setTimeout(() => {
+            tl.progress(1);
+          }, 1200);
         });
-        tlRef.current = tl;
-
-        // Step 1: Display headings unmask cleanly up (as in 00:02)
-        if (headings.length > 0) {
-          tl.to(
-            headings,
-            {
-              y: 0,
-              opacity: 1,
-              clipPath: 'inset(0% 0% 0% 0%)',
-              duration: 0.54,
-              stagger: { each: 0.045, from: 'start' },
-              ease: 'expo.out',
-              force3D: true,
-            },
-            0
-          );
-        }
-
-        // Step 2: Columns, metadata, text lines & controls cascade cleanly (00:02 -> 00:04)
-        if (items.length > 0) {
-          tl.to(
-            items,
-            {
-              y: 0,
-              opacity: 1,
-              clipPath: 'inset(0% 0% 0% 0%)',
-              duration: 0.48,
-              stagger: { each: 0.018, from: 'start' },
-              ease: 'power4.out',
-              force3D: true,
-            },
-            0.06
-          );
-        }
-
-        // Step 3: Project cards & media sweep up staggered across the grid (as in 00:05)
-        if (media.length > 0) {
-          tl.to(
-            media,
-            {
-              y: 0,
-              scale: 1,
-              opacity: 1,
-              clipPath: 'inset(0% 0% 0% 0%)',
-              duration: 0.6,
-              stagger: { each: 0.052, from: 'start' },
-              ease: 'expo.out',
-              force3D: true,
-            },
-            0.1
-          );
-        }
-
-        if (fadeOnly.length > 0) {
-          tl.to(
-            fadeOnly,
-            {
-              opacity: 1,
-              duration: 0.48,
-              ease: 'power3.out',
-            },
-            0.12
-          );
-        }
-
-        if (liveFooter) {
-          tl.to(
-            liveFooter,
-            {
-              opacity: 1,
-              duration: 0.36,
-              ease: 'power2.out',
-            },
-            0.22
-          );
-        }
-
-        if (allTargets.length === 0) {
-          tl.fromTo(liveContent, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 0);
-        }
-
-        safetyTimerRef.current = window.setTimeout(() => {
-          tl.progress(1);
-        }, 1600);
-      });
+      };
+      rafRef.current = window.requestAnimationFrame(runOpening);
     }
   }, [stage]);
 

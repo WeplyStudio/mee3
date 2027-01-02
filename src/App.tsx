@@ -44,10 +44,12 @@ import { applyThemeToDocument, resolveThemeMode, ThemeMode, useThemeMode } from 
 
 import { Language, Project } from './types';
 
-import { NotesStampSheet } from './components/NotesIndexPage';
+import { NotesIndexPage, NotesStampSheet } from './components/NotesIndexPage';
 import { FeatureCardsSection } from './components/FeatureCardsSection';
 import { BLOG_NOTES, getLocalizedNote } from './data/notesData';
 import type { SiteImageSettings } from './lib/firebase';
+
+const loadNotesPage = () => import('./components/NotesPage').then((m) => ({ default: m.NotesPage }));
 
 const NusantaraGlobeSection = lazy(() =>
   import('./components/NusantaraGlobeSection').then((m) => ({ default: m.NusantaraGlobeSection }))
@@ -58,8 +60,7 @@ const ContactPage = lazy(() => import('./components/ContactPage').then((m) => ({
 const ProjectDetailPage = lazy(() => import('./components/ProjectDetailPage').then((m) => ({ default: m.ProjectDetailPage })));
 const BioPage = lazy(() => import('./components/BioPage').then((m) => ({ default: m.BioPage })));
 const StorePage = lazy(() => import('./components/StorePage').then((m) => ({ default: m.StorePage })));
-const NotesIndexPage = lazy(() => import('./components/NotesIndexPage').then((m) => ({ default: m.NotesIndexPage })));
-const NotesPage = lazy(() => import('./components/NotesPage').then((m) => ({ default: m.NotesPage })));
+const NotesPage = lazy(loadNotesPage);
 const NotFoundPage = lazy(() => import('./components/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 const BookingPage = lazy(() => import('./components/BookingPage').then((m) => ({ default: m.BookingPage })));
 const AdminBookingsPanel = lazy(() => import('./components/AdminBookingsPanel').then((m) => ({ default: m.AdminBookingsPanel })));
@@ -97,10 +98,18 @@ function LazyGlobeSection({
     return () => io.disconnect();
   }, [shouldMount]);
 
+  useEffect(() => {
+    if (!shouldMount) return;
+    const raf = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [shouldMount]);
+
   return (
-    <div ref={containerRef} className="min-h-[520px] sm:min-h-[640px]">
+    <div ref={containerRef} style={{ minHeight: '420vh' }}>
       {shouldMount ? (
-        <Suspense fallback={<div className="min-h-[520px] sm:min-h-[640px]" />}>
+        <Suspense fallback={<div style={{ height: '420vh' }} />}>
           <NusantaraGlobeSection lang={lang} isDark={isDark} onAction={onAction} />
         </Suspense>
       ) : null}
@@ -308,6 +317,7 @@ export default function App() {
   } | null>(null);
   const isFlipBusyRef = useRef<boolean>(false);
   const isFlipReturningRef = useRef<boolean>(false);
+  const flipDimTimerRef = useRef<number | null>(null);
   const heroVisualRef = useRef<HTMLDivElement | null>(null);
 
   // Firestore persistent site settings and portfolio projects
@@ -391,6 +401,7 @@ export default function App() {
 
   // Blinds Curtain Transition State
   const [blindsStage, setBlindsStage] = useState<BlindsTransitionStage>('idle');
+  const blindsStageRef = useRef<BlindsTransitionStage>('idle');
   const [transitionTitle, setTransitionTitle] = useState<string>('jason');
   const pendingNavRef = useRef<NavigationTarget | null>(null);
   const isTransitioningRef = useRef<boolean>(false);
@@ -401,11 +412,40 @@ export default function App() {
     currentPageRef.current = currentPage;
   }, [currentPage]);
 
-  // Clean up any pending transition timer on unmount
+  useEffect(() => {
+    blindsStageRef.current = blindsStage;
+  }, [blindsStage]);
+
+  // Preload NotesPage chunk while idle on Home/Notes so shared-element transitions start instantly
+  useEffect(() => {
+    if (isIntroActive) return;
+    if (currentPage !== 'home' && currentPage !== 'notes') return;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const preload = () => {
+      loadNotesPage().catch(() => {});
+    };
+    if (win.requestIdleCallback) {
+      const id = win.requestIdleCallback(preload, { timeout: 2500 });
+      return () => {
+        win.cancelIdleCallback?.(id);
+      };
+    }
+    const timer = window.setTimeout(preload, 1200);
+    return () => window.clearTimeout(timer);
+  }, [currentPage, isIntroActive]);
+
+  // Clean up any pending transition timers on unmount
   useEffect(() => {
     return () => {
       if (blindsTimerRef.current) {
         clearTimeout(blindsTimerRef.current);
+      }
+      if (flipDimTimerRef.current !== null) {
+        window.clearTimeout(flipDimTimerRef.current);
+        flipDimTimerRef.current = null;
       }
     };
   }, []);
@@ -470,8 +510,12 @@ export default function App() {
   // Instant 0ms shared-element opener -> redirects directly into real /notes/:slug page
   const openNoteWithFlip = useCallback(
     (slug: string, returnPage: PageType, returnPath: string) => {
-      if (isFlipBusyRef.current) return;
+      // Never collide with an in-flight Notes flip or CurtainBlinds page transition
+      if (isFlipBusyRef.current || isTransitioningRef.current || blindsStageRef.current !== 'idle') {
+        return;
+      }
       isFlipBusyRef.current = true;
+      loadNotesPage().catch(() => {});
 
       const prefersReducedMotion =
         typeof window !== 'undefined' &&
@@ -530,9 +574,21 @@ export default function App() {
   const closeNoteWithFlip = useCallback(
     (viaPopState = false) => {
       const ret = flipReturnRef.current;
-      if (!ret || isFlipBusyRef.current) return false;
+      if (
+        !ret ||
+        isFlipBusyRef.current ||
+        isTransitioningRef.current ||
+        blindsStageRef.current !== 'idle'
+      ) {
+        return false;
+      }
       isFlipBusyRef.current = true;
       isFlipReturningRef.current = true;
+
+      if (flipDimTimerRef.current !== null) {
+        window.clearTimeout(flipDimTimerRef.current);
+        flipDimTimerRef.current = null;
+      }
 
       const prefersReducedMotion =
         typeof window !== 'undefined' &&
@@ -573,7 +629,10 @@ export default function App() {
         });
       } else {
         // Release sibling subtle blur smoothly in parallel with card landing
-        window.setTimeout(() => setFlipDimSlug(null), 110);
+        flipDimTimerRef.current = window.setTimeout(() => {
+          flipDimTimerRef.current = null;
+          setFlipDimSlug(null);
+        }, 110);
       }
 
       return true;
@@ -582,6 +641,10 @@ export default function App() {
   );
 
   const handleNoteTransitionComplete = useCallback(() => {
+    if (flipDimTimerRef.current !== null) {
+      window.clearTimeout(flipDimTimerRef.current);
+      flipDimTimerRef.current = null;
+    }
     const finalY = noteTargetScrollYRef.current;
     setNoteTransitionSnapshot(null);
     setFlipDimSlug(null);
@@ -605,16 +668,17 @@ export default function App() {
       skipHistory?: boolean;
     }
   ) => {
-    // Prevent overlapping transitions if a transition is already in flight
-    if (isTransitioningRef.current || blindsStage !== 'idle') {
+    // Prevent overlapping transitions with either CurtainBlinds or an active Notes shared-element flight
+    if (isTransitioningRef.current || blindsStageRef.current !== 'idle' || isFlipBusyRef.current) {
       return;
     }
 
-    // Clear any pending Notes transition state when navigating elsewhere via blinds
+    // Clear saved Notes return state when navigating elsewhere via blinds
     flipReturnRef.current = null;
-    setNoteTransitionSnapshot(null);
-    isFlipBusyRef.current = false;
-    isFlipReturningRef.current = false;
+    if (flipDimTimerRef.current !== null) {
+      window.clearTimeout(flipDimTimerRef.current);
+      flipDimTimerRef.current = null;
+    }
     setFlipDimSlug(null);
     lenisRef.current?.start();
 
@@ -791,8 +855,31 @@ export default function App() {
       // Ignore synthetic popstate fired by closeNoteWithFlip itself
       if (isFlipReturningRef.current) return;
 
-      // If returning from a Flip-opened note page via browser Back, reverse Flip back to saved card & scrollY
-      if (currentPageRef.current === 'notes-detail' && flipReturnRef.current) {
+      // Cancel any in-flight curtain blinds transition cleanly so browser Back stays in sync
+      if (isTransitioningRef.current || blindsStageRef.current !== 'idle') {
+        if (blindsTimerRef.current) {
+          clearTimeout(blindsTimerRef.current);
+          blindsTimerRef.current = null;
+        }
+        pendingNavRef.current = null;
+        isTransitioningRef.current = false;
+        blindsStageRef.current = 'idle';
+        setBlindsStage('idle');
+      }
+
+      // If browser Back is pressed mid-open flip, cleanly drop the flip overlay before swapping route
+      if (isFlipBusyRef.current) {
+        if (flipDimTimerRef.current !== null) {
+          window.clearTimeout(flipDimTimerRef.current);
+          flipDimTimerRef.current = null;
+        }
+        flipReturnRef.current = null;
+        setNoteTransitionSnapshot(null);
+        setFlipDimSlug(null);
+        isFlipBusyRef.current = false;
+        lenisRef.current?.start();
+      } else if (currentPageRef.current === 'notes-detail' && flipReturnRef.current) {
+        // If returning from a Flip-opened note page via browser Back, reverse Flip back to saved card & scrollY
         closeNoteWithFlip(true);
         return;
       }
@@ -1184,7 +1271,7 @@ export default function App() {
       {/* MAIN CONTENT LAYER (SLIDES UP OVER STICKY FOOTER REVEAL) */}
       {/* ------------------------------------------------------------- */}
       <main id="page-transition-content" className={`relative z-10 bg-white dark:bg-[#09090b] min-h-screen transition-colors duration-200 ${currentPage === '404' ? 'pb-0 flex flex-col justify-center' : 'pb-16'}`}>
-        <Suspense fallback={<div className="min-h-screen bg-white dark:bg-[#09090b]" />}>
+        <Suspense fallback={<div data-route-suspense="true" className="min-h-screen bg-white dark:bg-[#09090b]" />}>
           {currentPage === 'home' ? (
             <>
               {/* ------------------------------------------------------------- */}
@@ -1752,20 +1839,32 @@ export default function App() {
       lang={lang}
       activeSlug={activeNoteSlug}
       onSelectNote={(slug) => {
+        if (isFlipBusyRef.current || isTransitioningRef.current || blindsStageRef.current !== 'idle') {
+          return;
+        }
         flipReturnRef.current = null;
         navigateTo('notes-detail', `/notes/${slug}`, { noteSlug: slug });
       }}
       onBackToNotes={() => {
+        if (isFlipBusyRef.current || isTransitioningRef.current || blindsStageRef.current !== 'idle') {
+          return;
+        }
         if (!closeNoteWithFlip(false)) {
           navigateTo('notes', '/notes');
         }
       }}
       onEscapeBack={() => {
+        if (isFlipBusyRef.current || isTransitioningRef.current || blindsStageRef.current !== 'idle') {
+          return;
+        }
         if (!closeNoteWithFlip(false)) {
           navigateTo('notes', '/notes');
         }
       }}
       onNavigatePath={(path) => {
+        if (isFlipBusyRef.current || isTransitioningRef.current || blindsStageRef.current !== 'idle') {
+          return;
+        }
         flipReturnRef.current = null;
         if (path === '/aboutme') {
           navigateTo('aboutme');

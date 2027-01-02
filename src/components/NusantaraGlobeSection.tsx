@@ -964,6 +964,7 @@ export const NusantaraGlobeSection: React.FC<NusantaraGlobeSectionProps> = ({
     resizeRenderer();
     renderFrame(performance.now());
     frameId = window.requestAnimationFrame(tick);
+    window.dispatchEvent(new CustomEvent('page-transition-complete'));
 
     return () => {
       destroyed = true;

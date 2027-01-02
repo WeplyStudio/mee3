@@ -26,10 +26,41 @@ const CARD_TEMPLATES: CardTemplate[] = [
 const MAX_ITEMS = 20;
 const SPAWN_DISTANCE_PX = 120;
 const OVERLAP_PADDING_PX = 16;
+const SAFE_ZONE_PAD_X = 24;
+const SAFE_ZONE_PAD_Y = 28;
+const ROTATION_SLACK_PX = 10;
 const MIN_SPAWN_COOLDOWN_MS = 180;
 const MOBILE_SPAWN_INTERVAL_MS = 700;
 const ITEM_TTL_MS = 2000;
 const EXIT_ANIM_MS = 260;
+
+const collidesWithCenterText = (
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  sectionRect: DOMRect,
+  safeEl: HTMLElement | null
+): boolean => {
+  if (!safeEl) return false;
+  const safeRect = safeEl.getBoundingClientRect();
+  if (safeRect.width === 0 || safeRect.height === 0) return false;
+
+  const left = safeRect.left - sectionRect.left - SAFE_ZONE_PAD_X;
+  const right = safeRect.right - sectionRect.left + SAFE_ZONE_PAD_X;
+  const top = safeRect.top - sectionRect.top - SAFE_ZONE_PAD_Y;
+  const bottom = safeRect.bottom - sectionRect.top + SAFE_ZONE_PAD_Y;
+
+  const halfW = width / 2 + ROTATION_SLACK_PX;
+  const halfH = height / 2 + ROTATION_SLACK_PX;
+
+  return (
+    x + halfW > left &&
+    x - halfW < right &&
+    y + halfH > top &&
+    y - halfH < bottom
+  );
+};
 
 const collidesWithExisting = (
   x: number,
@@ -275,6 +306,11 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
       const clampedX = Math.max(halfW + 16, Math.min(rect.width - halfW - 16, x));
       const clampedY = Math.max(halfH + 16, Math.min(rect.height - halfH - 16, y));
 
+      // Never allow any card (including rotation & padding) to sit behind or overlap the center text
+      if (collidesWithCenterText(clampedX, clampedY, tpl.width, tpl.height, rect, centerSafeRef.current)) {
+        return false;
+      }
+
       // Reject if the new card bounding box would overlap any existing card
       if (collidesWithExisting(clampedX, clampedY, tpl.width, tpl.height, existing)) {
         return false;
@@ -457,23 +493,15 @@ export const CursorTrailCtaSection: React.FC<CursorTrailCtaSectionProps> = ({
 
     const timer = window.setInterval(() => {
       const section = sectionRef.current;
-      const safe = centerSafeRef.current;
       if (!section) return;
 
       const sRect = section.getBoundingClientRect();
-      const safeRect = safe?.getBoundingClientRect();
-      const padX = safeRect ? safeRect.left - sRect.left - 56 : sRect.width * 0.15;
-      const safeRight = safeRect ? safeRect.right - sRect.left + 56 : sRect.width * 0.85;
-      const safeTop = safeRect ? safeRect.top - sRect.top - 64 : sRect.height * 0.3;
-      const safeBottom = safeRect ? safeRect.bottom - sRect.top + 64 : sRect.height * 0.7;
 
-      // Try up to 20 times to pick a free, non-overlapping spot outside the center content
-      for (let i = 0; i < 20; i++) {
+      // Try up to 30 times to pick a free, non-overlapping spot outside the center text safe zone
+      for (let i = 0; i < 30; i++) {
         const cx = 64 + Math.random() * Math.max(40, sRect.width - 128);
         const cy = 72 + Math.random() * Math.max(40, sRect.height - 144);
-        const inSafeX = cx > padX && cx < safeRight;
-        const inSafeY = cy > safeTop && cy < safeBottom;
-        if (!(inSafeX && inSafeY) && spawnItemAt(cx, cy)) {
+        if (spawnItemAt(cx, cy)) {
           break;
         }
       }

@@ -348,20 +348,20 @@ export const Intro: React.FC<IntroProps> = ({
       borderTop = 1
     ) => {
       const isMobile = w < 640;
-      const count = isMobile ? 400 : 440;
+      const count = isMobile ? 440 : 560;
       const photoSize = measuredPhotoSize || (isMobile ? 340 : 480);
       const gridLeft = targetCx - photoSize / 2;
       const gridTop = targetCy - photoSize / 2;
       photoBoundsRef.current = { left: gridLeft, top: gridTop, size: photoSize, borderLeft, borderTop };
 
-      // Offscreen canvas text sampling for "[jayss]" every 6px after document.fonts.ready
+      // Offscreen canvas text sampling for "[jayss]" — adaptively sized so 100% of glyphs & descenders fit in `count`
       const textCanvas = document.createElement('canvas');
-      const offW = Math.max(260, Math.min(w - 32, 720));
-      const offH = isMobile ? 140 : 210;
+      const offW = Math.max(280, Math.min(w - 24, 780));
+      const offH = isMobile ? 170 : 250;
       textCanvas.width = offW;
       textCanvas.height = offH;
       const tCtx = textCanvas.getContext('2d');
-      const textTargets: Array<{ x: number; y: number }> = [];
+      let textTargets: Array<{ x: number; y: number }> = [];
 
       if (tCtx) {
         const fontSize = isMobile
@@ -371,17 +371,26 @@ export const Intro: React.FC<IntroProps> = ({
         tCtx.fillStyle = '#000000';
         tCtx.textAlign = 'center';
         tCtx.textBaseline = 'middle';
-        tCtx.font = `700 ${fontSize}px "Outfit", system-ui, sans-serif`;
+        tCtx.font = `700 ${fontSize}px "Helvetica Neue", system-ui, sans-serif`;
         tCtx.fillText('[jayss]', offW / 2, offH / 2);
 
         const imgData = tCtx.getImageData(0, 0, offW, offH).data;
         const offsetX = targetCx - offW / 2;
         const offsetY = targetCy - offH / 2;
-        for (let py = 0; py < offH; py += SAMPLE_STEP) {
-          for (let px = 0; px < offW; px += SAMPLE_STEP) {
-            if (imgData[(py * offW + px) * 4 + 3] > 95) {
-              textTargets.push({ x: offsetX + px, y: offsetY + py });
+
+        // Try clean uniform grid steps from fine to coarse so the entire wordmark fits inside `count` without clipping the bottom
+        for (let step = SAMPLE_STEP; step <= 14; step++) {
+          const sampled: Array<{ x: number; y: number }> = [];
+          for (let py = 0; py < offH; py += step) {
+            for (let px = 0; px < offW; px += step) {
+              if (imgData[(py * offW + px) * 4 + 3] > 95) {
+                sampled.push({ x: offsetX + px, y: offsetY + py });
+              }
             }
+          }
+          textTargets = sampled;
+          if (sampled.length <= count && sampled.length >= Math.min(180, count * 0.5)) {
+            break;
           }
         }
       }
@@ -414,7 +423,12 @@ export const Intro: React.FC<IntroProps> = ({
         const seedX = old ? old.seedX : Math.random();
         const seedY = old ? old.seedY : Math.random();
 
-        const target = textTargets[i % textTargets.length];
+        // Always distribute across the full array (top to bottom) if textTargets ever exceeds count
+        const targetIdx =
+          textTargets.length > count
+            ? Math.min(textTargets.length - 1, Math.floor((i * textTargets.length) / count))
+            : i % textTargets.length;
+        const target = textTargets[targetIdx];
         const jitterX = i >= textTargets.length ? (Math.random() - 0.5) * 1.4 : 0;
         const jitterY = i >= textTargets.length ? (Math.random() - 0.5) * 1.4 : 0;
         const tx = target.x + jitterX;
@@ -650,7 +664,7 @@ export const Intro: React.FC<IntroProps> = ({
       syncCanvasSize();
       rafId = window.requestAnimationFrame(drawFrame);
 
-      // If Outfit finishes loading during the initial flight, smoothly refine "[jayss]" glyph targets once
+      // If Helvetica Neue finishes loading during the initial flight, smoothly refine "[jayss]" glyph targets once
       if ('fonts' in document && document.fonts?.ready) {
         document.fonts.ready
           .then(() => {

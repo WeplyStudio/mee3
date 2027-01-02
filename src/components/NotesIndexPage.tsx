@@ -275,10 +275,10 @@ const StampCard: React.FC<{
         onSelect(note.slug);
       }}
       onMouseEnter={() => uiSfx.playHover()}
-      className={`group relative flex flex-col justify-between text-left bg-[#F7F7F7] dark:bg-[#141417] hover:bg-[#F3F3F3] dark:hover:bg-[#1b1b20] transition-[opacity,filter,background-color] duration-500 ease-out p-2.5 sm:p-5 md:p-6 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 h-full ${
+      className={`group relative flex flex-col justify-between text-left bg-[#F7F7F7] dark:bg-[#141417] hover:bg-[#F3F3F3] dark:hover:bg-[#1b1b20] transition-[opacity,transform,background-color] duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] p-2.5 sm:p-5 md:p-6 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 h-full ${
         isOtherActive
-          ? 'opacity-20 blur-[4px] motion-reduce:blur-none pointer-events-none'
-          : 'opacity-100'
+          ? 'opacity-30 scale-[0.985] pointer-events-none'
+          : 'opacity-100 scale-100'
       }`}
       aria-label={`${loc.title} — ${note.stampDate}`}
     >

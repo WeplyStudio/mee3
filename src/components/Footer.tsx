@@ -69,7 +69,7 @@ export const Footer: React.FC<FooterProps> = ({
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      ctx.font = '300 200px "Outfit", -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.font = '300 200px "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif';
       const baseWidth = ctx.measureText(emailDisplayText).width;
       // Subtle tracking correction matching Tailwind tracking-[-0.03em]
       const trackingAdjust = -0.03 * 200 * emailDisplayText.length;
@@ -379,7 +379,7 @@ export const Footer: React.FC<FooterProps> = ({
           <div className="pt-2 sm:pt-3 flex items-end justify-between gap-4 text-xs text-zinc-500 dark:text-zinc-400 font-mono-code lowercase">
             <div className="flex flex-col items-start gap-2 pb-2">
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
-                <span>{t.designedBy}</span>
+                <span>{t.designedBy.replace(/©\s*\d{4}/, `© ${new Date().getFullYear()}`)}</span>
                 <span className="bg-[#0073db] text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-[4px] uppercase tracking-wider leading-none">
                   JASON
                 </span>
