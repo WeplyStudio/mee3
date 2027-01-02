@@ -66,28 +66,53 @@ export const Footer: React.FC<FooterProps> = ({
 
     lastMeasuredWidthRef.current = availableWidth;
 
+    const targetWidth = availableWidth * 0.985;
+    const probeSize = 200;
+
+    // 1. Fast offscreen estimate using actual computed font metrics
+    const computed = window.getComputedStyle(textEl);
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
+    let nextSize = 0;
+
     if (ctx) {
-      ctx.font = '300 200px "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.font = `${computed.fontWeight || '300'} ${probeSize}px ${computed.fontFamily}`;
       const baseWidth = ctx.measureText(emailDisplayText).width;
-      // Subtle tracking correction matching Tailwind tracking-[-0.03em]
-      const trackingAdjust = -0.03 * 200 * emailDisplayText.length;
+      const letterSpacingPx = parseFloat(computed.letterSpacing);
+      const currentFontSize = parseFloat(computed.fontSize) || 1;
+      const trackingEm = Number.isFinite(letterSpacingPx)
+        ? letterSpacingPx / currentFontSize
+        : -0.03;
+      const trackingAdjust = trackingEm * probeSize * Math.max(0, emailDisplayText.length - 1);
       const measuredWidth = baseWidth + trackingAdjust;
       if (measuredWidth > 0) {
-        const fittedSize = (availableWidth / measuredWidth) * 200;
-        textEl.style.fontSize = `${fittedSize.toFixed(2)}px`;
+        nextSize = (targetWidth / measuredWidth) * probeSize;
       }
+    }
+
+    if (nextSize > 0) {
+      textEl.style.fontSize = `${nextSize.toFixed(2)}px`;
+    }
+
+    // 2. Final safety correction against real rendered DOM width so text never clips on any device/font
+    const renderedWidth = textEl.getBoundingClientRect().width;
+    if (renderedWidth > 0) {
+      const activeSize = parseFloat(textEl.style.fontSize) || parseFloat(computed.fontSize) || 1;
+      const correctedSize = (targetWidth / renderedWidth) * activeSize;
+      textEl.style.fontSize = `${Math.floor(correctedSize * 100) / 100}px`;
     }
   }, [emailDisplayText]);
 
   useLayoutEffect(() => {
     fitBannerText(true);
 
-    if (typeof document !== 'undefined' && 'fonts' in document) {
-      document.fonts.ready.then(() => {
-        fitBannerText(true);
-      });
+    const onFontsEvent = () => {
+      fitBannerText(true);
+    };
+    const fonts = typeof document !== 'undefined' && 'fonts' in document ? document.fonts : null;
+    if (fonts) {
+      fonts.ready.then(onFontsEvent);
+      fonts.addEventListener?.('loadingdone', onFontsEvent);
     }
 
     const container = bannerContainerRef.current;
@@ -124,6 +149,7 @@ export const Footer: React.FC<FooterProps> = ({
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
+      fonts?.removeEventListener?.('loadingdone', onFontsEvent);
       observer.disconnect();
     };
   }, [fitBannerText]);
@@ -347,7 +373,7 @@ export const Footer: React.FC<FooterProps> = ({
                 onMouseEnter={() => setIsEmailHovered(true)}
                 onMouseLeave={() => setIsEmailHovered(false)}
                 title={currentCopyLabel.hover}
-                className="w-full block text-left font-geist font-light uppercase tracking-[-0.03em] text-zinc-950 dark:text-white leading-none whitespace-nowrap select-none cursor-pointer will-change-transform"
+                className="w-full block text-center font-geist font-light uppercase tracking-[-0.03em] text-zinc-950 dark:text-white leading-none whitespace-nowrap select-none cursor-pointer will-change-transform"
                 style={{
                   fontWeight: 300,
                   transform: `translate3d(0, ${headlineTranslatePercent.toFixed(2)}%, 0)`,
@@ -356,7 +382,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <span
                   ref={bannerTextRef}
                   className="inline-block whitespace-nowrap leading-none font-light"
-                  style={{ fontSize: '14vw', fontWeight: 300 }}
+                  style={{ fontSize: 'clamp(1.25rem, 10.5vw, 12rem)', fontWeight: 300 }}
                 >
                   {emailDisplayText}
                 </span>

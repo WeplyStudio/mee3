@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { m, AnimatePresence } from 'motion/react';
-import { Sun, Moon, Monitor } from 'lucide-react';
+import { Sun, Moon, Monitor, ArrowUpRight } from 'lucide-react';
 import { Language } from '../types';
 import { uiSfx } from '../utils/audio';
 import { ThemeMode } from '../utils/theme';
@@ -298,7 +298,7 @@ export const MorphingMenu: React.FC<Props> = ({
             borderRadius: isOpen ? 20 : 8,
           }}
           className={`relative bg-[#0e0e0e] dark:bg-[#141417] text-white border border-white/[0.07] dark:border-white/[0.14] shadow-[0_20px_60px_rgba(0,0,0,0.42)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden select-none ${
-            isOpen ? 'w-[296px] sm:w-[330px]' : 'w-[184px]'
+            isOpen ? 'w-[308px] sm:w-[344px]' : 'w-[184px]'
           }`}
           onClick={(e) => e.stopPropagation()}
         >
@@ -343,7 +343,7 @@ export const MorphingMenu: React.FC<Props> = ({
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="px-6 py-5 flex flex-col justify-between min-h-[368px]"
+              className="px-5 py-5 flex flex-col justify-between min-h-[380px]"
             >
               {/* Top Row: ○ lend an ear  |  close */}
               <div className="flex items-center justify-between gap-4">
@@ -382,13 +382,15 @@ export const MorphingMenu: React.FC<Props> = ({
                 </button>
               </div>
 
-              {/* Center Navigation Stack with Horizontal Pill Outline Highlight */}
+              {/* Center Navigation Stack with Editorial Sliding Row Highlight */}
               <nav
-                className="my-8 flex flex-col items-start gap-1.5"
+                className="my-6 flex flex-col gap-0.5"
                 onMouseLeave={() => setHoveredItem(null)}
+                aria-label="Primary navigation"
               >
-                {navItems.map((item) => {
+                {navItems.map((item, idx) => {
                   const isActive = activeHighlightId === item.id;
+                  const indexLabel = String(idx + 1).padStart(2, '0');
                   return (
                     <m.button
                       key={item.id}
@@ -400,23 +402,53 @@ export const MorphingMenu: React.FC<Props> = ({
                         uiSfx.playHover();
                       }}
                       onFocus={() => setHoveredItem(item.id)}
-                      className={`relative inline-flex items-center text-left text-[25px] sm:text-[27px] leading-[1.24] font-medium tracking-[-0.025em] lowercase transition-colors duration-200 cursor-pointer ${
+                      className={`group relative w-full min-h-[46px] px-3 py-2 rounded-[10px] flex items-center justify-between gap-3 text-left transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
                         isActive ? 'text-white' : 'text-zinc-500 hover:text-white'
                       }`}
                     >
-                      <span className="relative z-10">{item.label}</span>
                       {isActive && (
                         <m.span
-                          layoutId="morph-menu-capsule-strike"
+                          layoutId="morph-menu-active-row"
                           transition={{
                             type: 'spring',
-                            stiffness: 420,
-                            damping: 32,
+                            stiffness: 460,
+                            damping: 36,
+                            mass: 0.7,
                           }}
-                          className="pointer-events-none absolute left-[-6px] right-[-6px] top-1/2 -translate-y-1/2 h-[10px] rounded-full border-[1.25px] border-white/85 z-20"
+                          className="pointer-events-none absolute inset-0 rounded-[10px] bg-white/[0.065]"
                           aria-hidden="true"
                         />
                       )}
+
+                      <span className="relative z-10 flex items-baseline gap-3 min-w-0">
+                        <span
+                          className={`text-[10.5px] font-mono-code tabular-nums shrink-0 transition-colors duration-200 ${
+                            isActive ? 'text-zinc-300' : 'text-zinc-600 group-hover:text-zinc-400'
+                          }`}
+                        >
+                          {indexLabel}
+                        </span>
+                        <m.span
+                          animate={{ x: isActive ? 3 : 0 }}
+                          transition={{ type: 'tween', duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                          className="text-[22px] sm:text-[24px] leading-[1.18] font-medium tracking-[-0.03em] lowercase whitespace-nowrap truncate"
+                        >
+                          {item.label}
+                        </m.span>
+                      </span>
+
+                      <m.span
+                        animate={{
+                          opacity: isActive ? 1 : 0,
+                          x: isActive ? 0 : -6,
+                          y: isActive ? 0 : 2,
+                        }}
+                        transition={{ type: 'tween', duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                        className="relative z-10 shrink-0 text-white/80"
+                        aria-hidden="true"
+                      >
+                        <ArrowUpRight size={17} strokeWidth={1.75} />
+                      </m.span>
                     </m.button>
                   );
                 })}
